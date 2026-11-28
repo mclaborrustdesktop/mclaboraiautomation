@@ -9,7 +9,10 @@
 #
 # Afterwards (by hand, dashboard): seal SITE_PASSWORD_HASH, JWT_SECRET and SYNC_API_KEY on the backend service.
 param([switch]$Execute, [string]$ProjectName = 'mclabor-production', [string]$Workspace = "mclaborrustdesktop's Projects",
-      [string]$Repo = 'mclaborrustdesktop/mclaboraiautomation', [string]$Branch = 'main')
+      [string]$Repo = 'mclaborrustdesktop/mclaboraiautomation', [string]$Branch = 'main',
+      # Agent settings file the verifier checks against the website's SYNC_EXPECTED_SOURCE. Default: the snapshot-phase
+      # file (first load from the office PC's copy, docs/production/24); pass sync.env for the live phase (after 21).
+      [string]$SyncEnvName = 'sync.snapshot.env')
 $ErrorActionPreference = 'Stop'
 $env:PATH = "$env:USERPROFILE\tools\node;$env:PATH"
 $repoDir = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -33,7 +36,7 @@ if ("$who" -notmatch 'ray@mclabor.com') { throw "Railway CLI is not logged in as
 Write-Output "    logged in as ray@mclabor.com"
 foreach ($f in @($backendVars, $frontendVars)) { if (-not (Test-Path $f)) { throw "Missing $f - run tools\railway\Build-ProductionVariables.ps1 first" } }
 Write-Output "    verifying the variable files with the backend's rules:"
-& (Join-Path $repoDir 'backend\.venv\Scripts\python.exe') (Join-Path $repoDir 'tools\railway\verify_production_variables.py') $backendVars (Join-Path $dir 'sync.env') | ForEach-Object { "    $_" }
+& (Join-Path $repoDir 'backend\.venv\Scripts\python.exe') (Join-Path $repoDir 'tools\railway\verify_production_variables.py') $backendVars (Join-Path $dir $SyncEnvName) | ForEach-Object { "    $_" }
 if ($LASTEXITCODE -ne 0) { if ($Execute) { throw "the variable files do not pass verification" } else { Write-Output "    (plan continues; -Execute would stop here until every check passes)" } }
 $existing = railway list 2>&1
 if ("$existing" -match [regex]::Escape($ProjectName)) { throw "A project named $ProjectName already exists in the workspace - stop, do not create a second one." }

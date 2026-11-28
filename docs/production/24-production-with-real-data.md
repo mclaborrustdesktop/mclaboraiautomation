@@ -65,7 +65,7 @@ Dry run of the snapshot-phase settings on 2026-11-28 (reads everything, sends no
 | Blocker | Exact reason |
 |---|---|
 | Cloud transfer | not authorized yet (steps 1 and 3 above). Nothing is created; all real records stay on this PC. |
-| Current (live) records | this PC has no authorized way to read the live server or any regular export from it (`23` section C); step 5 is the client's 15-minute action. Until then the data is the November 13 snapshot and is labelled as such. |
+| Current (live) records | this PC has no authorized way to read the live server or any regular export from it (`23` section C; `25`: the live server has no read-only login and presents the unverifiable fallback certificate); step 5 is the client's 15-minute action. Until then the data is the November 13 snapshot and is labelled as such; a newer backup file from the client can refresh it (`25` section 2, `tools/staging/refresh_copy_from_backup.py`). |
 | Signatures | the risk acknowledgment and the schedule approval. |
 
 Not blockers: code, configuration, tests, security checks, performance (`23`); all completed and kept.

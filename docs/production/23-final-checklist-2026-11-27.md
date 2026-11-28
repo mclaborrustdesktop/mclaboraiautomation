@@ -43,6 +43,7 @@ one backup file (copied by hand on 2026-11-13), no exported `.csv`/`.xlsx`/`.bak
 project created, and the Access files link to the live server's *development* database with a saved password that is
 not extracted. There is no authorized, regularly updated export the agent could read. The November 13 snapshot is
 therefore the data the application uses, and **live updates are the remaining blocker**.
+(2026-11-28, `25`: the search was widened to the live server's certificate and logins; same conclusion, exact reasons there.)
 
 ## D. BLOCKED (exact reason)
 
