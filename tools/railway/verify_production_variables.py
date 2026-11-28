@@ -56,7 +56,8 @@ def main(argv: list[str]) -> int:
     check(len(vars_.get("JWT_SECRET", "")) >= 32, "JWT_SECRET is 32+ characters")
     check(len(vars_.get("SYNC_API_KEY", "")) >= 32, "SYNC_API_KEY is 32+ characters")
     src = vars_.get("SYNC_EXPECTED_SOURCE", "")
-    check(bool(re.fullmatch(r"[A-Za-z0-9-]+\\[A-Za-z0-9]+/[A-Za-z0-9]+", src)), "SYNC_EXPECTED_SOURCE names the live server and database", src)
+    # Either the agent's direct read ("SERVER\INSTANCE/McLabor") or the staff-PC export through Access ("SERVER/McLabor via Access export").
+    check(bool(re.fullmatch(r"[A-Za-z0-9-]+(\\[A-Za-z0-9]+)?/[A-Za-z0-9]+( via Access export)?", src)), "SYNC_EXPECTED_SOURCE names the live server and database", src)
     check(bool(vars_.get("OFFICE_HOSTS")), "OFFICE_HOSTS lists the office servers (never a mirror target)")
     check(vars_.get("ANTHROPIC_API_KEY", "") == "", "no outside AI service key")
     check(vars_.get("CORS_ORIGINS", "").startswith("https://"), "CORS origin is https", vars_.get("CORS_ORIGINS", ""))

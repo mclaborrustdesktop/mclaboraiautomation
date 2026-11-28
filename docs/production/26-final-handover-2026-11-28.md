@@ -62,6 +62,12 @@ and in `docs/production/21` without being proposed again. Until the client decid
 the real November 13 snapshot and says so on every page that shows the data's age; a newer backup file handed over by
 the client refreshes that snapshot (`25` section 2).
 
+## 4b. Added later the same day: the Access export path (`27`)
+
+At the owner's request, a route through Microsoft Access was built and tested locally: a staff PC exports the approved
+tables through its Access links; the existing agent reads the export. Result **READY FOR STAFF PC TEST**: it needs one
+staff PC whose Access file links to the live database (`27` section 5). It rides on the connection Access itself holds.
+
 ## 5. Final verification from the saved tree
 
 Backend test suite (`pytest`, whole suite) run on 2026-11-28 after the last commit: all 213 tests passed, 0 failures (exit code 0).

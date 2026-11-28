@@ -1,0 +1,870 @@
+{
+ "format": "mclabor-access-export/1",
+ "source": "tools/prod-check/required_schema.json via backend/app/syncspec.py",
+ "sensitive_never_exported": {
+  "tblEmployee": [
+   "BankAccountActionID",
+   "BankAccountNumber",
+   "BankAccountTypeID",
+   "BankName",
+   "BankRoutingNumber",
+   "Citizenship",
+   "Dependents",
+   "EmCountryOfBirth",
+   "EmDOB",
+   "EmI9Notes",
+   "EmRaceID",
+   "EmSex",
+   "EmW4Notes",
+   "I9Complete",
+   "SSNum",
+   "USCitizen"
+  ],
+  "tblOfficeStaff": [
+   "OfficeStaffPassword"
+  ]
+ },
+ "tables": [
+  {
+   "name": "tblEmployeeB",
+   "key": "EmployeeID",
+   "columns": [
+    "EmployeeID",
+    "WillTravel"
+   ],
+   "types": {
+    "EmployeeID": "int",
+    "WillTravel": "text"
+   }
+  },
+  {
+   "name": "tblFeature",
+   "key": "FeatureID",
+   "columns": [
+    "ControlName",
+    "FeatureActive",
+    "FeatureDescription",
+    "FeatureID",
+    "FeatureSort",
+    "FeatureTitle",
+    "ObjectName"
+   ],
+   "types": {
+    "ControlName": "text",
+    "FeatureActive": "bool",
+    "FeatureDescription": "text",
+    "FeatureID": "int",
+    "FeatureSort": "int",
+    "FeatureTitle": "text",
+    "ObjectName": "text"
+   }
+  },
+  {
+   "name": "tblOfficeStaff",
+   "key": "OfficeStaffID",
+   "columns": [
+    "Initials",
+    "OfficeStaffActive",
+    "OfficeStaffCanDelete",
+    "OfficeStaffEmail",
+    "OfficeStaffEmployeeResearch",
+    "OfficeStaffFirstName",
+    "OfficeStaffFullName",
+    "OfficeStaffHideHours",
+    "OfficeStaffID",
+    "OfficeStaffLastName",
+    "OfficeStaffTitle",
+    "OfficeStaffTrackingReportEmailReceive",
+    "Profile"
+   ],
+   "types": {
+    "Initials": "text",
+    "OfficeStaffActive": "bool",
+    "OfficeStaffCanDelete": "bool",
+    "OfficeStaffEmail": "text",
+    "OfficeStaffEmployeeResearch": "bool",
+    "OfficeStaffFirstName": "text",
+    "OfficeStaffFullName": "text",
+    "OfficeStaffHideHours": "bool",
+    "OfficeStaffID": "int",
+    "OfficeStaffLastName": "text",
+    "OfficeStaffTitle": "text",
+    "OfficeStaffTrackingReportEmailReceive": "bool",
+    "Profile": "bool"
+   }
+  },
+  {
+   "name": "tblPullDownContractWith_PayrollCo",
+   "key": "PullDownContractWith_PayrollCoID",
+   "columns": [
+    "PullDownContractWith_PayrollCoID",
+    "PullDownContractWith_PayrollCoInitials",
+    "PullDownContractWith_PayrollCoName",
+    "PullDownContractWith_PayrollCoSort"
+   ],
+   "types": {
+    "PullDownContractWith_PayrollCoID": "int",
+    "PullDownContractWith_PayrollCoInitials": "text",
+    "PullDownContractWith_PayrollCoName": "text",
+    "PullDownContractWith_PayrollCoSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownCustStatus",
+   "key": "PulldownCustStatusID",
+   "columns": [
+    "PulldownCustStatus",
+    "PulldownCustStatusID",
+    "PulldownCustStatusSort"
+   ],
+   "types": {
+    "PulldownCustStatus": "text",
+    "PulldownCustStatusID": "int",
+    "PulldownCustStatusSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownCustomerContactTitles",
+   "key": "PullDownCustomerContactTitleID",
+   "columns": [
+    "PullDownCustomerContactTitle",
+    "PullDownCustomerContactTitleID",
+    "PullDownCustomerContactTitleSort"
+   ],
+   "types": {
+    "PullDownCustomerContactTitle": "text",
+    "PullDownCustomerContactTitleID": "int",
+    "PullDownCustomerContactTitleSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownDivisions",
+   "key": "PullDownDivisionID",
+   "columns": [
+    "PullDownDivision",
+    "PullDownDivisionActive",
+    "PullDownDivisionID",
+    "PullDownDivisionSort"
+   ],
+   "types": {
+    "PullDownDivision": "text",
+    "PullDownDivisionActive": "bool",
+    "PullDownDivisionID": "int",
+    "PullDownDivisionSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownEmployeeNoteTypes",
+   "key": "PullDownEmployeeNoteTypeID",
+   "columns": [
+    "PullDownEmployeeNoteType",
+    "PullDownEmployeeNoteTypeID",
+    "PullDownEmployeeNoteTypeSort"
+   ],
+   "types": {
+    "PullDownEmployeeNoteType": "text",
+    "PullDownEmployeeNoteTypeID": "int",
+    "PullDownEmployeeNoteTypeSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownEmployeeStatus",
+   "key": "PullDownEmployeeStatusID",
+   "columns": [
+    "PullDownEmployeeStatus",
+    "PullDownEmployeeStatusID",
+    "PullDownEmployeeStatusSort"
+   ],
+   "types": {
+    "PullDownEmployeeStatus": "text",
+    "PullDownEmployeeStatusID": "int",
+    "PullDownEmployeeStatusSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownExperience",
+   "key": "PullDownExperienceID",
+   "columns": [
+    "PullDownExperience",
+    "PullDownExperienceID",
+    "PullDownExperienceSort"
+   ],
+   "types": {
+    "PullDownExperience": "text",
+    "PullDownExperienceID": "int",
+    "PullDownExperienceSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownLicenseTypes",
+   "key": "PullDownLicenseTypeID",
+   "columns": [
+    "PullDownLicenseType",
+    "PullDownLicenseTypeActive",
+    "PullDownLicenseTypeID",
+    "PullDownLicenseTypeSort"
+   ],
+   "types": {
+    "PullDownLicenseType": "text",
+    "PullDownLicenseTypeActive": "bool",
+    "PullDownLicenseTypeID": "int",
+    "PullDownLicenseTypeSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownPayrollCoOnSite",
+   "key": "PullDownPayrollCoOnSiteID",
+   "columns": [
+    "PullDownPayrollCoOnSiteActive",
+    "PullDownPayrollCoOnSiteID",
+    "PullDownPayrollCoOnSiteInitials",
+    "PullDownPayrollCoOnSiteName",
+    "PullDownPayrollCoOnSiteSort"
+   ],
+   "types": {
+    "PullDownPayrollCoOnSiteActive": "bool",
+    "PullDownPayrollCoOnSiteID": "int",
+    "PullDownPayrollCoOnSiteInitials": "text",
+    "PullDownPayrollCoOnSiteName": "text",
+    "PullDownPayrollCoOnSiteSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownProjStatus",
+   "key": "PullDownProjStatusID",
+   "columns": [
+    "PullDownProjStatus",
+    "PullDownProjStatusID",
+    "PullDownProjStatusSort"
+   ],
+   "types": {
+    "PullDownProjStatus": "text",
+    "PullDownProjStatusID": "int",
+    "PullDownProjStatusSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownSalesStatus",
+   "key": "PullDownSalesStatusID",
+   "columns": [
+    "PullDownSalesStatus",
+    "PullDownSalesStatusID",
+    "PullDownSalesStatusSort"
+   ],
+   "types": {
+    "PullDownSalesStatus": "text",
+    "PullDownSalesStatusID": "int",
+    "PullDownSalesStatusSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownStates",
+   "key": "PullDownStateID",
+   "columns": [
+    "PullDownState",
+    "PullDownStateID",
+    "PullDownStateName",
+    "PullDownStateSort"
+   ],
+   "types": {
+    "PullDownState": "text",
+    "PullDownStateID": "int",
+    "PullDownStateName": "text",
+    "PullDownStateSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownStatusFlag",
+   "key": "PullDownStatusFlagID",
+   "columns": [
+    "PullDownStatusFlag",
+    "PullDownStatusFlagDesc",
+    "PullDownStatusFlagID",
+    "PullDownStatusFlagSort"
+   ],
+   "types": {
+    "PullDownStatusFlag": "text",
+    "PullDownStatusFlagDesc": "text",
+    "PullDownStatusFlagID": "int",
+    "PullDownStatusFlagSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownYearsInTrade",
+   "key": "PullDownYearsInTradeID",
+   "columns": [
+    "PullDownYearsInTrade",
+    "PullDownYearsInTradeID"
+   ],
+   "types": {
+    "PullDownYearsInTrade": "text",
+    "PullDownYearsInTradeID": "int"
+   }
+  },
+  {
+   "name": "tblOfficeStaffActivity",
+   "key": "OfficeStaffActivityID",
+   "columns": [
+    "OfficeStaffActivityID",
+    "OfficeStaffActivityObjectID",
+    "OfficeStaffActivityObjectName",
+    "OfficeStaffActivityTimestampStart",
+    "OfficeStaffID"
+   ],
+   "types": {
+    "OfficeStaffActivityID": "int",
+    "OfficeStaffActivityObjectID": "int",
+    "OfficeStaffActivityObjectName": "text",
+    "OfficeStaffActivityTimestampStart": "datetime",
+    "OfficeStaffID": "int"
+   }
+  },
+  {
+   "name": "tblOfficeStaffPermission",
+   "key": "OfficeStaffPermissionID",
+   "columns": [
+    "FeatureID",
+    "OfficeStaffID",
+    "OfficeStaffPermissionID"
+   ],
+   "types": {
+    "FeatureID": "int",
+    "OfficeStaffID": "int",
+    "OfficeStaffPermissionID": "int"
+   }
+  },
+  {
+   "name": "tblPullDownCustomerTypes",
+   "key": "PullDownCustomerTypeID",
+   "columns": [
+    "PullDownCustomerType",
+    "PullDownCustomerTypeDivisionID",
+    "PullDownCustomerTypeID",
+    "PullDownCustomerTypeSort"
+   ],
+   "types": {
+    "PullDownCustomerType": "text",
+    "PullDownCustomerTypeDivisionID": "int",
+    "PullDownCustomerTypeID": "int",
+    "PullDownCustomerTypeSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownQualifications",
+   "key": "PullDownQualificationID",
+   "columns": [
+    "PullDownQualification",
+    "PullDownQualificationDivisionID",
+    "PullDownQualificationID",
+    "PullDownQualificationSort"
+   ],
+   "types": {
+    "PullDownQualification": "text",
+    "PullDownQualificationDivisionID": "int",
+    "PullDownQualificationID": "int",
+    "PullDownQualificationSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownSalesman",
+   "key": "PullDownSalesmanID",
+   "columns": [
+    "OfficeStaffID",
+    "PullDownSalesmanActive",
+    "PullDownSalesmanCell",
+    "PullDownSalesmanEmail",
+    "PullDownSalesmanFName",
+    "PullDownSalesmanID",
+    "PullDownSalesmanLName",
+    "PullDownSalesmanSort",
+    "PullDownSalesmanTitle"
+   ],
+   "types": {
+    "OfficeStaffID": "int",
+    "PullDownSalesmanActive": "bool",
+    "PullDownSalesmanCell": "text",
+    "PullDownSalesmanEmail": "text",
+    "PullDownSalesmanFName": "text",
+    "PullDownSalesmanID": "int",
+    "PullDownSalesmanLName": "text",
+    "PullDownSalesmanSort": "int",
+    "PullDownSalesmanTitle": "text"
+   }
+  },
+  {
+   "name": "tblPullDownStateCities",
+   "key": "PullDownStateCityID",
+   "columns": [
+    "City",
+    "PullDownStateCityActive",
+    "PullDownStateCityID",
+    "PullDownStateCitySort",
+    "StateID"
+   ],
+   "types": {
+    "City": "text",
+    "PullDownStateCityActive": "bool",
+    "PullDownStateCityID": "int",
+    "PullDownStateCitySort": "int",
+    "StateID": "int"
+   }
+  },
+  {
+   "name": "tblPullDownTrade",
+   "key": "PullDownTradeID",
+   "columns": [
+    "PullDownTrade",
+    "PullDownTradeDivisionID",
+    "PullDownTradeID",
+    "PullDownTradeSort",
+    "PullDownTradeSwitch"
+   ],
+   "types": {
+    "PullDownTrade": "text",
+    "PullDownTradeDivisionID": "int",
+    "PullDownTradeID": "int",
+    "PullDownTradeSort": "int",
+    "PullDownTradeSwitch": "text"
+   }
+  },
+  {
+   "name": "tblPullDownWCC",
+   "key": "PullDownWCCID",
+   "columns": [
+    "PullDownWCC",
+    "PullDownWCCActive",
+    "PullDownWCCDesc",
+    "PullDownWCCDivisionID",
+    "PullDownWCCID",
+    "PullDownWCCSort"
+   ],
+   "types": {
+    "PullDownWCC": "text",
+    "PullDownWCCActive": "bool",
+    "PullDownWCCDesc": "text",
+    "PullDownWCCDivisionID": "int",
+    "PullDownWCCID": "int",
+    "PullDownWCCSort": "int"
+   }
+  },
+  {
+   "name": "tblCustomer",
+   "key": "CustomerID",
+   "columns": [
+    "BillRateOTMultiplier",
+    "City",
+    "CollectionsNote",
+    "ContractDate",
+    "ContractOnFile",
+    "CreditLimit",
+    "CustBusName",
+    "CustContractWith_PayrollCoID",
+    "CustEmail",
+    "CustEntryTimestamp",
+    "CustEntryUserName",
+    "CustFaxNum",
+    "CustStatusID",
+    "CustWebSiteHLink",
+    "CustomerDescription",
+    "CustomerID",
+    "CustomerLicenseNumber",
+    "CustomerNote",
+    "CustomerTypeID",
+    "EmployeeSize",
+    "FutureCall",
+    "FutureSales",
+    "Industry",
+    "InvoiceNote",
+    "LaborRateAFrom",
+    "LaborRateATo",
+    "LaborRateBFrom",
+    "LaborRateBTo",
+    "OnHold",
+    "Phone",
+    "RevenuePerYear",
+    "SalesStatusID",
+    "SalesmanID",
+    "State",
+    "StateCityID",
+    "Street",
+    "Zip"
+   ],
+   "types": {
+    "BillRateOTMultiplier": "number",
+    "City": "text",
+    "CollectionsNote": "text",
+    "ContractDate": "date",
+    "ContractOnFile": "bool",
+    "CreditLimit": "number",
+    "CustBusName": "text",
+    "CustContractWith_PayrollCoID": "int",
+    "CustEmail": "text",
+    "CustEntryTimestamp": "datetime",
+    "CustEntryUserName": "text",
+    "CustFaxNum": "text",
+    "CustStatusID": "int",
+    "CustWebSiteHLink": "text",
+    "CustomerDescription": "text",
+    "CustomerID": "int",
+    "CustomerLicenseNumber": "text",
+    "CustomerNote": "text",
+    "CustomerTypeID": "int",
+    "EmployeeSize": "text",
+    "FutureCall": "date",
+    "FutureSales": "bool",
+    "Industry": "text",
+    "InvoiceNote": "text",
+    "LaborRateAFrom": "number",
+    "LaborRateATo": "number",
+    "LaborRateBFrom": "number",
+    "LaborRateBTo": "number",
+    "OnHold": "bool",
+    "Phone": "text",
+    "RevenuePerYear": "number",
+    "SalesStatusID": "int",
+    "SalesmanID": "int",
+    "State": "text",
+    "StateCityID": "int",
+    "Street": "text",
+    "Zip": "text"
+   }
+  },
+  {
+   "name": "tblEmployee",
+   "key": "EmployeeID",
+   "columns": [
+    "BaseSalary",
+    "EmAdminNotes",
+    "EmApplComplete",
+    "EmCity",
+    "EmContractWith_PayrollCoID",
+    "EmEmail",
+    "EmEmployeeStatusID",
+    "EmEntryTimestamp",
+    "EmEntryUserName",
+    "EmExperienceID",
+    "EmFirstName",
+    "EmHomePhone",
+    "EmHowReferredID",
+    "EmLastName",
+    "EmLicenseDateExpires",
+    "EmLicenseNum",
+    "EmLicensedIn",
+    "EmMiddle",
+    "EmMobilePhone",
+    "EmQualificationID",
+    "EmReferredBy",
+    "EmSalesNotes",
+    "EmState",
+    "EmStateCityID",
+    "EmStreet",
+    "EmTradeID",
+    "EmZip",
+    "EmployeeDuplicate",
+    "EmployeeID",
+    "EmployeeNoCommunication",
+    "JobApplComplete",
+    "OSHA10",
+    "PostEmployeeAsAvailable",
+    "Recruiter",
+    "ReferrerEmployeeID",
+    "SubTrade1ID",
+    "SubTrade2ID",
+    "YearsInTradeID"
+   ],
+   "types": {
+    "BaseSalary": "number",
+    "EmAdminNotes": "text",
+    "EmApplComplete": "bool",
+    "EmCity": "text",
+    "EmContractWith_PayrollCoID": "int",
+    "EmEmail": "text",
+    "EmEmployeeStatusID": "int",
+    "EmEntryTimestamp": "datetime",
+    "EmEntryUserName": "text",
+    "EmExperienceID": "int",
+    "EmFirstName": "text",
+    "EmHomePhone": "text",
+    "EmHowReferredID": "int",
+    "EmLastName": "text",
+    "EmLicenseDateExpires": "date",
+    "EmLicenseNum": "text",
+    "EmLicensedIn": "text",
+    "EmMiddle": "text",
+    "EmMobilePhone": "text",
+    "EmQualificationID": "int",
+    "EmReferredBy": "text",
+    "EmSalesNotes": "text",
+    "EmState": "text",
+    "EmStateCityID": "int",
+    "EmStreet": "text",
+    "EmTradeID": "int",
+    "EmZip": "text",
+    "EmployeeDuplicate": "bool",
+    "EmployeeID": "int",
+    "EmployeeNoCommunication": "bool",
+    "JobApplComplete": "bool",
+    "OSHA10": "text",
+    "PostEmployeeAsAvailable": "bool",
+    "Recruiter": "bool",
+    "ReferrerEmployeeID": "int",
+    "SubTrade1ID": "int",
+    "SubTrade2ID": "int",
+    "YearsInTradeID": "int"
+   }
+  },
+  {
+   "name": "tblCustomerContacts",
+   "key": "CustomerContactID",
+   "columns": [
+    "CustomerContactCell",
+    "CustomerContactEmail",
+    "CustomerContactFName",
+    "CustomerContactID",
+    "CustomerContactLName",
+    "CustomerContactNotes",
+    "CustomerContactOfficePhone",
+    "CustomerContactPriority",
+    "CustomerContactTimestamp",
+    "CustomerContactTitleID",
+    "CustomerContactUserName",
+    "CustomerID"
+   ],
+   "types": {
+    "CustomerContactCell": "text",
+    "CustomerContactEmail": "text",
+    "CustomerContactFName": "text",
+    "CustomerContactID": "int",
+    "CustomerContactLName": "text",
+    "CustomerContactNotes": "text",
+    "CustomerContactOfficePhone": "text",
+    "CustomerContactPriority": "int",
+    "CustomerContactTimestamp": "datetime",
+    "CustomerContactTitleID": "int",
+    "CustomerContactUserName": "text",
+    "CustomerID": "int"
+   }
+  },
+  {
+   "name": "tblCustomerNotes",
+   "key": "CustomerNoteID",
+   "columns": [
+    "CustomerID",
+    "CustomerNote",
+    "CustomerNoteActive",
+    "CustomerNoteID",
+    "CustomerNoteTimestamp",
+    "CustomerNoteUserName"
+   ],
+   "types": {
+    "CustomerID": "int",
+    "CustomerNote": "text",
+    "CustomerNoteActive": "bool",
+    "CustomerNoteID": "int",
+    "CustomerNoteTimestamp": "datetime",
+    "CustomerNoteUserName": "text"
+   }
+  },
+  {
+   "name": "tblEmployeeLicenses",
+   "key": "EmployeeLicenseID",
+   "columns": [
+    "EmployeeID",
+    "EmployeeLicenseCopyOnFile",
+    "EmployeeLicenseExpDate",
+    "EmployeeLicenseID",
+    "EmployeeLicenseNotes",
+    "EmployeeLicenseNumber",
+    "EmployeeLicenseStateID",
+    "EmployeeLicenseTradeID",
+    "EmployeeLicenseTypeID"
+   ],
+   "types": {
+    "EmployeeID": "int",
+    "EmployeeLicenseCopyOnFile": "text",
+    "EmployeeLicenseExpDate": "date",
+    "EmployeeLicenseID": "int",
+    "EmployeeLicenseNotes": "text",
+    "EmployeeLicenseNumber": "text",
+    "EmployeeLicenseStateID": "int",
+    "EmployeeLicenseTradeID": "int",
+    "EmployeeLicenseTypeID": "int"
+   }
+  },
+  {
+   "name": "tblEmployeeNotes",
+   "key": "EmployeeNoteID",
+   "columns": [
+    "EmployeeID",
+    "EmployeeNote",
+    "EmployeeNoteCustomerID",
+    "EmployeeNoteID",
+    "EmployeeNoteTimestamp",
+    "EmployeeNoteTypeID",
+    "EmployeeNoteUserName"
+   ],
+   "types": {
+    "EmployeeID": "int",
+    "EmployeeNote": "text",
+    "EmployeeNoteCustomerID": "int",
+    "EmployeeNoteID": "int",
+    "EmployeeNoteTimestamp": "datetime",
+    "EmployeeNoteTypeID": "int",
+    "EmployeeNoteUserName": "text"
+   }
+  },
+  {
+   "name": "tblProject",
+   "key": "ProjectID",
+   "columns": [
+    "ARateQty",
+    "BRateQty",
+    "CRateQty",
+    "ContractAmount",
+    "ContractBalanceOwed",
+    "ContractTotalPayments",
+    "CustomerContact",
+    "CustomerEmail",
+    "CustomerID",
+    "CustomerPhone",
+    "EndDate",
+    "GCOnSite",
+    "JobBeingManned",
+    "JobNote",
+    "NumberOfEmployees",
+    "OCIPJob",
+    "ParentProjectID",
+    "ProjNote",
+    "ProjOfficeNote",
+    "ProjStartTime",
+    "ProjStatusID",
+    "ProjectEntryTimestamp",
+    "ProjectEntryUserName",
+    "ProjectID",
+    "ProjectWCCID",
+    "RateJob",
+    "ShiftDifferential",
+    "SiteName",
+    "SiteStateCityID",
+    "SiteStreet",
+    "SiteZip",
+    "StartDate"
+   ],
+   "types": {
+    "ARateQty": "int",
+    "BRateQty": "int",
+    "CRateQty": "int",
+    "ContractAmount": "number",
+    "ContractBalanceOwed": "number",
+    "ContractTotalPayments": "number",
+    "CustomerContact": "text",
+    "CustomerEmail": "text",
+    "CustomerID": "int",
+    "CustomerPhone": "text",
+    "EndDate": "date",
+    "GCOnSite": "bool",
+    "JobBeingManned": "bool",
+    "JobNote": "text",
+    "NumberOfEmployees": "int",
+    "OCIPJob": "bool",
+    "ParentProjectID": "int",
+    "ProjNote": "text",
+    "ProjOfficeNote": "text",
+    "ProjStartTime": "text",
+    "ProjStatusID": "int",
+    "ProjectEntryTimestamp": "datetime",
+    "ProjectEntryUserName": "text",
+    "ProjectID": "int",
+    "ProjectWCCID": "int",
+    "RateJob": "bool",
+    "ShiftDifferential": "bool",
+    "SiteName": "text",
+    "SiteStateCityID": "int",
+    "SiteStreet": "text",
+    "SiteZip": "text",
+    "StartDate": "date"
+   }
+  },
+  {
+   "name": "tblTracking",
+   "key": "TrackingID",
+   "columns": [
+    "AssignWeek",
+    "AssignYear",
+    "AssignmentTimestamp",
+    "AssignmentUserName",
+    "BillRate",
+    "BillRateOT",
+    "CalcProfitMargin",
+    "CustomerID",
+    "DirVerified",
+    "DirectionsSentEmail",
+    "DirectionsSentText",
+    "EmGrossPayroll",
+    "EmployeeID",
+    "FriHours",
+    "Grade",
+    "HoursNote",
+    "InvoiceAmount",
+    "MonHours",
+    "MonStatusFlagID",
+    "OTPayRate",
+    "OvertimeHours",
+    "PayRate",
+    "PayrollCoOnSiteID",
+    "PayrollInfoSent",
+    "Placeholder",
+    "ProjectID",
+    "RegularHours",
+    "SatHours",
+    "SunHours",
+    "ThuHours",
+    "TotalHours",
+    "TrackingID",
+    "TueHours",
+    "WCC",
+    "WedHours",
+    "WeekEndingDate"
+   ],
+   "types": {
+    "AssignWeek": "int",
+    "AssignYear": "int",
+    "AssignmentTimestamp": "datetime",
+    "AssignmentUserName": "text",
+    "BillRate": "number",
+    "BillRateOT": "number",
+    "CalcProfitMargin": "number",
+    "CustomerID": "int",
+    "DirVerified": "bool",
+    "DirectionsSentEmail": "bool",
+    "DirectionsSentText": "bool",
+    "EmGrossPayroll": "number",
+    "EmployeeID": "int",
+    "FriHours": "number",
+    "Grade": "text",
+    "HoursNote": "text",
+    "InvoiceAmount": "number",
+    "MonHours": "number",
+    "MonStatusFlagID": "int",
+    "OTPayRate": "number",
+    "OvertimeHours": "number",
+    "PayRate": "number",
+    "PayrollCoOnSiteID": "int",
+    "PayrollInfoSent": "bool",
+    "Placeholder": "bool",
+    "ProjectID": "int",
+    "RegularHours": "number",
+    "SatHours": "number",
+    "SunHours": "number",
+    "ThuHours": "number",
+    "TotalHours": "number",
+    "TrackingID": "int",
+    "TueHours": "number",
+    "WCC": "text",
+    "WedHours": "number",
+    "WeekEndingDate": "date"
+   }
+  }
+ ],
+ "spec_hash": "22f1811d08bedc71"
+}

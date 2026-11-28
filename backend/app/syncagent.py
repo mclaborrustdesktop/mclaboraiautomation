@@ -87,6 +87,14 @@ class State:
         self.db.execute("CREATE TABLE IF NOT EXISTS rows (table_name TEXT NOT NULL, pk INTEGER NOT NULL, hash TEXT NOT NULL, PRIMARY KEY (table_name, pk))")
         self.db.execute("CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY AUTOINCREMENT, started_at TEXT, finished_at TEXT, status TEXT, mode TEXT, "
                         "upserted INTEGER DEFAULT 0, deleted INTEGER DEFAULT 0, error TEXT, cloud_run_id INTEGER)")
+        self.db.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")  # e.g. the id of the last export file set imported
+
+    def get_meta(self, key: str) -> str | None:
+        row = self.db.execute("SELECT value FROM meta WHERE key = ?", (key,)).fetchone()
+        return row[0] if row else None
+
+    def set_meta(self, key: str, value: str) -> None:
+        self.db.execute("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", (key, value))
 
     def hashes(self, table: str) -> dict[int, str]:
         return {int(pk): h for pk, h in self.db.execute("SELECT pk, hash FROM rows WHERE table_name = ?", (table,))}
@@ -176,6 +184,85 @@ class Source:
 
     def close(self) -> None:
         self.engine.dispose()
+
+
+class NothingNew(RuntimeError):
+    """The export folder holds the same export the state already imported: there is nothing to synchronize."""
+
+
+class ExportSource:
+    """Rows from an export folder written by tools/access-export/Export-ApprovedTables.ps1 on a staff PC (through the
+    links of its Microsoft Access file): manifest.json + tables/<table>.jsonl.gz, approved columns only.
+
+    Refuses: a manifest of another format, a partial export (subset or row limit), a missing approved table, any column
+    set that is not exactly the approved one (so an extra or sensitive column can never enter), a checksum mismatch, and
+    an export older than ``max_age_hours`` (a stale file set must not pass for current data)."""
+
+    FORMAT = "mclabor-access-export/1"
+
+    def __init__(self, folder: str | Path, max_age_hours: float = 36.0, limit: int | None = None, now: datetime | None = None):
+        import gzip  # noqa: F401 - checked here so a misconfigured Python fails early
+
+        folder = Path(folder)
+        if not (folder / "manifest.json").exists():
+            pointer = folder / "latest.txt"
+            if not pointer.exists():
+                raise FileNotFoundError(f"{folder}: neither manifest.json nor latest.txt found (no complete export yet)")
+            folder = folder / pointer.read_text(encoding="ascii").strip()
+        self.folder = folder
+        self.manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8-sig"))
+        m = self.manifest
+        if m.get("format") != self.FORMAT:
+            raise ValueError(f"{folder}: unknown export format {m.get('format')!r}")
+        if m.get("partial"):
+            raise ValueError(f"{folder}: a partial export (table subset or row limit) is for tests only and is not synchronized")
+        self.export_id = str(m["export_id"])
+        self.exported_at = datetime.fromisoformat(str(m["exported_at"]).replace("Z", "+00:00"))
+        age_h = ((now or datetime.now(timezone.utc)) - self.exported_at).total_seconds() / 3600
+        if age_h > max_age_hours:
+            raise ValueError(f"{folder}: the export is {age_h:.0f} hours old (limit {max_age_hours:g}); refusing to pass stale data off as current")
+        approved = syncspec.approved_tables()
+        missing = [t for t in approved if t not in m["tables"]]
+        if missing:
+            raise ValueError(f"{folder}: approved table(s) missing from the export: {', '.join(missing[:8])}")
+        for table, info in m["tables"].items():
+            if table not in approved:
+                raise ValueError(f"{folder}: {table} is not an approved table")
+            if sorted(info["columns"]) != approved[table]:
+                extra = sorted(set(info["columns"]) - set(approved[table]))
+                lacking = sorted(set(approved[table]) - set(info["columns"]))
+                raise ValueError(f"{folder}: {table} columns differ from the approved list (extra: {extra[:5]}, missing: {lacking[:5]})")
+        self.label = str(m.get("source_label") or f"{m.get('server_name') or m.get('server')}/{m.get('database')} via Access export")
+        self.limit = limit
+        self.age_hours = age_h
+
+    def read(self, table: str, columns: list[str]) -> Iterator[list[dict[str, Any]]]:
+        import gzip
+
+        info = self.manifest["tables"][table]
+        path = self.folder / info["file"]
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != str(info["sha256"]).lower():
+            raise ValueError(f"{path.name}: checksum mismatch (file damaged or altered after the export)")
+        page: list[dict[str, Any]] = []
+        sent = 0
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                page.append({c: row.get(c) for c in columns})
+                sent += 1
+                if len(page) >= PAGE:
+                    yield page
+                    page = []
+                if self.limit is not None and sent >= self.limit:
+                    break
+        if page:
+            yield page
+
+    def close(self) -> None:
+        return None
 
 
 # ---------------------------------------------------------------- targets
@@ -282,6 +369,9 @@ def run(source: Source, target, state: State, full: bool = False, dry_run: bool 
     order = [t for t in syncspec.table_order() if not tables or t in tables]
     if state.running():
         raise RuntimeError(f"Another run appears to be in progress since {state.running()['started_at']} (state {state.path}). Use --force if it crashed.")
+    export_id = getattr(source, "export_id", None)
+    if export_id and not full and state.get_meta("last_export_id") == export_id:
+        raise NothingNew(f"export {export_id} was already synchronized; no newer export has arrived (the website's last-updated time is left as it is)")
     if full:
         state.clear()
     mode = "full" if full or state.row_count() == 0 else "incremental"
@@ -424,6 +514,8 @@ def main(argv: list[str]) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="synchronize now")
     r.add_argument("--source-url", help="a test source instead of the environment's SQL Server (sqlite:///...)")
+    r.add_argument("--source-export", help="an export folder written by tools/access-export/Export-ApprovedTables.ps1 (or the folder holding latest.txt)")
+    r.add_argument("--max-export-age-hours", type=float, default=36.0, help="refuse an export older than this (default 36)")
     r.add_argument("--target-url", help="write straight into a mirror database (tests / emergencies)")
     r.add_argument("--api", help="the website's address, e.g. https://app.example.com")
     r.add_argument("--key-env", default="SYNC_API_KEY", help="environment variable holding the sync key")
@@ -488,15 +580,27 @@ def main(argv: list[str]) -> int:
             target = ApiTarget(args.api, _key_from(args), args.cf_client_id, secret)
         else:
             raise RuntimeError("Give --api <website address> (normal use) or --target-url (tests).")
-        source = Source(args.source_url, limit=args.limit)
+        if args.source_export:
+            source = ExportSource(args.source_export, max_age_hours=args.max_export_age_hours, limit=args.limit)
+            log.info("sync: export %s from %s (%.1f h old), label %s", source.export_id, source.folder, source.age_hours, source.label)
+        else:
+            source = Source(args.source_url, limit=args.limit)
         if args.bootstrap:
             log.info("sync: mirror tables: %s", ", ".join(target.bootstrap()))
         rep = run(source, target, state, full=args.full, dry_run=args.dry_run, tables=args.tables.split(",") if args.tables else None, allow_mass_delete=args.allow_mass_delete)
+        if isinstance(source, ExportSource):
+            rep["export_id"] = source.export_id
+            rep["exported_at"] = source.exported_at.isoformat(timespec="seconds")
+            if not args.dry_run and not args.tables and args.limit is None:
+                state.set_meta("last_export_id", source.export_id)
         print(json.dumps({k: v for k, v in rep.items() if k != "per_table"}))
         if getattr(args, "report_file", None):
             Path(args.report_file).parent.mkdir(parents=True, exist_ok=True)
             Path(args.report_file).write_text(json.dumps({**rep, "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "source": source.label}, indent=1), encoding="utf-8")
         return 2 if rep["warnings"] else 0  # 2 = completed with skipped deletions: look at the log
+    except NothingNew as exc:
+        print(f"NOTHING NEW: {exc}")
+        return 3  # 3 = no new export to synchronize (not an error, but the website's data did not get fresher)
     except Exception as exc:  # noqa: BLE001
         print(f"SYNC FAILED: {type(exc).__name__}: {exc}")
         return 1
