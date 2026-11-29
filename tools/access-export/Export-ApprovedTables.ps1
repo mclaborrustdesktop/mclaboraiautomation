@@ -23,9 +23,11 @@ param(
     [string]$Tables = '',
     [int]$Limit = 0,
     [int]$Keep = 3,
+    [string]$ServerLabel = '',                               # name to announce for the server (default: reverse lookup of SERVER=, else SERVER= itself)
     [switch]$NoRelaunch
 )
 $ErrorActionPreference = 'Stop'
+trap { Write-Output "STOPPED: $($_.Exception.Message)"; exit 2 }   # one plain line for the staff instead of a PowerShell error trace
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $specFile = Join-Path $here 'approved-columns.json'
 if (-not (Test-Path $specFile)) { throw "approved-columns.json is missing next to this script (build it with tools\access-export\build_spec.py)." }
@@ -41,6 +43,7 @@ if (-not $engine) {
     Write-Output "Access Database Engine not available in this process; re-launching with $other"
     $args = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $MyInvocation.MyCommand.Path, '-AccessFile', $AccessFile, '-OutDir', $OutDir, '-ExpectServer', $ExpectServer,
               '-ExpectDatabase', $ExpectDatabase, '-Keep', "$Keep", '-NoRelaunch')
+    if ($ServerLabel) { $args += @('-ServerLabel', $ServerLabel) }
     if ($Tables) { $args += @('-Tables', $Tables) }
     if ($Limit -gt 0) { $args += @('-Limit', "$Limit") }
     & $other @args
@@ -156,15 +159,26 @@ try {
         $totalRows += $rows; $totalDup += $dup
         Say ("{0,-36} {1,9:n0} rows  {2,6:n1} s{3}" -f $name, $rows, ($sw.Elapsed - $t0).TotalSeconds, $(if ($dup) { "  ($dup duplicate key(s))" } else { '' }))
     }
+    # Freshness probe through the same links: the newest assignment time stamp tells whether the database behind the
+    # links is current (the live database) or a copy frozen at some date.
+    $latest = $null
+    try {
+        $rsL = $db.OpenRecordset('SELECT MAX([AssignmentTimestamp]) AS latest FROM [tblTracking]', 4, 4)
+        $v = $rsL.Fields.Item(0).Value; if ($v -ne $null -and $v -isnot [DBNull]) { $latest = ([DateTime]$v).ToString("yyyy-MM-dd'T'HH:mm:ss") }
+        $rsL.Close()
+    } catch { Say "  (freshness probe on tblTracking not possible: $($_.Exception.Message))" }
+    Say "Database behind the links: SERVER=$server DATABASE=$database; latest assignment time stamp: $(if ($latest) { $latest } else { 'unknown' })"
+    if ($latest -and ([DateTime]::ParseExact($latest, "yyyy-MM-dd'T'HH:mm:ss", $null) -lt (Get-Date).AddDays(-7))) { Say "  WARNING: the newest record is more than 7 days old; this looks like a copy, not the live database." }
 } finally { $db.Close() }
 
 $serverName = $server
-try { $ip = [Net.IPAddress]::Parse($server); $serverName = ([Net.Dns]::GetHostEntry($ip).HostName -split '\.')[0].ToUpper() } catch { }
+if ($ServerLabel) { $serverName = $ServerLabel }
+else { try { $ip = [Net.IPAddress]::Parse($server); $serverName = ([Net.Dns]::GetHostEntry($ip).HostName -split '\.')[0].ToUpper() } catch { } }
 $label = "$serverName/$database via Access export"
 $manifest = [ordered]@{
     format = 'mclabor-access-export/1'; export_id = "$stamp-$pc"; exported_at = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
     pc = $pc; access_file = (Split-Path -Leaf $AccessFile); server = $server; server_name = $serverName; database = $database; driver = $driver
-    source_label = $label; spec_hash = $spec.spec_hash; partial = [bool]($Tables -or $Limit -gt 0); row_total = $totalRows; duplicate_keys_total = $totalDup
+    source_label = $label; latest_activity = $latest; spec_hash = $spec.spec_hash; partial = [bool]($Tables -or $Limit -gt 0); row_total = $totalRows; duplicate_keys_total = $totalDup
     seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1); tables = $manifestTables
 }
 ($manifest | ConvertTo-Json -Depth 6) | Out-File -FilePath (Join-Path $work 'manifest.json') -Encoding utf8

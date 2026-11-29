@@ -582,7 +582,8 @@ def main(argv: list[str]) -> int:
             raise RuntimeError("Give --api <website address> (normal use) or --target-url (tests).")
         if args.source_export:
             source = ExportSource(args.source_export, max_age_hours=args.max_export_age_hours, limit=args.limit)
-            log.info("sync: export %s from %s (%.1f h old), label %s", source.export_id, source.folder, source.age_hours, source.label)
+            log.info("sync: export %s from %s (%.1f h old), label %s, newest record in the database %s", source.export_id, source.folder, source.age_hours, source.label,
+                     source.manifest.get("latest_activity") or "unknown")
         else:
             source = Source(args.source_url, limit=args.limit)
         if args.bootstrap:
