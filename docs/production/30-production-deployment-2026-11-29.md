@@ -78,7 +78,7 @@ uploaded them over HTTPS to the production website, which loaded them into its P
 | Check | Result |
 |---|---|
 | Upload + load | 33 files, 46.6 MB over HTTPS; website loaded **1,209,951 rows in 822 s** |
-| Reconcile | **all 33 tables match**, 1,209,951 = 1,209,951; last run source `COMP-27/McLabor via Access export`, success |
+| Reconcile | **all 33 tables match**, 1,209,951 = 1,209,951; last run source `DEV-PC/McLabor via Access export`, success |
 | Label | the site shows "the office McLabor database (snapshot of November 13, 2026; not yet refreshed from the live server)" |
 | Dashboard | 178,993 employees (5,179 active, 85 available), 106,828 customers (1,694 active), 15,748 jobs (7,178 active), 16 staff |
 | Searches | employee "electric" 74,702; customer "electric" 11,486; job "school" 294; contact columns present; no sensitive value in a record |
