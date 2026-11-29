@@ -27,7 +27,7 @@ ACCESS_FILE=$AccessFile
 "@ | Out-File -FilePath (Join-Path $Out 'settings.txt') -Encoding utf8
 
 $run = @'
-param([Parameter(Mandatory = $true)][ValidateSet('setkey', 'test', 'export', 'schedule')][string]$Mode)
+param([Parameter(Mandatory = $true)][ValidateSet('setkey', 'setup', 'test', 'export', 'schedule')][string]$Mode)
 $ErrorActionPreference = 'Stop'
 trap { Write-Output "STOPPED: $($_.Exception.Message)"; exit 2 }
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -35,9 +35,23 @@ $s = @{}
 foreach ($line in Get-Content (Join-Path $here 'settings.txt')) { $t = $line.Trim(); if ($t -and -not $t.StartsWith('#') -and $t.Contains('=')) { $k, $v = $t.Split('=', 2); $s[$k.Trim()] = [Environment]::ExpandEnvironmentVariables($v.Trim()) } }
 $exporter = Join-Path $here 'Export-ApprovedTables.ps1'
 $uploader = Join-Path $here 'Upload-Export.ps1'
+$keyFile = Join-Path $env:LOCALAPPDATA 'MCLabor\upload-key.bin'
 if ($Mode -eq 'setkey') {
     & powershell -NoProfile -ExecutionPolicy Bypass -File $uploader -SaveKey
     exit $LASTEXITCODE
+}
+if ($Mode -eq 'setup') {
+    # one click: save the key only if it is not saved yet, then run the connection test
+    if (-not (Test-Path $keyFile)) {
+        Write-Output "First, the upload key (one time). Type the key the owner gave you; nothing appears while you type."
+        & powershell -NoProfile -ExecutionPolicy Bypass -File $uploader -SaveKey
+        if ($LASTEXITCODE -ne 0) { throw "The upload key was not saved; nothing else was done." }
+        Write-Output ""
+    } else {
+        Write-Output "The upload key is already saved on this PC. Running the connection test..."
+        Write-Output ""
+    }
+    $Mode = 'test'
 }
 if ($Mode -eq 'schedule') {
     Write-Output "This registers the twice-daily export + upload (05:30 and 12:00) on this PC. Only do this when the owner has told you to."
@@ -67,14 +81,25 @@ switch ($Mode) {
     'test' {
         Write-Output "STEP 1 - connection test: 10 rows of one small table, written to a folder on THIS PC only."
         $testOut = Join-Path $env:LOCALAPPDATA 'MCLaborExportTest'
-        & powershell -NoProfile -ExecutionPolicy Bypass -File $exporter @common -OutDir $testOut -Tables tblFeature -Limit 10
-        if ($LASTEXITCODE -ne 0) { throw "The connection test did not pass (see the messages above)." }
+        $exp = & powershell -NoProfile -ExecutionPolicy Bypass -File $exporter @common -OutDir $testOut -Tables tblFeature -Limit 10 2>&1 | ForEach-Object { "$_" }
+        $exp | ForEach-Object { Write-Output $_ }
+        $exportOk = ($LASTEXITCODE -eq 0)
+        $dbLine = ($exp | Where-Object { $_ -match 'Database behind the links|STOPPED' } | Select-Object -First 1)
         Write-Output ""
         Write-Output "STEP 2 - the website: $($s['UPLOAD_URL'])"
-        & powershell -NoProfile -ExecutionPolicy Bypass -File $uploader -Url $s['UPLOAD_URL'] -Ping
-        if ($LASTEXITCODE -ne 0) { throw "The website did not accept the upload key (see above)." }
+        $ping = & powershell -NoProfile -ExecutionPolicy Bypass -File $uploader -Url $s['UPLOAD_URL'] -Ping 2>&1 | ForEach-Object { "$_" }
+        $ping | ForEach-Object { Write-Output $_ }
+        $pingLine = if ($LASTEXITCODE -eq 0) { ($ping | Where-Object { $_ -match 'Website' } | Select-Object -First 1) } else { "Website: the upload key was NOT accepted (ask the owner for the current key)." }
+        # Save the line the owner needs regardless of the key result, so the database check is never lost.
+        $resultFile = Join-Path ([Environment]::GetFolderPath('Desktop')) 'MC Labor - test result (send to owner).txt'
+        @("MC Labor connection test on $env:COMPUTERNAME at $(Get-Date)", "", $dbLine, $pingLine,
+          "", "Send the line above that starts with 'Database behind the links' (or STOPPED) to the owner.") | Out-File -FilePath $resultFile -Encoding utf8
         Write-Output ""
-        Write-Output "TEST FINISHED. Read the line 'Database behind the links': it must show SERVER=$($s['EXPECT_SERVER']) DATABASE=$($s['EXPECT_DATABASE']) and a recent time stamp."
+        Write-Output "TEST FINISHED."
+        Write-Output "  >>> $dbLine"
+        Write-Output "A copy was saved on your Desktop: 'MC Labor - test result (send to owner).txt'. Open it and send that line to the owner."
+        if (-not $exportOk) { throw "The connection test did not pass (the line above says why)." }
+        if ($LASTEXITCODE -ne 0) { Write-Output "NOTE: the website did not accept the key yet; the database line above is still valid to send." }
     }
     'export' {
         Write-Output "Full export of the approved tables (about one minute; you can keep working in Access), then upload to $($s['UPLOAD_URL'])."
@@ -96,7 +121,8 @@ echo.
 pause
 '@
 $cmd.Replace('__TITLE__', 'save the upload key (once)').Replace('__MODE__', 'setkey') | Out-File -FilePath (Join-Path $Out '0-Save-upload-key.cmd') -Encoding ascii
-$cmd.Replace('__TITLE__', 'connection test (10 rows, nothing uploaded)').Replace('__MODE__', 'test') | Out-File -FilePath (Join-Path $Out '1-Test-connection.cmd') -Encoding ascii
+$cmd.Replace('__TITLE__', 'set up the key and run the connection test').Replace('__MODE__', 'setup') | Out-File -FilePath (Join-Path $Out '1-Setup-and-test.cmd') -Encoding ascii
+$cmd.Replace('__TITLE__', 'connection test (10 rows, nothing uploaded)').Replace('__MODE__', 'test') | Out-File -FilePath (Join-Path $Out '1b-Test-connection-again.cmd') -Encoding ascii
 $cmd.Replace('__TITLE__', 'full export and upload to the website').Replace('__MODE__', 'export') | Out-File -FilePath (Join-Path $Out '2-Export-and-upload.cmd') -Encoding ascii
 $cmd.Replace('__TITLE__', 'schedule the twice-daily export (only when told)').Replace('__MODE__', 'schedule') | Out-File -FilePath (Join-Path $Out '3-Schedule-exports.cmd') -Encoding ascii
 
@@ -111,15 +137,16 @@ nothing in Access or in the database. You keep working.
 
 You need: your normal Windows sign-in. No administrator, nothing to install.
 
-ONE TIME, STEP A - save the upload key:
-   Double-click  0-Save-upload-key.cmd  and type the upload key the owner gives you (nothing appears while you type).
-   It is stored encrypted on this PC, for this PC only. It is not your website password.
-
-ONE TIME, STEP B - connection test:
-   Double-click  1-Test-connection.cmd
-   It shows the Access file it uses and a line "Database behind the links: SERVER=$LiveServer DATABASE=McLabor;
-   latest assignment time stamp: <date and time>". That date must be today or yesterday. It writes 10 test rows on this
-   PC only and checks that the website accepts the key. If it says STOPPED, stop and tell the owner.
+ONE TIME, SETUP AND TEST (one double-click):
+   Double-click  1-Setup-and-test.cmd
+   - It first asks for the upload key the owner gives you (nothing appears while you type; it is stored encrypted on
+     this PC only, and is not your website password).
+   - Then it reads 10 test rows on this PC only and shows a line
+     "Database behind the links: SERVER=$LiveServer DATABASE=McLabor; latest assignment time stamp: <date and time>".
+     That date must be today or yesterday.
+   - It saves that line to a file on your Desktop, "MC Labor - test result (send to owner).txt". Open it and send that
+     line to the owner. If any line says STOPPED, send that instead and stop.
+   (1b-Test-connection-again.cmd repeats only the test later; 0-Save-upload-key.cmd changes the key if the owner sends a new one.)
 
 STEP C - first full export and upload (one to three minutes):
    Double-click  2-Export-and-upload.cmd  and wait for "WEBSITE LOADED".
