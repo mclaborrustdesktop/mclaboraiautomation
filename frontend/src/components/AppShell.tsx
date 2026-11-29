@@ -92,7 +92,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const sections = NAV.map((s) => ({ ...s, items: s.items.filter((n) => !n.feature || hasFeature(n.feature)) })).filter((s) => s.items.length > 0);
-  const roleLabel = user.OfficeStaffTitle ?? (user.Profile ? "Administrator" : "Staff");
 
   const sidebar = (mini: boolean) => (
     <div className="flex h-full flex-col">
@@ -158,7 +157,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           canAi={hasFeature("ai.search")}
           creates={CREATE.filter((c) => hasFeature(c.feature))}
           name={user.OfficeStaffFullName}
-          role={roleLabel}
           email={user.OfficeStaffEmail}
           onLogout={logout}
           onChangePassword={() => setPasswordOpen(true)}
@@ -176,8 +174,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function TopBar({ pathname, onMenu, canAi, creates, name, role, email, onLogout, onChangePassword, signIn, environment }: {
-  pathname: string; onMenu: () => void; canAi: boolean; creates: typeof CREATE; name: string; role: string; email: string | null; onLogout: () => void; onChangePassword: () => void; signIn: boolean; environment?: string;
+function TopBar({ pathname, onMenu, canAi, creates, name, email, onLogout, onChangePassword, signIn, environment }: {
+  pathname: string; onMenu: () => void; canAi: boolean; creates: typeof CREATE; name: string; email: string | null; onLogout: () => void; onChangePassword: () => void; signIn: boolean; environment?: string;
 }) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -260,7 +258,6 @@ function TopBar({ pathname, onMenu, canAi, creates, name, role, email, onLogout,
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500 text-xs font-semibold text-white">{initials(name)}</span>
             <span className="hidden text-left md:block">
               <span className="block max-w-[140px] truncate text-sm leading-tight font-medium text-slate-900">{name}</span>
-              <span className="block max-w-[140px] truncate text-[11px] leading-tight text-slate-500">{role}</span>
             </span>
           </button>
           {menu === "user" && (
@@ -269,7 +266,7 @@ function TopBar({ pathname, onMenu, canAi, creates, name, role, email, onLogout,
               <div className="absolute right-0 z-50 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-1 shadow-lg animate-pop">
                 <div className="border-b border-slate-100 px-3 py-2.5">
                   <div className="truncate text-sm font-medium text-slate-900">{name}</div>
-                  <div className="truncate text-xs text-slate-500">{email ?? role}</div>
+                  {email && <div className="truncate text-xs text-slate-500">{email}</div>}
                 </div>
                 {signIn ? (
                   <>
