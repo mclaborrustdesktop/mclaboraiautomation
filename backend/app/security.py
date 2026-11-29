@@ -10,6 +10,7 @@ import jwt
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import func, select
+from sqlalchemy.exc import OperationalError, ProgrammingError
 from sqlalchemy.orm import Session
 
 from .config import settings
@@ -198,9 +199,16 @@ def resolve_site_identity(request: Request, db: Session) -> tuple[OfficeStaff, s
     if not ident:
         ident = (settings.site_default_user or "").strip().lower()
     user = None
-    if ident:
-        user = db.execute(select(OfficeStaff).where(
-            (func.lower(OfficeStaff.Initials) == ident) | (func.lower(OfficeStaff.OfficeStaffEmail) == ident))).scalars().first()
+    try:
+        if ident:
+            user = db.execute(select(OfficeStaff).where(
+                (func.lower(OfficeStaff.Initials) == ident) | (func.lower(OfficeStaff.OfficeStaffEmail) == ident))).scalars().first()
+        loaded = user is not None or bool(db.execute(select(OfficeStaff.OfficeStaffID).limit(1)).first())
+    except (ProgrammingError, OperationalError):   # the mirror's tables do not exist yet
+        db.rollback()
+        loaded = False
+    if not loaded:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "The website has not been loaded with the office records yet. Please try again later.")
     if user is None or not user.OfficeStaffActive:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Your access identity is not an active MC Labor office staff record. Ask an administrator.")
     require_web_access(user)

@@ -100,3 +100,32 @@ def test_settings_rules_for_the_site_password():
     assert any("Production needs its own site password" in p for p in Settings(**prod).environment_problems())
     assert not any("Production needs its own site password" in p for p in Settings(**prod, site_password_label="production-2026-12").environment_problems())
     assert any("SITE_SESSION_MINUTES" in p for p in Settings(**good, site_session_minutes=5000).environment_problems())
+
+
+def test_unlock_on_a_website_not_loaded_yet_says_so(tmp_path, monkeypatch):
+    """Production is created empty and loaded later: until then the right password must get a clear 503, not an error
+    about the identity (seen on 2026-11-29, first production deployment)."""
+    from fastapi import HTTPException
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from starlette.requests import Request
+
+    from app.database import Base
+    from app.models import OfficeStaff
+    from app.security import resolve_site_identity
+
+    monkeypatch.setattr(settings, "site_default_user", "RMV")
+    eng = create_engine(f"sqlite:///{tmp_path / 'empty.db'}")
+    Base.metadata.create_all(eng, tables=[OfficeStaff.__table__])          # the table exists but holds nobody
+    db = sessionmaker(bind=eng)()
+    req = Request({"type": "http", "headers": [], "method": "POST", "path": "/api/auth/unlock", "query_string": b""})
+    with pytest.raises(HTTPException) as e:
+        resolve_site_identity(req, db)
+    assert e.value.status_code == 503 and "not been loaded" in e.value.detail
+    db.close()
+    eng2 = create_engine(f"sqlite:///{tmp_path / 'missing.db'}")                # no table at all
+    db2 = sessionmaker(bind=eng2)()
+    with pytest.raises(HTTPException) as e2:
+        resolve_site_identity(req, db2)
+    assert e2.value.status_code == 503
+    db2.close()
