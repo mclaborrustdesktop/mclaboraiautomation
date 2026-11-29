@@ -55,9 +55,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Only the "login" mode has a sign-in page. In the demo ("open") and behind the company gateway there is none.
+  // The "login" mode has a sign-in page and the "passcode" mode the password screen (both at /login). In the demo
+  // ("open") and behind the company gateway there is none.
   useEffect(() => {
-    if (!loading && !user && accessMode === "login") router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+    if (!loading && !user && (accessMode === "login" || accessMode === "passcode")) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
   }, [loading, user, router, pathname, accessMode]);
 
   useEffect(() => { try { setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1"); } catch { /* ignore */ } }, []);
@@ -66,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const toggleCollapsed = () => setCollapsed((c) => { try { localStorage.setItem(COLLAPSE_KEY, c ? "0" : "1"); } catch { /* ignore */ } return !c; });
 
   if (loading || !user) {
-    const waiting = loading || accessMode === "login";
+    const waiting = loading || accessMode === "login" || accessMode === "passcode";
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
         <img src="/brand/mclabor-logo.png" alt="MC Labor Sources Inc." className="h-8 w-auto" />
@@ -78,7 +79,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <p className="mt-2 text-sm text-slate-500">
               {accessMode === "gateway"
                 ? "Connect to the company VPN and open the site from the company portal. If you are connected and still see this, your e-mail address is not on the list of approved office staff."
-                : "The backend is not answering. Start it (or ask whoever runs this PC to), then reload this page."}
+                : process.env.NEXT_PUBLIC_API_URL
+                  ? "The backend is not answering. Start it (or ask whoever runs this PC to), then reload this page."
+                  : "The website's server is not answering right now (it may be restarting). Wait a minute, then try again. If this keeps happening, tell the office."}
             </p>
             <button type="button" className="btn-primary mt-5 h-10 px-5" onClick={() => window.location.reload()}>Try again</button>
           </div>

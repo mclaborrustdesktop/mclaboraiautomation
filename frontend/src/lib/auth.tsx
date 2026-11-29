@@ -48,12 +48,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (async () => {
       // Ask the server how people get in. If it cannot be reached, mode stays null and the shell says so.
       let mode: AccessMode | null = null;
-      try {
-        const health = await api.health();
-        mode = health.access_mode ?? "login";
-        setSearchOnly(health.site_mode === "search-only");
-      } catch {
-        /* backend not reachable */
+      for (let attempt = 0; attempt < 3 && !cancelled; attempt++) {   // a hosted backend may be restarting: three tries over ~6 s
+        try {
+          const health = await api.health();
+          mode = health.access_mode ?? "login";
+          setSearchOnly(health.site_mode === "search-only");
+          break;
+        } catch {
+          await new Promise((r) => setTimeout(r, 3000));
+        }
       }
       if (cancelled) return;
       setAccessMode(mode);
