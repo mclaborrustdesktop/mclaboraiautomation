@@ -2,13 +2,12 @@
 
 import {
   Briefcase, Building2, CalendarDays, ChevronRight, ChevronsLeft, ChevronsRight, HardHat, KeyRound, LayoutDashboard, LogOut, Menu, Plus, ShieldCheck, Sparkles,
-  UserCog, Users, X,
+  User, UserCog, Users, X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth";
-import { initials } from "@/lib/format";
 import { ChangePasswordDialog } from "./ChangePassword";
 import { EnvironmentBadge } from "./EnvironmentBadge";
 import { SyncBanner } from "./SyncBanner";
@@ -156,7 +155,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           onMenu={() => setMobileOpen(true)}
           canAi={hasFeature("ai.search")}
           creates={CREATE.filter((c) => hasFeature(c.feature))}
-          name={user.OfficeStaffFullName}
           email={user.OfficeStaffEmail}
           onLogout={logout}
           onChangePassword={() => setPasswordOpen(true)}
@@ -174,8 +172,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function TopBar({ pathname, onMenu, canAi, creates, name, email, onLogout, onChangePassword, signIn, environment }: {
-  pathname: string; onMenu: () => void; canAi: boolean; creates: typeof CREATE; name: string; email: string | null; onLogout: () => void; onChangePassword: () => void; signIn: boolean; environment?: string;
+function TopBar({ pathname, onMenu, canAi, creates, email, onLogout, onChangePassword, signIn, environment }: {
+  pathname: string; onMenu: () => void; canAi: boolean; creates: typeof CREATE; email: string | null; onLogout: () => void; onChangePassword: () => void; signIn: boolean; environment?: string;
 }) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -254,18 +252,15 @@ function TopBar({ pathname, onMenu, canAi, creates, name, email, onLogout, onCha
         )}
 
         <div className="relative">
-          <button type="button" onClick={() => setMenu(menu === "user" ? null : "user")} aria-expanded={menu === "user"} className="flex items-center gap-2 rounded-full p-0.5 pr-0.5 transition hover:bg-slate-100 md:pr-2.5" aria-label="Account menu">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500 text-xs font-semibold text-white">{initials(name)}</span>
-            <span className="hidden text-left md:block">
-              <span className="block max-w-[140px] truncate text-sm leading-tight font-medium text-slate-900">{name}</span>
-            </span>
+          <button type="button" onClick={() => setMenu(menu === "user" ? null : "user")} aria-expanded={menu === "user"} className="flex items-center gap-2 rounded-full p-0.5 transition hover:bg-slate-100" aria-label="Account menu">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500 text-white"><User className="h-4 w-4" /></span>
           </button>
           {menu === "user" && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setMenu(null)} aria-hidden />
               <div className="absolute right-0 z-50 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-1 shadow-lg animate-pop">
                 <div className="border-b border-slate-100 px-3 py-2.5">
-                  <div className="truncate text-sm font-medium text-slate-900">{name}</div>
+                  <div className="truncate text-sm font-medium text-slate-900">Account</div>
                   {email && <div className="truncate text-xs text-slate-500">{email}</div>}
                 </div>
                 {signIn ? (
