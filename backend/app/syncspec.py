@@ -17,8 +17,25 @@ from sqlalchemy import Column, Index, Integer, MetaData, String, Table, Text
 
 from .config import BACKEND_DIR, settings
 
-# The approved tables/columns list. In the container image it is copied next to the app and named by REQUIRED_SCHEMA_JSON.
-REQUIRED = Path(os.environ.get("REQUIRED_SCHEMA_JSON") or BACKEND_DIR.parent / "tools" / "prod-check" / "required_schema.json")
+# The approved tables/columns list. REQUIRED_SCHEMA_JSON names it; otherwise the first of a few known locations that
+# exists is used, so a container whose module layout makes BACKEND_DIR.parent resolve to "/" still finds the copied file.
+def _required_schema_path() -> Path:
+    candidates = []
+    env = os.environ.get("REQUIRED_SCHEMA_JSON")
+    if env:
+        candidates.append(Path(env))
+    candidates += [
+        BACKEND_DIR.parent / "tools" / "prod-check" / "required_schema.json",  # the repo checkout
+        BACKEND_DIR / "tools" / "prod-check" / "required_schema.json",          # the container image (/app/tools/...)
+        Path("/app/tools/prod-check/required_schema.json"),
+    ]
+    for c in candidates:
+        if c.exists():
+            return c
+    return candidates[0]
+
+
+REQUIRED = _required_schema_path()
 
 # Column names that are refused everywhere, approved list or not (belt and braces for the sensitive list).
 FORBIDDEN_NAME = re.compile(r"(ssn|socialsecurity|bank|routing|dob\b|birth|password|passwd|citizen|i9\b|\brace|emsex|w4|dependents|driverlic|dlnum|passport)", re.I)
