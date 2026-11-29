@@ -8,6 +8,7 @@ param([Parameter(Mandatory = $true)][string]$LiveServer, [Parameter(Mandatory = 
 $ErrorActionPreference = 'Stop'
 if ($UploadUrl -notmatch '^https://' -and $UploadUrl -notmatch '^http://(127\.0\.0\.1|localhost)(:\d+)?') { throw "UploadUrl must be https:// (http only for a test on this PC)." }
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
+if (Test-Path $Out) { Remove-Item $Out -Recurse -Force }   # a fresh folder: no file from an earlier version of the package
 New-Item -ItemType Directory -Force $Out | Out-Null
 foreach ($f in 'Export-ApprovedTables.ps1', 'approved-columns.json', 'Upload-Export.ps1') { Copy-Item (Join-Path $here $f) (Join-Path $Out $f) -Force }
 

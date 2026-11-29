@@ -59,3 +59,13 @@ been rebuilt with the production address yet (one command, `New-StaffPackage.ps1
 https://frontend-production-f142ea42.up.railway.app`, when the owner is ready to hand it over with the upload key).
 The local repository folder is linked to the production project now (`railway link` back to `mclabor-staging` for
 staging work).
+
+## 5. Later the same day
+
+- The owner opened the root address and saw "The site cannot reach its server". Not an outage: in password-only mode the
+  website redirected to the password screen only for the user-name mode and fell through to that page otherwise.
+  Fixed (commit a462dea: redirect for the passcode mode too, health retried three times, hosted wording), frontend
+  redeployed; verified in a browser: the root address now lands on the password screen (`/login?next=/`).
+- The staff package on the Desktop was rebuilt with the production address (`settings.txt`: live server address,
+  database McLabor, label LIVE-HOST, `UPLOAD_URL=https://frontend-production-f142ea42.up.railway.app`); the builder now
+  starts from an empty folder. The upload key is handed over separately (owner's local secrets file, never in the package).
