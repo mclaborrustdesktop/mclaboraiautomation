@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
@@ -76,7 +76,9 @@ def weeks(db: Session = Depends(get_db), _: m.OfficeStaff = Depends(require_feat
     # the two most recent years of weeks; older weeks are reached by typing a date
     rows = db.execute(select(m.Tracking.WeekEndingDate).distinct().order_by(m.Tracking.WeekEndingDate.desc()).limit(104)).all()
     current = week_ending(date.today())
-    dates = sorted({d for (d,) in rows} | {current, current + timedelta(weeks=1)}, reverse=True)
+    # On the PostgreSQL mirror WeekEndingDate comes back as a datetime; normalise to date so dates never mix with datetimes.
+    seen = {(d.date() if isinstance(d, datetime) else d) for (d,) in rows if d is not None}
+    dates = sorted(seen | {current, current + timedelta(weeks=1)}, reverse=True)
     return {"current": current, "weeks": dates}
 
 

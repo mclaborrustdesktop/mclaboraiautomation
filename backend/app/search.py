@@ -19,7 +19,8 @@ import re
 import threading
 import time
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from datetime import time as dtime
 from typing import Any
 
 from fastapi import HTTPException, status
@@ -1051,7 +1052,9 @@ def search_tracking(db: Session, week_ending_date: date | None, employee_id: int
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"Only the first {MAX_RESULT_WINDOW:,} rows can be paged through. Choose a week or add a filter.")
     conditions: list = []
     if week_ending_date:
-        conditions.append(T.WeekEndingDate == week_ending_date)
+        # WeekEndingDate is a datetime on the mirror; match the whole day so a date filter works (== a date would miss it).
+        conditions.append(and_(T.WeekEndingDate >= datetime.combine(week_ending_date, dtime.min),
+                               T.WeekEndingDate < datetime.combine(week_ending_date + timedelta(days=1), dtime.min)))
     if employee_id:
         conditions.append(T.EmployeeID == employee_id)
     if customer_id:
