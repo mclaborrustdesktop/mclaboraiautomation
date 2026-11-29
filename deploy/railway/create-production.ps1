@@ -52,20 +52,21 @@ Step 3 "Services backend and frontend from the GitHub repository, branch $Branch
 Run "railway add --service backend --repo $Repo --branch $Branch --json"
 Run "railway add --service frontend --repo $Repo --branch $Branch --json"
 
-Step 4 "Service settings: root directory and config file (config-as-code path) - same values as staging"
+Step 4 "Service settings (the values of deploy/railway/backend.railway.json and frontend/railway.json, applied directly: Railway refuses railwayConfigFile since 2026-11, 'Config as Code is deprecated')"
 $settings = @(
-    @{ service = 'backend';  root = '/';         cfg = 'deploy/railway/backend.railway.json' },
-    @{ service = 'frontend'; root = 'frontend';  cfg = 'frontend/railway.json' }
+    @{ service = 'backend';  i = @{ rootDirectory = '/'; dockerfilePath = 'deploy/railway/backend.Dockerfile'; healthcheckPath = '/api/ready'; healthcheckTimeout = 120; restartPolicyType = 'ON_FAILURE'; restartPolicyMaxRetries = 5; numReplicas = 1; watchPatterns = @('backend/app/**', 'backend/requirements.txt', 'docs/schema/**', 'deploy/railway/backend.Dockerfile') } },
+    @{ service = 'frontend'; i = @{ rootDirectory = 'frontend'; dockerfilePath = 'Dockerfile'; healthcheckPath = '/healthz'; healthcheckTimeout = 120; restartPolicyType = 'ON_FAILURE'; restartPolicyMaxRetries = 5; numReplicas = 1 } }
 )
 foreach ($st in $settings) {
     $varFile = Join-Path $env:TEMP "railway-si-$($st.service).json"
-    Write-Output "    serviceInstanceUpdate($($st.service)): rootDirectory=$($st.root) railwayConfigFile=$($st.cfg)"
+    Write-Output "    serviceInstanceUpdate($($st.service)): rootDirectory=$($st.i.rootDirectory) dockerfilePath=$($st.i.dockerfilePath) healthcheckPath=$($st.i.healthcheckPath)"
     if ($Execute) {
         $ids = railway status --json | ConvertFrom-Json
         $svc = $ids.services.edges.node | Where-Object { $_.name -eq $st.service }
-        @{ s = $svc.id; e = $ids.environments.edges.node[0].id; i = @{ rootDirectory = $st.root; railwayConfigFile = $st.cfg } } | ConvertTo-Json -Compress | Set-Content $varFile -Encoding ascii
-        Run "railway api 'mutation(`$s:String!,`$e:String!,`$i:ServiceInstanceUpdateInput!){ serviceInstanceUpdate(serviceId:`$s, environmentId:`$e, input:`$i) }' --variables @$varFile"
+        @{ s = $svc.id; e = $ids.environments.edges.node[0].id; i = $st.i } | ConvertTo-Json -Compress -Depth 5 | Set-Content $varFile -Encoding ascii
+        $r = (railway api --variables "@$varFile" 'mutation($s:String!,$e:String!,$i:ServiceInstanceUpdateInput!){ serviceInstanceUpdate(serviceId:$s, environmentId:$e, input:$i) }' 2>&1 | ForEach-Object { "$_" }) -join "`n"
         Remove-Item $varFile
+        if ($r -match '"errors"') { throw "service settings refused for $($st.service): $(($r | Select-String -Pattern '"message"' | ForEach-Object { $_.Line.Trim() }) -join ' ')" }
     }
 }
 
@@ -75,7 +76,10 @@ foreach ($line in VarLines $frontendVars) { $k = $line.Split('=')[0]; Write-Outp
 
 Step 6 "Public address for the frontend ONLY, then CORS_ORIGINS on the backend"
 $domain = Run "railway domain --service frontend --json"
-if ($Execute) { $siteHost = ($domain | ConvertFrom-Json).domain; Run "railway variable set --service backend --skip-deploys CORS_ORIGINS=https://$siteHost"; Write-Output "    production website: https://$siteHost" }
+if ($Execute) {
+    $siteHost = (($domain | ForEach-Object { "$_" }) -join "`n" | ConvertFrom-Json).domain -replace '^https?://', ''   # the CLI returns it with the scheme since 2026-11
+    Run "railway variable set --service backend --skip-deploys CORS_ORIGINS=https://$siteHost"; Write-Output "    production website: https://$siteHost"
+}
 
 Step 7 "First deployments from the source"
 Run "railway redeploy --service backend --from-source -y"
