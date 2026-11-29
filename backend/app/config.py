@@ -140,7 +140,10 @@ class Settings(BaseSettings):
     staging_db_tls_waiver: str = ""
     production_writes_enabled: bool = False
     production_write_approval: str | None = None  # change-ticket / sign-off reference required to enable writes
-    schema_csv_dir: str = str(next((p for p in (BACKEND_DIR.parent / "docs" / "schema", BACKEND_DIR / "docs" / "schema", Path("/app/docs/schema")) if p.exists()), BACKEND_DIR.parent / "docs" / "schema"))
+    schema_csv_dir: str = str(next((p for p in (
+        Path(__file__).resolve().parent / "_data",                 # bundled next to the app code, always deployed
+        BACKEND_DIR.parent / "docs" / "schema", BACKEND_DIR / "docs" / "schema", Path("/app/docs/schema"),
+    ) if (p / "McLabor_Database_structure.csv").exists()), BACKEND_DIR.parent / "docs" / "schema"))
 
     # A single SQL statement is cancelled after this many seconds (staging / production), so one slow
     # search cannot tie up the server or a database connection.

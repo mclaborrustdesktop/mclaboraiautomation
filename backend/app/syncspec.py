@@ -20,7 +20,8 @@ from .config import BACKEND_DIR, settings
 # The approved tables/columns list. REQUIRED_SCHEMA_JSON names it; otherwise the first of a few known locations that
 # exists is used, so a container whose module layout makes BACKEND_DIR.parent resolve to "/" still finds the copied file.
 def _required_schema_path() -> Path:
-    candidates = []
+    here = Path(__file__).resolve().parent            # the app package, always deployed with the code
+    candidates = [here / "_data" / "required_schema.json"]
     env = os.environ.get("REQUIRED_SCHEMA_JSON")
     if env:
         candidates.append(Path(env))
