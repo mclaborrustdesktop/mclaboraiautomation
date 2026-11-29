@@ -90,6 +90,14 @@ class Settings(BaseSettings):
     # The office sync agent proves itself with this key (32+ random characters, sealed in the hosting service). Unset =
     # the ingest endpoints do not exist. Never used with a SQL Server backend.
     sync_api_key: str | None = None
+    # A staff PC uploads the Access export (tools/access-export) straight to the website with this second key (32+ random
+    # characters, different from SYNC_API_KEY). Unset = the upload endpoints do not exist. Files land in SYNC_UPLOAD_DIR
+    # (private, never served; default: the system temp folder) and are deleted after loading.
+    upload_api_key: str | None = None
+    sync_upload_dir: str | None = None
+    upload_max_file_mb: int = 200
+    upload_max_total_mb: int = 1024
+    upload_max_age_hours: int = 36
     # The website warns when the last successful sync is older than this (twice-daily runs: 14 hours).
     sync_stale_hours: int = 14
     sync_source_label: str = "the office McLabor system"
@@ -407,6 +415,12 @@ class Settings(BaseSettings):
     def sync_enabled(self) -> bool:
         """Do the ingest endpoints for the office sync agent exist? Needs a key, and never with a SQL Server backend."""
         return bool((self.sync_api_key or "").strip()) and len((self.sync_api_key or "").strip()) >= 32 and not self.is_sql_server
+
+    @property
+    def upload_enabled(self) -> bool:
+        """Do the export-upload endpoints exist? Needs the ingest side, a second key of 32+ characters that differs from the sync key."""
+        key = (self.upload_api_key or "").strip()
+        return self.sync_enabled and len(key) >= 32 and key != (self.sync_api_key or "").strip()
 
     @property
     def writes_allowed(self) -> bool:

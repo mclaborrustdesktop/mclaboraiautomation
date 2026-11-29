@@ -12,8 +12,9 @@ read, printed or stored (only `SERVER=` and `DATABASE=` are checked, so the expo
 | `Export-ApprovedTables.ps1` | the utility (Windows PowerShell 5.1 + the Access Database Engine that comes with Access; 32/64-bit handled) |
 | `approved-columns.json` | the only columns it may select; `build_spec.py` regenerates it; a test keeps it equal to the agent's list |
 | `Register-ExportTask.ps1` | the staff PC's scheduled task (default 05:30 and 12:00, limited rights, current user; `-StorePassword` when the export folder is a network share) |
-| `New-StaffPackage.ps1` | office PC: builds `Desktop\MC Labor - staff PC export\` (+ zip): the three files, pre-filled `settings.txt`, `_run.ps1`, the launchers `1-Test-connection.cmd` / `2-Export-now.cmd` / `3-Schedule-exports.cmd`, `README-for-staff.txt` (`docs/production/28`) |
-| `New-ExportShare.ps1` | office PC, elevated, once: local account `mclabor-export`, folder `C:\MCLaborExport`, share `MCLaborExport` for that account only with SMB encryption |
+| `Upload-Export.ps1` | **staff PC: uploads the export over HTTPS to the website** (`/api/sync/upload/...`, key `X-Upload-Key`), waits for the website to load it; `-SaveKey` stores the key encrypted (DPAPI machine scope + PC-bound entropy, owner-only file) (`docs/production/29`) |
+| `New-StaffPackage.ps1` | office PC: builds `Desktop\MC Labor - staff PC export\` (+ zip): exporter, column list, uploader, pre-filled `settings.txt`, `_run.ps1`, the launchers `0-Save-upload-key.cmd` / `1-Test-connection.cmd` / `2-Export-and-upload.cmd` / `3-Schedule-exports.cmd`, `README-for-staff.txt` |
+| `New-ExportShare.ps1` | the earlier shared-folder transfer (`docs/production/28`), kept as an alternative; not needed with the HTTPS upload |
 | `../sync/sync.export.env.example` | the office agent's settings for this source |
 
 ## Flow, twice a day

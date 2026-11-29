@@ -144,3 +144,81 @@ def sync_status(_: m.OfficeStaff = Depends(get_current_user)):
 def runs(limit: int = Query(20, ge=1, le=200), _: m.OfficeStaff = Depends(require_admin)):
     """Recent runs of the office agent (administrators), with the mirror's row counts."""
     return {"items": syncmirror.recent_runs(limit), "counts": syncmirror.row_counts(engine) if settings.sync_enabled else {}}
+
+
+# ---------------------------------------------------------------- export upload from a staff PC (tools/access-export)
+from .. import uploadsync  # noqa: E402
+
+
+def _client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for", "")
+    if fwd:
+        return fwd.split(",")[-1].strip()[:64]   # the LAST entry: added by the platform's edge, not by the client
+    return (request.client.host if request.client else "")[:64]
+
+
+def require_uploader(request: Request) -> str:
+    """The staff PC proves itself with the upload key. Wrong keys are logged and locked out per address."""
+    if not settings.upload_enabled:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    ip = _client_ip(request)
+    if uploadsync.locked(ip):
+        uploadsync.record(ip, "auth-failed", "locked", detail="address locked after repeated wrong keys")
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many wrong keys from this address; try again later", headers={"Retry-After": str(uploadsync.LOCK_WINDOW_MIN * 60)})
+    if not uploadsync.key_ok(request.headers.get("X-Upload-Key")):
+        uploadsync.record(ip, "auth-failed", "refused", detail="upload key missing or wrong")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Upload key missing or wrong")
+    return ip
+
+
+@router.get("/upload-ping")
+def upload_ping(ip: str = Depends(require_uploader)):
+    """The staff PC's connection test: key accepted, nothing else."""
+    uploadsync.record(ip, "ping", "ok")
+    return {"ok": True, "environment": settings.environment, "expected_source": settings.sync_expected_source}
+
+
+@router.put("/upload/{export_id}/tables/{table}")
+async def upload_table_file(export_id: str, table: str, request: Request, ip: str = Depends(require_uploader)):
+    """One compressed table file of an export (raw gzip body)."""
+    import io
+
+    length = request.headers.get("content-length")
+    body = await request.body()
+    try:
+        info = uploadsync.store_file(export_id, table, io.BytesIO(body), int(length) if length else len(body))
+    except ValueError as exc:
+        uploadsync.record(ip, "file", "refused", export_id, table, len(body), str(exc))
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc))
+    uploadsync.record(ip, "file", "ok", export_id, table, info["bytes"])
+    return info
+
+
+@router.post("/upload/{export_id}/manifest")
+def upload_manifest(export_id: str, manifest: dict[str, Any], ip: str = Depends(require_uploader)):
+    """The manifest closes the upload: the file set is validated (approved tables and columns, checksums, age, not partial)
+    and loading into the mirror starts in the background. Poll GET /api/sync/upload/{export_id} for the outcome."""
+    try:
+        st = uploadsync.accept_manifest(export_id, manifest)
+    except ValueError as exc:
+        uploadsync.record(ip, "manifest", "refused", export_id, detail=str(exc))
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc))
+    uploadsync.record(ip, "manifest", "ok", export_id, detail=f"{st.get('row_total')} rows, label {st.get('label')}, newest record {st.get('latest_activity')}")
+    uploadsync.start_processing(export_id)
+    return {"accepted": True, "state": "processing", "export_id": export_id}
+
+
+@router.get("/upload/{export_id}")
+def upload_status(export_id: str, ip: str = Depends(require_uploader)):
+    st = uploadsync.read_status(export_id)
+    if st is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "unknown upload")
+    return st
+
+
+@router.get("/uploads")
+def uploads(limit: int = Query(100, ge=1, le=1000), _: m.OfficeStaff = Depends(require_admin)):
+    """The upload access log (administrators): every request with its address and outcome; never a row of data."""
+    if not settings.upload_enabled:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    return {"items": uploadsync.log_entries(limit)}

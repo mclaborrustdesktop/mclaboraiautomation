@@ -13,7 +13,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from sqlalchemy import Column, Index, Integer, MetaData, Table
+from sqlalchemy import Column, Index, Integer, MetaData, String, Table, Text
 
 from .config import BACKEND_DIR, settings
 
@@ -117,7 +117,12 @@ def mirror_metadata() -> MetaData:
             if col == pk:
                 columns.append(Column(col, Integer(), primary_key=True, autoincrement=False))
             else:
-                columns.append(Column(col, _sa_type(col, csv_types.get(col.lower(), "nvarchar")), nullable=True))
+                t = _sa_type(col, csv_types.get(col.lower(), "nvarchar"))
+                # The structure export says "nvarchar" without a length, and many office columns are nvarchar(max):
+                # the mirror must never truncate a value, so every text column is unbounded (PostgreSQL TEXT costs nothing extra).
+                if type(t) is String:
+                    t = Text()
+                columns.append(Column(col, t, nullable=True))
         t = Table(table, md, *columns)
         for n, idx in enumerate(MIRROR_INDEXES.get(table, []), 1):
             if all(c in cols for c in idx):

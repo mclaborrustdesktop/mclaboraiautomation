@@ -12,7 +12,7 @@ param([switch]$Execute, [string]$ProjectName = 'mclabor-production', [string]$Wo
       [string]$Repo = 'mclaborrustdesktop/mclaboraiautomation', [string]$Branch = 'main',
       # Agent settings file the verifier checks against the website's SYNC_EXPECTED_SOURCE. Default: the snapshot-phase
       # file (first load from the office PC's copy, docs/production/24); pass sync.env for the live phase (after 21).
-      [string]$SyncEnvName = 'sync.snapshot.env')
+      [string]$SyncEnvName = 'sync.export.env')   # 2026-11-29: the staff-PC Access export uploaded to the website is the source; sync.snapshot.env for the office-copy phase
 $ErrorActionPreference = 'Stop'
 $env:PATH = "$env:USERPROFILE\tools\node;$env:PATH"
 $repoDir = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)

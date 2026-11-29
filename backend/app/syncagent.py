@@ -269,13 +269,16 @@ class ExportSource:
 class DirectTarget:
     """Writes straight into a mirror database (tests; or an emergency with a public database URL)."""
 
-    def __init__(self, url: str):
+    def __init__(self, url: str | None = None, engine=None):
         from .database import make_engine
         from . import syncmirror
 
-        if url.startswith("mssql") or settings.is_office_host(url):
-            raise RuntimeError("The mirror is never an office server.")
-        self.engine = make_engine(url)
+        if engine is not None:          # the website loading an uploaded export into its own mirror
+            self.engine, self._own_engine = engine, False
+        else:
+            if not url or url.startswith("mssql") or settings.is_office_host(url):
+                raise RuntimeError("The mirror is never an office server.")
+            self.engine, self._own_engine = make_engine(url), True
         self.mirror = syncmirror
 
     def bootstrap(self) -> list[str]:
@@ -294,7 +297,8 @@ class DirectTarget:
         self.mirror.finish_run(run_id, status, **stats)
 
     def close(self) -> None:
-        self.engine.dispose()
+        if self._own_engine:
+            self.engine.dispose()
 
 
 class ApiTarget:

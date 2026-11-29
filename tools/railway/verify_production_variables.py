@@ -55,6 +55,11 @@ def main(argv: list[str]) -> int:
     check((vars_.get("SITE_PASSWORD_LABEL") or "").lower() not in ("", "initial", "staging", "test", "demo"), "password label is a production label", vars_.get("SITE_PASSWORD_LABEL", ""))
     check(len(vars_.get("JWT_SECRET", "")) >= 32, "JWT_SECRET is 32+ characters")
     check(len(vars_.get("SYNC_API_KEY", "")) >= 32, "SYNC_API_KEY is 32+ characters")
+    upl = vars_.get("UPLOAD_API_KEY", "")
+    if upl or "via Access export" in vars_.get("SYNC_EXPECTED_SOURCE", ""):
+        check(len(upl) >= 32 and upl != vars_.get("SYNC_API_KEY", ""), "UPLOAD_API_KEY is 32+ characters and differs from SYNC_API_KEY (staff-PC export upload)")
+        check(settings.upload_enabled, "upload endpoints enabled by the settings")
+        check((vars_.get("SYNC_UPLOAD_DIR") or "").startswith("/") , "SYNC_UPLOAD_DIR is a private folder on the service (never served)", vars_.get("SYNC_UPLOAD_DIR", ""))
     src = vars_.get("SYNC_EXPECTED_SOURCE", "")
     # Either the agent's direct read ("SERVER\INSTANCE/McLabor") or the staff-PC export through Access ("SERVER/McLabor via Access export").
     check(bool(re.fullmatch(r"[A-Za-z0-9-]+(\\[A-Za-z0-9]+)?/[A-Za-z0-9]+( via Access export)?", src)), "SYNC_EXPECTED_SOURCE names the live server and database", src)
@@ -88,12 +93,18 @@ def main(argv: list[str]) -> int:
         print(f"3. {sync_path.name}: the office agent's settings")
         sv = parse(sync_path)
         ds = sv.get("DATA_SOURCE", "")
-        check(ds in ("production", "staging"), "agent reads the live server (production) or the office PC's snapshot copy (staging)", ds)
-        E = ds.upper()
-        check(sv.get(f"{E}_DB_USER") == "mclabor_web_read", "agent uses the read-only login, never an administrator")
-        check(sv.get(f"{E}_WRITES_ENABLED", "").lower() == "false", "writes disabled for the agent")
-        check(sv.get(f"{E}_DB_ENCRYPT", "").lower() == "true" and sv.get(f"{E}_DB_TRUST_SERVER_CERTIFICATE", "").lower() == "false", "TLS to the server with certificate verification")
-        check(f"{sv.get(f'{E}_DB_EXPECTED_SERVER_NAME')}/{sv.get(f'{E}_DB_NAME')}" == src, "agent's announced source equals the website's SYNC_EXPECTED_SOURCE")
+        if sv.get("SYNC_EXPORT_DIR"):
+            # export mode: the agent (or the website itself, for a direct upload) reads a staff PC's Access export
+            check(ds in ("production", "staging"), "agent runs as production or staging", ds)
+            check(src.endswith(" via Access export"), "the website expects the Access-export source label", src)
+            check(sv.get("SYNC_EXPORT_MAX_AGE_HOURS", "36").isdigit() and int(sv.get("SYNC_EXPORT_MAX_AGE_HOURS", "36")) <= 48, "a stale export (older than 48 h) is refused")
+        else:
+            check(ds in ("production", "staging"), "agent reads the live server (production) or the office PC's snapshot copy (staging)", ds)
+            E = ds.upper()
+            check(sv.get(f"{E}_DB_USER") == "mclabor_web_read", "agent uses the read-only login, never an administrator")
+            check(sv.get(f"{E}_WRITES_ENABLED", "").lower() == "false", "writes disabled for the agent")
+            check(sv.get(f"{E}_DB_ENCRYPT", "").lower() == "true" and sv.get(f"{E}_DB_TRUST_SERVER_CERTIFICATE", "").lower() == "false", "TLS to the server with certificate verification")
+            check(f"{sv.get(f'{E}_DB_EXPECTED_SERVER_NAME')}/{sv.get(f'{E}_DB_NAME')}" == src, "agent's announced source equals the website's SYNC_EXPECTED_SOURCE")
         if ds == "staging":
             check(sv.get("SYNC_SECRETS_FILE") == "sync-production.dpapi", "snapshot phase sends with the PRODUCTION sync key")
         check(sv.get("SYNC_API", "").startswith("https://"), "agent sends to an https address", sv.get("SYNC_API", ""))
