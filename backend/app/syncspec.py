@@ -59,7 +59,13 @@ MIRROR_INDEXES = {
 
 @lru_cache(maxsize=1)
 def _spec() -> dict:
-    return json.loads(Path(REQUIRED).read_text(encoding="utf-8"))
+    # Prefer the embedded copy (travels with the app under any build system); fall back to the file for local dev.
+    try:
+        from ._schema_data import REQUIRED_SCHEMA
+
+        return REQUIRED_SCHEMA
+    except Exception:  # noqa: BLE001
+        return json.loads(Path(REQUIRED).read_text(encoding="utf-8"))
 
 
 def approved_tables() -> dict[str, list[str]]:
@@ -122,10 +128,14 @@ def check_columns(table: str, columns) -> None:
 def mirror_metadata() -> MetaData:
     """The mirror's tables: approved columns only (typed from the schema export), a primary key, search indexes, no
     foreign keys and no sensitive columns at all."""
-    from .production import load_structure_csv
     from .synthdb import _sa_type
 
-    structure = load_structure_csv(Path(settings.schema_csv_dir) / "McLabor_Database_structure.csv")
+    try:
+        from ._schema_data import STRUCTURE as structure
+    except Exception:  # noqa: BLE001
+        from .production import load_structure_csv
+
+        structure = load_structure_csv(Path(settings.schema_csv_dir) / "McLabor_Database_structure.csv")
     md = MetaData()
     for table, cols in approved_tables().items():
         pk = primary_key(table)
