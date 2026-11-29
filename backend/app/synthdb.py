@@ -64,8 +64,12 @@ def build_metadata() -> MetaData:
     from . import models  # noqa: F401 - registers the ORM tables (for primary keys and foreign keys)
     from .database import Base
 
-    required = json.loads(REQUIRED.read_text(encoding="utf-8"))
-    structure = load_structure_csv(Path(settings.schema_csv_dir) / "McLabor_Database_structure.csv")
+    try:
+        from ._schema_data import REQUIRED_SCHEMA as required
+        from ._schema_data import STRUCTURE as structure
+    except Exception:  # noqa: BLE001 - local dev without the generated module
+        required = json.loads(REQUIRED.read_text(encoding="utf-8"))
+        structure = load_structure_csv(Path(settings.schema_csv_dir) / "McLabor_Database_structure.csv")
     orm = {t.name: t for t in Base.metadata.sorted_tables}
     md = MetaData()
     wanted = {t: set(cols) | set(required.get("sensitive_columns", {}).get(t, [])) for t, cols in required["tables"].items()}

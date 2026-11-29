@@ -143,7 +143,7 @@ async def _integrity_error(request: Request, exc: IntegrityError):
     return JSONResponse(status_code=409, content={"detail": "The change conflicts with existing data (a required field is missing or a linked record does not exist)."})
 
 
-APP_BUILD = "schema-embed-2026-11-29"
+APP_BUILD = "schema-embed-2026-11-29b"
 
 
 @app.get("/api/health", tags=["system"])
