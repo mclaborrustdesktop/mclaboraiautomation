@@ -143,11 +143,22 @@ async def _integrity_error(request: Request, exc: IntegrityError):
     return JSONResponse(status_code=409, content={"detail": "The change conflicts with existing data (a required field is missing or a linked record does not exist)."})
 
 
+APP_BUILD = "schema-embed-2026-11-29"
+
+
 @app.get("/api/health", tags=["system"])
 def health():
-    """Liveness: the process is up. Cheap; touches nothing."""
+    """Liveness: the process is up. Cheap; touches nothing (except a count of the embedded approved tables, to confirm
+    which code is deployed and that the schema loads)."""
+    try:
+        from . import syncspec
+
+        schema_tables = len(syncspec.approved_tables())
+    except Exception:  # noqa: BLE001
+        schema_tables = -1
     return {"status": "ok", "app": settings.app_name, "ai_mode": ai_mode(), "demo": settings.is_demo, "environment": settings.environment, "access_mode": settings.access,
-            "database": settings.db_backend, "writes": settings.writes_allowed, "site_mode": "search-only" if settings.search_only else "full"}
+            "database": settings.db_backend, "writes": settings.writes_allowed, "site_mode": "search-only" if settings.search_only else "full",
+            "build": APP_BUILD, "schema_tables": schema_tables}
 
 
 @app.get("/api/ready", tags=["system"])
