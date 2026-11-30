@@ -19,7 +19,7 @@ from .database import Base, SessionLocal, engine
 from .observability import RequestContextMiddleware, configure_logging
 from .production import ProductionWriteBlocked
 from .routers import audit as audit_router
-from .routers import auth, customers, dashboard, employees, lookups, projects, search, system, tracking, users
+from .routers import accounts_receivable, auth, customers, dashboard, employees, lookups, projects, search, system, tracking, users
 from .routers import sync as sync_router
 from .seed import seed
 
@@ -82,7 +82,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.add_middleware(RequestContextMiddleware)
-for r in (auth, users, lookups, employees, customers, projects, tracking, search, dashboard, system, audit_router, sync_router):
+for r in (auth, users, lookups, employees, customers, projects, tracking, accounts_receivable, search, dashboard, system, audit_router, sync_router):
     app.include_router(r.router)
 
 

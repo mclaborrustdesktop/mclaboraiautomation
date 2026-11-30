@@ -392,3 +392,38 @@ export interface WebDevice {
 export type UnlockResult =
   | { stage: "session"; access_token: string; user: User; must_change_password?: boolean }
   | { stage: "device"; ticket: string; rp_id: string };
+
+// ---- Accounts Receivable report ----
+export type ARBand = { key: string; label: string };
+export type ARRow = {
+  customer_id: number; customer: string | null; state: string | null;
+  legal_status_id: number | null; legal_status: string | null;
+  payment_status_id: number | null; payment_status: string | null;
+  credit_limit: number | null; credit_term_limit: number | null;
+  salesman: string | null; salesman_id: number | null;
+  on_hold: boolean; phone: string | null; email: string | null;
+  invoice_count: number; total_owed: number; over_term: number;
+  max_aging: number | null; oldest_invoice: string | null;
+  bands: Record<string, number>;
+};
+export type ARLegalBreakdown = { id: number | null; label: string | null; customers: number; total_owed: number };
+export type ARSummary = {
+  customers: number; invoices: number; total_owed: number; over_term: number;
+  bands: Record<string, number>; by_legal_status: ARLegalBreakdown[];
+};
+export type ARReport = {
+  available: boolean; message?: string; bands: ARBand[]; rows: ARRow[];
+  total: number; page: number; page_size: number; summary: ARSummary | null;
+};
+export type ARFilters = {
+  available: boolean;
+  legal_statuses: { id: number; label: string }[];
+  payment_statuses: { id: number; label: string }[];
+  salesmen: { id: number; label: string }[];
+  states: string[];
+};
+export type ARInvoice = {
+  id: number; invoice_date: string | null; due_date: string | null; ref_number: string | null;
+  invoice_num: string | null; aging: number | null; open_balance: number; over_term: boolean; note: string | null;
+};
+export type ARInvoices = { available: boolean; customer: { customer_id: number; customer: string | null; credit_term_limit: number } | null; invoices: ARInvoice[] };

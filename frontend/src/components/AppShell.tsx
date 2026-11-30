@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Briefcase, Building2, CalendarDays, ChevronRight, ChevronsLeft, ChevronsRight, HardHat, KeyRound, LayoutDashboard, LogOut, Menu, Plus, ShieldCheck, Sparkles,
+  Briefcase, Building2, CalendarDays, ChevronRight, ChevronsLeft, ChevronsRight, HardHat, KeyRound, LayoutDashboard, LogOut, Menu, Plus, Receipt, ShieldCheck, Sparkles,
   User, UserCog, Users, X,
 } from "lucide-react";
 import Link from "next/link";
@@ -27,6 +27,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
   ] },
   { section: "Operations", items: [
     { href: "/tracking", label: "Weekly Tracking", icon: CalendarDays, feature: "tracking.view" },
+    { href: "/accounts-receivable", label: "Accounts Receivable", icon: Receipt, feature: "customers.view" },
   ] },
   { section: "Admin", items: [
     { href: "/users", label: "Users & Permissions", icon: UserCog, feature: "users.manage" },
@@ -41,7 +42,7 @@ const CREATE = [
 ];
 
 const SEGMENT_LABELS: Record<string, string> = {
-  search: "AI Search", employees: "Employees", customers: "Customers", projects: "Jobs", tracking: "Weekly Tracking", users: "Users & Permissions", system: "System status", new: "New",
+  search: "AI Search", employees: "Employees", customers: "Customers", projects: "Jobs", tracking: "Weekly Tracking", "accounts-receivable": "Accounts Receivable", users: "Users & Permissions", system: "System status", new: "New",
 };
 
 const COLLAPSE_KEY = "mclabor.sidebar.collapsed";

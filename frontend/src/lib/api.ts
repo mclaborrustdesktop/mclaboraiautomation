@@ -1,5 +1,5 @@
 import { buildQuery } from "./format";
-import type { AccessSummary, AISearchInfo, AuditEntry, Customer, DuplicateMatch, CustomerNote, CustomerSummary, DashboardStats, Employee, EmployeeNote, EmployeeSummary, Entity, Facet, Filters, Lookups, Page, Project, SyncStatus, SystemStatus, ProjectSummary, Tracking, TrackingSummary, User, UnlockResult, WebDevice } from "./types";
+import type { AccessSummary, AISearchInfo, ARFilters, ARInvoices, ARReport, AuditEntry, Customer, DuplicateMatch, CustomerNote, CustomerSummary, DashboardStats, Employee, EmployeeNote, EmployeeSummary, Entity, Facet, Filters, Lookups, Page, Project, SyncStatus, SystemStatus, ProjectSummary, Tracking, TrackingSummary, User, UnlockResult, WebDevice } from "./types";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 const TOKEN_KEY = "mclabor.token";
@@ -142,6 +142,11 @@ export const api = {
   createTracking: (body: unknown) => request<Tracking>("/api/tracking", { method: "POST", body: json(body) }),
   updateTracking: (id: number, body: unknown) => request<Tracking>(`/api/tracking/${id}`, { method: "PUT", body: json(body) }),
   deleteTracking: (id: number) => request<void>(`/api/tracking/${id}`, { method: "DELETE" }),
+
+  // accounts receivable (read-only report)
+  accountsReceivable: (params: Record<string, string | number | boolean | null | undefined>) => request<ARReport>(`/api/accounts-receivable${buildQuery(params)}`),
+  arFilters: () => request<ARFilters>("/api/accounts-receivable/filters"),
+  arInvoices: (customerId: number) => request<ARInvoices>(`/api/accounts-receivable/${customerId}/invoices`),
 
   // users
   users: (params: Record<string, string | number | boolean | null | undefined>) => request<Page<User>>(`/api/users${buildQuery(params)}`),
