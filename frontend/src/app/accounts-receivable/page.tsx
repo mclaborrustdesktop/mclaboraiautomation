@@ -22,7 +22,7 @@ function legalTone(id: number | null): "green" | "amber" | "red" | "slate" {
 export default function AccountsReceivablePage() {
   return (
     <AppShell>
-      <RequireFeature feature="customers.view">
+      <RequireFeature feature="financials.view">
         <ARReportBoard />
       </RequireFeature>
     </AppShell>

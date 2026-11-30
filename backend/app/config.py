@@ -171,6 +171,11 @@ class Settings(BaseSettings):
     # user management or the system status page, and can never change records. Same format as WEB_ADMINS.
     # A person on neither list is refused at sign-in and at the gateway, even with a web password. Ignored in the demo.
     web_users: str = ""
+    # Website users authorized to view FINANCIAL information (the Accounts Receivable report: invoice
+    # balances, aging, legal status). Same format as WEB_ADMINS (initials or OfficeStaffID numbers, comma
+    # separated). Administrators always have it; everyone else must be named here. Nobody else sees AR,
+    # even other website users. Ignored in the demo.
+    financials_viewers: str = ""
     # First sign-in on a fresh hosted deployment (no database shell needed): a sealed, one-time value accepted as the
     # password of the FIRST name in WEB_ADMINS while that person has no web password yet. It becomes their password
     # with "must change" set, so the first sign-in ends in choosing a real one; then remove this setting. It never
@@ -467,6 +472,10 @@ class Settings(BaseSettings):
     @property
     def web_user_set(self) -> set[str]:
         return self._name_set(self.web_users) if self.is_real_data else set()
+
+    @property
+    def financials_viewer_set(self) -> set[str]:
+        return self._name_set(self.financials_viewers) if self.is_real_data else set()
 
     @property
     def gateway_trusted_proxy_set(self) -> set[str]:

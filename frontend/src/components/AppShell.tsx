@@ -27,7 +27,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
   ] },
   { section: "Operations", items: [
     { href: "/tracking", label: "Weekly Tracking", icon: CalendarDays, feature: "tracking.view" },
-    { href: "/accounts-receivable", label: "Accounts Receivable", icon: Receipt, feature: "customers.view" },
+    { href: "/accounts-receivable", label: "Accounts Receivable", icon: Receipt, feature: "financials.view" },
   ] },
   { section: "Admin", items: [
     { href: "/users", label: "Users & Permissions", icon: UserCog, feature: "users.manage" },

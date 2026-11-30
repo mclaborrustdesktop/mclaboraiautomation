@@ -42,6 +42,11 @@ def verify_password(password: str, stored: str) -> bool:
 # shows the system status page.
 WEB_VIEW_FEATURES = ("employees.view", "customers.view", "projects.view", "tracking.view", "ai.search")
 
+# Financial information (the Accounts Receivable report) is NOT part of the general view set above. It is
+# restricted to administrators and staff explicitly named in FINANCIALS_VIEWERS, so invoice balances, aging
+# and legal status stay with authorized staff only.
+FINANCIALS_FEATURE = "financials.view"
+
 
 def _listed(staff: OfficeStaff, names: set[str]) -> bool:
     """Is this staff member named (by OfficeStaffID, initials or e-mail) in an access list from backend/.env?"""
@@ -77,11 +82,26 @@ def is_web_user(staff: OfficeStaff) -> bool:
     return web_role(staff) is not None
 
 
+def is_financials_viewer(staff: OfficeStaff) -> bool:
+    """May this person see financial information (the AR report)? Administrators always may; everyone
+    else must be named in FINANCIALS_VIEWERS. In the demo, every user may (synthetic data only)."""
+    if not settings.is_real_data:
+        return True
+    if is_web_admin(staff):
+        return True
+    return is_web_user(staff) and _listed(staff, settings.financials_viewer_set)
+
+
 def web_features(staff: OfficeStaff) -> list[str]:
     """Feature names to show the browser for a real-data user. Administrators are flagged by Profile instead."""
     if not settings.is_real_data or is_web_admin(staff):
         return []
-    return list(WEB_VIEW_FEATURES) if is_web_user(staff) else []
+    if not is_web_user(staff):
+        return []
+    feats = list(WEB_VIEW_FEATURES)
+    if is_financials_viewer(staff):
+        feats.append(FINANCIALS_FEATURE)
+    return feats
 
 
 def require_web_access(staff: OfficeStaff) -> None:
@@ -301,6 +321,8 @@ def user_has_feature(user: OfficeStaff, object_name: str) -> bool:
     if is_web_admin(user):
         return True
     if settings.is_real_data:
+        if object_name == FINANCIALS_FEATURE:
+            return is_financials_viewer(user)
         # the real permission table lists Access forms, not website pages: WEB_USERS get the view-only set, nobody else gets anything
         return object_name in WEB_VIEW_FEATURES and is_web_user(user)
     return any(p.feature.ObjectName == object_name for p in user.permissions)

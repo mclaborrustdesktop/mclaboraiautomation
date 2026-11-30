@@ -84,7 +84,7 @@ def report(
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=500),
     db: Session = Depends(get_db),
-    _: m.OfficeStaff = Depends(require_feature("customers.view")),
+    _: m.OfficeStaff = Depends(require_feature("financials.view")),
 ):
     """The Accounts Receivable report: one row per customer with an open balance, aged into bands, plus report totals."""
     if not _available(db):
@@ -161,7 +161,7 @@ def report(
 
 
 @router.get("/filters")
-def filters(db: Session = Depends(get_db), _: m.OfficeStaff = Depends(require_feature("customers.view"))):
+def filters(db: Session = Depends(get_db), _: m.OfficeStaff = Depends(require_feature("financials.view"))):
     """Dropdown options for the report: only values that actually appear among customers with open balances."""
     if not _available(db):
         return {"available": False, "legal_statuses": [], "payment_statuses": [], "salesmen": [], "states": []}
@@ -177,7 +177,7 @@ def filters(db: Session = Depends(get_db), _: m.OfficeStaff = Depends(require_fe
 
 
 @router.get("/{customer_id}/invoices")
-def customer_invoices(customer_id: int, db: Session = Depends(get_db), _: m.OfficeStaff = Depends(require_feature("customers.view"))):
+def customer_invoices(customer_id: int, db: Session = Depends(get_db), _: m.OfficeStaff = Depends(require_feature("financials.view"))):
     """The individual open invoices behind a customer's balance (for the drill-down panel)."""
     if not _available(db):
         return {"available": False, "customer": None, "invoices": []}
