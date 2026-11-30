@@ -12,8 +12,11 @@ The AR report is read-only and reproduces the Microsoft Access report `rptAccoun
 The Access AR report reads `tblQBOpenInvoices` as a **live linked ODBC table on the office SQL Server**
 (not stored data). The total is a live QuickBooks balance that changes with every payment and new invoice.
 
-- Screenshot (earlier capture): **$1,504,069.24**
-- Authorized extract used to build/verify the website: **$1,741,736.83**
+- Screenshot (earlier capture): **$1,504,069.24** — capture date not recorded in the image (needs the client;
+  the lower figure implies a date before 2026-11-13).
+- Authorized extract used to build/verify the website: **$1,741,736.83**, QuickBooks **as-of date 2026-11-13**
+  (proven: `InvoiceDate + Aging` = `DueDate + Aging` = 2026-11-13 for all 322 invoices; the office Access file is
+  named "11-06" but its linked QuickBooks data was last refreshed 2026-11-13). Read into the local extract 2026-11-30.
 - Difference **$237,667.59 (13.6%)** is ordinary AR movement between the two capture dates. It matches **no**
   filter, aging cap, legal-status, salesman, customer or date-slice of the extract, and the source has no history,
   so the earlier figure cannot be regenerated from current data. To tie it to an exact date, supply the date the
