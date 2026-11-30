@@ -1,4 +1,4 @@
-# Export-ApprovedTables.ps1 - reads the 33 approved tables (approved columns only) THROUGH the links of an existing
+# Export-ApprovedTables.ps1 - reads the approved tables (approved columns only) THROUGH the links of an existing
 # Microsoft Access file and writes them to a folder, for the office sync agent (backend/app/syncagent.py --source-export).
 #
 # How it reads: the Access file already holds linked tables to the office SQL Server. This utility opens that file

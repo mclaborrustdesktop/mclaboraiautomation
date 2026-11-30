@@ -1,4 +1,4 @@
-"""Writes approved-columns.json next to this file: the 33 approved tables, their key column and approved columns, in the
+"""Writes approved-columns.json next to this file: the approved tables, their key column and approved columns, in the
 agent's table order. Export-ApprovedTables.ps1 (the staff-PC utility) reads it, so the utility can never select a
 column that backend/app/syncspec.py does not approve. Regenerate after any change of required_schema.json:
 

@@ -1,6 +1,6 @@
 """HTTPS upload of an export file set (tools/access-export) straight to the website, and its processing on the website.
 
-A staff PC runs the Access exporter, then uploads the 33 compressed table files and the manifest with the upload key
+A staff PC runs the Access exporter, then uploads the approved compressed table files and the manifest with the upload key
 (UPLOAD_API_KEY, separate from the office agent's SYNC_API_KEY). The website keeps the files in a private folder
 (SYNC_UPLOAD_DIR, never served), validates them (format, approved tables and exactly the approved columns, checksums,
 size, age, not partial) and loads them into its own mirror with the same code the office agent uses (syncagent.run with

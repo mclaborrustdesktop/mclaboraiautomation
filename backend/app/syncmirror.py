@@ -117,6 +117,8 @@ def bootstrap(engine) -> list[str]:
     """Create the mirror tables that do not exist yet (never drops, never alters). Returns the table names."""
     md = syncspec.mirror_metadata()
     md.create_all(engine, checkfirst=True)
+    from . import arviews
+    arviews.ensure_views(engine)  # AR report views over the raw mirror tables (no-op until AR tables are synced)
     return [t.name for t in md.sorted_tables]
 
 

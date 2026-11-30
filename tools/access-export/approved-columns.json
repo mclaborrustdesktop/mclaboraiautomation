@@ -110,6 +110,36 @@
    }
   },
   {
+   "name": "tblPullDownCreditTermLimits",
+   "key": "PullDownCreditTermLimitID",
+   "columns": [
+    "PullDownCreditTermLimit",
+    "PullDownCreditTermLimitActive",
+    "PullDownCreditTermLimitID",
+    "PullDownCreditTermLimitSort"
+   ],
+   "types": {
+    "PullDownCreditTermLimit": "text",
+    "PullDownCreditTermLimitActive": "bool",
+    "PullDownCreditTermLimitID": "int",
+    "PullDownCreditTermLimitSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownCustPaymentStatus",
+   "key": "PullDownCustPaymentStatusID",
+   "columns": [
+    "PullDownCustPaymentStatus",
+    "PullDownCustPaymentStatusID",
+    "PullDownCustPaymentStatusSort"
+   ],
+   "types": {
+    "PullDownCustPaymentStatus": "text",
+    "PullDownCustPaymentStatusID": "int",
+    "PullDownCustPaymentStatusSort": "int"
+   }
+  },
+  {
    "name": "tblPullDownCustStatus",
    "key": "PulldownCustStatusID",
    "columns": [
@@ -193,6 +223,20 @@
     "PullDownExperience": "text",
     "PullDownExperienceID": "int",
     "PullDownExperienceSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownLegalStatus",
+   "key": "PullDownLegalStatusID",
+   "columns": [
+    "PullDownLegalStatus",
+    "PullDownLegalStatusID",
+    "PullDownLegalStatusSort"
+   ],
+   "types": {
+    "PullDownLegalStatus": "text",
+    "PullDownLegalStatusID": "int",
+    "PullDownLegalStatusSort": "int"
    }
   },
   {
@@ -299,6 +343,40 @@
    "types": {
     "PullDownYearsInTrade": "text",
     "PullDownYearsInTradeID": "int"
+   }
+  },
+  {
+   "name": "tblQBOpenInvoices",
+   "key": "QBOpenInvoicesID",
+   "columns": [
+    "Aging",
+    "CollectionsNote",
+    "CustomerID",
+    "DueDate",
+    "InvoiceDate",
+    "InvoiceNote",
+    "InvoiceNum",
+    "InvoiceYear",
+    "OpenBalance",
+    "QBOpenInvoicesID",
+    "RefNumber",
+    "Salesman",
+    "TotalDesc"
+   ],
+   "types": {
+    "Aging": "int",
+    "CollectionsNote": "text",
+    "CustomerID": "int",
+    "DueDate": "datetime",
+    "InvoiceDate": "datetime",
+    "InvoiceNote": "text",
+    "InvoiceNum": "text",
+    "InvoiceYear": "int",
+    "OpenBalance": "number",
+    "QBOpenInvoicesID": "int",
+    "RefNumber": "text",
+    "Salesman": "text",
+    "TotalDesc": "text"
    }
   },
   {
@@ -457,12 +535,14 @@
     "ContractDate",
     "ContractOnFile",
     "CreditLimit",
+    "CreditTermLimitID",
     "CustBusName",
     "CustContractWith_PayrollCoID",
     "CustEmail",
     "CustEntryTimestamp",
     "CustEntryUserName",
     "CustFaxNum",
+    "CustPaymentStatusID",
     "CustStatusID",
     "CustWebSiteHLink",
     "CustomerDescription",
@@ -479,6 +559,7 @@
     "LaborRateATo",
     "LaborRateBFrom",
     "LaborRateBTo",
+    "LegalStatusID",
     "OnHold",
     "Phone",
     "RevenuePerYear",
@@ -496,12 +577,14 @@
     "ContractDate": "date",
     "ContractOnFile": "bool",
     "CreditLimit": "number",
+    "CreditTermLimitID": "int",
     "CustBusName": "text",
     "CustContractWith_PayrollCoID": "int",
     "CustEmail": "text",
     "CustEntryTimestamp": "datetime",
     "CustEntryUserName": "text",
     "CustFaxNum": "text",
+    "CustPaymentStatusID": "int",
     "CustStatusID": "int",
     "CustWebSiteHLink": "text",
     "CustomerDescription": "text",
@@ -518,6 +601,7 @@
     "LaborRateATo": "number",
     "LaborRateBFrom": "number",
     "LaborRateBTo": "number",
+    "LegalStatusID": "int",
     "OnHold": "bool",
     "Phone": "text",
     "RevenuePerYear": "number",
@@ -866,5 +950,5 @@
    }
   }
  ],
- "spec_hash": "22f1811d08bedc71"
+ "spec_hash": "e794fb0bb7e970a2"
 }
