@@ -52,6 +52,14 @@ def _available(db: Session) -> bool:
     return db.execute(text("SELECT to_regclass('public.ar_open_invoices')")).scalar() is not None
 
 
+def _meta(db: Session) -> dict | None:
+    """The snapshot's as-of label (from ar_meta), so the UI never presents these balances as current."""
+    if db.execute(text("SELECT to_regclass('public.ar_meta')")).scalar() is None:
+        return None
+    r = db.execute(text('SELECT "as_of","label","note","source" FROM ar_meta ORDER BY id LIMIT 1')).mappings().first()
+    return dict(r) if r else None
+
+
 def _filters_sql(q, legal_status_id, payment_status_id, salesman_id, state):
     clauses, params = [], {}
     if q:
@@ -89,7 +97,9 @@ def report(
     """The Accounts Receivable report: one row per customer with an open balance, aged into bands, plus report totals."""
     if not _available(db):
         return {"available": False, "rows": [], "total": 0, "page": page, "page_size": page_size,
-                "summary": None, "message": "The Accounts Receivable data has not been loaded on this website yet."}
+                "summary": None, "meta": None, "historical": False,
+                "message": "The Accounts Receivable data has not been loaded on this website yet."}
+    meta = _meta(db)
 
     filt, params = _filters_sql(q, legal_status_id, payment_status_id, salesman_id, state)
     having = " HAVING SUM(CASE WHEN " + _OVERTERM + ' THEN i."OpenBalance" ELSE 0 END) > 0' if overdue_only else ""
@@ -131,6 +141,10 @@ def report(
 
     return {
         "available": True,
+        "meta": meta,
+        "historical": bool(meta),
+        "as_of": meta.get("as_of") if meta else None,
+        "as_of_label": meta.get("label") if meta else None,
         "bands": [{"key": k, "label": lbl} for k, _, lbl in BANDS],
         "rows": [
             {

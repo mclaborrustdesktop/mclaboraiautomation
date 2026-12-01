@@ -125,6 +125,16 @@ function ARReportBoard() {
         }
       />
 
+      {data?.historical && (
+        <div role="note" className="mb-4 flex items-start gap-2 rounded-md border border-amber-400 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/60 dark:bg-amber-950/40 dark:text-amber-200">
+          <span aria-hidden className="mt-0.5">⚠️</span>
+          <span>
+            <strong>{data.as_of_label ?? `Financial data as of ${data.as_of ?? "an earlier date"}`}.</strong>{" "}
+            {data.meta?.note ?? "Historical snapshot — these balances are not current and do not reflect payments or invoices since the as-of date."}
+          </span>
+        </div>
+      )}
+
       {/* Report totals */}
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Stat label="Total amount owed" value={formatMoney(summary?.total_owed, 0)} prominent />

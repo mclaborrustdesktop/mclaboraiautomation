@@ -411,9 +411,11 @@ export type ARSummary = {
   customers: number; invoices: number; total_owed: number; over_term: number;
   bands: Record<string, number>; by_legal_status: ARLegalBreakdown[];
 };
+export type ARMeta = { as_of: string | null; label: string | null; note: string | null; source: string | null };
 export type ARReport = {
   available: boolean; message?: string; bands: ARBand[]; rows: ARRow[];
   total: number; page: number; page_size: number; summary: ARSummary | null;
+  meta?: ARMeta | null; historical?: boolean; as_of?: string | null; as_of_label?: string | null;
 };
 export type ARFilters = {
   available: boolean;

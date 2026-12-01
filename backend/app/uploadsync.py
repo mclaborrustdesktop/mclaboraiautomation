@@ -29,6 +29,7 @@ from typing import Any, BinaryIO
 from sqlalchemy import DateTime, Integer, String, select
 from sqlalchemy.orm import Mapped, mapped_column
 
+from . import arupload
 from . import syncspec
 from .config import settings
 from .webauth import AuthBase, _session
@@ -141,7 +142,7 @@ def read_status(export_id: str) -> dict[str, Any] | None:
 
 def store_file(export_id: str, table: str, stream: BinaryIO, declared_length: int | None) -> dict[str, Any]:
     """Store one table file. Refuses unknown tables, a wrong size, anything that is not gzip, and an upload already closed."""
-    if not TABLE_NAME.match(table) or table not in syncspec.approved_tables():
+    if not TABLE_NAME.match(table) or (table not in syncspec.approved_tables() and not arupload.is_aux_table(table)):
         raise ValueError(f"{table} is not an approved table")
     max_bytes = int(settings.upload_max_file_mb) * 1024 * 1024
     if declared_length is not None and declared_length > max_bytes:
@@ -192,6 +193,16 @@ def accept_manifest(export_id: str, manifest: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("no table files were uploaded")
     (folder / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     _write_status(folder, state="validating")
+    # AR-only (historical snapshot) upload: validated against the AR schema, kept separate from the office sync.
+    if arupload.is_aux_manifest(manifest):
+        try:
+            summary = arupload.validate(tables_dir.parent, manifest)
+        except Exception as exc:  # noqa: BLE001 - every refusal is recorded the same way
+            _write_status(folder, state="failed", error=str(exc)[:400])
+            shutil.rmtree(tables_dir, ignore_errors=True)
+            raise ValueError(str(exc)) from exc
+        return _write_status(folder, state="validated", aux=True, label=f"AR snapshot as of {manifest.get('as_of')}",
+                             exported_at=manifest.get("exported_at"), latest_activity=manifest.get("as_of"), row_total=summary["rows"])
     try:
         from .syncagent import ExportSource
 
@@ -258,6 +269,26 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
     if not _take_processing_lock(export_id):
         raise ValueError("another upload is being processed; try again in a few minutes")
     _write_status(folder, state="processing", started_at=datetime.utcnow().isoformat(timespec="seconds"))
+    # AR-only snapshot: isolated upsert into the AR tables; never reads, writes or deletes the core 33-table mirror.
+    try:
+        _manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        _manifest = {}
+    if arupload.is_aux_manifest(_manifest):
+        try:
+            rep = arupload.load(engine or app_engine, folder, _manifest)
+            search_service.clear_result_cache()
+            final = _write_status(folder, state="done", finished_at=datetime.utcnow().isoformat(timespec="seconds"),
+                                  mode="ar-snapshot", tables=len(rep), upserted=sum(rep.values()), deleted=0, as_of=_manifest.get("as_of"))
+            record(None, "process", "ok", export_id, detail=f"AR snapshot loaded: {rep}")
+            return final
+        except Exception as exc:  # noqa: BLE001
+            record(None, "process", "failed", export_id, detail=f"{type(exc).__name__}: {exc}")
+            return _write_status(folder, state="failed", finished_at=datetime.utcnow().isoformat(timespec="seconds"), error=f"{type(exc).__name__}: {str(exc)[:300]}")
+        finally:
+            shutil.rmtree(folder / "tables", ignore_errors=True)
+            _release_processing_lock()
+            _prune(keep=10)
     state = syncagent.State(upload_dir() / "state.db")
     target = syncagent.DirectTarget(engine=engine or app_engine)
     source = None
