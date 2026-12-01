@@ -125,7 +125,8 @@ function TrackingBoard() {
                 </div>
                 <div className="text-xs text-slate-500">{list.length} workers · {formatHours(list.reduce((s, r) => s + r.TotalHours, 0))} hrs</div>
               </div>
-              <table className="table">
+              <div className="overflow-x-auto">
+              <table className="table min-w-[760px]">
                 <thead><tr><th>Employee</th><th>Payroll</th><th className="text-right">Reg</th><th className="text-right">OT</th><th className="text-right">Total</th>{showMoney && <><th className="text-right">Pay</th><th className="text-right">Bill</th><th className="text-right">Margin</th></>}<th>Grade</th><th>Directions</th>{canEdit && <th></th>}</tr></thead>
                 <tbody>
                   {list.map((r) => (
@@ -143,6 +144,7 @@ function TrackingBoard() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           ))}
         </div>
