@@ -47,7 +47,7 @@
 .access-workarea-tools button, .access-workarea-tools a { height: 22px; }
 .access-hero { height: 355px; text-align: center; padding: 22px 14px 0; border-bottom: 3px double #999; overflow: hidden; }
 .access-hero-title { font-family: Arial, Helvetica, sans-serif; font-weight: 800; font-size: clamp(22px, 2.5vw, 40px); line-height: 1.2; white-space: nowrap; letter-spacing: -.6px; margin: 0 auto 28px; color: #000; }
-.access-hero-title sup { font-size: .44em; vertical-align: super; }
+.access-hero-title sup { font-size: .44em; vertical-align: super; text-decoration: underline; text-underline-offset: 2px; margin-left: 1px; margin-right: 3px; }
 .access-eagle { display: block; margin: auto; width: min(420px, 96%); height: 190px; object-fit: contain; mix-blend-mode: multiply; }
 .access-version { font-size: 11px; line-height: 16px; margin-top: 15px; color: #222; }
 .access-week-controls { height: 141px; background: #fff; padding: 18px 16px 13px; border-bottom: 3px double #777; }
