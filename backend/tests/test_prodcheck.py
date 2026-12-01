@@ -65,7 +65,7 @@ def test_connection_string_is_read_only_and_masks_password():
 
 def test_required_schema_excludes_sensitive_columns():
     req = json.loads((TOOL / "required_schema.json").read_text(encoding="utf-8"))
-    assert len(req["tables"]) == 37
+    assert len(req["tables"]) == 33
     emp = req["tables"]["tblEmployee"]
     for col in ("SSNum", "EmDOB", "BankAccountNumber", "BankRoutingNumber", "USCitizen", "I9Complete"):
         assert col not in emp

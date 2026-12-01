@@ -122,8 +122,8 @@ def test_agent_feeds_the_search_only_website_through_the_api(pg, tmp_path):  # n
     out = json.loads(p.stdout.strip().splitlines()[-1])
     print("SCENARIO", json.dumps(out, default=str))
     assert out["search_only"] is True and out["sync_enabled"] is True and out["writes_allowed"] is False
-    assert out["bootstrap_no_key"] == 401 and out["bootstrap_wrong_key"] == 401 and out["tables"] == 37
-    assert out["run1"]["mode"] == "full" and out["run1"]["tables"] == 37 and out["run1"]["deleted"] == 0 and out["run1"]["upserted"] >= 5000
+    assert out["bootstrap_no_key"] == 401 and out["bootstrap_wrong_key"] == 401 and out["tables"] == 33
+    assert out["run1"]["mode"] == "full" and out["run1"]["tables"] == 33 and out["run1"]["deleted"] == 0 and out["run1"]["upserted"] >= 5000
     assert out["ssn_refused"][0] == 422 and "not approved" in out["ssn_refused"][1] and out["table_refused"] == 422 and out["finished_twice"] == 409
     assert out["foreign_source_refused"] == 409
     assert out["agent_counts"] is True and out["agent_counts_anonymous"] in (401, 403)
