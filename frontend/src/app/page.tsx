@@ -96,7 +96,7 @@ function Home() {
             </div>
             <div className="access-hero">
               <div className="access-hero-title">
-                M<sup>c</sup> Labor Sources, Inc.
+                Mc Labor Sources, Inc.
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

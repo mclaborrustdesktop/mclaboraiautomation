@@ -184,7 +184,7 @@ function TopBar({ pathname, onMenu, canAi, creates, email, onLogout, onChangePas
         <img src="/brand/mclabor-mark.png" alt="" className="h-7 w-7 object-contain sm:hidden" aria-hidden />
         <img src="/brand/mc-eagle.png" alt="" className="hidden h-8 w-auto object-contain sm:block" aria-hidden />
         <span className="hidden text-[15px] font-bold tracking-tight text-slate-900 sm:inline">
-          M<sup className="text-[9px]">c</sup> Labor Sources, Inc.
+          Mc Labor Sources, Inc.
         </span>
       </Link>
 
