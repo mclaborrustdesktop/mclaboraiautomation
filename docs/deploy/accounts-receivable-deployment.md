@@ -52,15 +52,29 @@ twice: via the API against the extract, and via the production views over the ra
 
 ## 2. Pre-flight (before the first financial-data transfer) — GATES
 
+> **⚠ SOURCE-OF-TRUTH CORRECTION (2026-12-01).** The 37-table export must be produced by a **production-connected
+> machine with live read access to the office database** (`DATABASE=McLabor` on the live server, observed in the
+> links as `SERVER=10.1.10.27`). **The snapshot Access files and the local extract on the dev/office PC used to
+> build and verify this feature are NOT a production source** — that PC does not have access to current production
+> records. In particular the local AR extract is the QuickBooks position **as-of 2026-11-13 (stale)** and must
+> **never** be uploaded to production (it would overwrite live balances with an outdated snapshot). Verified by
+> metadata probe: in the MLS Access file all 37 approved tables — including `tblQBOpenInvoices` and the 3 AR
+> pulldowns — link to a **single** source (`McLabor`), so one production-connected Access file *can* export all 37
+> in one run. What remains to confirm is that a machine with **live** access to that source runs the export.
+
 1. **Owner GO** for the cloud transfer of financial data (invoice balances). Standing rule: do not move client
    records to Railway without explicit authorization.
 2. **Confirm `FINANCIALS_VIEWERS`.** Until the additional staff IDs are confirmed, leave it **empty** — only website
    administrators can open AR. Add initials/OfficeStaffIDs (comma separated) later; no redeploy of data needed.
-3. **Office read access to the new tables.** The twice-daily export reads through the office Access links
-   (`UID=mclabor`), which already see these tables. **If** a hardened read-only SQL login is used instead, extend its
-   `SELECT` grants to `tblQBOpenInvoices`, `tblPullDownLegalStatus`, `tblPullDownCustPaymentStatus`,
-   `tblPullDownCreditTermLimits`, and the 3 new `tblCustomer` columns (see
-   `tools/prod-check/on-server/Setup-ReadOnlyLogin-OnServer.ps1`). Client/DBA action — not done from here.
+3. **Verified LIVE production export source.** Confirm the machine that runs the twice-daily export (a) has the
+   updated 37-table `approved-columns.json` installed, and (b) has **working, current** read access to the office
+   `McLabor` database for all 37 tables — through the Access links (`UID=mclabor`) **or** a hardened read-only SQL
+   login (then extend its `SELECT` grants to `tblQBOpenInvoices`, `tblPullDownLegalStatus`,
+   `tblPullDownCustPaymentStatus`, `tblPullDownCreditTermLimits`, and the 3 new `tblCustomer` columns — see
+   `tools/prod-check/on-server/Setup-ReadOnlyLogin-OnServer.ps1`). **Proof of life:** a fresh run of
+   `Export-ApprovedTables.ps1` on that machine emits **37** table files and the manifest's `latest_activity` /
+   AR `DueDate`+`Aging` resolves to a **current** date (not 2026-11-13). Client/DBA action — not done from here,
+   and the live server is never contacted from the dev environment.
 
 ---
 
@@ -130,14 +144,36 @@ WHERE "Aging" IS NOT NULL AND "TotalDesc" IS NULL;
 
 ---
 
-## 6. Rollback
+## 6. Rollback (by failure mode)
 
-- Code: `railway redeploy` the previous image, or revert the commits and redeploy.
-- Data: AR is additive. To remove it from the cloud, drop the views and the 4 AR tables; the rest of the mirror is
-  unaffected:
+The current production image is build `tracking-fix-2026-11-29c` on the **33-table** spec. Note its backend
+deployment ID before starting (`railway status`) so you can redeploy exactly it.
+
+**A. Backend/frontend deploy fails or fails healthcheck (`/api/ready` 503, or `/api/health` not 37).**
+Re-pin the previous deployment: `railway redeploy --service backend <previous-deployment-id>` (and frontend).
+No data was touched; the 33-table mirror keeps serving. Then diagnose before retrying.
+
+**B. The live site is fine but the office upload is refused after deploy** ("approved table(s) missing" /
+"columns differ"). This means the export machine is still on the 33-table spec or lacks access to an AR table —
+i.e. the backend was taken to 37 before the source was ready (see §3 ordering). Fastest recovery: redeploy the
+previous **33-table** backend image (A) so uploads validate again; the mirror resumes. Fix the export source,
+then re-attempt the coordinated cutover. (The mirror is **not** wiped by a refused upload — a failed validation
+discards only that upload; the last good data stays.)
+
+**C. A wrong or stale dataset was uploaded** (e.g. the 2026-11-13 snapshot, or a partial export). AR data is
+additive and lives only in the 4 AR tables + 2 views; the other 33 tables are refreshed by the same upload, so
+first confirm whether the bad upload also replaced core tables (check `latest_activity` / sync status). To remove
+just AR from the cloud and return the AR page to "not available":
   ```sql
   DROP VIEW IF EXISTS ar_open_invoices, ar_customer;
   DROP TABLE IF EXISTS "tblQBOpenInvoices","tblPullDownLegalStatus",
                        "tblPullDownCustPaymentStatus","tblPullDownCreditTermLimits";
   ```
-  (and remove the 4 tables + 3 tblCustomer columns from `required_schema.json` if reverting the spec).
+  Then re-run a **correct, current** export+upload from the verified live source (§2.3, §4). If the bad upload also
+  staled the 33 core tables, the next good 37-table upload overwrites them to current — the mirror is a full mirror,
+  not append-only, so a correct subsequent export self-heals.
+
+**D. Full revert of the feature** (abandon AR). Redeploy the previous 33-table backend (A), and if reverting the
+code, drop the views/tables as in (C) and remove the 4 tables + 3 `tblCustomer` columns from
+`tools/prod-check/required_schema.json` (regenerate the embedded spec). Frontend AR page/nav disappear with the
+revert; nothing else is affected.
