@@ -48,12 +48,12 @@ export function DuplicateWarning({ matches, hrefBase, blocked, onCreateAnyway, b
 }) {
   if (matches.length === 0) return null;
   const likely = matches.some((m) => m.level === "likely");
-  const tone = blocked || likely ? "border-amber-300 bg-amber-50" : "border-sky-200 bg-sky-50";
+  const tone = blocked || likely ? "border-amber-300 bg-amber-50" : "border-brand-200 bg-brand-50";
   const Icon = blocked || likely ? AlertTriangle : Info;
   return (
-    <section className={`rounded-xl border p-4 animate-fade-up ${tone}`} role={blocked ? "alert" : "status"} aria-live="polite">
+    <section className={`rounded-[2px] border p-4 animate-fade-up ${tone}`} role={blocked ? "alert" : "status"} aria-live="polite">
       <div className="flex items-start gap-3">
-        <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${blocked || likely ? "text-amber-600" : "text-sky-600"}`} aria-hidden />
+        <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${blocked || likely ? "text-amber-600" : "text-brand-600"}`} aria-hidden />
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold text-slate-900">
             {blocked ? "This may already be on file - nothing was saved yet" : likely ? "Possible duplicate on file" : "Similar records on file"}

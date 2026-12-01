@@ -1,8 +1,8 @@
 "use client";
 
 import {
-  Briefcase, Building2, CalendarDays, ChevronRight, ChevronsLeft, ChevronsRight, HardHat, KeyRound, LayoutDashboard, LogOut, Menu, Plus, Receipt, ShieldCheck, Sparkles,
-  User, UserCog, Users, X,
+  Briefcase, Building2, CalendarDays, ChevronRight, HardHat, Home, KeyRound, LayoutDashboard, LogOut, Menu, Plus,
+  Receipt, ShieldCheck, Sparkles, User, UserCog, Users, X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -15,24 +15,18 @@ import { Spinner } from "./ui";
 
 type NavItem = { href: string; label: string; icon: typeof HardHat; feature: string | null; ai?: boolean };
 
-const NAV: { section: string; items: NavItem[] }[] = [
-  { section: "", items: [
-    { href: "/", label: "Dashboard", icon: LayoutDashboard, feature: null },
-    { href: "/search", label: "AI Search", icon: Sparkles, feature: "ai.search", ai: true },
-  ] },
-  { section: "Records", items: [
-    { href: "/employees", label: "Employees", icon: HardHat, feature: "employees.view" },
-    { href: "/customers", label: "Customers", icon: Building2, feature: "customers.view" },
-    { href: "/projects", label: "Jobs", icon: Briefcase, feature: "projects.view" },
-  ] },
-  { section: "Operations", items: [
-    { href: "/tracking", label: "Weekly Tracking", icon: CalendarDays, feature: "tracking.view" },
-    { href: "/accounts-receivable", label: "Accounts Receivable", icon: Receipt, feature: "financials.view" },
-  ] },
-  { section: "Admin", items: [
-    { href: "/users", label: "Users & Permissions", icon: UserCog, feature: "users.manage" },
-    { href: "/system", label: "System status", icon: ShieldCheck, feature: "users.manage" },
-  ] },
+/* ONE navigation for the whole site — the green Access-style button strip. */
+const NAV: NavItem[] = [
+  { href: "/", label: "Home", icon: Home, feature: null },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, feature: null },
+  { href: "/employees", label: "Employees", icon: HardHat, feature: "employees.view" },
+  { href: "/customers", label: "Customers", icon: Building2, feature: "customers.view" },
+  { href: "/projects", label: "Jobs", icon: Briefcase, feature: "projects.view" },
+  { href: "/tracking", label: "Weekly Tracking", icon: CalendarDays, feature: "tracking.view" },
+  { href: "/accounts-receivable", label: "Accounts Receivable", icon: Receipt, feature: "financials.view" },
+  { href: "/search", label: "AI Search", icon: Sparkles, feature: "ai.search", ai: true },
+  { href: "/users", label: "Users", icon: UserCog, feature: "users.manage" },
+  { href: "/system", label: "System", icon: ShieldCheck, feature: "users.manage" },
 ];
 
 const CREATE = [
@@ -42,17 +36,16 @@ const CREATE = [
 ];
 
 const SEGMENT_LABELS: Record<string, string> = {
-  search: "AI Search", employees: "Employees", customers: "Customers", projects: "Jobs", tracking: "Weekly Tracking", "accounts-receivable": "Accounts Receivable", users: "Users & Permissions", system: "System status", new: "New",
+  dashboard: "Dashboard", search: "AI Search", employees: "Employees", customers: "Customers", projects: "Jobs",
+  tracking: "Weekly Tracking", "accounts-receivable": "Accounts Receivable", users: "Users & Permissions",
+  system: "System status", new: "New",
 };
-
-const COLLAPSE_KEY = "mclabor.sidebar.collapsed";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, loading, logout, hasFeature, mustChangePassword, passwordChanged, lookups, accessMode, searchOnly } = useAuth();
   const [passwordOpen, setPasswordOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
-  const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // The "login" mode has a sign-in page and the "passcode" mode the password screen (both at /login). In the demo
@@ -61,114 +54,95 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (!loading && !user && (accessMode === "login" || accessMode === "passcode")) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
   }, [loading, user, router, pathname, accessMode]);
 
-  useEffect(() => { try { setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1"); } catch { /* ignore */ } }, []);
   useEffect(() => { setMobileOpen(false); }, [pathname]);
-
-  const toggleCollapsed = () => setCollapsed((c) => { try { localStorage.setItem(COLLAPSE_KEY, c ? "0" : "1"); } catch { /* ignore */ } return !c; });
 
   if (loading || !user) {
     const waiting = loading || accessMode === "login" || accessMode === "passcode";
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
-        <img src="/brand/mclabor-logo.png" alt="MC Labor Sources Inc." className="h-8 w-auto" />
-        {waiting ? <Spinner label="Opening…" /> : (
-          <div className="max-w-md">
-            <h1 className="text-lg font-semibold text-slate-900">
-              {accessMode === "gateway" ? "This site opens only through the company gateway" : "The site cannot reach its server"}
-            </h1>
-            <p className="mt-2 text-sm text-slate-500">
-              {accessMode === "gateway"
-                ? "Connect to the company VPN and open the site from the company portal. If you are connected and still see this, your e-mail address is not on the list of approved office staff."
-                : process.env.NEXT_PUBLIC_API_URL
-                  ? "The backend is not answering. Start it (or ask whoever runs this PC to), then reload this page."
-                  : "The website's server is not answering right now (it may be restarting). Wait a minute, then try again. If this keeps happening, tell the office."}
-            </p>
-            <button type="button" className="btn-primary mt-5 h-10 px-5" onClick={() => window.location.reload()}>Try again</button>
-          </div>
-        )}
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#a7da4f] px-6 text-center">
+        <div className="card p-8">
+          <img src="/brand/mclabor-logo.png" alt="MC Labor Sources Inc." className="mx-auto h-8 w-auto" />
+          {waiting ? <div className="mt-2 flex justify-center"><Spinner label="Opening…" /></div> : (
+            <div className="mt-4 max-w-md">
+              <h1 className="text-lg font-bold text-slate-900">
+                {accessMode === "gateway" ? "This site opens only through the company gateway" : "The site cannot reach its server"}
+              </h1>
+              <p className="mt-2 text-sm text-slate-600">
+                {accessMode === "gateway"
+                  ? "Connect to the company VPN and open the site from the company portal. If you are connected and still see this, your e-mail address is not on the list of approved office staff."
+                  : process.env.NEXT_PUBLIC_API_URL
+                    ? "The backend is not answering. Start it (or ask whoever runs this PC to), then reload this page."
+                    : "The website's server is not answering right now (it may be restarting). Wait a minute, then try again. If this keeps happening, tell the office."}
+              </p>
+              <button type="button" className="btn-primary mt-5 h-10 px-5" onClick={() => window.location.reload()}>Try again</button>
+            </div>
+          )}
+        </div>
       </div>
     );
   }
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
-  const sections = NAV.map((s) => ({ ...s, items: s.items.filter((n) => !n.feature || hasFeature(n.feature)) })).filter((s) => s.items.length > 0);
-
-  const sidebar = (mini: boolean) => (
-    <div className="flex h-full flex-col">
-      <div className={`flex h-16 shrink-0 items-center border-b border-slate-100 ${mini ? "justify-center px-2" : "px-5"}`}>
-        <Link href="/" className="flex items-center" aria-label="MC Labor Sources home">
-          {mini
-            ? <img src="/brand/mclabor-mark.png" alt="MC Labor Sources" className="h-9 w-9 object-contain" />
-            : <img src="/brand/mclabor-logo.png" alt="MC Labor Sources Inc." className="h-7 w-auto max-w-[200px]" />}
-        </Link>
-      </div>
-
-      <nav className={`flex-1 space-y-5 overflow-y-auto py-4 ${mini ? "px-2" : "px-3"}`} aria-label="Main">
-        {sections.map((s) => (
-          <div key={s.section || "main"}>
-            {s.section && !mini && <div className="mb-1.5 px-2.5 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">{s.section}</div>}
-            {s.section && mini && <div className="mx-auto mb-2 h-px w-6 bg-slate-200" aria-hidden />}
-            <ul className="space-y-0.5">
-              {s.items.map((n) => (
-                <li key={n.href}>
-                  <Link href={n.href} aria-current={isActive(n.href) ? "page" : undefined} title={mini ? n.label : undefined}
-                    className={`nav-link ${mini ? "justify-center !px-0" : ""}`}>
-                    <n.icon className={`h-[18px] w-[18px] shrink-0 ${n.ai ? "text-violet-500" : ""}`} aria-hidden />
-                    {!mini && <span className="truncate">{n.label}</span>}
-                    {!mini && n.ai && <span className="ai-gradient ml-auto rounded-full px-1.5 py-px text-[10px] font-semibold text-white">AI</span>}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </nav>
-
-      <div className={`border-t border-slate-100 ${mini ? "p-2" : "p-3"}`}>
-        <button type="button" onClick={toggleCollapsed} className={`nav-link hidden w-full md:flex ${mini ? "justify-center !px-0" : ""}`} title={mini ? "Expand sidebar" : "Collapse sidebar"}>
-          {mini ? <ChevronsRight className="h-[18px] w-[18px]" /> : <><ChevronsLeft className="h-[18px] w-[18px]" /> <span>Collapse</span></>}
-        </button>
-      </div>
-    </div>
-  );
+  const items = NAV.filter((n) => !n.feature || hasFeature(n.feature));
 
   return (
-    <div className="flex min-h-screen">
-      {/* Desktop sidebar */}
-      <aside className={`sticky top-0 hidden h-screen shrink-0 border-r border-slate-200 bg-white transition-[width] duration-200 md:block ${collapsed ? "w-[68px]" : "w-60"}`}>
-        {sidebar(collapsed)}
-      </aside>
+    <div className="flex min-h-screen flex-col bg-[#a7da4f]">
+      <TopBar
+        pathname={pathname}
+        onMenu={() => setMobileOpen(true)}
+        canAi={hasFeature("ai.search")}
+        creates={CREATE.filter((c) => hasFeature(c.feature))}
+        email={user.OfficeStaffEmail}
+        onLogout={logout}
+        onChangePassword={() => setPasswordOpen(true)}
+        signIn={accessMode === "login"}
+        environment={lookups?.environment}
+      />
 
-      {/* Mobile drawer */}
+      {/* Green Access-style navigation strip — the same on every page */}
+      <div className="overflow-x-auto border-b border-[#8fbf3f] bg-[#a7da4f] px-2 py-2 md:px-4">
+        <nav className="flex min-w-max items-center gap-1.5" aria-label="Main">
+          {items.map((n) => (
+            <Link key={n.href} href={n.href} className="anav-btn" aria-current={isActive(n.href) ? "page" : undefined}>
+              <n.icon className="h-3.5 w-3.5" aria-hidden />
+              {n.label}
+              {n.ai && <span className="ai-gradient rounded-[2px] px-1 py-px text-[9px] font-bold text-white">AI</span>}
+            </Link>
+          ))}
+        </nav>
+      </div>
+
+      {/* Mobile menu drawer (same links, bigger targets) */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-slate-900/40 animate-fade-in" onClick={() => setMobileOpen(false)} />
-          <aside className="relative h-full w-64 bg-white shadow-xl animate-slide-in">
-            <button type="button" onClick={() => setMobileOpen(false)} className="absolute top-4 right-3 rounded-md p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Close menu"><X className="h-4 w-4" /></button>
-            {sidebar(false)}
+          <aside className="relative h-full w-64 overflow-y-auto border-r border-[#9aa88a] bg-white animate-slide-in">
+            <div className="flex items-center justify-between border-b border-[#d8ddd3] px-4 py-3">
+              <img src="/brand/mclabor-logo.png" alt="MC Labor Sources Inc." className="h-6 w-auto" />
+              <button type="button" onClick={() => setMobileOpen(false)} className="rounded-[2px] p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Close menu"><X className="h-4 w-4" /></button>
+            </div>
+            <nav className="p-2" aria-label="Mobile">
+              {items.map((n) => (
+                <Link key={n.href} href={n.href} aria-current={isActive(n.href) ? "page" : undefined} className="nav-link">
+                  <n.icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
+                  <span>{n.label}</span>
+                  {n.ai && <span className="ai-gradient ml-auto rounded-[2px] px-1.5 py-px text-[10px] font-bold text-white">AI</span>}
+                </Link>
+              ))}
+            </nav>
           </aside>
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar
-          pathname={pathname}
-          onMenu={() => setMobileOpen(true)}
-          canAi={hasFeature("ai.search")}
-          creates={CREATE.filter((c) => hasFeature(c.feature))}
-          email={user.OfficeStaffEmail}
-          onLogout={logout}
-          onChangePassword={() => setPasswordOpen(true)}
-          signIn={accessMode === "login"}
-          environment={lookups?.environment}
-        />
-        {accessMode === "login" && (passwordOpen || mustChangePassword) && (
-          <ChangePasswordDialog forced={mustChangePassword} onClose={() => setPasswordOpen(false)} onDone={() => { passwordChanged(); setPasswordOpen(false); }} />
-        )}
-        <SyncBanner />
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 md:px-8 animate-fade-in">{children}</main>
-        <footer className="px-4 py-4 text-center text-[11px] text-slate-400">© MC Labor Sources Inc. · {searchOnly ? "Search-only copy of the office McLabor system, refreshed twice a day; records are changed in the office" : lookups?.environment === "production" ? "Connected to the LIVE McLabor database" : lookups?.environment === "staging" ? "STAGING: restored copy of the McLabor database, not the live one" : "Demo build with synthetic data, not connected to the McLabor database"}</footer>
-      </div>
+      {accessMode === "login" && (passwordOpen || mustChangePassword) && (
+        <ChangePasswordDialog forced={mustChangePassword} onClose={() => setPasswordOpen(false)} onDone={() => { passwordChanged(); setPasswordOpen(false); }} />
+      )}
+      <SyncBanner />
+      <main className="mx-auto w-full max-w-[1480px] flex-1 px-3 py-5 md:px-6 animate-fade-in">{children}</main>
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#bdbdbd] bg-[#f4f4f4] px-4 py-2 text-[11px] text-slate-600">
+        <span>© MC Labor Sources, Inc. · Office workspace</span>
+        <span>{searchOnly ? "Search-only copy of the office McLabor system, refreshed twice a day; records are changed in the office" : lookups?.environment === "production" ? "Connected to the LIVE McLabor database" : lookups?.environment === "staging" ? "STAGING: restored copy of the McLabor database, not the live one" : "Demo build with synthetic data, not connected to the McLabor database"}</span>
+      </footer>
     </div>
   );
 }
@@ -204,16 +178,22 @@ function TopBar({ pathname, onMenu, canAi, creates, email, onLogout, onChangePas
   const crumbs = [{ href: "/", label: "Home" }, ...segments.map((s, i) => ({ href: "/" + segments.slice(0, i + 1).join("/"), label: SEGMENT_LABELS[s] ?? (/^\d+$/.test(s) ? `#${s}` : s) }))];
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/85 px-4 backdrop-blur md:px-8">
-      <button type="button" onClick={onMenu} className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 md:hidden" aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-      <img src="/brand/mclabor-mark.png" alt="" className="h-8 w-8 md:hidden" aria-hidden />
+    <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-[#c4c4c4] bg-white px-3 md:px-6">
+      <button type="button" onClick={onMenu} className="rounded-[2px] p-1.5 text-slate-600 hover:bg-slate-100 md:hidden" aria-label="Open menu"><Menu className="h-5 w-5" /></button>
+      <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="MC Labor Sources home">
+        <img src="/brand/mclabor-mark.png" alt="" className="h-7 w-7 object-contain sm:hidden" aria-hidden />
+        <img src="/brand/mc-eagle.png" alt="" className="hidden h-8 w-auto object-contain sm:block" aria-hidden />
+        <span className="hidden text-[15px] font-bold tracking-tight text-slate-900 sm:inline">
+          M<sup className="text-[9px]">c</sup> Labor Sources, Inc.
+        </span>
+      </Link>
 
-      <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1 text-sm lg:flex">
+      <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1 border-l border-[#d8ddd3] pl-3 text-sm lg:flex">
         {crumbs.map((c, i) => (
           <span key={c.href} className="flex min-w-0 items-center gap-1">
             {i > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300" aria-hidden />}
             {i === crumbs.length - 1
-              ? <span className="truncate font-medium text-slate-900">{c.label}</span>
+              ? <span className="truncate font-bold text-slate-900">{c.label}</span>
               : <Link href={c.href} className="truncate text-slate-500 hover:text-slate-900">{c.label}</Link>}
           </span>
         ))}
@@ -221,12 +201,12 @@ function TopBar({ pathname, onMenu, canAi, creates, email, onLogout, onChangePas
 
       <EnvironmentBadge environment={environment} className="hidden sm:inline-flex" />
 
-      <div className="ml-auto flex flex-1 items-center justify-end gap-2 lg:flex-none">
+      <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 lg:flex-none">
         {canAi && !onSearchPage && (
-          <form onSubmit={submit} className="relative w-full max-w-md lg:w-96">
-            <Sparkles className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-violet-500" aria-hidden />
+          <form onSubmit={submit} className="relative w-full min-w-0 max-w-md lg:w-80">
+            <Sparkles className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-brand-500" aria-hidden />
             <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Ask AI${entity ? ` about ${entity === "projects" ? "jobs" : entity}` : ""}…`} aria-label="Ask AI search"
-              className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pr-14 pl-9 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-violet-400 focus:bg-white focus:ring-3 focus:ring-violet-100" />
+              className="h-9 w-full rounded-[2px] border border-[#a6a6a6] bg-[#f6f6f6] pr-14 pl-9 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-[#6f9663] focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-200" />
             <span className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 items-center gap-0.5 sm:flex"><span className="kbd">Ctrl</span><span className="kbd">K</span></span>
           </form>
         )}
@@ -239,10 +219,10 @@ function TopBar({ pathname, onMenu, canAi, creates, email, onLogout, onChangePas
             {menu === "create" && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setMenu(null)} aria-hidden />
-                <div className="absolute right-0 z-50 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-1 shadow-lg animate-pop">
-                  <div className="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">New record</div>
+                <div className="absolute right-0 z-50 mt-2 w-48 rounded-[2px] border border-[#9aa88a] bg-white p-1 shadow-lg animate-pop">
+                  <div className="px-2.5 pt-1.5 pb-1 text-[11px] font-bold tracking-wider text-slate-500 uppercase">New record</div>
                   {creates.map((c) => (
-                    <Link key={c.href} href={c.href} onClick={() => setMenu(null)} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                    <Link key={c.href} href={c.href} onClick={() => setMenu(null)} className="flex items-center gap-2.5 rounded-[2px] px-2.5 py-2 text-sm text-slate-700 hover:bg-brand-50">
                       <c.icon className="h-4 w-4 text-slate-400" /> {c.label}
                     </Link>
                   ))}
@@ -253,23 +233,23 @@ function TopBar({ pathname, onMenu, canAi, creates, email, onLogout, onChangePas
         )}
 
         <div className="relative">
-          <button type="button" onClick={() => setMenu(menu === "user" ? null : "user")} aria-expanded={menu === "user"} className="flex items-center gap-2 rounded-full p-0.5 transition hover:bg-slate-100" aria-label="Account menu">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-500 text-white"><User className="h-4 w-4" /></span>
+          <button type="button" onClick={() => setMenu(menu === "user" ? null : "user")} aria-expanded={menu === "user"} className="flex items-center gap-2 rounded-[2px] p-0.5 transition hover:bg-slate-100" aria-label="Account menu">
+            <span className="flex h-8 w-8 items-center justify-center rounded-[2px] bg-brand-500 text-white"><User className="h-4 w-4" /></span>
           </button>
           {menu === "user" && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setMenu(null)} aria-hidden />
-              <div className="absolute right-0 z-50 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-1 shadow-lg animate-pop">
-                <div className="border-b border-slate-100 px-3 py-2.5">
-                  <div className="truncate text-sm font-medium text-slate-900">Account</div>
+              <div className="absolute right-0 z-50 mt-2 w-60 rounded-[2px] border border-[#9aa88a] bg-white p-1 shadow-lg animate-pop">
+                <div className="border-b border-[#e4e8de] px-3 py-2.5">
+                  <div className="truncate text-sm font-bold text-slate-900">Account</div>
                   {email && <div className="truncate text-xs text-slate-500">{email}</div>}
                 </div>
                 {signIn ? (
                   <>
-                    <button type="button" onClick={() => { setMenu(null); onChangePassword(); }} className="mt-1 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">
+                    <button type="button" onClick={() => { setMenu(null); onChangePassword(); }} className="mt-1 flex w-full items-center gap-2.5 rounded-[2px] px-3 py-2 text-left text-sm text-slate-700 hover:bg-brand-50">
                       <KeyRound className="h-4 w-4 text-slate-400" /> Change password
                     </button>
-                    <button type="button" onClick={onLogout} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">
+                    <button type="button" onClick={onLogout} className="flex w-full items-center gap-2.5 rounded-[2px] px-3 py-2 text-left text-sm text-slate-700 hover:bg-brand-50">
                       <LogOut className="h-4 w-4 text-slate-400" /> Sign out
                     </button>
                   </>
@@ -291,7 +271,7 @@ export function RequireFeature({ feature, children }: { feature: string; childre
     return (
       <div className="card p-8 text-center">
         <Users className="mx-auto mb-3 h-8 w-8 text-slate-300" />
-        <h2 className="text-lg font-semibold">You don&apos;t have access to this area</h2>
+        <h2 className="text-lg font-bold">You don&apos;t have access to this area</h2>
         <p className="mt-1 text-sm text-slate-500">Ask an administrator to grant the “{feature}” permission.</p>
       </div>
     );

@@ -10,7 +10,7 @@ export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?
     amber: ["bg-amber-50 text-amber-700", "bg-amber-500"],
     red: ["bg-red-50 text-red-700", "bg-red-500"],
     blue: ["bg-brand-50 text-brand-700", "bg-brand-500"],
-    violet: ["bg-violet-50 text-violet-700", "bg-violet-500"],
+    violet: ["bg-brand-50 text-brand-700", "bg-brand-500"],
   };
   const [cls, dot] = tones[tone];
   return (
@@ -76,10 +76,10 @@ export function SuccessBox({ message }: { message: string | null }) {
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div className="card mb-4 flex flex-wrap items-end justify-between gap-3 px-4 py-3">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-slate-600">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -90,7 +90,7 @@ export function Section({ title, children, actions, className = "" }: { title: s
   return (
     <section className={`card p-5 ${className}`}>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-semibold text-slate-900">{title}</h2>
+        <h2 className="text-[15px] font-bold text-slate-900">{title}</h2>
         {actions}
       </div>
       {children}

@@ -30,10 +30,10 @@ const ENTITY: Record<Entity, { label: string; noun: string; icon: Icon; feature:
     fallback: ["licensed electricians in Worcester who will travel", "plumbers with OSHA 30 under $40", "carpenters with 10+ years in Boston"],
     builders: ["electricians", "in Boston", "with 5+ years", "who will travel", "licensed", "with OSHA 30", "under $40"],
     quick: [
-      { icon: Plane, title: "Travel-ready electricians", hint: "Licensed and willing to travel", prompt: "licensed electricians who will travel", tone: "from-violet-500 to-fuchsia-500" },
-      { icon: AlarmClock, title: "Licenses expiring", hint: "Renewals due in 60 days", prompt: "licenses expiring in 60 days", tone: "from-rose-500 to-orange-500" },
-      { icon: BadgeCheck, title: "Seasoned foremen", hint: "10+ years in the trade", prompt: "foreman with 10+ years", tone: "from-sky-500 to-indigo-500" },
-      { icon: Wallet, title: "Budget crew", hint: "Laborers under $30/hr", prompt: "laborers under $30", tone: "from-emerald-500 to-teal-500" },
+      { icon: Plane, title: "Travel-ready electricians", hint: "Licensed and willing to travel", prompt: "licensed electricians who will travel", tone: "from-brand-500 to-brand-400" },
+      { icon: AlarmClock, title: "Licenses expiring", hint: "Renewals due in 60 days", prompt: "licenses expiring in 60 days", tone: "from-amber-600 to-amber-500" },
+      { icon: BadgeCheck, title: "Seasoned foremen", hint: "10+ years in the trade", prompt: "foreman with 10+ years", tone: "from-brand-600 to-brand-400" },
+      { icon: Wallet, title: "Budget crew", hint: "Laborers under $30/hr", prompt: "laborers under $30", tone: "from-emerald-600 to-emerald-500" },
     ],
   },
   customers: {
@@ -42,10 +42,10 @@ const ENTITY: Record<Entity, { label: string; noun: string; icon: Icon; feature:
     fallback: ["active general contractors in Boston", "customers on hold", "customers with revenue over 100k"],
     builders: ["general contractors", "in Boston", "with active jobs", "on hold", "without a contract", "revenue over 100k"],
     quick: [
-      { icon: Building2, title: "Active GCs", hint: "General contractors in good standing", prompt: "active general contractors", tone: "from-violet-500 to-fuchsia-500" },
-      { icon: PauseCircle, title: "Accounts on hold", hint: "Need follow-up before dispatch", prompt: "customers on hold", tone: "from-rose-500 to-orange-500" },
+      { icon: Building2, title: "Active GCs", hint: "General contractors in good standing", prompt: "active general contractors", tone: "from-brand-500 to-brand-400" },
+      { icon: PauseCircle, title: "Accounts on hold", hint: "Need follow-up before dispatch", prompt: "customers on hold", tone: "from-amber-600 to-amber-500" },
       { icon: FileWarning, title: "Missing contracts", hint: "No signed contract on file", prompt: "customers without a contract", tone: "from-amber-500 to-yellow-500" },
-      { icon: TrendingUp, title: "Top accounts", hint: "Revenue over $500k", prompt: "revenue over 500k", tone: "from-emerald-500 to-teal-500" },
+      { icon: TrendingUp, title: "Top accounts", hint: "Revenue over $500k", prompt: "revenue over 500k", tone: "from-emerald-600 to-emerald-500" },
     ],
   },
   projects: {
@@ -54,10 +54,10 @@ const ENTITY: Record<Entity, { label: string; noun: string; icon: Icon; feature:
     fallback: ["active jobs in Massachusetts that are not manned", "jobs starting this month", "OCIP jobs needing at least 5 workers"],
     builders: ["active", "in Massachusetts", "not manned", "starting this month", "OCIP", "needing at least 4 workers"],
     quick: [
-      { icon: Users, title: "Needs crew", hint: "Active jobs not yet manned", prompt: "active jobs that are not manned", tone: "from-rose-500 to-orange-500" },
-      { icon: CalendarClock, title: "Starting soon", hint: "Jobs starting this month", prompt: "jobs starting this month", tone: "from-violet-500 to-fuchsia-500" },
-      { icon: ShieldCheck, title: "OCIP jobs", hint: "Owner-controlled insurance", prompt: "ocip jobs", tone: "from-sky-500 to-indigo-500" },
-      { icon: HardHat, title: "Large crews", hint: "5+ workers needed", prompt: "jobs needing at least 5 workers", tone: "from-emerald-500 to-teal-500" },
+      { icon: Users, title: "Needs crew", hint: "Active jobs not yet manned", prompt: "active jobs that are not manned", tone: "from-amber-600 to-amber-500" },
+      { icon: CalendarClock, title: "Starting soon", hint: "Jobs starting this month", prompt: "jobs starting this month", tone: "from-brand-500 to-brand-400" },
+      { icon: ShieldCheck, title: "OCIP jobs", hint: "Owner-controlled insurance", prompt: "ocip jobs", tone: "from-brand-600 to-brand-400" },
+      { icon: HardHat, title: "Large crews", hint: "5+ workers needed", prompt: "jobs needing at least 5 workers", tone: "from-emerald-600 to-emerald-500" },
     ],
   },
 };
@@ -274,11 +274,11 @@ function Studio() {
     const recentHere = recent.filter((r) => entities.includes(r.entity)).slice(0, 5);
     return (
       <div className="relative mx-auto max-w-4xl py-6 md:py-10">
-        <div className="pointer-events-none absolute -top-10 left-1/2 -z-10 h-72 w-[38rem] max-w-full -translate-x-1/2 rounded-full bg-gradient-to-r from-violet-200/60 via-pink-200/50 to-amber-200/60 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute -top-10 left-1/2 -z-10 h-72 w-[38rem] max-w-full -translate-x-1/2 rounded-full bg-gradient-to-r from-brand-200/60 via-pink-200/50 to-amber-200/60 blur-3xl" aria-hidden />
 
         <div className="text-center animate-fade-up">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-slate-600 shadow-xs ring-1 ring-slate-200 backdrop-blur">
-            <span className={`h-1.5 w-1.5 rounded-full ${status?.mode === "claude" ? "bg-violet-500" : "bg-emerald-500"}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${status?.mode === "claude" ? "bg-brand-500" : "bg-emerald-500"}`} />
             {status ? (status.mode === "claude" ? "Powered by Claude" : "Built-in AI parser") : "AI Search"}
           </span>
           <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 md:text-5xl">
@@ -296,10 +296,10 @@ function Studio() {
             {ENTITY[entity].quick.map((t, i) => (
               <button key={t.title} type="button" onClick={() => ask(t.prompt, false)}
                 className="group card relative overflow-hidden p-4 text-left transition hover:-translate-y-1 hover:shadow-lg animate-fade-up" style={{ animationDelay: `${160 + i * 50}ms` }}>
-                <span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${t.tone} text-white shadow-md transition group-hover:scale-110 group-hover:rotate-3`}><t.icon className="h-5 w-5" /></span>
+                <span className={`flex h-10 w-10 items-center justify-center rounded-[2px] bg-gradient-to-br ${t.tone} text-white shadow-md transition group-hover:scale-110 group-hover:rotate-3`}><t.icon className="h-5 w-5" /></span>
                 <div className="mt-3 text-sm font-semibold text-slate-900">{t.title}</div>
                 <div className="mt-0.5 text-xs text-slate-500">{t.hint}</div>
-                <ArrowRight className="absolute top-4 right-4 h-4 w-4 -translate-x-1 text-slate-300 opacity-0 transition group-hover:translate-x-0 group-hover:text-violet-500 group-hover:opacity-100" />
+                <ArrowRight className="absolute top-4 right-4 h-4 w-4 -translate-x-1 text-slate-300 opacity-0 transition group-hover:translate-x-0 group-hover:text-brand-500 group-hover:opacity-100" />
               </button>
             ))}
           </div>
@@ -312,7 +312,7 @@ function Studio() {
             <div className="flex flex-wrap gap-2">
               {examples.map((ex) => (
                 <button key={ex} type="button" onClick={() => ask(ex, false)} className="ai-pill text-left">
-                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-violet-500" /> {ex}
+                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-brand-500" /> {ex}
                 </button>
               ))}
             </div>
@@ -322,13 +322,13 @@ function Studio() {
           <div className="animate-fade-up" style={{ animationDelay: "260ms" }}>
             <SectionTitle icon={Clock} action={recentHere.length > 0 ? <button type="button" onClick={() => { setRecent([]); saveRecent([]); }} className="text-xs text-slate-400 hover:text-slate-700">Clear</button> : undefined}>Recent searches</SectionTitle>
             {recentHere.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-white/60 p-4 text-sm text-slate-400">Your searches will show up here so you can rerun them in one click.</div>
+              <div className="rounded-[2px] border border-dashed border-slate-200 bg-white/60 p-4 text-sm text-slate-400">Your searches will show up here so you can rerun them in one click.</div>
             ) : (
               <ul className="card divide-y divide-slate-100 overflow-hidden">
                 {recentHere.map((r) => { const I = ENTITY[r.entity].icon; return (
                   <li key={`${r.entity}-${r.q}`}>
-                    <button type="button" onClick={() => { if (r.entity !== entity) setEntity(r.entity); ask(r.q, false, r.entity); }} className="group flex w-full items-center gap-3 px-3.5 py-2.5 text-left text-sm transition hover:bg-violet-50/60">
-                      <I className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-violet-500" />
+                    <button type="button" onClick={() => { if (r.entity !== entity) setEntity(r.entity); ask(r.q, false, r.entity); }} className="group flex w-full items-center gap-3 px-3.5 py-2.5 text-left text-sm transition hover:bg-brand-50/60">
+                      <I className="h-4 w-4 shrink-0 text-slate-400 group-hover:text-brand-500" />
                       <span className="flex-1 truncate text-slate-700 group-hover:text-slate-900">{r.q}</span>
                       <span className="text-[11px] text-slate-400">{ENTITY[r.entity].label}</span>
                     </button>
@@ -380,9 +380,9 @@ function Studio() {
           <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
             <span className="mr-1 text-xs font-medium text-slate-500">Showing</span>
             {info && Object.entries(info.filters).map(([k, v]) => (
-              <span key={k} className="group inline-flex items-center gap-1 rounded-full bg-violet-50 py-1 pr-1 pl-2.5 text-xs font-medium text-violet-800 ring-1 ring-violet-200 animate-pop">
+              <span key={k} className="group inline-flex items-center gap-1 rounded-full bg-brand-50 py-1 pr-1 pl-2.5 text-xs font-medium text-brand-800 ring-1 ring-brand-200 animate-pop">
                 {describeFilter(k, v)}
-                <button type="button" onClick={() => removeFilter(k)} disabled={busy} className="rounded-full p-0.5 text-violet-400 transition hover:bg-violet-200 hover:text-violet-800" aria-label={`Remove ${k}`}><X className="h-3 w-3" /></button>
+                <button type="button" onClick={() => removeFilter(k)} disabled={busy} className="rounded-full p-0.5 text-brand-400 transition hover:bg-brand-200 hover:text-brand-800" aria-label={`Remove ${k}`}><X className="h-3 w-3" /></button>
               </span>
             ))}
             {info?.keywords.map((k) => (
@@ -414,7 +414,7 @@ function Studio() {
             </select>
             <div className="flex rounded-full border border-slate-200 bg-white p-0.5">
               {([["grid", LayoutGrid], ["list", List]] as const).map(([v, I]) => (
-                <button key={v} type="button" onClick={() => setView(v)} className={`rounded-full p-1.5 transition ${view === v ? "bg-slate-900 text-white" : "text-slate-500 hover:text-slate-900"}`} aria-pressed={view === v} aria-label={`${v} view`}><I className="h-3.5 w-3.5" /></button>
+                <button key={v} type="button" onClick={() => setView(v)} className={`rounded-full p-1.5 transition ${view === v ? "bg-brand-700 text-white" : "text-slate-500 hover:text-slate-900"}`} aria-pressed={view === v} aria-label={`${v} view`}><I className="h-3.5 w-3.5" /></button>
               ))}
             </div>
           </div>
@@ -425,7 +425,7 @@ function Studio() {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">{[1, 2, 3, 4, 5, 6].map((i) => <div key={i} className="skeleton h-40" />)}</div>
         ) : items.length === 0 && info ? (
           <div className="card flex flex-col items-center p-10 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-100 to-pink-100 text-violet-600"><Sparkles className="h-6 w-6" /></div>
+            <div className="flex h-14 w-14 items-center justify-center rounded-[2px] bg-gradient-to-br from-brand-100 to-pink-100 text-brand-600"><Sparkles className="h-6 w-6" /></div>
             <p className="mt-3 font-semibold text-slate-900">No {ENTITY[entity].noun} match all of that</p>
             <p className="mt-1 max-w-sm text-sm text-slate-500">Loosen it up: remove a filter, or ask the assistant for something broader.</p>
             {filterCount > 0 && (
@@ -465,7 +465,7 @@ function Studio() {
 function SectionTitle({ icon: I, children, action }: { icon: Icon; children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-2.5 flex items-center justify-between">
-      <h2 className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-slate-500 uppercase"><I className="h-3.5 w-3.5 text-violet-500" /> {children}</h2>
+      <h2 className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-slate-500 uppercase"><I className="h-3.5 w-3.5 text-brand-500" /> {children}</h2>
       {action}
     </div>
   );
@@ -504,7 +504,7 @@ function Composer({
           <div className="mb-2 flex flex-wrap gap-1 px-1">
             {entities.map((e) => { const I = ENTITY[e].icon; const on = entity === e; return (
               <button key={e} type="button" onClick={() => onEntity(e)} aria-pressed={on}
-                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all ${on ? "bg-slate-900 text-white shadow" : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"}`}>
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all ${on ? "bg-brand-700 text-white shadow" : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"}`}>
                 <I className="h-3.5 w-3.5" /> {ENTITY[e].label}
               </button>
             ); })}
@@ -519,7 +519,7 @@ function Composer({
           />
           {!started && !value && (
             <div className="pointer-events-none absolute inset-0 truncate px-2 py-2 text-base text-slate-400 md:text-lg" aria-hidden>
-              {typed}<span className="ml-px inline-block h-5 w-px translate-y-1 bg-violet-500 animate-caret" />
+              {typed}<span className="ml-px inline-block h-5 w-px translate-y-1 bg-brand-500 animate-caret" />
             </div>
           )}
         </div>
@@ -529,7 +529,7 @@ function Composer({
           <div className={`flex gap-1.5 overflow-x-auto px-1 pb-0.5 ${started ? "mt-1.5" : "mt-3 flex-wrap"}`} style={{ scrollbarWidth: "none" }}>
             {ENTITY[entity].builders.map((p) => { const on = lower.includes(p.toLowerCase()); return (
               <button key={p} type="button" onClick={() => onPhrase(p)} aria-pressed={on}
-                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition ${on ? "border-violet-300 bg-violet-600 text-white" : "border-dashed border-slate-300 text-slate-600 hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700"}`}>
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition ${on ? "border-brand-300 bg-brand-600 text-white" : "border-dashed border-slate-300 text-slate-600 hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700"}`}>
                 {on ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />} {p}
               </button>
             ); })}
@@ -544,12 +544,12 @@ function Composer({
                 <div className="flex rounded-full bg-slate-100 p-0.5 text-xs font-medium" title="Refine narrows the current results; New starts over">
                   {([[true, "Refine"], [false, "New"]] as const).map(([v, l]) => (
                     <button key={l} type="button" onClick={() => onRefine(v)} aria-pressed={refine === v}
-                      className={`rounded-full px-2.5 py-0.5 transition ${refine === v ? "bg-white text-violet-700 shadow-xs" : "text-slate-500 hover:text-slate-800"}`}>{l}</button>
+                      className={`rounded-full px-2.5 py-0.5 transition ${refine === v ? "bg-white text-brand-700 shadow-xs" : "text-slate-500 hover:text-slate-800"}`}>{l}</button>
                   ))}
                 </div>
               )}
               <button type="button" onClick={() => setShowBuilders((v) => !v)} aria-pressed={showBuilders} title="Show phrase chips"
-                className={`rounded-full p-1.5 transition ${showBuilders ? "bg-violet-100 text-violet-700" : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"}`}>
+                className={`rounded-full p-1.5 transition ${showBuilders ? "bg-brand-100 text-brand-700" : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"}`}>
                 <Wand2 className="h-3.5 w-3.5" />
               </button>
             </>
@@ -579,15 +579,15 @@ function EntityMenu({ entity, entities, onEntity }: { entity: Entity; entities: 
   const I = ENTITY[entity].icon;
   return (
     <div className="relative">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex items-center gap-1.5 rounded-full bg-slate-900 px-2.5 py-1 text-xs font-medium text-white">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex items-center gap-1.5 rounded-full bg-brand-700 px-2.5 py-1 text-xs font-medium text-white">
         <I className="h-3.5 w-3.5" /> {ENTITY[entity].label} {entities.length > 1 && <ChevronDown className="h-3 w-3 opacity-70" />}
       </button>
       {open && entities.length > 1 && (
         <>
           <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} aria-hidden />
-          <div className="absolute bottom-full left-0 z-40 mb-1.5 w-44 rounded-xl border border-slate-200 bg-white p-1 shadow-xl animate-pop">
+          <div className="absolute bottom-full left-0 z-40 mb-1.5 w-44 rounded-[2px] border border-slate-200 bg-white p-1 shadow-xl animate-pop">
             {entities.map((e) => { const E = ENTITY[e].icon; return (
-              <button key={e} type="button" onClick={() => { setOpen(false); onEntity(e); }} className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm ${e === entity ? "bg-violet-50 text-violet-700" : "text-slate-700 hover:bg-slate-50"}`}>
+              <button key={e} type="button" onClick={() => { setOpen(false); onEntity(e); }} className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm ${e === entity ? "bg-brand-50 text-brand-700" : "text-slate-700 hover:bg-slate-50"}`}>
                 <E className="h-4 w-4" /> {ENTITY[e].label}{e === entity && <Check className="ml-auto h-3.5 w-3.5" />}
               </button>
             ); })}
@@ -641,7 +641,7 @@ function Conversation({ turns, busy, info, composer, onReset, onSuggestion, onRe
     <aside className="card flex flex-col overflow-hidden lg:sticky lg:top-22 lg:h-[calc(100vh-7rem)] lg:self-start">
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <span className="ai-gradient flex h-8 w-8 items-center justify-center rounded-xl text-white shadow-md"><Sparkles className="h-4 w-4" /></span>
+          <span className="ai-gradient flex h-8 w-8 items-center justify-center rounded-[2px] text-white shadow-md"><Sparkles className="h-4 w-4" /></span>
           <div>
             <div className="text-sm font-semibold text-slate-900">Search assistant</div>
             <div className="flex items-center gap-1 text-[11px] text-slate-500"><span className={`h-1.5 w-1.5 rounded-full ${busy ? "bg-amber-400 animate-pulse" : "bg-emerald-500"}`} /> {busy ? "Working…" : "Ready for follow-ups"}</div>
@@ -656,14 +656,14 @@ function Conversation({ turns, busy, info, composer, onReset, onSuggestion, onRe
             {t.kind === "ask" ? (
               <div className="group flex items-start justify-end gap-1">
                 <button type="button" onClick={() => onEdit(t)} className="mt-1 rounded-full p-1 text-slate-300 opacity-0 transition group-hover:opacity-100 hover:bg-slate-100 hover:text-slate-600 focus:opacity-100" title="Edit and ask again" aria-label="Edit this question"><Pencil className="h-3 w-3" /></button>
-                <div className="max-w-[85%] rounded-2xl rounded-br-md bg-slate-900 px-3.5 py-2 text-sm text-white shadow-sm">
-                  {t.refine && <span className="mb-0.5 block text-[10px] font-semibold tracking-wide text-violet-300 uppercase">Follow-up</span>}
+                <div className="max-w-[85%] rounded-[2px] rounded-br-md bg-brand-700 px-3.5 py-2 text-sm text-white shadow-sm">
+                  {t.refine && <span className="mb-0.5 block text-[10px] font-semibold tracking-wide text-brand-300 uppercase">Follow-up</span>}
                   {t.text}
                 </div>
               </div>
             ) : (
               <div className="flex justify-center">
-                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] text-slate-600 ring-1 ring-slate-200"><Pencil className="h-3 w-3 text-violet-500" /> {t.text}</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] text-slate-600 ring-1 ring-slate-200"><Pencil className="h-3 w-3 text-brand-500" /> {t.text}</span>
               </div>
             )}
 
@@ -672,7 +672,7 @@ function Conversation({ turns, busy, info, composer, onReset, onSuggestion, onRe
                 <span className="ai-gradient mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-white"><Sparkles className="h-3 w-3" /></span>
                 <div className="min-w-0 flex-1">
                   {t.error ? (
-                    <div className="rounded-2xl rounded-tl-md bg-red-50 px-3.5 py-2 text-sm text-red-700 ring-1 ring-red-100">
+                    <div className="rounded-[2px] rounded-tl-md bg-red-50 px-3.5 py-2 text-sm text-red-700 ring-1 ring-red-100">
                       Something went wrong: {t.error}
                       <button type="button" onClick={() => onRetry(t)} className="mt-1 block text-xs font-medium underline">Try again</button>
                     </div>
@@ -699,7 +699,7 @@ function Reply({ turn, latest, info, busy, onSuggestion }: { turn: Turn; latest:
   const r = turn.reply!;
   const tokens = [...Object.entries(r.filters).map(([k, v]) => describeFilter(k, v)), ...r.keywords.map((k) => `“${k}”`)];
   return (
-    <div className="rounded-2xl rounded-tl-md bg-white px-3.5 py-2.5 text-sm text-slate-700 shadow-xs ring-1 ring-slate-200">
+    <div className="rounded-[2px] rounded-tl-md bg-white px-3.5 py-2.5 text-sm text-slate-700 shadow-xs ring-1 ring-slate-200">
       <p className="font-medium text-slate-900">
         {r.total === 0 ? "I couldn’t find a match for that." : <>Found <span className="ai-text font-semibold">{r.total.toLocaleString()}</span> match{r.total === 1 ? "" : "es"}{r.summary ? <span className="font-normal text-slate-500"> · {r.summary}</span> : null}</>}
       </p>
@@ -713,11 +713,11 @@ function Reply({ turn, latest, info, busy, onSuggestion }: { turn: Turn; latest:
       {r.total === 0 && <p className="mt-1 text-xs text-slate-500">Try removing a filter on the right, or switch to <b>New</b> and ask more broadly.</p>}
       {latest && info?.suggestions && info.suggestions.length > 0 && (
         <div className="mt-2.5 border-t border-slate-100 pt-2">
-          <div className="mb-1 text-[10px] font-semibold tracking-wide text-violet-600 uppercase">Try next</div>
+          <div className="mb-1 text-[10px] font-semibold tracking-wide text-brand-600 uppercase">Try next</div>
           <div className="flex flex-wrap gap-1">
             {info.suggestions.map((s) => (
               <button key={s.label} type="button" onClick={() => onSuggestion(s.label, s.patch)} disabled={busy}
-                className="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50/50 px-2.5 py-1 text-xs text-violet-800 transition hover:-translate-y-0.5 hover:border-violet-400 hover:bg-violet-100 disabled:opacity-50">
+                className="inline-flex items-center gap-1 rounded-full border border-brand-200 bg-brand-50/50 px-2.5 py-1 text-xs text-brand-800 transition hover:-translate-y-0.5 hover:border-brand-400 hover:bg-brand-100 disabled:opacity-50">
                 <Plus className="h-3 w-3" /> {s.label}
               </button>
             ))}
@@ -732,9 +732,9 @@ function Thinking() {
   const [step, setStep] = useState(0);
   useEffect(() => { const t = setInterval(() => setStep((s) => Math.min(s + 1, THINKING.length - 1)), 900); return () => clearInterval(t); }, []);
   return (
-    <div className="rounded-2xl rounded-tl-md bg-white px-3.5 py-2.5 text-sm shadow-xs ring-1 ring-violet-100" role="status">
+    <div className="rounded-[2px] rounded-tl-md bg-white px-3.5 py-2.5 text-sm shadow-xs ring-1 ring-brand-100" role="status">
       <div className="flex items-center gap-2">
-        <span className="flex gap-0.5">{[0, 1, 2].map((i) => <span key={i} className="h-1.5 w-1.5 rounded-full bg-violet-500 animate-dot" style={{ animationDelay: `${i * 0.15}s` }} />)}</span>
+        <span className="flex gap-0.5">{[0, 1, 2].map((i) => <span key={i} className="h-1.5 w-1.5 rounded-full bg-brand-500 animate-dot" style={{ animationDelay: `${i * 0.15}s` }} />)}</span>
         <span className="ai-text font-medium">{THINKING[step]}…</span>
       </div>
       <div className="mt-2 flex gap-1">{THINKING.map((_, i) => <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-500 ${i <= step ? "ai-gradient" : "bg-slate-100"}`} />)}</div>
@@ -749,23 +749,23 @@ function FacetPill({ facet, active, open, onOpen, onClose, onPick }: { facet: Fa
   return (
     <div className="relative">
       <button type="button" onClick={onOpen} aria-expanded={open}
-        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition ${active ? "border-violet-300 bg-violet-50 text-violet-800" : open ? "border-slate-400 bg-white text-slate-900" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"}`}>
+        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition ${active ? "border-brand-300 bg-brand-50 text-brand-800" : open ? "border-slate-400 bg-white text-slate-900" : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"}`}>
         {facet.label}{active && <span className="font-normal">: {active}</span>}
         <ChevronDown className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <>
           <div className="fixed inset-0 z-30" onClick={onClose} aria-hidden />
-          <div className="absolute left-0 z-40 mt-1.5 w-64 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl animate-pop">
+          <div className="absolute left-0 z-40 mt-1.5 w-64 rounded-[2px] border border-slate-200 bg-white p-1.5 shadow-xl animate-pop">
             <div className="px-2.5 pt-1 pb-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">{facet.label} in these results</div>
             <ul className="max-h-72 space-y-0.5 overflow-y-auto">
               {facet.values.map((v) => { const on = active === v.value; return (
                 <li key={v.value}>
                   <button type="button" onClick={() => onPick(v.value)} aria-pressed={on}
-                    className={`group relative flex w-full items-center justify-between overflow-hidden rounded-lg px-2.5 py-1.5 text-left text-sm transition ${on ? "bg-violet-600 text-white" : "hover:bg-slate-50"}`}>
-                    {!on && <span className="absolute inset-y-1 left-1 rounded bg-violet-100/60 transition-all group-hover:bg-violet-100" style={{ width: `calc(${(v.count / max) * 100}% - 8px)` }} aria-hidden />}
+                    className={`group relative flex w-full items-center justify-between overflow-hidden rounded-lg px-2.5 py-1.5 text-left text-sm transition ${on ? "bg-brand-600 text-white" : "hover:bg-slate-50"}`}>
+                    {!on && <span className="absolute inset-y-1 left-1 rounded bg-brand-100/60 transition-all group-hover:bg-brand-100" style={{ width: `calc(${(v.count / max) * 100}% - 8px)` }} aria-hidden />}
                     <span className="relative flex items-center gap-1.5 truncate">{on && <Check className="h-3.5 w-3.5" />}{v.value}</span>
-                    <span className={`relative ml-2 text-xs tabular-nums ${on ? "text-violet-100" : "text-slate-500"}`}>{v.count}</span>
+                    <span className={`relative ml-2 text-xs tabular-nums ${on ? "text-brand-100" : "text-slate-500"}`}>{v.count}</span>
                   </button>
                 </li>
               ); })}
@@ -804,7 +804,7 @@ function Highlight({ text, keywords }: { text: string | null | undefined; keywor
   return <>{text.split(re).map((p, i) => (kws.some((k) => k.toLowerCase() === p.toLowerCase()) ? <mark key={i} className="hl">{p}</mark> : <span key={i}>{p}</span>))}</>;
 }
 
-const AVATAR_TONES = ["from-violet-500 to-pink-500", "from-sky-500 to-indigo-500", "from-amber-500 to-orange-500", "from-emerald-500 to-teal-500", "from-rose-500 to-fuchsia-500"];
+const AVATAR_TONES = ["from-brand-500 to-pink-500", "from-brand-600 to-brand-400", "from-amber-500 to-orange-500", "from-emerald-600 to-emerald-500", "from-rose-500 to-brand-400"];
 function initials(s: string): string { return s.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join(""); }
 
 function MatchMeter({ n }: { n: number }) {
@@ -842,19 +842,19 @@ function ResultCard({ row, entity, keywords, index, compact, active, onOpen, onG
     extra = [`starts ${formatDate(p.StartDate)}`, `crew ${p.assigned_count}/${p.NumberOfEmployees}`, p.JobBeingManned ? null : "needs crew"].filter(Boolean).join(" · ");
   }
   const tone = AVATAR_TONES[rowId(row) % AVATAR_TONES.length];
-  const avatar = <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${tone} text-xs font-semibold text-white shadow-sm`}>{initials(title) || "?"}</span>;
+  const avatar = <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] bg-gradient-to-br ${tone} text-xs font-semibold text-white shadow-sm`}>{initials(title) || "?"}</span>;
   const stop = (e: { stopPropagation(): void }) => e.stopPropagation();
   const actions = (
     <div className="flex items-center gap-1">
       {phone && <a href={`tel:${phone}`} onClick={stop} className="rounded-full p-1.5 text-slate-400 transition hover:bg-emerald-50 hover:text-emerald-700" title={`Call ${phone}`} aria-label="Call"><Phone className="h-3.5 w-3.5" /></a>}
       {email && <a href={`mailto:${email}`} onClick={stop} className="rounded-full p-1.5 text-slate-400 transition hover:bg-sky-50 hover:text-sky-700" title={`E-mail ${email}`} aria-label="E-mail"><Mail className="h-3.5 w-3.5" /></a>}
-      <button type="button" onClick={(e) => { e.stopPropagation(); onGo(); }} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-slate-500 transition hover:bg-violet-50 hover:text-violet-700">Open <ArrowRight className="h-3 w-3" /></button>
+      <button type="button" onClick={(e) => { e.stopPropagation(); onGo(); }} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-slate-500 transition hover:bg-brand-50 hover:text-brand-700">Open <ArrowRight className="h-3 w-3" /></button>
     </div>
   );
 
   if (compact) {
     return (
-      <div className={`group flex cursor-pointer items-center gap-3 px-4 py-2.5 transition hover:bg-violet-50/50 ${active ? "bg-violet-50" : ""}`} onClick={onOpen} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onOpen()}>
+      <div className={`group flex cursor-pointer items-center gap-3 px-4 py-2.5 transition hover:bg-brand-50/50 ${active ? "bg-brand-50" : ""}`} onClick={onOpen} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onOpen()}>
         {avatar}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2"><span className="truncate font-medium text-slate-900"><Highlight text={title} keywords={keywords} /></span><Badge tone={statusTone(status)}>{status ?? "—"}</Badge></div>
@@ -867,7 +867,7 @@ function ResultCard({ row, entity, keywords, index, compact, active, onOpen, onG
   }
 
   return (
-    <div className={`card card-hover group relative flex cursor-pointer flex-col p-4 animate-fade-up ${active ? "!border-violet-400 ring-4 ring-violet-100" : ""}`} style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }} onClick={onOpen} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onOpen()}>
+    <div className={`card card-hover group relative flex cursor-pointer flex-col p-4 animate-fade-up ${active ? "!border-brand-400 ring-4 ring-brand-100" : ""}`} style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }} onClick={onOpen} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onOpen()}>
       <div className="flex items-start gap-3">
         {avatar}
         <div className="min-w-0 flex-1">
@@ -938,7 +938,7 @@ function PreviewDrawer({ row, entity, position, count, onPrev, onNext, onClose }
 
         <div className="flex-1 overflow-y-auto p-6">
           <div className="flex items-center gap-3">
-            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${tone} text-sm font-semibold text-white shadow-md`}>{initials(title)}</span>
+            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[2px] bg-gradient-to-br ${tone} text-sm font-semibold text-white shadow-md`}>{initials(title)}</span>
             <div className="min-w-0">
               <div className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">{ENTITY[entity].label.replace(/s$/, "")}</div>
               <h2 className="truncate text-xl font-semibold text-slate-900">{title}</h2>
@@ -946,7 +946,7 @@ function PreviewDrawer({ row, entity, position, count, onPrev, onNext, onClose }
           </div>
 
           {reasons.length > 0 && (
-            <div className="mt-4 rounded-xl bg-emerald-50/70 p-3 ring-1 ring-emerald-100">
+            <div className="mt-4 rounded-[2px] bg-emerald-50/70 p-3 ring-1 ring-emerald-100">
               <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold tracking-wide text-emerald-700 uppercase">Why it matches <MatchMeter n={reasons.length} /></div>
               <div className="flex flex-wrap gap-1">{reasons.map((r) => <span key={r} className="rounded-md bg-white px-1.5 py-0.5 text-[11px] font-medium text-emerald-800 ring-1 ring-emerald-100">✓ {r}</span>)}</div>
             </div>
@@ -960,7 +960,7 @@ function PreviewDrawer({ row, entity, position, count, onPrev, onNext, onClose }
                   {email ? <a href={`mailto:${String(email)}`} className="btn-secondary flex-1 !rounded-full text-xs"><Mail className="h-3.5 w-3.5" /> E-mail</a> : null}
                 </div>
               )}
-              <div className="mt-4 flex gap-2">{lists.map(([l, n]) => <div key={String(l)} className="flex-1 rounded-xl bg-slate-50 p-2.5 text-center"><div className="text-lg font-semibold text-slate-900">{n}</div><div className="text-[11px] text-slate-500 uppercase">{l}</div></div>)}</div>
+              <div className="mt-4 flex gap-2">{lists.map(([l, n]) => <div key={String(l)} className="flex-1 rounded-[2px] bg-slate-50 p-2.5 text-center"><div className="text-lg font-semibold text-slate-900">{n}</div><div className="text-[11px] text-slate-500 uppercase">{l}</div></div>)}</div>
               <dl className="mt-4 divide-y divide-slate-100">
                 {fields.map(([k, v]) => <div key={k} className="grid grid-cols-[110px_1fr] gap-2 py-2 text-sm"><dt className="text-slate-500">{k}</dt><dd className="break-words text-slate-900">{v}</dd></div>)}
               </dl>

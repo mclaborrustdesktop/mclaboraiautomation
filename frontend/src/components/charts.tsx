@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-/* Chart tokens (validated reference palette, single-series blue). */
-const SERIES_1 = "#2a78d6";
+/* Chart tokens — single-series forest green to match the workspace. */
+const SERIES_1 = "#4e7a2d";
 const GRID = "#e1e0d9";
 const AXIS = "#c3c2b7";
 const MUTED = "#898781";

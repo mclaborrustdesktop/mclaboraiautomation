@@ -35,9 +35,9 @@ export function SearchBar({ placeholder, aiPlaceholder, examples = [], onSearch,
     <div className="space-y-2">
       <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-[260px] flex-1">
-          {ai ? <Sparkles className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-violet-500" aria-hidden /> : <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" aria-hidden />}
+          {ai ? <Sparkles className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-brand-500" aria-hidden /> : <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" aria-hidden />}
           <input
-            className={`input !pl-9 ${ai ? "border-violet-300 focus:border-violet-500 focus:ring-violet-100" : ""}`}
+            className={`input !pl-9 ${ai ? "border-brand-400 focus:border-brand-500 focus:ring-brand-200" : ""}`}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={ai ? aiPlaceholder : placeholder}
@@ -62,7 +62,7 @@ export function SearchBar({ placeholder, aiPlaceholder, examples = [], onSearch,
             <button
               key={ex}
               type="button"
-              className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs text-slate-700 hover:border-violet-300 hover:bg-violet-50"
+              className="rounded-[2px] border border-[#a6a6a6] bg-white px-2.5 py-0.5 text-xs text-slate-700 hover:border-brand-500 hover:bg-brand-50"
               onClick={() => {
                 setQ(ex);
                 onSearch(ex, true);
@@ -75,8 +75,8 @@ export function SearchBar({ placeholder, aiPlaceholder, examples = [], onSearch,
       )}
 
       {aiInfo && (
-        <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-violet-200 bg-violet-50/60 px-3 py-2 text-xs text-slate-700">
-          <Sparkles className="h-3.5 w-3.5 text-violet-500" aria-hidden />
+        <div className="flex flex-wrap items-center gap-1.5 rounded-[2px] border border-brand-300 bg-brand-50 px-3 py-2 text-xs text-slate-700">
+          <Sparkles className="h-3.5 w-3.5 text-brand-600" aria-hidden />
           <span className="font-medium">{aiInfo.mode === "claude" ? "Claude" : "Built-in parser"} understood:</span>
           <span className="text-slate-600">{aiInfo.interpretation}</span>
           {filterEntries.map(([k, v]) => (

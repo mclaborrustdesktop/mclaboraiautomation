@@ -1,136 +1,202 @@
 "use client";
 
-import { AlertTriangle, Briefcase, Building2, CalendarDays, HardHat, Sparkles, UserCog } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
-import { ColumnChart, HBarList } from "@/components/charts";
-import { Badge, ErrorBox, Section, Spinner } from "@/components/ui";
-import { api, describeError } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
-import { formatDate, formatDateTime, formatHours, formatMoney, formatPercent } from "@/lib/format";
-import type { DashboardStats } from "@/lib/types";
+import "./home-access.css";
 
-export default function DashboardPage() {
+/* Legacy Access operations that require SQL write access or office-only tools.
+   Shown disabled rather than pretending to work. */
+const OFFICE_ONLY = "Office-only Access feature — requires SQL write access not available on the web";
+
+export default function HomePage() {
   return (
     <AppShell>
-      <Dashboard />
+      <Home />
     </AppShell>
   );
 }
 
-function Dashboard() {
-  const { user, hasFeature } = useAuth();
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
+function Home() {
+  const [today, setToday] = useState("");
   useEffect(() => {
-    api.dashboard().then(setStats).catch((e) => setError(describeError(e)));
+    setToday(new Intl.DateTimeFormat("en-US").format(new Date()));
   }, []);
 
-  if (error) return <ErrorBox message={error} />;
-  if (!stats) return <Spinner label="Loading dashboard…" />;
-  const showMoney = hasFeature("payroll.view") && !user?.OfficeStaffHideHours;
-
-  const weekly = stats.weekly_hours.map((w) => ({
-    label: formatDate(w.week_ending, { month: "numeric", day: "numeric" }),
-    value: Math.round(w.hours),
-    detail: `${w.workers} workers${showMoney ? ` · invoice ${formatMoney(w.invoice, 0)}` : ""}`,
-  }));
-
   return (
-    <>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Good {greeting()}, {user?.OfficeStaffFirstName}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">Here’s what’s happening for the week ending {formatDate(stats.week_ending)}. <Badge tone={stats.ai_mode === "claude" ? "violet" : "slate"}>{stats.ai_mode === "claude" ? "Claude AI search on" : "AI search: built-in parser"}</Badge></p>
-        </div>
-        {hasFeature("ai.search") && <Link href="/search" className="btn-primary"><Sparkles className="h-4 w-4" /> Ask AI search</Link>}
-      </div>
+    <div className="access-home">
+      <div className="access-homegrid">
+        {/* ---------- LEFT: Company Policy & tools ---------- */}
+        <section className="access-column left-office" aria-label="Company policy and tools">
+          <div className="access-column-caption">
+            <span>Company Policy</span>
+            <button className="access-button mini" type="button" disabled title={OFFICE_ONLY}>
+              Edit Policies
+            </button>
+          </div>
+          <div className="access-paper policy-paper">
+            <div className="policy-top">
+              <div>
+                <strong className="red-underline">Industrial Power Group, Inc.</strong>
+                <b>87 Middle Street<br />Braintree<br />MA 02184</b>
+              </div>
+              <div className="policy-organization">
+                <mark>Date of Organization in MA:</mark>
+                <b>9/18/1997</b>
+                <br />
+                <br />
+                <mark>Tax ID # 04 - 3391639</mark>
+              </div>
+            </div>
+            <div className="policy-address">
+              <span className="green-highlight">Office Address &amp; Phone Numbers</span>
+              <p>
+                South Shore Office: 87 Middle St, Braintree MA<br />
+                Metro West Office: 4 Arlington Rd, Needham MA
+              </p>
+              <p className="policy-contact">
+                Toll Free: 1 - 800 - 439 - 3360<br />
+                Fax: 1 - 800 - 532 - 0868<br />
+                Local: 1 - 617 - 302 - 7157
+              </p>
+              <small>Hillside EIN: 82-5083788</small>
+            </div>
+          </div>
+          <div className="access-left-actions">
+            <button className="access-button" type="button" disabled title={OFFICE_ONLY}>Lock Weeks</button>
+            <Link className="access-button" href="/system" title="System status and reference">Knowledge Base</Link>
+            <button className="access-button" type="button" disabled title={OFFICE_ONLY}>Delete Blank Employees</button>
+            <div className="week-delete">
+              <span>Week to Delete:</span>
+              <select aria-label="Week to delete" disabled title={OFFICE_ONLY}>
+                <option> </option>
+              </select>
+              <button className="access-button" type="button" disabled title={OFFICE_ONLY}>Delete Week</button>
+            </div>
+            <button className="access-button" type="button" disabled title={OFFICE_ONLY}>Reminders</button>
+            <button className="access-button" type="button" disabled title={OFFICE_ONLY}>Force SQL Server Relink</button>
+            <Link className="access-button" href="/users" title="Web users and logins">Current Logins</Link>
+          </div>
+          <label className="access-alert" title="Legacy Access setting (not used on the web)">
+            Show Alerts screen when opening the Customer Menu screen{" "}
+            <input type="checkbox" defaultChecked disabled aria-label="Show alerts (legacy setting)" />
+          </label>
+        </section>
 
-      {/* KPI cards */}
-      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <div className="card relative overflow-hidden p-5 sm:col-span-2 xl:col-span-1">
-          <div className="absolute inset-y-0 left-0 w-1 bg-brand-500" aria-hidden />
-          <div className="flex items-center justify-between text-sm font-medium text-slate-500">Hours this week<span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><CalendarDays className="h-[18px] w-[18px]" /></span></div>
-          <div className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{formatHours(stats.hours_this_week)}</div>
-          <div className="mt-1 text-xs text-slate-500">{stats.assignments_this_week} assignments{showMoney && stats.margin_this_week !== null ? ` · margin ${formatPercent(stats.margin_this_week)}` : ""}</div>
-        </div>
-        <Tile icon={HardHat} tone="bg-sky-50 text-sky-600" label="Employees" value={stats.employees_total} sub={`${stats.employees_active} active · ${stats.employees_available} available`} href="/employees" />
-        <Tile icon={Building2} tone="bg-emerald-50 text-emerald-600" label="Customers" value={stats.customers_total} sub={`${stats.customers_active} active`} href="/customers" />
-        <Tile icon={Briefcase} tone="bg-amber-50 text-amber-600" label="Jobs" value={stats.projects_total} sub={`${stats.projects_active} active`} href="/projects" />
-        <Tile icon={UserCog} tone="bg-violet-50 text-violet-600" label="Users" value={stats.users_total} sub="office staff accounts" href={hasFeature("users.manage") ? "/users" : undefined} />
-      </div>
-
-      {showMoney && (
-        <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Money label="Invoice this week" value={stats.invoice_this_week} />
-          <Money label="Gross payroll this week" value={stats.payroll_this_week} />
-          <Money label="Gross margin" value={stats.invoice_this_week - stats.payroll_this_week} sub={formatPercent(stats.margin_this_week)} />
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <Section title="Hours worked per week (last 12 weeks)" className="lg:col-span-2">
-          <ColumnChart data={weekly} valueLabel="Hours" />
-        </Section>
-        <Section title="Workforce by trade">
-          <HBarList data={stats.top_trades.map((t) => ({ label: t.trade, value: t.count }))} />
-        </Section>
-        <Section title="Attention" className="lg:col-span-1">
-          <ul className="space-y-2 text-sm">
-            <li className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
-              <span><strong>{stats.licenses_expiring_90d}</strong> employee licenses expire within 90 days.{" "}
-                {hasFeature("ai.search") && <Link href="/employees" className="text-brand-700 underline">Review</Link>}</span>
-            </li>
-            <li className="rounded-md border border-slate-200 p-3 text-slate-600">
-              <strong>{stats.employees_available}</strong> workers are posted as available this week.
-            </li>
-            <li className="rounded-md border border-slate-200 p-3 text-slate-600">
-              <strong>{stats.projects_active}</strong> active jobs across <strong>{stats.customers_active}</strong> active customers.
-            </li>
-          </ul>
-        </Section>
-        <Section title="Recent activity" className="lg:col-span-2">
-          {stats.recent_activity.length === 0 ? <p className="text-sm text-slate-500">No activity yet.</p> : (
-            <table className="table">
-              <thead><tr><th>When</th><th>User</th><th>Action</th></tr></thead>
-              <tbody>
-                {stats.recent_activity.map((a, i) => (
-                  <tr key={i}><td className="whitespace-nowrap text-slate-500">{formatDateTime(a.when)}</td><td className="font-mono text-xs">{a.user}</td><td>{a.action.replace(/\./g, " › ")}{a.object_id ? ` #${a.object_id}` : ""}</td></tr>
+        {/* ---------- CENTER: Work area ---------- */}
+        <section className="access-column work-office" aria-label="MC Labor central work area">
+          <div className="access-workarea">
+            <div className="access-workarea-bar">
+              Work Area
+              <div className="access-workarea-tools">
+                <button className="access-button" type="button" disabled title={OFFICE_ONLY}>PDF Map</button>
+                <button className="access-button" type="button" disabled title={OFFICE_ONLY}>Zip Code 1</button>
+                <button className="access-button" type="button" disabled title={OFFICE_ONLY}>Zip Code 2</button>
+              </div>
+            </div>
+            <div className="access-hero">
+              <div className="access-hero-title">
+                M<sup>c</sup> Labor Sources, Inc.
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className="access-eagle"
+                src="/brand/mc-eagle.png"
+                alt="Bald eagle flanked by the United States and Ireland flags"
+              />
+              <div className="access-version">
+                Version 5.46.1<br />June 2, 2014
+              </div>
+            </div>
+            <div className="access-week-controls">
+              <div className="access-week-row">
+                <button className="access-button" type="button" disabled title={OFFICE_ONLY}>Toggle Arrows</button>
+                <div className="access-today">
+                  Today&apos;s Date<br />
+                  <b suppressHydrationWarning>{today || "…"}</b>
+                </div>
+                <Link className="access-button" href="/tracking" title="Weekly tracking history">History</Link>
+              </div>
+              <div className="access-weeklinks">
+                <Link className="access-button" href="/tracking">Last Week</Link>
+                <Link className="access-button" href="/tracking">This Week</Link>
+                <Link className="access-button" href="/tracking">Next Week</Link>
+              </div>
+            </div>
+            <div className="access-server-caption">Connected to approved MC Labor office data (search-only copy)</div>
+          </div>
+          <div className="access-workbottom">
+            <div className="screen-size">
+              Screen Size{" "}
+              <button className="access-button" type="button" disabled title="Legacy Access display setting">Normal</button>
+              <div className="screen-presets">
+                {[1, 2, 3, 4].map((n) => (
+                  <button key={n} className="access-button" type="button" disabled title="Legacy Access display preset">
+                    {n}{"\n"}Save
+                  </button>
                 ))}
-              </tbody>
-            </table>
-          )}
-        </Section>
+              </div>
+            </div>
+            <div className="memory-indicator">
+              Size MB &nbsp; Max<br />
+              <span>196 &nbsp;&nbsp; 2000</span>
+            </div>
+            <button className="access-button" type="button" disabled title={OFFICE_ONLY}>Fix System Resource</button>
+          </div>
+        </section>
+
+        {/* ---------- RIGHT: Company history & searches ---------- */}
+        <section className="access-column right-office" aria-label="Company history and searches">
+          <div className="access-map-controls">
+            <select aria-label="Select map view" disabled title={OFFICE_ONLY}>
+              <option>&lt;View Map&gt;</option>
+            </select>
+            <button className="access-button mini" type="button" disabled title={OFFICE_ONLY}>Edit</button>
+          </div>
+          <div className="access-column-caption">
+            <span>Company History Notes</span>
+            <button className="access-button mini" type="button" disabled title={OFFICE_ONLY}>Edit Notes</button>
+          </div>
+          <div className="access-paper company-history">
+            <div className="history-brand">Mc Labor Sources, Inc</div>
+            <b>
+              Date of Organization &nbsp; 07/11/2003<br />
+              Tax ID# &nbsp; 05-0577084<br />
+              <mark>First week in Access System: 5/30/2014</mark>
+            </b>
+            <h4>Payroll History</h4>
+            <div className="payroll-history">
+              <b>Tri State Staffing, Inc</b><span>09/19/2011 &nbsp; to &nbsp; 12/31/2012</span>
+              <b>XcelHR Staffing, Inc</b><span>10/15/2012 &nbsp; to &nbsp; 07/31/2014</span>
+              <b>GS Staffing, Inc</b><span>08/02/2014 &nbsp; to &nbsp; 04/10/2015</span>
+              <b>Industrial Power Group, Inc.</b><span>4/1/2015 &nbsp; to &nbsp; ????????</span>
+            </div>
+            <p><strong>Changed from Access to SQL 11/4/2021</strong></p>
+            <p className="history-red">All Employees received GS Handbooks at time of Job application</p>
+          </div>
+          <div className="access-right-actions">
+            <button className="access-button" type="button" disabled title={OFFICE_ONLY}>
+              Referral Agency<br />On Site Report
+            </button>
+            <button className="access-button" type="button" disabled title={OFFICE_ONLY}>
+              Update Chrome<br />Driver
+            </button>
+            <button className="access-button" type="button" disabled title={OFFICE_ONLY}>
+              Send Tracking Report<br />Email
+            </button>
+            <button className="access-button" type="button" disabled title="Not applicable on the web">
+              Exit Database
+            </button>
+            <Link className="access-button" href="/customers">Customer Search</Link>
+            <Link className="access-button" href="/employees">Employee Search</Link>
+            <Link className="access-button licensed" href="/employees">
+              Licensed Employee<br />Search
+            </Link>
+            <Link className="access-button extra" href="/accounts-receivable">Accounts Receivable</Link>
+            <Link className="access-button extra" href="/search">AI Search</Link>
+          </div>
+        </section>
       </div>
-    </>
-  );
-}
-
-function Tile({ icon: Icon, tone, label, value, sub, href }: { icon: typeof HardHat; tone: string; label: string; value: number; sub: string; href?: string }) {
-  const body = (
-    <div className={`card h-full p-5 ${href ? "card-hover" : ""}`}>
-      <div className="flex items-center justify-between text-sm font-medium text-slate-500">{label}<span className={`flex h-9 w-9 items-center justify-center rounded-lg ${tone}`}><Icon className="h-[18px] w-[18px]" aria-hidden /></span></div>
-      <div className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">{value.toLocaleString()}</div>
-      <div className="mt-1 text-xs text-slate-500">{sub}</div>
     </div>
   );
-  return href ? <Link href={href}>{body}</Link> : body;
-}
-
-function Money({ label, value, sub }: { label: string; value: number; sub?: string }) {
-  return (
-    <div className="card p-5">
-      <div className="text-sm font-medium text-slate-500">{label}</div>
-      <div className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{formatMoney(value, 0)}</div>
-      {sub && <div className="text-xs text-slate-500">{sub}</div>}
-    </div>
-  );
-}
-
-function greeting(): string {
-  const h = new Date().getHours();
-  return h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
 }

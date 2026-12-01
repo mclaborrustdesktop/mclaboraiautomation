@@ -1,22 +1,29 @@
 @import "tailwindcss";
 
+/* =============================================================
+   MC Labor — ONE green design system for the whole site, based on
+   the original Access workspace: lime-green canvas, white paper
+   panels, square beveled buttons, Arial type, forest-green accents.
+   ============================================================= */
+
 @theme {
-  /* MC Labor Sources brand blues (from mclabor.com) */
-  --color-brand-50: #eef5fd;
-  --color-brand-100: #d7e8f9;
-  --color-brand-200: #b0d0f2;
-  --color-brand-300: #7ab3e6;
-  --color-brand-400: #3381cb;
-  --color-brand-500: #0061be;
-  --color-brand-600: #0055a8;
-  --color-brand-700: #003d86;
-  --color-brand-800: #00306a;
-  --color-brand-900: #002250;
-  --color-accent-300: #fbd27a;
-  --color-accent-400: #f5b53a;
-  --color-accent-500: #e9a21c;
-  --color-accent-600: #c98612;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Forest greens replace the old blues; `brand-*` keeps its name so
+     every page picks the new palette up automatically. */
+  --color-brand-50: #f2f8e9;
+  --color-brand-100: #e3f0d2;
+  --color-brand-200: #c8e2a4;
+  --color-brand-300: #a8d06f;
+  --color-brand-400: #7fb344;
+  --color-brand-500: #4e7a2d;
+  --color-brand-600: #406524;
+  --color-brand-700: #33521c;
+  --color-brand-800: #284214;
+  --color-brand-900: #1d330d;
+  --color-accent-300: #fff170;
+  --color-accent-400: #ffec00;
+  --color-accent-500: #e6d400;
+  --color-accent-600: #bfae00;
+  --font-sans: Arial, Helvetica, "Segoe UI", sans-serif;
   --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade-in: fade-in 0.25s ease-out both;
   --animate-slide-in: slide-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -37,14 +44,14 @@
   @keyframes dot { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
 }
 
-/* AI search "magic" styling */
+/* AI search accents — green-toned to match the workspace */
 .ai-gradient {
-  background-image: linear-gradient(110deg, #7c3aed, #db2777, #f59e0b, #2457a8, #7c3aed);
+  background-image: linear-gradient(110deg, #33521c, #4e7a2d, #7fb344, #33521c);
   background-size: 300% 300%;
   animation: var(--animate-gradient-pan);
 }
 .ai-text {
-  background-image: linear-gradient(110deg, #7c3aed, #db2777 40%, #f59e0b 70%, #2457a8);
+  background-image: linear-gradient(110deg, #33521c, #4e7a2d 40%, #7fb344 70%, #33521c);
   background-size: 300% 300%;
   animation: var(--animate-gradient-pan);
   -webkit-background-clip: text;
@@ -53,25 +60,26 @@
 }
 .ai-frame {
   position: relative;
-  border-radius: 1.5rem;
+  border-radius: 4px;
   padding: 2px;
-  background-image: linear-gradient(110deg, #c4b5fd, #f9a8d4, #fcd34d, #93c5fd, #c4b5fd);
+  background-image: linear-gradient(110deg, #a8d06f, #c8e2a4, #ffec00, #a8d06f);
   background-size: 300% 300%;
   animation: var(--animate-gradient-pan);
-  box-shadow: 0 20px 50px -24px rgba(124, 58, 237, 0.45);
+  box-shadow: 0 10px 30px -18px rgba(40, 66, 20, 0.5);
   transition: box-shadow 0.25s ease;
 }
 .ai-frame:focus-within {
-  background-image: linear-gradient(110deg, #7c3aed, #db2777, #f59e0b, #2457a8, #7c3aed);
-  box-shadow: 0 24px 60px -20px rgba(219, 39, 119, 0.45);
+  background-image: linear-gradient(110deg, #4e7a2d, #7fb344, #ffec00, #4e7a2d);
+  box-shadow: 0 14px 36px -16px rgba(40, 66, 20, 0.55);
 }
-.ai-pill { @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-xs transition-all hover:-translate-y-0.5 hover:border-violet-300 hover:text-slate-900 hover:shadow-md; }
+.ai-pill { @apply inline-flex items-center gap-1.5 rounded-[2px] border border-[#a6a6a6] bg-white px-3 py-1.5 text-sm text-slate-700 transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-slate-900; }
 
 :root {
-  --bg: #f6f7f9;
+  --access-green: #a7da4f;
+  --bg: #a7da4f;
   --surface: #ffffff;
-  --border: #e6e8ec;
-  --text: #0f172a;
+  --border: #9aa88a;
+  --text: #111111;
 }
 
 html,
@@ -79,6 +87,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
+  font-size: 15px;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -88,54 +97,99 @@ body {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
+/* White “paper” panel on the green canvas */
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
-  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  border: 1px solid #9aa88a;
+  border-radius: 2px;
+  box-shadow: none;
+  transition: border-color 0.15s ease;
 }
 
 .card-hover:hover {
-  box-shadow: 0 8px 24px -12px rgba(16, 24, 40, 0.18), 0 1px 3px rgba(16, 24, 40, 0.06);
-  border-color: #c9d3df;
+  border-color: #4e7a2d;
+  box-shadow: 2px 2px 0 rgba(40, 66, 20, 0.18);
 }
 
 .input {
-  @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs outline-none transition-colors placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:ring-3 focus:ring-brand-100 disabled:bg-slate-50 disabled:text-slate-500;
+  @apply w-full rounded-[2px] border border-[#a6a6a6] bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-400 hover:border-[#6f9663] focus:border-brand-500 focus:ring-2 focus:ring-brand-200 disabled:bg-slate-50 disabled:text-slate-500;
 }
 
 .label {
-  @apply mb-1.5 block text-xs font-medium text-slate-600;
+  @apply mb-1.5 block text-xs font-bold text-slate-700;
 }
 
+/* Access-style beveled buttons */
 .btn, .btn-primary, .btn-secondary, .btn-accent, .btn-danger, .btn-ghost {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-[2px] px-3.5 py-2 text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55;
 }
-.btn-primary { @apply bg-brand-500 text-white shadow-xs hover:bg-brand-600; }
-.btn-secondary { @apply border border-slate-200 bg-white text-slate-700 shadow-xs hover:border-slate-300 hover:bg-slate-50; }
-.btn-accent { @apply bg-brand-500 text-white shadow-xs hover:bg-brand-600; }
-.btn-danger { @apply border border-red-200 bg-white text-red-700 hover:bg-red-50; }
-.btn-ghost { @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900; }
+.btn-secondary, .btn-ghost {
+  background: linear-gradient(#fbfbfb, #e8e8e8);
+  border: 1px solid #a6a6a6;
+  border-bottom-color: #888;
+  box-shadow: inset 1px 1px #fff, 1px 1px 0 #d7d7d7;
+  color: #191919;
+}
+.btn-secondary:hover:not(:disabled), .btn-ghost:hover:not(:disabled) {
+  background: linear-gradient(#ffffff, #d5e5bf);
+  border-color: #6f9663;
+}
+.btn-primary, .btn-accent {
+  background: linear-gradient(#5d8a39, #4e7a2d);
+  border: 1px solid #33521c;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: inset 1px 1px rgba(255, 255, 255, 0.25);
+}
+.btn-primary:hover:not(:disabled), .btn-accent:hover:not(:disabled) { background: linear-gradient(#527d31, #406524); }
+.btn-danger {
+  background: linear-gradient(#fbfbfb, #e8e8e8);
+  border: 1px solid #b86a6a;
+  color: #a11a1a;
+}
+.btn-danger:hover:not(:disabled) { background: #fdf1f1; }
 
 .table { @apply w-full border-collapse text-sm; }
-.table th { @apply sticky top-0 z-[1] border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-left text-[11px] font-semibold tracking-wider text-slate-500 uppercase; }
-.table td { @apply border-b border-slate-100 px-4 py-3 align-middle text-slate-700; }
+.table th { @apply sticky top-0 z-[1] border-b border-[#9aa88a] bg-[#d8ddd3] px-4 py-2 text-left text-[11px] font-bold tracking-wide text-[#30421f] uppercase; }
+.table td { @apply border-b border-[#e4e8de] px-4 py-2.5 align-middle text-slate-800; }
 .table tbody tr { transition: background-color 0.12s ease; }
-.table tbody tr:hover { @apply bg-slate-50; }
+.table tbody tr:hover { @apply bg-brand-50; }
 
-.chip { @apply inline-flex items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-800 transition-colors; }
-.kbd { @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-slate-300 bg-white px-1 font-mono text-[10px] text-slate-500 shadow-xs; }
+.chip { @apply inline-flex items-center gap-1 rounded-[2px] border border-brand-300 bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-800 transition-colors; }
+.kbd { @apply inline-flex h-5 min-w-5 items-center justify-center rounded-[2px] border border-slate-400 bg-white px-1 font-mono text-[10px] text-slate-600; }
 
 .skeleton {
-  background: linear-gradient(90deg, #eef2f7 0px, #f8fafc 200px, #eef2f7 400px);
+  background: linear-gradient(90deg, #e9efdd 0px, #f6f9f0 200px, #e9efdd 400px);
   background-size: 800px 100%;
   animation: var(--animate-shimmer);
-  border-radius: 0.5rem;
+  border-radius: 2px;
 }
 
-.nav-link { @apply relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900; }
-.nav-link[aria-current="page"] { @apply bg-brand-50 text-brand-700; }
-.nav-link[aria-current="page"]::before { content: ""; @apply absolute top-1.5 bottom-1.5 -left-3 w-[3px] rounded-r-full bg-brand-500; }
+/* Top navigation: Access beveled buttons in the green strip */
+.anav-btn {
+  background: linear-gradient(#fbfbfb, #e8e8e8);
+  border: 1px solid #a6a6a6;
+  border-bottom-color: #888;
+  box-shadow: inset 1px 1px #fff, 1px 1px 0 #d7d7d7;
+  border-radius: 0;
+  color: #191919;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 12px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+.anav-btn:hover { background: linear-gradient(#ffffff, #d5e5bf); border-color: #6f9663; }
+.anav-btn[aria-current="page"] { outline: 2px solid #33521c; outline-offset: 0; font-weight: 700; background: linear-gradient(#ffffff, #d5e5bf); }
 
-mark.hl { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; }
+/* Kept for odd callers; matches the new flat look */
+.nav-link { @apply relative flex items-center gap-3 rounded-[2px] px-2.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-brand-50 hover:text-slate-900; }
+.nav-link[aria-current="page"] { @apply bg-brand-100 text-brand-800; }
+
+mark.hl { background: #ffec00; color: inherit; border-radius: 2px; padding: 0 1px; }

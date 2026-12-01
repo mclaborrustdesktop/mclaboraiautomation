@@ -37,8 +37,8 @@ function Status() {
     <>
       <PageHeader title="System status" subtitle="Where the data comes from and which safeguards are active. No passwords are shown here." />
 
-      <div className={`mb-5 flex items-start gap-3 rounded-xl border p-4 ${production ? "border-amber-300 bg-amber-50" : "border-sky-200 bg-sky-50"}`}>
-        <Database className={`mt-0.5 h-5 w-5 shrink-0 ${production ? "text-amber-600" : "text-sky-600"}`} />
+      <div className={`mb-5 flex items-start gap-3 rounded-[2px] border p-4 ${production ? "border-amber-300 bg-amber-50" : "border-brand-200 bg-brand-50"}`}>
+        <Database className={`mt-0.5 h-5 w-5 shrink-0 ${production ? "text-amber-600" : "text-brand-600"}`} />
         <div>
           <div className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">{live ? "Connected to the LIVE McLabor database" : production ? "Staging: connected to a restored COPY of the McLabor database" : "Demo mode: synthetic data only"} <EnvironmentBadge environment={environment} /></div>
           <p className="text-sm text-slate-600">

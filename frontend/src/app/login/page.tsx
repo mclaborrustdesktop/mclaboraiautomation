@@ -359,13 +359,13 @@ export default function LoginPage() {
         <div className="pointer-events-none absolute -top-32 -right-32 h-96 w-96 rounded-full bg-brand-500/50 blur-3xl" aria-hidden />
         <div className="pointer-events-none absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-brand-900/60 blur-3xl" aria-hidden />
         <div className="relative max-w-md">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-lg"><img src="/brand/mclabor-mark.png" alt="" className="h-12 w-12" /></div>
+          <div className="flex h-16 w-16 items-center justify-center rounded-[2px] bg-white shadow-lg"><img src="/brand/mclabor-mark.png" alt="" className="h-12 w-12" /></div>
           <h2 className="mt-8 text-3xl leading-tight font-semibold text-white">Staffing operations, simplified.</h2>
           <p className="mt-3 text-brand-100">Everything your office team needs to place the right people on the right jobs.</p>
           <ul className="mt-10 space-y-5">
             {HIGHLIGHTS.map((h) => (
               <li key={h.title} className="flex gap-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-white/20"><h.icon className="h-5 w-5" /></span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] bg-white/10 text-white ring-1 ring-white/20"><h.icon className="h-5 w-5" /></span>
                 <div>
                   <div className="font-medium text-white">{h.title}</div>
                   <div className="text-sm text-brand-100">{h.text}</div>
