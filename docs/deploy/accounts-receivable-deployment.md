@@ -66,8 +66,20 @@ twice: via the API against the extract, and via the production views over the ra
 
 ## 3. Deploy (code) — after GO
 
+> **⚠ ORDERING IS CRITICAL — deploy the backend and cut the office over to 37 tables in the SAME window.**
+> The upload validator (`backend/app/syncagent.py` `ExportSource`) refuses any export that is **missing an approved
+> table**. This deploy raises the approved set 33 → 37. If the backend goes live on 37 tables while the office is
+> still exporting 33, **every twice-daily upload is refused and the whole mirror (Employees, Customers, Jobs,
+> Tracking, AI Search) stops refreshing.** So do NOT push/redeploy the backend ahead of time. Sequence:
+> 1. First update the office PC to export 37 tables: install the new `approved-columns.json` (37 tables) and confirm
+>    the office read access in §2.3, so the next export will include the 4 AR tables.
+> 2. Then push + redeploy (below).
+> 3. Then run the office export/upload once (§4) in the same window.
+>
+> Verify step 1 with: `tools\access-export\Export-ApprovedTables.ps1` produces 37 table files **before** redeploying.
+
 ```bash
-# from the repo root
+# from the repo root — only after the office is ready to export 37 tables
 git push origin main                       # pushes commits (AR report, financials gate, AR export/views)
 railway redeploy --service backend  --from-source -y
 railway redeploy --service frontend --from-source -y
