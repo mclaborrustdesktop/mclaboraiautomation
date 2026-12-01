@@ -124,8 +124,11 @@ class DeviceAnswer(BaseModel):
 
 
 def _device_guard(request: Request, ticket: str) -> str:
-    """The device step is only reachable within minutes of a correct password, from the same address."""
-    if settings.access != "passcode" or not settings.site_device_approval:
+    """The device step. In passcode mode it is reachable only within minutes of a correct password; in device mode it is
+    reachable directly (the admin-approved device is the only credential). Either way the ticket is bound to the address."""
+    if settings.access == "device":
+        pass
+    elif settings.access != "passcode" or not settings.site_device_approval:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
     from .. import devices
 
@@ -137,6 +140,25 @@ def _device_guard(request: Request, ticket: str) -> str:
     if payload.get("ip") != ip:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Start again with the password.")
     return ip
+
+
+@router.post("/device/start")
+def device_start(request: Request, response: Response):
+    """ACCESS_MODE=device (passwordless): issue a device-step ticket without a password, rate-limited per address. The
+    browser then signs the server's challenge with its approved credential; an unknown device registers and waits for an
+    administrator. No records are reachable until the device is approved, so this endpoint exposes nothing."""
+    if settings.access != "device":
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
+    from .. import devices, sitepass
+
+    ip = client_address(request)
+    agent = request.headers.get("User-Agent", "")
+    locked, retry_after, reason = sitepass.lock_state(ip)
+    if locked:
+        sitepass.record(ip, None, agent, False, f"locked:{reason}")
+        response.headers["Retry-After"] = str(retry_after)
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, f"Too many attempts. Try again in {max(1, retry_after // 60)} minute(s).", headers={"Retry-After": str(retry_after)})
+    return {"stage": "device", "ticket": devices.issue_ticket(ip), "rp_id": devices.rp_id()}
 
 
 @router.post("/device/options")

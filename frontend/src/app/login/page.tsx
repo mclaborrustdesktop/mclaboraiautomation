@@ -2,7 +2,7 @@
 
 import { ShieldCheck, Sparkles, Users } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, describeError } from "@/lib/api";
 import { createCredential, getAssertion, webauthnSupported } from "@/lib/webauthn";
 import { useAuth } from "@/lib/auth";
@@ -25,7 +25,7 @@ function LoginForm() {
   // There is a sign-in form only in "login" mode. In the demo and behind the company gateway this page
   // sends people straight to the site.
   useEffect(() => {
-    if (!loading && (user || (accessMode && accessMode !== "login" && accessMode !== "passcode"))) router.replace(next);
+    if (!loading && (user || (accessMode && accessMode !== "login" && accessMode !== "passcode" && accessMode !== "device"))) router.replace(next);
   }, [loading, user, router, next, accessMode]);
 
   useEffect(() => {
@@ -225,6 +225,106 @@ function PasscodeForm() {
   );
 }
 
+/** ACCESS_MODE=device (passwordless trusted-device sessions): no password screen. On an approved device the browser
+ * silently signs the server's challenge and goes straight to the dashboard. An unknown device registers a credential and
+ * waits for an administrator to approve it (one-time enrollment). A revoked device is turned away. */
+function DeviceForm() {
+  const { setSession, user, loading, accessMode } = useAuth();
+  const router = useRouter();
+  const params = useSearchParams();
+  const next = params.get("next") || "/";
+  const [phase, setPhase] = useState<"opening" | "pending" | "revoked" | "error" | "unsupported">("opening");
+  const [pairing, setPairing] = useState<string | null>(null);
+  const [pairingStatus, setPairingStatus] = useState<string>("pending");
+  const [error, setError] = useState<string | null>(null);
+  const [bootstrap, setBootstrap] = useState("");
+  const [showBootstrap, setShowBootstrap] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => { if (!loading && user) router.replace(next); }, [loading, user, router, next]);
+
+  // once the device is registered, poll every 10 s until an administrator approves (or revokes) it
+  useEffect(() => {
+    if (!pairing || pairingStatus !== "pending") return;
+    const id = window.setInterval(async () => {
+      try { const s = (await api.deviceStatus(pairing)).status; if (s !== "pending") setPairingStatus(s); } catch { /* keep waiting */ }
+    }, 10000);
+    return () => window.clearInterval(id);
+  }, [pairing, pairingStatus]);
+
+  const run = useCallback(async (bootstrapCode?: string) => {
+    setError(null); setBusy(true);
+    try {
+      if (!webauthnSupported()) { setPhase("unsupported"); return; }
+      const { ticket } = await api.deviceStart();
+      const o = await api.deviceOptions(ticket);
+      let assertion: unknown;
+      try {
+        assertion = await getAssertion(o.options);
+      } catch {
+        // no credential on this device yet: create one and wait for administrator approval
+        const ro = await api.deviceRegisterOptions(ticket);
+        const created = await createCredential(ro.options);
+        const reg = await api.deviceRegisterVerify({ ticket, challenge: ro.challenge, credential: created });
+        setPairing(reg.pairing_code); setPairingStatus("pending"); setPhase("pending"); return;
+      }
+      try {
+        const res = await api.deviceVerify({ ticket, challenge: o.challenge, credential: assertion, bootstrap_code: bootstrapCode || undefined });
+        if (res.stage === "session") { await setSession(res); router.replace(next); }
+      } catch (err) {
+        const d = (err as { detail?: { detail?: { code?: string; pairing_code?: string } } }).detail?.detail;
+        if (d && d.code === "pending" && d.pairing_code) { setPairing(d.pairing_code); setPairingStatus("pending"); setPhase("pending"); return; }
+        if (d && d.code === "revoked") { setPhase("revoked"); return; }
+        throw err;
+      }
+    } catch (err) { setError(describeError(err)); setPhase("error"); }
+    finally { setBusy(false); }
+  }, [next, router, setSession]);
+
+  // auto-run once the auth state has loaded and there is no session yet
+  useEffect(() => { if (!loading && !user) run(); }, [loading, user, run]);
+
+  if (accessMode !== "device") return null;
+
+  if (pairing) {
+    return (
+      <div className="space-y-4" aria-label="Device approval">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <div className="font-medium">{pairingStatus === "approved" ? "This device is approved." : pairingStatus === "revoked" ? "Access from this device was revoked." : "This device is waiting for an administrator's approval."}</div>
+          <div className="mt-1">Pairing code: <span className="font-mono text-base font-semibold tracking-widest">{pairing}</span></div>
+          {pairingStatus === "pending" && <div className="mt-1 text-xs">Give this code to an administrator to approve this device. This page checks automatically.</div>}
+        </div>
+        {showBootstrap ? (
+          <div>
+            <label className="label" htmlFor="bootstrap">Administrator bootstrap code (first device only)</label>
+            <input id="bootstrap" className="input h-11" value={bootstrap} onChange={(e) => setBootstrap(e.target.value)} autoComplete="off" />
+          </div>
+        ) : (
+          <button type="button" className="text-xs text-slate-500 underline" onClick={() => setShowBootstrap(true)}>I have the administrator bootstrap code</button>
+        )}
+        <ErrorBox message={error} />
+        {(pairingStatus === "approved" || showBootstrap) && (
+          <button className="btn-primary h-11 w-full text-base" disabled={busy || pairingStatus === "revoked"} onClick={() => run(bootstrap || undefined)}>
+            {busy ? "Checking…" : "Continue"}
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4 text-center" aria-live="polite">
+      {phase === "opening" && <p className="text-sm text-slate-600">Opening your dashboard…</p>}
+      {phase === "unsupported" && <ErrorBox message="This browser or device cannot hold a trusted-device credential. Use a current Chrome, Edge, Safari or Firefox on a device with Windows Hello, Touch ID or a security key." />}
+      {phase === "revoked" && <ErrorBox message="Access from this device was revoked. Ask an administrator to approve it again." />}
+      {phase === "error" && <ErrorBox message={error ?? "Could not open this device."} />}
+      {(phase === "error" || phase === "revoked") && (
+        <button className="btn-primary h-11 w-full text-base" disabled={busy} onClick={() => run()}>{busy ? "Trying…" : "Try this device again"}</button>
+      )}
+    </div>
+  );
+}
+
 const HIGHLIGHTS = [
   { icon: Sparkles, title: "AI search", text: "Find the right workers, customers and jobs by just describing them." },
   { icon: Users, title: "One place for every record", text: "Employees, customers, jobs and weekly tracking, all connected." },
@@ -233,21 +333,22 @@ const HIGHLIGHTS = [
 
 export default function LoginPage() {
   const { accessMode } = useAuth();
-  if (accessMode !== "login" && accessMode !== "passcode") {
+  if (accessMode !== "login" && accessMode !== "passcode" && accessMode !== "device") {
     // Demo / company gateway: nothing to sign in to. LoginForm only performs the redirect to the site.
     return <Suspense fallback={null}><LoginForm /></Suspense>;
   }
   const passcode = accessMode === "passcode";
+  const device = accessMode === "device";
   return (
     <div className="grid min-h-screen bg-white lg:grid-cols-2">
       <div className="flex flex-col px-6 py-8 sm:px-12">
         <img src="/brand/mclabor-logo.png" alt="MC Labor Sources Inc." className="h-8 w-auto self-start" />
         <div className="flex flex-1 items-center">
           <div className="mx-auto w-full max-w-sm py-10">
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{passcode ? "MC Labor Search" : "Sign in to your workspace"}</h1>
-            <p className="mt-1.5 mb-8 text-sm text-slate-500">{passcode ? "Enter the access password to open the search dashboard." : "Office portal for MC Labor Sources staff."}</p>
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{passcode || device ? "MC Labor Search" : "Sign in to your workspace"}</h1>
+            <p className="mt-1.5 mb-8 text-sm text-slate-500">{device ? "Opening your dashboard on this trusted device." : passcode ? "Enter the access password to open the search dashboard." : "Office portal for MC Labor Sources staff."}</p>
             <Suspense fallback={null}>
-              {passcode ? <PasscodeForm /> : <LoginForm />}
+              {device ? <DeviceForm /> : passcode ? <PasscodeForm /> : <LoginForm />}
             </Suspense>
           </div>
         </div>

@@ -5,7 +5,7 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000
 const TOKEN_KEY = "mclabor.token";
 
 /** How people get in: "open" = demo, no sign-in; "login" = sign-in page; "gateway" = the company gateway signs people in. */
-export type AccessMode = "open" | "login" | "gateway" | "passcode";
+export type AccessMode = "open" | "login" | "gateway" | "passcode" | "device";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public detail?: unknown) {
@@ -91,6 +91,8 @@ export const api = {
   login: (username: string, password: string) => request<{ access_token: string; user: User; must_change_password?: boolean }>("/api/auth/login", { method: "POST", body: json({ username, password }) }),
   /** passcode mode: the password screen (one site password, no user name) */
   unlock: (password: string) => request<UnlockResult>("/api/auth/unlock", { method: "POST", body: json({ password }) }),
+  /** device mode (passwordless): get a device-step ticket with no password, then run the device credential step */
+  deviceStart: () => request<{ stage: "device"; ticket: string; rp_id: string }>("/api/auth/device/start", { method: "POST" }),
   /** approved devices (WebAuthn) behind the password screen */
   deviceOptions: (ticket: string) => request<{ options: string; challenge: string }>("/api/auth/device/options", { method: "POST", body: json({ ticket }) }),
   deviceVerify: (body: { ticket: string; challenge: string; credential: unknown; bootstrap_code?: string }) => request<UnlockResult>("/api/auth/device/verify", { method: "POST", body: json(body) }),

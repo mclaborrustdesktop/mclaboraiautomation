@@ -267,7 +267,7 @@ def _site_user(request: Request, creds: HTTPAuthorizationCredentials | None, db:
     ident = (email or cn or "").strip().lower()
     if ident and payload.get("who") != f"cloudflare:{ident}":
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Your session has ended. Enter the password again.")
-    if settings.site_device_approval:
+    if settings.site_device_approval or settings.access == "device":
         # the session must have been issued to an approved device, and that device must still be approved (revocation is immediate)
         from . import devices
 
@@ -290,6 +290,8 @@ def get_current_user(
         return _gateway_user(request, db)  # web sign-in tokens are not accepted in this mode
     if settings.access == "passcode":
         return _site_user(request, creds, db)  # only unlock tokens are accepted in this mode
+    if settings.access == "device":
+        return _site_user(request, creds, db)  # passwordless: only a session bound to an approved device is accepted
     if settings.access == "open":
         # Demo without sign-in: everyone is the demo administrator. A token left in the browser from an
         # earlier sign-in (possibly expired, or from another environment) is simply ignored.

@@ -453,9 +453,9 @@ class Settings(BaseSettings):
 
     @property
     def access(self) -> str:
-        """'open', 'login', 'passcode' or 'gateway'. Real data can never be 'open', whatever the settings file says."""
+        """'open', 'login', 'passcode', 'device' or 'gateway'. Real data can never be 'open', whatever the settings file says."""
         mode = (self.access_mode or "").strip().lower()
-        if mode in ("gateway", "passcode"):
+        if mode in ("gateway", "passcode", "device"):
             return mode
         if self.is_real_data:
             return "login"
@@ -544,8 +544,18 @@ class Settings(BaseSettings):
             if not self.db_encrypt:
                 p.append(f"{E}_DB_ENCRYPT must stay true.")
         mode = (self.access_mode or "").strip().lower()
-        if mode not in ("", "login", "gateway", "passcode"):
-            p.append(f"ACCESS_MODE={mode} is not allowed with real data. Use 'login', 'passcode' or 'gateway'; anonymous access is refused.")
+        if mode not in ("", "login", "gateway", "passcode", "device"):
+            p.append(f"ACCESS_MODE={mode} is not allowed with real data. Use 'login', 'passcode', 'device' or 'gateway'; anonymous access is refused.")
+        if mode == "device":
+            # Passwordless trusted-device sessions: an admin-approved WebAuthn credential is the only way in, so there is
+            # no site password; the credentials are bound to the site's host name (webauthn_rp_id / origin).
+            rp, org = (self.webauthn_rp_id or "").strip(), (self.webauthn_origin or "").strip()
+            if not rp or not org.startswith("https://") or rp not in org:
+                p.append("ACCESS_MODE=device needs WEBAUTHN_RP_ID (the site host, e.g. search.example.com) and WEBAUTHN_ORIGIN (https://<that host>).")
+            if not (self.site_default_user or "").strip():
+                p.append("ACCESS_MODE=device needs SITE_DEFAULT_USER (the staff record the first bootstrap device acts as).")
+            if not 5 <= int(self.site_session_minutes) <= 720:
+                p.append("SITE_SESSION_MINUTES must be between 5 and 720 (12 hours).")
         if mode == "passcode":
             h = (self.site_password_hash or "").strip()
             if not h.startswith("pbkdf2$") or h.count("$") != 3:
