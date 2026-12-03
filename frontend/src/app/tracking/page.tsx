@@ -29,10 +29,20 @@ export default function TrackingPage() {
   );
 }
 
+/** Shift an ISO week-ending date (a Friday) by whole weeks. */
+function shiftWeek(iso: string, weeks: number): string {
+  const d = new Date(iso + "T00:00:00");
+  if (Number.isNaN(d.getTime())) return iso;
+  d.setDate(d.getDate() + weeks * 7);
+  return d.toISOString().slice(0, 10);
+}
+
 function TrackingBoard() {
   const { hasFeature, user } = useAuth();
   const params = useSearchParams();
   const presetProject = params.get("project");
+  // The home screen's Last/This/Next Week buttons preset the week: /tracking?week=last|this|next
+  const presetWeek = (params.get("week") ?? "").toLowerCase();
   const canEdit = hasFeature("tracking.edit");
   const showMoney = hasFeature("payroll.view") && !user?.OfficeStaffHideHours;
   const [weeks, setWeeks] = useState<string[]>([]);
@@ -46,8 +56,14 @@ function TrackingBoard() {
   const [adding, setAdding] = useState(!!presetProject);
 
   useEffect(() => {
-    api.trackingWeeks().then((w) => { setWeeks(w.weeks); setWeek(w.current); }).catch((e) => setError(describeError(e)));
-  }, []);
+    api.trackingWeeks().then((w) => {
+      const offset = presetWeek === "last" ? -1 : presetWeek === "next" ? 1 : 0;
+      const target = offset === 0 ? w.current : shiftWeek(w.current, offset);
+      // Keep the dropdown usable even when the preset week has no rows yet (it then shows an empty week).
+      setWeeks(w.weeks.includes(target) ? w.weeks : [target, ...w.weeks].sort().reverse());
+      setWeek(target);
+    }).catch((e) => setError(describeError(e)));
+  }, [presetWeek]);
 
   const load = useCallback(async () => {
     if (!week) return;

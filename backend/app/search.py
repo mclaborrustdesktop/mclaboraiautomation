@@ -1052,9 +1052,11 @@ def search_tracking(db: Session, week_ending_date: date | None, employee_id: int
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"Only the first {MAX_RESULT_WINDOW:,} rows can be paged through. Choose a week or add a filter.")
     conditions: list = []
     if week_ending_date:
-        # WeekEndingDate is a datetime on the mirror; match the whole day so a date filter works (== a date would miss it).
-        conditions.append(and_(T.WeekEndingDate >= datetime.combine(week_ending_date, dtime.min),
-                               T.WeekEndingDate < datetime.combine(week_ending_date + timedelta(days=1), dtime.min)))
+        # WeekEndingDate is a datetime on the mirror but a plain date in the demo database. Half-open date bounds
+        # match the whole day on both: timestamp engines cast a date to that day's midnight, and the demo's date
+        # column compares date-to-date (a datetime bound would never match its text form).
+        conditions.append(and_(T.WeekEndingDate >= week_ending_date,
+                               T.WeekEndingDate < week_ending_date + timedelta(days=1)))
     if employee_id:
         conditions.append(T.EmployeeID == employee_id)
     if customer_id:

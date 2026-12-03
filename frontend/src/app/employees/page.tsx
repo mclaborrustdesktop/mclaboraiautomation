@@ -2,8 +2,8 @@
 
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { AppShell, RequireFeature } from "@/components/AppShell";
 import { DataTable, type Column } from "@/components/DataTable";
 import { SearchBar } from "@/components/SearchBar";
@@ -19,7 +19,9 @@ export default function EmployeesPage() {
   return (
     <AppShell>
       <RequireFeature feature="employees.view">
-        <EmployeeList />
+        <Suspense fallback={null}>
+          <EmployeeList />
+        </Suspense>
       </RequireFeature>
     </AppShell>
   );
@@ -27,14 +29,22 @@ export default function EmployeesPage() {
 
 function EmployeeList() {
   const router = useRouter();
+  const params = useSearchParams();
   const { lookups, hasFeature } = useAuth();
   const [rows, setRows] = useState<EmployeeSummary[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [query, setQuery] = useState({ q: "", ai: false });
-  const [filters, setFilters] = useState({ trade_id: "", status_id: "", state: "", available: "", licensed: "" });
+  const [query, setQuery] = useState({ q: params.get("q") ?? "", ai: false });
+  // Filters can be preset through the URL, e.g. /employees?licensed=true (the Licensed Employee Search button).
+  const [filters, setFilters] = useState({
+    trade_id: params.get("trade_id") ?? "",
+    status_id: params.get("status_id") ?? "",
+    state: params.get("state") ?? "",
+    available: params.get("available") ?? "",
+    licensed: params.get("licensed") === "1" ? "true" : (params.get("licensed") ?? ""),
+  });
   const [aiInfo, setAiInfo] = useState<AISearchInfo | null>(null);
   const [examples, setExamples] = useState<string[]>([]);
 

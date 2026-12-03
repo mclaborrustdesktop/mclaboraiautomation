@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { useAuth } from "@/lib/auth";
 import "./home-access.css";
 
 /* Legacy Access operations that require SQL write access or office-only tools.
@@ -18,6 +19,8 @@ export default function HomePage() {
 }
 
 function Home() {
+  const { logout, accessMode } = useAuth();
+  const hasSession = accessMode === "passcode" || accessMode === "login" || accessMode === "device";
   const [today, setToday] = useState("");
   useEffect(() => {
     setToday(new Intl.DateTimeFormat("en-US").format(new Date()));
@@ -73,8 +76,8 @@ function Home() {
               </select>
               <button className="access-button" type="button" disabled title={OFFICE_ONLY}>Delete Week</button>
             </div>
-            <button className="access-button" type="button" disabled title={OFFICE_ONLY}>Reminders</button>
-            <button className="access-button" type="button" disabled title={OFFICE_ONLY}>Force SQL Server Relink</button>
+            <Link className="access-button" href="/reminders" title="Personal reminders — saved in this browser only, not shared with staff">Reminders</Link>
+            <Link className="access-button" href="/system" title="Does NOT relink the office SQL Server — opens the website's database and sync status">Force SQL Server Relink</Link>
             <Link className="access-button" href="/users" title="Web users and logins">Current Logins</Link>
           </div>
           <label className="access-alert" title="Legacy Access setting (not used on the web)">
@@ -89,9 +92,33 @@ function Home() {
             <div className="access-workarea-bar">
               Work Area
               <div className="access-workarea-tools">
-                <button className="access-button" type="button" disabled title={OFFICE_ONLY}>PDF Map</button>
-                <button className="access-button" type="button" disabled title={OFFICE_ONLY}>Zip Code 1</button>
-                <button className="access-button" type="button" disabled title={OFFICE_ONLY}>Zip Code 2</button>
+                <button
+                  className="access-button"
+                  type="button"
+                  disabled
+                  title={'In Access this opens "Work Area.pdf" from the office "00 Help" folder — provide that file to enable it here'}
+                >
+                  PDF Map
+                </button>
+                {/* Same links the original Access buttons open (verified in the frmMenu VBA). */}
+                <a
+                  className="access-button"
+                  href="https://www.randymajors.org/zipcodegmap?x=-70.3060000&y=42.7940000&cx=-70.3060000&cy=42.7940000&zoom=9&zipcodes=show&counties=show"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Opens the ZIP-code boundary map (randymajors.org) — the same link as the Access button"
+                >
+                  Zip Code 1
+                </a>
+                <a
+                  className="access-button"
+                  href="https://www.unitedstateszipcodes.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Opens unitedstateszipcodes.org — the same link as the Access button"
+                >
+                  Zip Code 2
+                </a>
               </div>
             </div>
             <div className="access-hero">
@@ -118,9 +145,9 @@ function Home() {
                 <Link className="access-button" href="/tracking" title="Weekly tracking history">History</Link>
               </div>
               <div className="access-weeklinks">
-                <Link className="access-button" href="/tracking">Last Week</Link>
-                <Link className="access-button" href="/tracking">This Week</Link>
-                <Link className="access-button" href="/tracking">Next Week</Link>
+                <Link className="access-button" href="/tracking?week=last">Last Week</Link>
+                <Link className="access-button" href="/tracking?week=this">This Week</Link>
+                <Link className="access-button" href="/tracking?week=next">Next Week</Link>
               </div>
             </div>
             <div className="access-server-caption">Connected to approved MC Labor office data (search-only copy)</div>
@@ -141,17 +168,28 @@ function Home() {
               Size MB &nbsp; Max<br />
               <span>196 &nbsp;&nbsp; 2000</span>
             </div>
-            <button className="access-button" type="button" disabled title={OFFICE_ONLY}>Fix System Resource</button>
+            <Link className="access-button" href="/system" title="Does NOT fix Access system resources — opens the website's system status">Fix System Resource</Link>
           </div>
         </section>
 
         {/* ---------- RIGHT: Company history & searches ---------- */}
         <section className="access-column right-office" aria-label="Company history and searches">
           <div className="access-map-controls">
-            <select aria-label="Select map view" disabled title={OFFICE_ONLY}>
+            <select
+              aria-label="Select map view"
+              disabled
+              title={'In Access this opens map files from the office "00 Maps" folder (list kept in tblPullDownMaps) — provide those files to enable it here'}
+            >
               <option>&lt;View Map&gt;</option>
             </select>
-            <button className="access-button mini" type="button" disabled title={OFFICE_ONLY}>Edit</button>
+            <button
+              className="access-button mini"
+              type="button"
+              disabled
+              title="In Access this edits the maps list (frmPullDownMaps) — office-only until the maps move to the web"
+            >
+              Edit
+            </button>
           </div>
           <div className="access-column-caption">
             <span>Company History Notes</span>
@@ -175,21 +213,27 @@ function Home() {
             <p className="history-red">All Employees received GS Handbooks at time of Job application</p>
           </div>
           <div className="access-right-actions">
-            <button className="access-button" type="button" disabled title={OFFICE_ONLY}>
+            <Link className="access-button" href="/reports/referral-agency" title="Payroll companies / referral agencies by site, per week">
               Referral Agency<br />On Site Report
-            </button>
+            </Link>
             <button className="access-button" type="button" disabled title={OFFICE_ONLY}>
               Update Chrome<br />Driver
             </button>
             <button className="access-button" type="button" disabled title={OFFICE_ONLY}>
               Send Tracking Report<br />Email
             </button>
-            <button className="access-button" type="button" disabled title="Not applicable on the web">
-              Exit Database
-            </button>
+            {hasSession ? (
+              <button className="access-button" type="button" onClick={logout} title="Sign out and return to the access screen">
+                Exit Database
+              </button>
+            ) : (
+              <button className="access-button" type="button" disabled title="No sign-in in the open demo preview">
+                Exit Database
+              </button>
+            )}
             <Link className="access-button" href="/customers">Customer Search</Link>
             <Link className="access-button" href="/employees">Employee Search</Link>
-            <Link className="access-button licensed" href="/employees">
+            <Link className="access-button licensed" href="/employees?licensed=true">
               Licensed Employee<br />Search
             </Link>
             <Link className="access-button extra" href="/accounts-receivable">Accounts Receivable</Link>
