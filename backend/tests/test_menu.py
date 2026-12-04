@@ -165,3 +165,37 @@ def test_tracking_report_is_a_real_workbook(client, admin_headers):
     assert "Employee" in sheet and "Total Hours" in sheet
     # clean up the future week
     client.post("/api/menu/delete-week", headers=admin_headers, json={"week_ending_date": week, "confirm": "DELETE"})
+
+
+# ---------------------------------------------------------------- Update Chrome Driver (Access: basUpdateChromeDriver)
+def test_chromedriver_status_and_office_report(client, admin_headers, monkeypatch):
+    from app.config import settings
+    from app.routers import menu as menu_mod
+
+    def fake_cft(name):  # Google's official chrome-for-testing lists, without the network
+        if name == "last-known-good-versions.json":
+            return {"channels": {"Stable": {"version": "142.0.7444.100"}}}
+        if name == "latest-versions-per-milestone.json":
+            return {"milestones": {"131": {"version": "131.0.6778.264"}}}
+        return None
+
+    monkeypatch.setattr(menu_mod, "_cft_get", fake_cft)
+    r = client.get("/api/menu/chromedriver", headers=admin_headers)
+    assert r.status_code == 200
+    out = r.json()
+    assert out["stable"] == "142.0.7444.100" and out["list_reachable"] is True and out["office"] is None
+
+    # The office updater reports with the staff PC's upload key: endpoint hidden while uploads are
+    # off, refused without the key, accepted with it - and never requires a signed-in user.
+    body = {"computer": "OFFICE-1", "chrome_version": "131.0.6778.1", "driver_version": "130.0.6723.1",
+            "action": "check", "target": "C:\\Users\\office\\AppData\\Local\\SeleniumBasic",
+            "result": "Update needed: driver 130.0.6723.1 -> 131.0.6778.264."}
+    assert client.post("/api/menu/chromedriver/report", json=body).status_code == 404
+    monkeypatch.setattr(settings, "sync_api_key", "s" * 48)
+    monkeypatch.setattr(settings, "upload_api_key", "u" * 48)
+    assert client.post("/api/menu/chromedriver/report", json=body).status_code == 401
+    assert client.post("/api/menu/chromedriver/report", json=body, headers={"X-Upload-Key": "u" * 48}).status_code == 200
+    out = client.get("/api/menu/chromedriver", headers=admin_headers).json()
+    assert out["office"]["computer"] == "OFFICE-1" and "Update needed" in out["office"]["result"]
+    assert out["office"]["action"] == "check" and out["office"]["target"].endswith("SeleniumBasic")
+    assert out["for_office_chrome"] == {"milestone": "131", "version": "131.0.6778.264"}

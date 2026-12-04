@@ -61,6 +61,46 @@ class WebMap(AuthBase):
 # One key per editable TEXT on the home sheets. The sheets' layout is fixed in the page; the web
 # stores only the individual texts an administrator replaces (Access: frmSettingsBE edited the same
 # texts field by field in tblCompanyPolicies / SettingsBE). Editing one field can never touch another.
+class WebChromeDriverReport(AuthBase):
+    """What the office PC's chromedriver updater last reported (tools/chromedriver-update).
+
+    Access original: basUpdateChromeDriver.UpdateChromeDriver() checks the installed Chrome version
+    (registry BLBeacon) against %LOCALAPPDATA%\\SeleniumBasic\\chromedriver.exe --version and, on a
+    mismatch, downloads the matching win64 driver from the official chrome-for-testing list. That can
+    only run ON the office PC; the website stores the tool's reports so the button shows real status.
+    """
+
+    __tablename__ = "web_chromedriver_reports"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    computer: Mapped[str] = mapped_column(String(80))
+    chrome_version: Mapped[str | None] = mapped_column(String(40))
+    driver_version: Mapped[str | None] = mapped_column(String(40))
+    action: Mapped[str] = mapped_column(String(20))   # "check" or "update"
+    target: Mapped[str | None] = mapped_column(String(200))  # where it installed; distinguishes a TEST install from the real SeleniumBasic driver
+    result: Mapped[str] = mapped_column(String(400))
+    reported_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+def save_chromedriver_report(computer: str, chrome_version: str | None, driver_version: str | None,
+                             action: str, result: str, target: str | None = None) -> None:
+    with _session() as s:
+        s.add(WebChromeDriverReport(computer=computer, chrome_version=chrome_version,
+                                    driver_version=driver_version, action=action, result=result, target=target))
+        s.commit()
+
+
+def last_chromedriver_report() -> dict | None:
+    with _session() as s:
+        row = s.execute(select(WebChromeDriverReport)
+                        .order_by(WebChromeDriverReport.reported_at.desc(), WebChromeDriverReport.id.desc())
+                        .limit(1)).scalars().first()
+        if row is None:
+            return None
+        return {"computer": row.computer, "chrome_version": row.chrome_version,
+                "driver_version": row.driver_version, "action": row.action, "target": row.target,
+                "result": row.result, "reported_at": row.reported_at}
+
+
 CONTENT_KEYS = (
     # Company Policy sheet
     "policy.company_name", "policy.company_address", "policy.org_date", "policy.tax_id",

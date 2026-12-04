@@ -83,6 +83,7 @@ function Home() {
   const [editor, setEditor] = useState<{ title: string; fields: EditorField[] } | null>(null);
   const [mapsOpen, setMapsOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [chromeDlg, setChromeDlg] = useState<"loading" | { error: string } | Awaited<ReturnType<typeof api.menuChromeDriver>> | null>(null);
 
   const loadContent = useCallback(() => {
     api.menuContent().then(setContent).catch(() => { /* fall back to the printed text */ });
@@ -127,6 +128,15 @@ function Home() {
       setMsg({ title: "Cannot Delete Week", text: describeError(e) });
     } finally {
       setBusy(false);
+    }
+  };
+
+  const openChromeDriver = async () => {
+    setChromeDlg("loading");
+    try {
+      setChromeDlg(await api.menuChromeDriver());
+    } catch (e) {
+      setChromeDlg({ error: describeError(e) });
     }
   };
 
@@ -457,8 +467,9 @@ function Home() {
             <button
               className="access-button"
               type="button"
-              disabled
-              title="In Access this updates the office PC's Chrome automation driver (basUpdateChromeDriver, for Selenium). The website has no Selenium and cannot maintain office software — this stays an office task."
+              onClick={openChromeDriver}
+              disabled={busy}
+              title="Checks the office Selenium chromedriver against Google's official driver list (Access: basUpdateChromeDriver). The update itself runs on the office PC with the provided updater tool; this screen shows the real status."
             >
               Update Chrome<br />Driver
             </button>
@@ -522,6 +533,73 @@ function Home() {
             <div className="menu-msgbox-actions">
               <button className="access-button" type="button" disabled={busy} onClick={runDeleteBlank}>{busy ? "Deleting…" : "Yes"}</button>
               <button className="access-button" type="button" disabled={busy} onClick={() => setConfirmBlank(false)}>No</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ---------- Update Chrome Driver: real status of the office Selenium driver (Access: basUpdateChromeDriver) ---------- */}
+      {chromeDlg && (
+        <div className="menu-overlay" onClick={() => setChromeDlg(null)}>
+          <div className="menu-msgbox menu-editor" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Update Chrome Driver">
+            <div className="menu-msgbox-title">Update Chrome Driver</div>
+            <div className="menu-msgbox-body">
+              <p className="menu-note">
+                In Access this button updates chromedriver.exe in the office PC&apos;s SeleniumBasic folder to match the
+                installed Chrome — the driver behind the Datapay payroll sign-in and the research-search automation
+                (basUpdateChromeDriver). A website cannot update the office PC; this screen shows the real status, and
+                the office updater tool does the actual work.
+              </p>
+              {chromeDlg === "loading" ? (
+                <p>Checking Google&apos;s official driver list…</p>
+              ) : "error" in chromeDlg ? (
+                <p>{chromeDlg.error}</p>
+              ) : (
+                <>
+                  <p>
+                    <b>Driver Google currently offers (for the newest stable Chrome):</b>{" "}
+                    {chromeDlg.list_reachable ? (chromeDlg.stable ?? "unknown") : "the official list is not reachable right now"}
+                  </p>
+                  {chromeDlg.for_office_chrome && (
+                    <p>
+                      <b>Matching driver for the office PC&apos;s Chrome (version {chromeDlg.for_office_chrome.milestone}):</b>{" "}
+                      {chromeDlg.for_office_chrome.version ?? "none found"}
+                    </p>
+                  )}
+                  {chromeDlg.office ? (() => {
+                    const o = chromeDlg.office;
+                    // Three different things, never conflated: a check installs nothing; an update into a
+                    // test folder does not touch the office driver; only an update into the SeleniumBasic
+                    // folder is the real thing. The SeleniumBasic driver counts as updated ONLY when that
+                    // machine reports an update with the SeleniumBasic folder as its target.
+                    const realTarget = !o.target || /\\SeleniumBasic\\?$/i.test(o.target);
+                    const kind = o.action === "update"
+                      ? (realTarget
+                        ? "UPDATED the SeleniumBasic driver on that machine"
+                        : `TEST installation into ${o.target} — the SeleniumBasic driver was NOT changed`)
+                      : "check only — nothing was installed";
+                    return (
+                      <p>
+                        <b>Last report from</b> {o.computer}
+                        {o.reported_at ? `, ${new Date(o.reported_at + "Z").toLocaleString("en-US")}` : ""} ({kind}):
+                        {" "}Chrome {o.chrome_version ?? "?"}, driver {o.driver_version?.trim() ? o.driver_version : "none"} —{" "}
+                        {o.result}
+                      </p>
+                    );
+                  })() : (
+                    <p><b>Office PC:</b> has not reported yet — the SeleniumBasic driver&apos;s state is unknown until the office machine runs the updater.</p>
+                  )}
+                  <p className="menu-note">
+                    To check or update the driver, run on the office PC:
+                    {" "}<code>tools\chromedriver-update\Update-ChromeDriver.ps1</code> (add <code>-Install</code> to
+                    update — it performs the exact Access update from Google&apos;s official list, backs up the old
+                    driver first, and reports the result back to this screen).
+                  </p>
+                </>
+              )}
+            </div>
+            <div className="menu-msgbox-actions">
+              <button className="access-button" type="button" onClick={() => setChromeDlg(null)}>OK</button>
             </div>
           </div>
         </div>

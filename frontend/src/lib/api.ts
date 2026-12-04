@@ -194,6 +194,12 @@ export const api = {
   createMenuMap: (body: { name: string; hyperlink: string; sort?: number }) => request<{ id: number }>("/api/menu/maps", { method: "POST", body: json(body) }),
   updateMenuMap: (id: number, body: { name: string; hyperlink: string; sort?: number }) => request<{ id: number }>(`/api/menu/maps/${id}`, { method: "PUT", body: json(body) }),
   deleteMenuMap: (id: number) => request<void>(`/api/menu/maps/${id}`, { method: "DELETE" }),
+  menuChromeDriver: () => request<{
+    stable: string | null;
+    for_office_chrome: { milestone: string; version: string | null } | null;
+    office: { computer: string; chrome_version: string | null; driver_version: string | null; action: string; target: string | null; result: string; reported_at: string | null } | null;
+    list_reachable: boolean;
+  }>("/api/menu/chromedriver"),
 
   // AI search
   searchStatus: () => request<{ mode: "claude" | "heuristic"; examples: Record<Entity, string[]> }>("/api/search/status"),

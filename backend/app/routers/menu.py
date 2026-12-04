@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
@@ -213,3 +213,75 @@ def tracking_report(week: date | None = Query(None), db: Session = Depends(get_d
     return Response(content, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="{filename}"',
                              "X-Report-Rows": str(len(rows))})
+
+
+# ---------------------------------------------------------------- Update Chrome Driver (Access: basUpdateChromeDriver)
+# The Access button updates %LOCALAPPDATA%\SeleniumBasic\chromedriver.exe ON THE OFFICE PC to match the
+# installed Chrome (registry BLBeacon version), downloading from Google's official chrome-for-testing
+# list. A website cannot update the office PC, so the web button shows the truth instead: the versions
+# Google currently offers (fetched live from the SAME official list the VBA uses) and what the office
+# updater tool (tools/chromedriver-update) last reported. The tool authenticates with the staff PC's
+# existing upload key; its reports land in the website's own store, never in business tables.
+_CFT_BASE = "https://googlechromelabs.github.io/chrome-for-testing"
+_cft_cache: dict[str, tuple[float, dict]] = {}
+
+
+def _cft_get(name: str) -> dict | None:
+    """One of Google's small chrome-for-testing JSON files, cached for an hour; None when unreachable."""
+    import json as _json
+    import time
+    import urllib.request
+
+    hit = _cft_cache.get(name)
+    if hit and time.monotonic() - hit[0] < 3600:
+        return hit[1]
+    try:
+        req = urllib.request.Request(f"{_CFT_BASE}/{name}", headers={"User-Agent": "mclabor-website"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            data = _json.loads(r.read().decode())
+    except Exception:  # noqa: BLE001 - the dialog simply says the list is unreachable
+        return hit[1] if hit else None
+    _cft_cache[name] = (time.monotonic(), data)
+    return data
+
+
+@router.get("/chromedriver")
+def chromedriver_status(_: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    stable = None
+    data = _cft_get("last-known-good-versions.json")
+    if data:
+        stable = (((data.get("channels") or {}).get("Stable") or {}).get("version"))
+    office = webstore.last_chromedriver_report()
+    for_office = None
+    if office and office.get("chrome_version"):
+        milestone = str(office["chrome_version"]).split(".")[0]
+        per = _cft_get("latest-versions-per-milestone.json")
+        if per:
+            entry = (per.get("milestones") or {}).get(milestone)
+            if entry:
+                for_office = {"milestone": milestone, "version": entry.get("version")}
+    return {"stable": stable, "for_office_chrome": for_office, "office": office,
+            "list_reachable": data is not None}
+
+
+class ChromeDriverReport(BaseModel):
+    computer: str = Field(..., max_length=80)
+    chrome_version: str | None = Field(None, max_length=40)
+    driver_version: str | None = Field(None, max_length=40)
+    action: str = Field(..., pattern="^(check|update)$")
+    target: str | None = Field(None, max_length=200)  # install folder: tells a TEST install apart from the real SeleniumBasic driver
+    result: str = Field(..., max_length=400)
+
+
+def _require_uploader(request: Request) -> str:
+    """The office updater proves itself with the staff PC's existing upload key (tools/access-export)."""
+    from .sync import require_uploader
+
+    return require_uploader(request)
+
+
+@router.post("/chromedriver/report")
+def chromedriver_report(body: ChromeDriverReport, ip: str = Depends(_require_uploader)):
+    webstore.save_chromedriver_report(body.computer.strip(), body.chrome_version, body.driver_version,
+                                      body.action, body.result.strip(), body.target)
+    return {"ok": True}

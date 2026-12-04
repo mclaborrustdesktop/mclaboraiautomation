@@ -93,7 +93,8 @@ _READ_ONLY_ALLOWED_POSTS = ("/api/auth/login", "/api/auth/unlock", "/api/auth/ch
 # /web-access above they never touch the business database or the mirror, so administrators keep them on
 # the search-only site. The business deletions under /api/menu/ (delete-week, delete-blank-employees) are
 # NOT listed and stay blocked until production write-back is approved.
-_WEBSTORE_MENU_WRITES = ("/api/menu/locks/", "/api/menu/content/", "/api/menu/maps")
+_WEBSTORE_MENU_WRITES = ("/api/menu/locks/", "/api/menu/content/", "/api/menu/maps",
+                         "/api/menu/chromedriver/report")  # the office updater's status report (upload key)
 
 
 def _is_business_write(request: Request) -> bool:
@@ -151,7 +152,7 @@ async def _integrity_error(request: Request, exc: IntegrityError):
     return JSONResponse(status_code=409, content={"detail": "The change conflicts with existing data (a required field is missing or a linked record does not exist)."})
 
 
-APP_BUILD = "menu-rebuild-2026-12-04"
+APP_BUILD = "chromedriver-2026-12-04"
 
 
 @app.get("/api/health", tags=["system"])
