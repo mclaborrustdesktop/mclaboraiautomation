@@ -93,6 +93,30 @@
 /* These are fully working links (AR, AI Search) — same crisp face as every other working button. */
 .access-right-actions .access-button.extra { font-size: 10px; grid-column: auto; }
 
+/* ---------- Access-style message boxes and editors for the menu operations ---------- */
+.menu-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(30, 41, 30, .45); display: flex; align-items: flex-start; justify-content: center; padding: 60px 16px 16px; overflow-y: auto; }
+.menu-msgbox { background: #f3f3f3; border: 1px solid #5f5f5f; box-shadow: 2px 2px 0 rgba(0,0,0,.25); width: 100%; max-width: 430px; font-size: 12px; color: #111; }
+.menu-msgbox.menu-editor { max-width: 560px; }
+.menu-msgbox-title { background: linear-gradient(#ffffff, #dfe7d8); border-bottom: 1px solid #a6a6a6; padding: 5px 10px; font-weight: 700; }
+.menu-msgbox-body { padding: 12px 14px; line-height: 1.5; background: #fff; }
+.menu-msgbox-actions { display: flex; justify-content: center; gap: 10px; padding: 9px; background: #efefef; border-top: 1px solid #c7c7c7; }
+.menu-msgbox-actions .access-button { min-width: 84px; height: 24px; padding: 0 12px; }
+.menu-note { color: #4b5563; font-size: 11px; margin: 0 0 8px; }
+.menu-confirm-input { display: block; margin-top: 6px; width: 140px; border: 1px solid #7e7e7e; border-radius: 0; padding: 3px 6px; font-size: 12px; letter-spacing: 1px; }
+.menu-msgbox textarea { width: 100%; border: 1px solid #7e7e7e; border-radius: 0; padding: 6px; font: 12px/1.5 Arial, Helvetica, sans-serif; resize: vertical; }
+.menu-maplist { list-style: none; margin: 0 0 10px; padding: 0; }
+.menu-maplist li { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px dotted #c7c7c7; padding: 4px 0; }
+.menu-maplist a { color: #2b5c13; text-decoration: underline; word-break: break-all; }
+.menu-mapform { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 6px; }
+.menu-mapform input { border: 1px solid #7e7e7e; border-radius: 0; padding: 4px 6px; font-size: 12px; min-width: 0; }
+.menu-mapform .access-button { height: 24px; padding: 0 12px; }
+/* Field editors (Edit Policies / Edit Notes): one box per text on the sheet; the sheet layout is fixed */
+.menu-fields { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto; padding-right: 4px; }
+.menu-field { display: flex; flex-direction: column; gap: 2px; font-size: 12px; font-weight: 700; }
+.menu-field small { font-weight: 400; color: #4b5563; }
+.menu-field input[type="text"] { border: 1px solid #7e7e7e; border-radius: 0; padding: 4px 6px; font: 12px/1.5 Arial, Helvetica, sans-serif; }
+.access-home .week-delete select:not(:disabled), .access-home .access-map-controls select:not(:disabled) { background: #fff; border: 1px solid #7e7e7e; cursor: pointer; }
+
 @media (max-width: 1280px) {
   .access-homegrid { grid-template-columns: 1fr 1.2fr 1fr; gap: 14px; }
   .access-hero-title { font-size: 28px; }

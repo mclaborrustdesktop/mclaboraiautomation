@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { AlertsNotice } from "@/components/AlertsNotice";
 import { AppShell, RequireFeature } from "@/components/AppShell";
 import { DataTable, type Column } from "@/components/DataTable";
 import { SearchBar } from "@/components/SearchBar";
@@ -75,6 +76,7 @@ function CustomerList() {
 
   return (
     <>
+      <AlertsNotice />
       <PageHeader
         title="Customers"
         subtitle={`${total.toLocaleString()} contractor and property accounts`}

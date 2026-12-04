@@ -56,6 +56,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => { setMobileOpen(false); }, [pathname]);
 
+  // Re-apply the saved Screen Size preset (the home screen's Screen Size buttons) on every page.
+  useEffect(() => { import("@/lib/uiprefs").then((p) => p.initZoom()); }, []);
+
   if (loading || !user) {
     const waiting = loading || accessMode === "login" || accessMode === "passcode";
     return (

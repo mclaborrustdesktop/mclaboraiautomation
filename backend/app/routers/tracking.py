@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from .. import audit
+from .. import audit, webstore
 from .. import models as m
 from ..config import settings
 from ..database import get_db
@@ -44,6 +44,14 @@ def tracking_out(t: m.Tracking) -> TrackingOut:
 
 
 _HOURS = ("SatHours", "SunHours", "MonHours", "TueHours", "WedHours", "ThuHours", "FriHours")
+
+
+def _refuse_locked(we) -> None:
+    """Access makes the tracking screens read-only for a locked week (frmLockWeeks / tblCustomerWeeks.WeekLocked)."""
+    d = we.date() if isinstance(we, datetime) else we
+    if d is not None and webstore.week_is_locked(d):
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            f"Week ending {d} is locked (Lock Weeks). Unlock it on the Lock Weeks screen to make changes.")
 
 
 def _check_numbers(data: dict) -> None:
@@ -118,6 +126,7 @@ def create_tracking(body: TrackingCreate, db: Session = Depends(get_db), user: m
     _check_numbers(data)
     validate_references(db, m.Tracking, {k: data.get(k) for k in ("PayrollCoOnSiteID",)})
     we = week_ending(data["WeekEndingDate"])
+    _refuse_locked(we)
     dup = db.execute(
         select(m.Tracking.TrackingID).where(
             m.Tracking.EmployeeID == data["EmployeeID"], m.Tracking.ProjectID == data["ProjectID"], m.Tracking.WeekEndingDate == we
@@ -159,6 +168,7 @@ def bulk_assign(body: BulkAssignRequest, db: Session = Depends(get_db), user: m.
     if p is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown project")
     we = week_ending(body.WeekEndingDate)
+    _refuse_locked(we)
     iso = we.isocalendar()
     created, skipped = [], []
     for eid in dict.fromkeys(body.EmployeeIDs):
@@ -199,7 +209,10 @@ def get_tracking(tracking_id: int, db: Session = Depends(get_db), _: m.OfficeSta
 @router.put("/{tracking_id}", response_model=TrackingOut)
 def update_tracking(tracking_id: int, body: TrackingUpdate, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     t = _load(db, tracking_id, for_update=True)
+    _refuse_locked(t.WeekEndingDate)
     data = body.model_dump(exclude_unset=True)
+    if "WeekEndingDate" in data:
+        _refuse_locked(week_ending(data["WeekEndingDate"]))  # nor may a record be moved INTO a locked week
     audit.require_version(t, data.pop("expected_version", None))
     before = audit.snapshot(t)
     _validate_refs(db, data)
@@ -231,6 +244,7 @@ def update_tracking(tracking_id: int, body: TrackingUpdate, db: Session = Depend
 @router.delete("/{tracking_id}", status_code=204)
 def delete_tracking(tracking_id: int, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     t = _load(db, tracking_id)
+    _refuse_locked(t.WeekEndingDate)
     if t.TotalHours and not user.OfficeStaffCanDelete:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Only users with delete rights can remove a week with hours entered")
     before = audit.snapshot(t)

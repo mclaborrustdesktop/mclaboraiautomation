@@ -86,6 +86,26 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 const json = (body: unknown) => JSON.stringify(body);
 
+/** The Tracking Report workbook (Access: SendTrackingReportEmailAndSave exported ExportView.xlsx).
+ *  Returns the file and the Access-style filename from the server. */
+export async function downloadTrackingReport(week?: string): Promise<{ blob: Blob; filename: string; rows: number }> {
+  const headers: Record<string, string> = {};
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`${API_URL}/api/menu/tracking-report${week ? `?week=${encodeURIComponent(week)}` : ""}`, { headers });
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`;
+    try {
+      const d = await res.json();
+      if (typeof d.detail === "string") detail = d.detail;
+    } catch { /* keep the generic message */ }
+    throw new ApiError(res.status, detail);
+  }
+  const dispo = res.headers.get("content-disposition") ?? "";
+  const m = dispo.match(/filename="([^"]+)"/);
+  return { blob: await res.blob(), filename: m?.[1] ?? "Tracking Report.xlsx", rows: Number(res.headers.get("x-report-rows") ?? 0) };
+}
+
 export const api = {
   // auth
   login: (username: string, password: string) => request<{ access_token: string; user: User; must_change_password?: boolean }>("/api/auth/login", { method: "POST", body: json({ username, password }) }),
@@ -162,6 +182,18 @@ export const api = {
   // change history (who changed what, when)
   history: (entity: "employees" | "customers" | "projects" | "tracking", id: number) => request<{ items: AuditEntry[] }>(`/api/audit/${entity}/${id}`),
   recentChanges: (params: Record<string, string | number | boolean | null | undefined>) => request<{ items: AuditEntry[] }>(`/api/audit${buildQuery(params)}`),
+
+  // Access menu operations (Lock Weeks, Delete Week, Delete Blank Employees, Edit Policies/Notes, View Map, Tracking Report)
+  menuLocks: () => request<{ items: { week_ending: string; locked: boolean; set_by: string | null; set_at: string | null }[] }>("/api/menu/locks"),
+  setWeekLock: (week: string, locked: boolean) => request<{ week_ending: string; locked: boolean }>(`/api/menu/locks/${week}`, { method: "PUT", body: json({ locked }) }),
+  deleteWeek: (week_ending_date: string, confirm: string) => request<{ week_ending: string; deleted: number; message: string }>("/api/menu/delete-week", { method: "POST", body: json({ week_ending_date, confirm }) }),
+  deleteBlankEmployees: () => request<{ deleted: number; skipped: unknown[]; message: string }>("/api/menu/delete-blank-employees", { method: "POST" }),
+  menuContent: () => request<Record<string, { value: string; updated_by: string | null; updated_at: string | null } | null>>("/api/menu/content"),
+  setMenuContent: (key: string, value: string) => request<{ key: string; value: string }>(`/api/menu/content/${key}`, { method: "PUT", body: json({ value }) }),
+  menuMaps: () => request<{ items: { id: number; name: string; hyperlink: string; sort: number }[] }>("/api/menu/maps"),
+  createMenuMap: (body: { name: string; hyperlink: string; sort?: number }) => request<{ id: number }>("/api/menu/maps", { method: "POST", body: json(body) }),
+  updateMenuMap: (id: number, body: { name: string; hyperlink: string; sort?: number }) => request<{ id: number }>(`/api/menu/maps/${id}`, { method: "PUT", body: json(body) }),
+  deleteMenuMap: (id: number) => request<void>(`/api/menu/maps/${id}`, { method: "DELETE" }),
 
   // AI search
   searchStatus: () => request<{ mode: "claude" | "heuristic"; examples: Record<Entity, string[]> }>("/api/search/status"),

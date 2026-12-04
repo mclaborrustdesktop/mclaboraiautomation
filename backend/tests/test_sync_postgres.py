@@ -83,6 +83,11 @@ with TestClient(app) as c:
                      c.post("/api/tracking", json={"EmployeeID": 1, "ProjectID": 1, "CustomerID": 1, "WeekEndingDate": "2026-12-04"}, headers=h).status_code,
                      c.post("/api/customers", json={"CustBusName": "x"}, headers=h).status_code]
     out["edit_features_hidden"] = all(not f.endswith(".edit") for f in me["features"])
+    # menu settings are kept in the website's own store (here: the same PostgreSQL), so the administrator
+    # can edit them on the search-only site, while the business deletions stay blocked (423)
+    out["menu_content"] = [c.put("/api/menu/content/policy.phones", json={"value": "Local: 1 - 617 - 000 - 0000"}, headers=h).status_code,
+                           c.get("/api/menu/content", headers=h).json()["policy.phones"]["value"],
+                           c.post("/api/menu/delete-week", json={"week_ending_date": "2026-12-04", "confirm": "DELETE"}, headers=h).status_code]
     # user management (the website's own store) still works for the administrator
     other = c.get("/api/users?active=true&page_size=50", headers=h).json()["items"][1]
     out["grant_access"] = c.put(f"/api/users/{other['OfficeStaffID']}/web-access", json={"role": "user"}, headers=h).status_code
@@ -130,6 +135,7 @@ def test_agent_feeds_the_search_only_website_through_the_api(pg, tmp_path):  # n
     assert out["mirror_has_no_sensitive_columns"] and out["login"] == 200 and out["me"] == [True, True, "admin"] and out["site_mode"] == "search-only"
     assert out["employees_total"] and out["record"] == 200 and out["kw_search"] and out["ai_search"] and out["customers"] and out["tracking_board"] == 200 and out["dashboard"] == 200
     assert out["writes"] == [423] * 6 and out["edit_features_hidden"] and out["grant_access"] == 200
+    assert out["menu_content"] == [200, "Local: 1 - 617 - 000 - 0000", 423]
     assert out["status"] == [True, "fresh", False, True] and out["runs_admin"]
     assert out["run2"][0] == "incremental" and out["run2"][1] == 1 and out["run2"][2] == 1 and out["run2"][3]
     assert out["gone"] == 404 and out["renamed"] == "Renamed By Office 1" and out["total_after"]

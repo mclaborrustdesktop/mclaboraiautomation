@@ -2,6 +2,7 @@
 
 import { Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
 
 export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?: "slate" | "green" | "amber" | "red" | "blue" | "violet" }) {
   const tones: Record<string, [string, string]> = {
@@ -111,21 +112,35 @@ export function Pagination({ page, pageSize, total, onChange }: { page: number; 
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
+  // The home screen's Toggle Arrows control (Access: arrows on the tracking screen) shows or hides these arrows.
+  const [arrows, setArrows] = useState(true);
+  useEffect(() => {
+    import("@/lib/uiprefs").then(({ navArrowsOn, ARROWS_EVENT }) => {
+      setArrows(navArrowsOn());
+      const update = () => setArrows(navArrowsOn());
+      window.addEventListener(ARROWS_EVENT, update);
+      window.addEventListener("storage", update);
+    });
+  }, []);
   return (
     <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-3 py-2 text-sm text-slate-600">
       <span>
         {from}–{to} of {total.toLocaleString()}
       </span>
       <div className="flex items-center gap-1">
-        <button className="btn-secondary !px-2.5 !py-1" disabled={page <= 1} onClick={() => onChange(page - 1)}>
-          Prev
-        </button>
+        {arrows && (
+          <button className="btn-secondary !px-2.5 !py-1" disabled={page <= 1} onClick={() => onChange(page - 1)}>
+            Prev
+          </button>
+        )}
         <span className="px-2 tabular-nums">
           {page} / {pages}
         </span>
-        <button className="btn-secondary !px-2.5 !py-1" disabled={page >= pages} onClick={() => onChange(page + 1)}>
-          Next
-        </button>
+        {arrows && (
+          <button className="btn-secondary !px-2.5 !py-1" disabled={page >= pages} onClick={() => onChange(page + 1)}>
+            Next
+          </button>
+        )}
       </div>
     </div>
   );

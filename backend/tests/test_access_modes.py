@@ -119,6 +119,14 @@ def test_web_users_get_the_view_only_pages_and_nothing_else(client, admin_header
     # the administrator keeps everything
     assert client.get("/api/auth/me", headers=admin_headers).json()["Profile"] is True
     assert client.get("/api/users", headers=admin_headers).status_code == 200
+    # menu settings live in the website's own store, so they stay available on the search-only site -
+    # administrators only; the business deletions under /api/menu/ remain blocked for everyone (423)
+    assert client.put("/api/menu/content/policy.phones", headers=other_headers, json={"value": "x"}).status_code == 403
+    assert client.put("/api/menu/content/policy.phones", headers=admin_headers, json={"value": "Local: 1 - 617 - 000 - 0000"}).status_code == 200
+    assert client.get("/api/menu/content", headers=other_headers).json()["policy.phones"]["value"] == "Local: 1 - 617 - 000 - 0000"
+    assert client.put("/api/menu/content/policy.phones", headers=admin_headers, json={"value": ""}).status_code == 200  # restore the printed text
+    assert client.post("/api/menu/delete-week", headers=admin_headers, json={"week_ending_date": "2026-12-04", "confirm": "DELETE"}).status_code == 423
+    assert client.post("/api/menu/delete-blank-employees", headers=admin_headers).status_code == 423
 
 
 def test_outside_ai_service_needs_the_owners_approval_with_real_data(client, admin_headers, monkeypatch):

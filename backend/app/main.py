@@ -19,7 +19,7 @@ from .database import Base, SessionLocal, engine
 from .observability import RequestContextMiddleware, configure_logging
 from .production import ProductionWriteBlocked
 from .routers import audit as audit_router
-from .routers import accounts_receivable, auth, customers, dashboard, employees, lookups, projects, search, system, tracking, users
+from .routers import accounts_receivable, auth, customers, dashboard, employees, lookups, menu, projects, search, system, tracking, users
 from .routers import sync as sync_router
 from .seed import seed
 
@@ -82,12 +82,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.add_middleware(RequestContextMiddleware)
-for r in (auth, users, lookups, employees, customers, projects, tracking, accounts_receivable, search, dashboard, system, audit_router, sync_router):
+for r in (auth, users, lookups, employees, customers, projects, tracking, accounts_receivable, search, dashboard, system, audit_router, sync_router, menu):
     app.include_router(r.router)
 
 
 # These never write to the business database (sign-in and web passwords use the local web sign-in store).
 _READ_ONLY_ALLOWED_POSTS = ("/api/auth/login", "/api/auth/unlock", "/api/auth/change-password", "/password", "/api/search", "/check-duplicates", "/web-access")
+# Menu writes that live in the website's OWN store (webstore.py, same database as the sign-in and audit
+# tables): week locks, the home sheets' texts (Edit Policies / Edit Notes) and the View Map list. Like
+# /web-access above they never touch the business database or the mirror, so administrators keep them on
+# the search-only site. The business deletions under /api/menu/ (delete-week, delete-blank-employees) are
+# NOT listed and stay blocked until production write-back is approved.
+_WEBSTORE_MENU_WRITES = ("/api/menu/locks/", "/api/menu/content/", "/api/menu/maps")
 
 
 def _is_business_write(request: Request) -> bool:
@@ -98,6 +104,8 @@ def _is_business_write(request: Request) -> bool:
         return False  # the office agent's one-way feed into the mirror (its own key; refused unless SYNC_API_KEY is set)
     if path.startswith("/api/auth/"):
         return False  # sign-in, the password screen and device approvals use the web sign-in store, never the business database
+    if path.startswith(_WEBSTORE_MENU_WRITES):
+        return False  # website-store menu settings (admin-only via require_admin; audited in web_audit_log)
     return not path.endswith(_READ_ONLY_ALLOWED_POSTS)
 
 
@@ -143,7 +151,7 @@ async def _integrity_error(request: Request, exc: IntegrityError):
     return JSONResponse(status_code=409, content={"detail": "The change conflicts with existing data (a required field is missing or a linked record does not exist)."})
 
 
-APP_BUILD = "tracking-fix-2026-11-29c"
+APP_BUILD = "menu-rebuild-2026-12-04"
 
 
 @app.get("/api/health", tags=["system"])

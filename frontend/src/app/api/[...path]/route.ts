@@ -17,7 +17,8 @@ const FORWARD = ["authorization", "content-type", "accept", "cookie", "cf-access
   "x-sync-key",  // the office sync agent's key: the agent reaches the backend only through this proxy
   "x-upload-key",  // the staff PC's export upload key (tools/access-export), same reason
   "x-forwarded-for"];  // the visitor's address as the platform's edge recorded it: the password screen counts attempts per address
-const RETURN = ["content-type", "x-request-id", "retry-after", "cache-control", "etag"];
+const RETURN = ["content-type", "x-request-id", "retry-after", "cache-control", "etag",
+  "content-disposition", "x-report-rows"];  // file downloads (the Tracking Report workbook) keep their filename
 
 async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }): Promise<Response> {
   const target = (process.env.BACKEND_INTERNAL_URL ?? "").replace(/\/+$/, "");
