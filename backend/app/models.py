@@ -160,6 +160,42 @@ class PullDownPayrollCoOnSite(Base):
     PullDownPayrollCoOnSiteActive: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
+class PullDownS2(Base):
+    __tablename__ = "tblPullDownS2"
+    PullDownS2ID: Mapped[int] = mapped_column(Integer, primary_key=True)
+    PullDownS2: Mapped[str | None] = mapped_column(String(50))
+    PullDownS2Sort: Mapped[int | None] = mapped_column(Integer)
+    PullDownS2Active: Mapped[bool | None] = mapped_column(Boolean)
+
+
+class PullDownReferralAgency(Base):
+    __tablename__ = "tblPullDownReferralAgencies"
+    PullDownReferralAgencyID: Mapped[int] = mapped_column(Integer, primary_key=True)
+    PullDownReferralAgency: Mapped[str | None] = mapped_column(String(120))
+    PullDownReferralAgencySort: Mapped[int | None] = mapped_column(Integer)
+    PullDownReferralAgencyActive: Mapped[bool | None] = mapped_column(Boolean)
+
+
+class PullDownJobApplicationStatus(Base):
+    __tablename__ = "tblPullDownJobApplicationStatus"
+    PullDownJobApplicationStatusID: Mapped[int] = mapped_column(Integer, primary_key=True)
+    PullDownJobApplicationStatus: Mapped[str | None] = mapped_column(String(60))
+    PullDownJobApplicationStatusDesc: Mapped[str | None] = mapped_column(String(120))
+    PullDownJobApplicationStatusSort: Mapped[int | None] = mapped_column(Integer)
+
+
+class EmployeePayrollCoOnSite(Base):
+    """Per employee-per-payroll-co job-application and health-insurance status (the Access Job App
+    Problems check reads JobApplicationStatusID Not In (7,15) for the week's assignments)."""
+
+    __tablename__ = "tblEmployeePayrollCoOnSite"
+    EmployeePayrollCoOnSiteID: Mapped[int] = mapped_column(Integer, primary_key=True)
+    EmployeeID: Mapped[int | None] = mapped_column(Integer)
+    PayrollCoOnSiteID: Mapped[int | None] = mapped_column(Integer)
+    EmployeePayrollCoOnSiteJobApplicationStatusID: Mapped[int | None] = mapped_column(Integer)
+    EmployeePayrollCoOnSiteHealthInsuranceID: Mapped[int | None] = mapped_column(Integer)
+
+
 class PullDownStatusFlag(Base):
     __tablename__ = "tblPullDownStatusFlag"
     PullDownStatusFlagID: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -268,6 +304,8 @@ class Employee(Base):
     EmZip: Mapped[str | None] = mapped_column(String(12))
     EmHomePhone: Mapped[str | None] = mapped_column(String(30))
     EmMobilePhone: Mapped[str | None] = mapped_column(String(30))
+    TextMsgAddress: Mapped[str | None] = mapped_column(String(100))  # e-mail-to-text gateway address (the Access Hrs AutoText SMS path)
+    EmUseTextA: Mapped[bool | None] = mapped_column(Boolean)         # employee allows time text messages
     EmEmail: Mapped[str | None] = mapped_column(String(120))
     EmEmployeeStatusID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownEmployeeStatus.PullDownEmployeeStatusID"))
     EmQualificationID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownQualifications.PullDownQualificationID"))
@@ -396,6 +434,24 @@ class Customer(Base):
     )
     ContractOnFile: Mapped[bool] = mapped_column(Boolean, default=False)
     ContractDate: Mapped[date | None] = mapped_column(Date)
+    # Workers-comp / general-liability certificate expiry dates, one set per contract-with payroll
+    # company (the Access Missing/Expired WC/GL checks; approved for the mirror 2026-12).
+    WCxDate: Mapped[date | None] = mapped_column(Date)
+    GLxDate: Mapped[date | None] = mapped_column(Date)
+    WCxDateHDE: Mapped[date | None] = mapped_column(Date)
+    GLxDateHDE: Mapped[date | None] = mapped_column(Date)
+    WCxDateIPG: Mapped[date | None] = mapped_column(Date)
+    GLxDateIPG: Mapped[date | None] = mapped_column(Date)
+    WCxDateISG: Mapped[date | None] = mapped_column(Date)
+    GLxDateISG: Mapped[date | None] = mapped_column(Date)
+    WCxDateMLS: Mapped[date | None] = mapped_column(Date)
+    GLxDateMLS: Mapped[date | None] = mapped_column(Date)
+    WCxDateT_R: Mapped[date | None] = mapped_column(Date)
+    GLxDateT_R: Mapped[date | None] = mapped_column(Date)
+    WCxDateHSG: Mapped[date | None] = mapped_column(Date)
+    GLxDateHSG: Mapped[date | None] = mapped_column(Date)
+    WCxDateAMP: Mapped[date | None] = mapped_column(Date)
+    GLxDateAMP: Mapped[date | None] = mapped_column(Date)
     CreditLimit: Mapped[float | None] = mapped_column(Numeric(12, 2))
     RevenuePerYear: Mapped[float | None] = mapped_column(Numeric(14, 2))
     LaborRateAFrom: Mapped[float | None] = mapped_column(Numeric(10, 2))
@@ -542,7 +598,15 @@ class Tracking(Base):
     WedHours: Mapped[float] = mapped_column(Float, default=0)
     ThuHours: Mapped[float] = mapped_column(Float, default=0)
     FriHours: Mapped[float] = mapped_column(Float, default=0)
+    # The seven per-day status flags of the Access tracking grid (tblPullDownStatusFlag); all exist
+    # in the office SQL tblTracking and are approved for the mirror (required_schema.json).
+    SatStatusFlagID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownStatusFlag.PullDownStatusFlagID"))
+    SunStatusFlagID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownStatusFlag.PullDownStatusFlagID"))
     MonStatusFlagID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownStatusFlag.PullDownStatusFlagID"))
+    TueStatusFlagID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownStatusFlag.PullDownStatusFlagID"))
+    WedStatusFlagID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownStatusFlag.PullDownStatusFlagID"))
+    ThuStatusFlagID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownStatusFlag.PullDownStatusFlagID"))
+    FriStatusFlagID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownStatusFlag.PullDownStatusFlagID"))
     TotalHours: Mapped[float] = mapped_column(Float, default=0)
     RegularHours: Mapped[float] = mapped_column(Float, default=0)
     OvertimeHours: Mapped[float] = mapped_column(Float, default=0)
@@ -559,6 +623,63 @@ class Tracking(Base):
     Placeholder: Mapped[bool] = mapped_column(Boolean, default=False)
     AssignmentUserName: Mapped[str | None] = mapped_column(String(50))
     AssignmentTimestamp: Mapped[datetime] = mapped_column(DateTime, default=now)
+    # --- the remaining Access tracking-grid columns, approved for the mirror 2026-12 (all nullable;
+    # the office system fills them, the website displays them; see required_schema.json) ---
+    JobApplicationStatusDesc: Mapped[str | None] = mapped_column(String(60))
+    OSHA10StatusDesc: Mapped[str | None] = mapped_column(String(60))
+    HealthInsuranceDesc: Mapped[str | None] = mapped_column(String(60))
+    WCCDesc: Mapped[str | None] = mapped_column(String(100))
+    ExpenseType: Mapped[str | None] = mapped_column(String(60))
+    GradeChange: Mapped[str | None] = mapped_column(String(20))
+    Semus: Mapped[str | None] = mapped_column(String(5))
+    TimeTextSummary: Mapped[str | None] = mapped_column(Text)
+    TimeTextUserDate: Mapped[str | None] = mapped_column(Text)
+    TextVerified: Mapped[str | None] = mapped_column(String(10))   # nvarchar on the office server (shows as the TV mark)
+    SmartPhone: Mapped[str | None] = mapped_column(String(10))      # nvarchar on the office server (shows as the S P mark)
+    TrackMargin: Mapped[float | None] = mapped_column(Float)
+    TrackMarginCostPerHr: Mapped[float | None] = mapped_column(Float)
+    WccCode: Mapped[float | None] = mapped_column(Float)
+    WccTracking: Mapped[float | None] = mapped_column(Float)
+    CoExpHealthInsPerHr: Mapped[float | None] = mapped_column(Float)
+    CoExpTravelPerHr: Mapped[float | None] = mapped_column(Float)
+    CoExpVacationPerHr: Mapped[float | None] = mapped_column(Float)
+    CoExpHolidaysPerHr: Mapped[float | None] = mapped_column(Float)
+    CoExpSchoolingPerHr: Mapped[float | None] = mapped_column(Float)
+    CoExpToolsPerHr: Mapped[float | None] = mapped_column(Float)
+    CoExpParkingPerHr: Mapped[float | None] = mapped_column(Float)
+    CoExpSpare1PerHr: Mapped[float | None] = mapped_column(Float)
+    CoExpSpare2PerHr: Mapped[float | None] = mapped_column(Float)
+    SickTime: Mapped[float | None] = mapped_column(Float)
+    AccumulatedReferral: Mapped[float | None] = mapped_column(Float)
+    AgencyReferralRatePerHr: Mapped[float | None] = mapped_column(Float)
+    EmployeeReferralRatePerHr: Mapped[float | None] = mapped_column(Float)
+    CostPerHrWithOhWccCode: Mapped[float | None] = mapped_column(Float)
+    CostPerHrWithOhWccTracking: Mapped[float | None] = mapped_column(Float)
+    TotalPayrollWccCode: Mapped[float | None] = mapped_column(Float)
+    TotalPayrollWccTracking: Mapped[float | None] = mapped_column(Float)
+    TotalBenPerHr: Mapped[float | None] = mapped_column(Float)
+    TotalBenAndReferralPerHr: Mapped[float | None] = mapped_column(Float)
+    TotalBenCostsPerWeek: Mapped[float | None] = mapped_column(Float)
+    TotalReferralAndBenCostPerWeek: Mapped[float | None] = mapped_column(Float)
+    TotalReferralCostPaidToAgent: Mapped[float | None] = mapped_column(Float)
+    WccCodeProfit: Mapped[float | None] = mapped_column(Float)
+    WccTrackingProfit: Mapped[float | None] = mapped_column(Float)
+    S2ID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownS2.PullDownS2ID"))
+    ReferralAgencyID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownReferralAgencies.PullDownReferralAgencyID"))
+    ReferrerEmployeeID: Mapped[int | None] = mapped_column(Integer)
+    AccumulatedReferralEmployeeID: Mapped[int | None] = mapped_column(Integer)
+    AccumulatedReferralStartDate: Mapped[date | None] = mapped_column(Date)
+    VerifySentUserName: Mapped[str | None] = mapped_column(String(50))
+    VerifySentTimestamp: Mapped[datetime | None] = mapped_column(DateTime)
+    AutoTextUserName1: Mapped[str | None] = mapped_column(String(50))
+    AutoTextTimestamp1: Mapped[datetime | None] = mapped_column(DateTime)
+    AutoTextUserName2: Mapped[str | None] = mapped_column(String(50))
+    AutoTextTimestamp2: Mapped[datetime | None] = mapped_column(DateTime)
+    S2IDUserName: Mapped[str | None] = mapped_column(String(50))
+    S2IDTimestamp: Mapped[datetime | None] = mapped_column(DateTime)
+
+    s2: Mapped[PullDownS2 | None] = relationship()
+    referral_agency: Mapped[PullDownReferralAgency | None] = relationship()
 
     customer: Mapped[Customer] = relationship()
     employee: Mapped[Employee] = relationship()

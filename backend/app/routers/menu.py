@@ -18,6 +18,7 @@ from .. import models as m
 from ..database import get_db
 from ..search import tracking_summary
 from ..security import require_admin, require_feature
+from ..config import settings
 from ..seed import week_ending
 from ..xlsxlite import workbook
 
@@ -191,14 +192,74 @@ def remove_map(map_id: int, user: m.OfficeStaff = Depends(require_admin)):
 
 
 # ---------------------------------------------------------------- Send Tracking Report (Access: SendTrackingReportEmailAndSave)
+def _tracking_report_file(db: Session, we) -> tuple[str, bytes, int]:
+    """The Access workbook: all job assignments for the week, named exactly like the original."""
+    rows = db.execute(select(m.Tracking).where(_week_bounds(we)).order_by(m.Tracking.CustomerID, m.Tracking.EmployeeID)).scalars().all()
+    header = ["Employee", "Customer", "Site", "Payroll Co On Site", "Week Ending",
+              "Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Total Hours"]
+    data = [header]
+    for t in rows:
+        s = tracking_summary(t)
+        data.append([s["employee_name"], s["customer_name"], s["site_name"], s["payroll_on_site"], we,
+                     t.SatHours, t.SunHours, t.MonHours, t.TueHours, t.WedHours, t.ThuHours, t.FriHours, t.TotalHours])
+    if len(data) == 1:
+        data.append([f"No job assignments recorded for week ending {we}."])
+    content = workbook(f"Week Ending {we.strftime('%m-%d-%Y')}", data)
+    filename = f"{date.today().strftime('%Y_%m_%d')} Tracking Report for Week Ending {we.strftime('%m-%d-%Y')}.xlsx"
+    return filename, content, len(rows)
+
+
+class SendReportBody(BaseModel):
+    week: date | None = None
+    recipients: list[str] = Field(..., min_length=1, max_length=20)
+
+
+@router.post("/send-tracking-report")
+def send_tracking_report(body: SendReportBody, db: Session = Depends(get_db),
+                         user: m.OfficeStaff = Depends(require_admin)):
+    """ACTUALLY e-mails the Tracking Report workbook (the Access SendTrackingReportEmailAndSave:
+    Outlook send with the Excel attachment). Needs the SMTP settings; until they are set this
+    answers 503 naming them - it never pretends to send."""
+    from .. import mailer
+
+    if not mailer.configured():
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, mailer.MISSING)
+    we = week_ending(body.week or date.today())
+    filename, content, nrows = _tracking_report_file(db, we)
+    subject = f"Job Assignments for Week Ending {we.strftime('%m/%d/%Y')}"
+    text = ("An Excel workbook is attached to this email that contains all of the job assignments "
+            "for the current week ending date.")
+    try:
+        mailer.send(body.recipients, subject, text,
+                    (filename, content, "application", "vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+    except Exception as exc:  # noqa: BLE001 - surface the mail server's refusal clearly
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"The e-mail service refused the message: {exc}")
+    audit.record(user, "report.email", "tblTracking", None, None,
+                 {"week": str(we), "recipients": body.recipients, "rows": nrows},
+                 summary=f"Tracking Report for {we} e-mailed to {len(body.recipients)} recipient(s)")
+    return {"sent": True, "recipients": body.recipients, "rows": nrows, "filename": filename}
+
+
 @router.get("/tracking-report")
-def tracking_report(week: date | None = Query(None), db: Session = Depends(get_db),
+def tracking_report(week: date | None = Query(None), customer_id: int | None = Query(None),
+                    ids: str | None = Query(None, max_length=2000), db: Session = Depends(get_db),
                     _: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """The Access version exported an Excel workbook of all job assignments for the week, saved it as
     "yyyy_mm_dd Tracking Report for Week Ending mm-dd-yyyy.xlsx" and e-mailed it via Outlook. This
-    produces the same workbook for download; sending it automatically needs an e-mail service."""
+    produces the same workbook for download; POST /send-tracking-report e-mails it when SMTP is set.
+    customer_id / ids (comma list of TrackingIDs) are the Admin tab's Export Customer/Selected
+    Assignments for the Week; without them this is Export ALL."""
     we = week_ending(week or date.today())
-    rows = db.execute(select(m.Tracking).where(_week_bounds(we)).order_by(m.Tracking.CustomerID, m.Tracking.EmployeeID)).scalars().all()
+    q = select(m.Tracking).where(_week_bounds(we))
+    if customer_id:
+        q = q.where(m.Tracking.CustomerID == customer_id)
+    if ids:
+        try:
+            id_list = [int(x) for x in ids.split(",") if x.strip()]
+        except ValueError:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "ids must be a comma-separated list of assignment numbers")
+        q = q.where(m.Tracking.TrackingID.in_(id_list[:500]))
+    rows = db.execute(q.order_by(m.Tracking.CustomerID, m.Tracking.EmployeeID)).scalars().all()
     header = ["Employee", "Customer", "Site", "Payroll Co On Site", "Week Ending",
               "Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Total Hours"]
     data = [header]
@@ -285,3 +346,238 @@ def chromedriver_report(body: ChromeDriverReport, ip: str = Depends(_require_upl
     webstore.save_chromedriver_report(body.computer.strip(), body.chrome_version, body.driver_version,
                                       body.action, body.result.strip(), body.target)
     return {"ok": True}
+
+
+@router.get("/writeback")
+def writeback_list(_: m.OfficeStaff = Depends(require_admin)):
+    """The production write-back queue (prepared; empty until WRITEBACK_QUEUE is enabled)."""
+    from ..config import settings
+
+    return {"enabled": settings.writeback_queue, "items": webstore.list_writes()}
+
+
+# ---------------------------------------------------------------- office documents (webstore.WebDocument)
+@router.get("/documents/{entity}/{entity_id}")
+def document_list(entity: str, entity_id: int, _: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    return {"items": webstore.list_documents(entity, entity_id)}
+
+
+@router.get("/documents/{entity}/{entity_id}/{kind}")
+def document_fetch(entity: str, entity_id: int, kind: str,
+                   _: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    doc = webstore.get_document(entity, entity_id, kind)
+    if doc is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND,
+                            "This document has not been uploaded to the website yet - the office sends it with tools/office-docs.")
+    from fastapi import Response as _Resp
+
+    return _Resp(doc["data"], media_type=doc["content_type"],
+                 headers={"Content-Disposition": f'inline; filename="{doc["filename"]}"'})
+
+
+# ---------------------------------------------------------------- saved searches (Access multi-filter)
+@router.get("/searches")
+def searches_list(_: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    return {"items": webstore.list_searches()}
+
+
+class SearchBody(BaseModel):
+    name: str = Field(..., min_length=1, max_length=80)
+    params: str = Field(..., max_length=4000)
+
+
+@router.post("/searches")
+def searches_save(body: SearchBody, user: m.OfficeStaff = Depends(require_admin)):
+    sid = webstore.save_search(body.name.strip(), body.params, user.Initials)
+    audit.record(user, "search.save", "web_saved_searches", sid, None, {"name": body.name}, summary=f"Saved search: {body.name}")
+    return {"id": sid}
+
+
+@router.delete("/searches/{search_id}", status_code=204)
+def searches_delete(search_id: int, user: m.OfficeStaff = Depends(require_admin)):
+    if not webstore.delete_search(search_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Saved search not found")
+    audit.record(user, "search.delete", "web_saved_searches", search_id, None, None, summary=f"Saved search removed: {search_id}")
+
+
+# ---------------------------------------------------------------- the Schedule / Verify Hours / Hrs AutoText sends
+# (Access: cmdEmailSchedule -> rptManpowerSchedule to selected contacts; cmdEmailVHours -> the
+# "Verify Work Hours m-d-yyyy" report to selected contacts; cmdHrsAutoText -> each employee's hours
+# to their e-mail-to-text gateway address with the tblPullDownTimeTexts placeholders. All use the
+# same SMTP settings as the Tracking Report; nothing pretends to send.)
+def _week_rows(db: Session, we, customer_id: int | None, tracking_ids: list[int] | None):
+    q = select(m.Tracking).where(_week_bounds(we))
+    if customer_id:
+        q = q.where(m.Tracking.CustomerID == customer_id)
+    if tracking_ids:
+        q = q.where(m.Tracking.TrackingID.in_(tracking_ids))
+    return db.execute(q.order_by(m.Tracking.EmployeeID)).scalars().all()
+
+
+class SendScheduleBody(BaseModel):
+    week: date | None = None
+    customer_id: int
+    recipients: list[str] = Field(..., min_length=1, max_length=20)
+    include_rates: bool = False   # the Access Show Rates checkbox
+    include_cell: bool = False    # the Access Show Cell checkbox
+    timesheet: bool = False       # False = Manpower Schedule, True = Timesheet (Show Hours grid)
+
+
+@router.post("/send-schedule")
+def send_schedule(body: SendScheduleBody, db: Session = Depends(get_db),
+                  user: m.OfficeStaff = Depends(require_admin)):
+    from .. import mailer
+
+    if not mailer.configured():
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, mailer.MISSING)
+    we = week_ending(body.week or date.today())
+    rows = [t for t in _week_rows(db, we, body.customer_id, None) if not t.Placeholder]
+    if not rows:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            "All of the assignments are for placeholders, or there are no assignments.  Cannot continue.")
+    cust = db.get(m.Customer, body.customer_id)
+    name = "Timesheet" if body.timesheet else "Manpower Schedule"
+    header = ["Employee"] + (["Cell #"] if body.include_cell else []) + ["Job"]
+    if body.timesheet:
+        header += ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Total"]
+    if body.include_rates:
+        header += ["Bill Rate"]
+    data = [header]
+    for t in rows:
+        e, p = t.employee, t.project
+        line = [f"{e.EmFirstName} {e.EmLastName}".strip() if e else ""] \
+            + ([e.EmMobilePhone if e else ""] if body.include_cell else []) + [p.SiteName if p else ""]
+        if body.timesheet:
+            line += [t.SatHours, t.SunHours, t.MonHours, t.TueHours, t.WedHours, t.ThuHours, t.FriHours, t.TotalHours]
+        if body.include_rates:
+            line += [float(t.BillRate or 0)]
+        data.append(line)
+    content = workbook(f"{name} {we.strftime('%m-%d-%Y')}", data)
+    filename = f"{name} for {cust.CustBusName if cust else ''} Week Ending {we.strftime('%m-%d-%Y')}.xlsx"
+    subject = f"{name} for Week Ending {we.strftime('%m/%d/%Y')}"
+    text = (f"The {name.lower()} for {cust.CustBusName if cust else 'the customer'} for the week ending "
+            f"{we.strftime('%m/%d/%Y')} is attached.")
+    try:
+        mailer.send(body.recipients, subject, text,
+                    (filename, content, "application", "vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"The e-mail service refused the message: {exc}")
+    audit.record(user, "schedule.email", "tblTracking", None, None,
+                 {"week": str(we), "customer": body.customer_id, "recipients": body.recipients, "timesheet": body.timesheet},
+                 summary=f"{name} for week {we} e-mailed to {len(body.recipients)} contact(s)")
+    return {"sent": True, "recipients": body.recipients, "rows": len(rows), "filename": filename}
+
+
+class SendVerifyBody(BaseModel):
+    week: date | None = None
+    customer_id: int
+    recipients: list[str] = Field(..., min_length=1, max_length=20)
+    tracking_ids: list[int] = Field(..., min_length=1, max_length=200)   # the Access Selected employees
+    due: str = Field("", max_length=120)                                  # the Access due date/time dialog
+
+
+@router.post("/send-verify-hours")
+def send_verify_hours(body: SendVerifyBody, db: Session = Depends(get_db),
+                      user: m.OfficeStaff = Depends(require_admin)):
+    from .. import mailer, webstore as _ws
+
+    if not mailer.configured():
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, mailer.MISSING)
+    we = week_ending(body.week or date.today())
+    rows = _week_rows(db, we, body.customer_id, body.tracking_ids)
+    if not rows:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Please select some employees before trying to send the Verify Hours report.")
+    data = [["Employee", "Job", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Total Hours"]]
+    for t in rows:
+        e, p = t.employee, t.project
+        data.append([f"{e.EmFirstName} {e.EmLastName}".strip() if e else "", p.SiteName if p else "",
+                     t.SatHours, t.SunHours, t.MonHours, t.TueHours, t.WedHours, t.ThuHours, t.FriHours, t.TotalHours])
+    content = workbook(f"Verify Work Hours {we.strftime('%m-%d-%Y')}", data)
+    filename = f"Verify Work Hours {we.strftime('%m-%d-%Y')}.xlsx"   # the Access file name (PDF in Access)
+    subject = f"Verify Work Hours for Week Ending {we.strftime('%m/%d/%Y')}"
+    text = ("Please verify the attached work hours for the week ending "
+            f"{we.strftime('%m/%d/%Y')}." + (f" Reply needed by {body.due}." if body.due else ""))
+    try:
+        mailer.send(body.recipients, subject, text,
+                    (filename, content, "application", "vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"The e-mail service refused the message: {exc}")
+    # stamp VerifySent like Access - a business write: demo writes directly; the search-only site
+    # queues it when the write-back is enabled, otherwise the stamp waits for the office
+    stamped = 0
+    if settings.writes_allowed:
+        from datetime import datetime as _dt
+
+        for t in rows:
+            t.VerifySentUserName, t.VerifySentTimestamp = user.Initials, _dt.now()
+            stamped += 1
+        db.commit()
+    elif settings.writeback_queue:
+        import json as _json
+
+        for t in rows:
+            _ws.queue_write("PUT", f"/api/tracking/{t.TrackingID}", "tblTracking", t.TrackingID,
+                            _json.dumps({"VerifySentUserName": user.Initials}), user.Initials)
+            stamped += 1
+    audit.record(user, "verify.email", "tblTracking", None, None,
+                 {"week": str(we), "customer": body.customer_id, "recipients": body.recipients, "rows": len(rows)},
+                 summary=f"Verify Hours for week {we} e-mailed to {len(body.recipients)} contact(s)")
+    return {"sent": True, "recipients": body.recipients, "rows": len(rows), "stamped": stamped, "filename": filename}
+
+
+DEFAULT_TIME_TEXT = ("Hi [Employee First Name], your hours at [Job Name] for [Customer] this week: "
+                     "[Regular Hours] regular, [Overtime Hours] overtime. Reply to the office with any corrections.")
+
+
+class AutoTextBody(BaseModel):
+    week: date | None = None
+    tracking_ids: list[int] = Field(..., min_length=1, max_length=200)
+    template: str = Field(DEFAULT_TIME_TEXT, max_length=1000)
+
+
+@router.post("/send-hours-autotext")
+def send_hours_autotext(body: AutoTextBody, db: Session = Depends(get_db),
+                        user: m.OfficeStaff = Depends(require_admin)):
+    """The Access Hrs AutoText: each selected employee gets their hours at their e-mail-to-text
+    gateway address (tblEmployee.TextMsgAddress) - SMS over the same SMTP service. Employees without
+    an address or who do not allow time texts are skipped and reported, like the Access prompts."""
+    from .. import mailer
+
+    if not mailer.configured():
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, mailer.MISSING)
+    we = week_ending(body.week or date.today())
+    rows = _week_rows(db, we, None, body.tracking_ids)
+    if not rows:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Select the assignments to text first.")
+    sent, skipped = [], []
+    from datetime import datetime as _dt
+
+    for t in rows:
+        e = t.employee
+        addr = (e.TextMsgAddress or "").strip() if e else ""
+        allow = bool(e.EmUseTextA) if e and e.EmUseTextA is not None else True
+        who = f"{e.EmFirstName} {e.EmLastName}".strip() if e else f"#{t.EmployeeID}"
+        if not addr or not allow:
+            skipped.append({"employee": who,
+                            "reason": "no Text Message Address" if not addr else "does not allow time text messages"})
+            continue
+        txt = (body.template
+               .replace("[Employee First Name]", e.EmFirstName or "")
+               .replace("[Customer]", t.customer.CustBusName if t.customer else "")
+               .replace("[Job Name]", t.project.SiteName if t.project else "")
+               .replace("[Regular Hours]", str(t.RegularHours or 0))
+               .replace("[Overtime Hours]", str(t.OvertimeHours or 0)))
+        try:
+            mailer.send([addr], "", txt)   # empty subject, exactly like the Access send
+        except Exception as exc:  # noqa: BLE001
+            skipped.append({"employee": who, "reason": f"send failed: {exc}"})
+            continue
+        if settings.writes_allowed:
+            t.AutoTextUserName1, t.AutoTextTimestamp1 = user.Initials, _dt.now()
+        sent.append(who)
+    if settings.writes_allowed:
+        db.commit()
+    audit.record(user, "autotext.send", "tblTracking", None, None,
+                 {"week": str(we), "sent": sent, "skipped": skipped},
+                 summary=f"Hours auto-text sent to {len(sent)} employee(s), {len(skipped)} skipped")
+    return {"sent": sent, "skipped": skipped}

@@ -41,7 +41,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   system: "System status", new: "New",
 };
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, chrome = true }: { children: ReactNode; chrome?: boolean }) {
   const { user, loading, logout, hasFeature, mustChangePassword, passwordChanged, lookups, accessMode, searchOnly } = useAuth();
   const [passwordOpen, setPasswordOpen] = useState(false);
   const pathname = usePathname();
@@ -87,6 +87,19 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const items = NAV.filter((n) => !n.feature || hasFeature(n.feature));
+
+  if (!chrome) {
+    // A full-screen page (the Access-replica Weekly Tracking screen): same sign-in gate and
+    // password dialog, no website header/nav/footer around it.
+    return (
+      <div className="min-h-screen bg-[#a7da4f]">
+        {accessMode === "login" && (passwordOpen || mustChangePassword) && (
+          <ChangePasswordDialog forced={mustChangePassword} onClose={() => setPasswordOpen(false)} onDone={() => { passwordChanged(); setPasswordOpen(false); }} />
+        )}
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-[#a7da4f]">

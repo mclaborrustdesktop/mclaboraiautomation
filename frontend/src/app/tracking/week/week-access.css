@@ -1,0 +1,146 @@
+/* The Access Weekly Tracking screen (frmTrackingEdit + sfrTrackingEditHolding), replicated from the
+   ORIGINAL: form definitions (SaveAsText), VBA, and a window capture of the real form opened on a
+   fully disconnected copy. Colors are the form's own: bands/Contract-With #ffa500, Delete #ed1c24,
+   combo face #d6dfec, section #eceae8, grid header #dfe3e8, gridlines #d0d7e5, day cells #4bacc6
+   (Sunday #fff200), notes #d9d9d9. Datasheet font: Calibri 11pt, like the form. */
+
+.axs-app { min-height: 100vh; display: flex; flex-direction: column; background: #e6e6e6; font: 12px Arial, Helvetica, sans-serif; color: #000; }
+.axs-app * { box-sizing: border-box; }
+
+/* ---- the Access application chrome (replica) ---- */
+.axs-titlebar { display: flex; align-items: center; gap: 8px; background: #fff; padding: 5px 10px; font-size: 12px; border-bottom: 1px solid #e3e3e3; }
+.axs-titleicon { background: #a4373a; color: #fff; font-weight: 700; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 2px; }
+.axs-titlebtns { margin-left: auto; color: #555; letter-spacing: 6px; }
+.axs-menubar { display: flex; align-items: center; gap: 18px; background: #fff; padding: 4px 12px 7px; font-size: 12px; border-bottom: 1px solid #d8d8d8; color: #262626; }
+.axs-menubar .axs-menuactive { color: #a4373a; font-weight: 600; }
+.axs-menubar .axs-tellme { color: #555; margin-left: 10px; }
+.axs-doctabs { background: #f3f2f1; border-bottom: 1px solid #c8c6c4; padding: 4px 6px 0; }
+.axs-doctab { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #c8c6c4; border-bottom: none; padding: 3px 8px; font-weight: 600; }
+.axs-doctab button { border: none; background: none; cursor: pointer; font-size: 11px; color: #444; padding: 0 2px; }
+.axs-doctab button:hover { color: #a4373a; }
+.axs-statusbar { display: flex; align-items: center; background: #f0f0f0; border-top: 1px solid #c8c6c4; padding: 3px 10px; font-size: 11px; color: #333; }
+
+.axs-window { background: #eceae8; border: 1px solid #a6a6a6; flex: 1; display: flex; flex-direction: column; font: 12px Arial, Helvetica, sans-serif; color: #000; }
+
+/* ---- the two orange bands (shpNavBar #ffa500) ---- */
+.axs-band { background: #ffa500; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 5px 6px; border-bottom: 1px solid #a6a6a6; }
+.axs-band2 { border-top: 1px solid #a6a6a6; border-bottom: 1px solid #a6a6a6; }
+
+/* ---- Access-style controls ---- */
+.axs-btn {
+  background: #fff; border: 1px solid #7e7e7e; border-radius: 2px; color: #000;
+  font: 700 12px Arial, Helvetica, sans-serif; padding: 3px 9px; height: 26px; cursor: pointer; white-space: nowrap;
+}
+.axs-btn:hover { border-color: #e59700; box-shadow: inset 0 0 0 1px #ffd27f; }
+.axs-btn.axs-red { color: #ed1c24; }
+.axs-btn.axs-chk-off { font-weight: 400; color: #000; }  /* a check button with no problems: black, normal (Access) */
+.axs-btn.axs-bonus { background: #ffa500; color: #ed1c24; }
+.axs-btn.axs-delete { background: #ed1c24; color: #fff; border-color: #a01016; }
+.axs-btn.axs-onsite { background: #0070c0; color: #fff; border-color: #00477a; }
+.axs-btn.axs-small { padding: 1px 6px; height: 22px; font-weight: 400; }
+.axs-btn.axs-plus { width: 22px; padding: 0; color: #ed1c24; font-weight: 800; }
+.axs-btn.axs-twoline { height: 34px; line-height: 13px; padding: 2px 8px; }
+.axs-combo, .axs-input { background: #d6dfec; border: 1px solid #7e7e7e; border-radius: 0; height: 24px; padding: 1px 4px; font: 12px Arial, Helvetica, sans-serif; }
+.axs-input.axs-white { background: #fff; }
+select.axs-combo:not(:disabled) { cursor: pointer; }
+.axs-label { font-weight: 700; }
+
+/* ---- header section (FormHeader #eceae8) ---- */
+.axs-head { padding: 5px 6px 7px; display: grid; grid-template-columns: 345px minmax(0, 1fr) 330px; gap: 6px 10px; }
+.axs-headrow { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.axs-left { display: flex; flex-direction: column; gap: 5px; }
+.axs-left .axs-row { display: flex; align-items: center; gap: 5px; }
+.axs-left .axs-row > .axs-label { width: 92px; }
+.axs-left select { width: 180px; }
+
+/* the tab strip (Job Info / Co Contacts / ... - the Access tab control) */
+.axs-tabs { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0; border-bottom: 1px solid #7e7e7e; }
+.axs-tab { background: #e4e2de; border: 1px solid #7e7e7e; border-bottom: none; padding: 2px 5px 3px; font-weight: 700; font-size: 10.5px; cursor: pointer; margin-right: -1px; white-space: nowrap; }
+.axs-minisheet { border: 1px solid #7e7e7e; background: #fff; width: 170px; height: 96px; font-size: 11px; }
+.axs-minisheet .axs-minihead { display: flex; background: #dfe3e8; border-bottom: 1px solid #a6a6a6; font-weight: 400; }
+.axs-minisheet .axs-minihead span { flex: 1; padding: 1px 4px; border-right: 1px solid #c4cbd6; }
+.axs-tab.axs-active { background: #eceae8; padding-bottom: 6px; margin-bottom: -1px; }
+.axs-tabpanel { border: 1px solid #7e7e7e; border-top: none; padding: 8px; display: flex; flex-wrap: wrap; gap: 6px 18px; background: #eceae8; }
+.axs-field { display: flex; align-items: center; gap: 6px; }
+.axs-field > .axs-label { min-width: 88px; }
+.axs-field .axs-value { border: 1px solid #7e7e7e; background: #fff; min-width: 150px; height: 24px; padding: 2px 5px; }
+.axs-field .axs-value.axs-orange { background: #ffa500; font-weight: 700; }
+.axs-field .axs-value.axs-gray { background: #d9d9d9; }
+.axs-notes { background: #d9d9d9; border: 1px solid #a6a6a6; min-height: 72px; min-width: 240px; flex: 1; }
+
+/* right stack (Bill Rates mini sheet, TIA / CPM - the sfrTrackingEdit_Calculations boxes) */
+.axs-right { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+.axs-calc { display: flex; align-items: center; gap: 6px; }
+.axs-calc .axs-value { border: 1px solid #7e7e7e; background: #fff; width: 110px; height: 24px; padding: 2px 5px; text-align: right; font-weight: 700; }
+
+/* color swatch chips in the bottom band */
+.axs-swatch { width: 22px; height: 22px; border: 1px solid #7e7e7e; display: inline-block; padding: 0; cursor: pointer; }
+
+/* ---- the datasheet ---- */
+/* the empty area below the rows keeps the Access gridline pattern */
+.wk-sheetwrap { overflow: auto; border-top: 1px solid #a6a6a6; flex: 1; min-height: 240px; max-height: none;
+  background: repeating-linear-gradient(to bottom, #fff 0 20px, #d0d7e5 20px 21px); }
+table.wk-sheet { border-collapse: separate; border-spacing: 0; font: 11pt Calibri, Arial, sans-serif; white-space: nowrap; color: #000; }
+table.wk-sheet th {
+  position: sticky; top: 0; z-index: 2; background: #dfe3e8;
+  border-right: 1px solid #c4cbd6; border-bottom: 1px solid #a6a6a6;
+  font-weight: 400; font-size: 10.5pt; padding: 1px 3px; text-align: left;
+}
+table.wk-sheet th::after { content: " ▾"; font-size: 7pt; color: #6b7686; }
+table.wk-sheet th.wk-spacer::after, table.wk-sheet th.axs-selh::after { content: ""; }
+table.wk-sheet td { border-right: 1px solid #d0d7e5; border-bottom: 1px solid #d0d7e5; padding: 0 3px; background: #fff; height: 21px; line-height: 20px; }
+table.wk-sheet td.wk-num { text-align: right; }
+table.wk-sheet td.wk-center, table.wk-sheet th.wk-center { text-align: center; }
+table.wk-sheet .wk-spacer { padding: 0; }
+table.wk-sheet td.wk-office { background: #fff; }
+table.wk-sheet td.axs-sel { background: #dfe3e8; border-right: 1px solid #a6a6a6; width: 18px; min-width: 18px; padding: 0; }
+table.wk-sheet tr.axs-newrow td { background: #d0d7e5; }
+table.wk-sheet td.axs-sel.axs-newsel { background: #fce94f; text-align: center; }
+table.wk-sheet td.axs-sel[role="checkbox"] { cursor: pointer; text-align: center; font-weight: 700; }
+table.wk-sheet td.axs-sel.axs-selmark { background: #1d3b6b; color: #fff; }
+table.wk-sheet tr.axs-rowsel td { background: #e8f0fe; }
+table.wk-sheet tr.wk-blankrow td { background: #fff; height: 21px; }
+table.wk-sheet tr.wk-hdrrow td.wk-jobhdr { font-weight: 700; text-decoration: underline; }
+table.wk-sheet tr.axs-totalrow td { font-weight: 700; border-top: 1px solid #a6a6a6; }
+/* the seven day-status cells: the form's conditional formatting paints them teal, Sunday yellow */
+table.wk-sheet tr.wk-datarow td.axs-day { background: #4bacc6; }
+table.wk-sheet tr.wk-datarow td.axs-day.axs-sun { background: #fff200; }
+table.wk-sheet td select { border: none; background: transparent; font: inherit; width: 100%; padding: 0; cursor: pointer; appearance: none; -webkit-appearance: none; text-align: center; height: 21px; display: block; }
+table.wk-sheet td.axs-day { padding: 0; }
+table.wk-sheet td select:focus { outline: 1px solid #4e7a2d; background: #fff; }
+table.wk-sheet td.wk-dirty { outline: 2px solid #e5b800; }
+.wk-dbl { cursor: pointer; text-decoration: none; color: inherit; }
+.wk-dbl:hover { text-decoration: underline; }
+
+/* ---- record navigator bar (the Access bottom bar) ---- */
+.axs-recnav { display: flex; align-items: center; gap: 8px; background: #f0f0f0; border-top: 1px solid #a6a6a6; padding: 2px 6px; font: 11px Arial; }
+.axs-recnav .axs-navbtn { border: 1px solid #a6a6a6; background: #fff; width: 20px; height: 18px; font-size: 9px; padding: 0; cursor: pointer; }
+.axs-recnav input { border: 1px solid #a6a6a6; height: 18px; font: 11px Arial; padding: 0 3px; }
+.wk-totals { margin-left: auto; display: flex; gap: 16px; font-weight: 700; }
+
+.wk-locked { background: #ffecec; border: 1px solid #ed1c24; color: #ed1c24; font: 700 12px Arial; padding: 4px 8px; }
+.wk-note { font: 11px Arial; color: #4b5563; padding: 6px 8px; }
+
+/* Co Contacts tab's little sheet */
+.axs-contacts { border-collapse: collapse; font-size: 12px; background: #fff; }
+.axs-contacts th, .axs-contacts td { border: 1px solid #c4cbd6; padding: 2px 8px; text-align: left; }
+.axs-contacts th { background: #dfe3e8; font-weight: 400; }
+
+/* Access-style dialogs (New Assignment / Delete confirm) */
+.axs-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.25); z-index: 60; display: flex; align-items: center; justify-content: center; }
+.axs-dialog { background: #f0f0f0; border: 1px solid #7e7e7e; box-shadow: 4px 4px 10px rgba(0,0,0,.35); min-width: 340px; max-width: 460px; }
+.axs-dialogtitle { background: linear-gradient(#ffffff, #dfe3e8); border-bottom: 1px solid #a6a6a6; padding: 5px 10px; font-weight: 700; }
+.axs-dialogbody { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: #fff; }
+.axs-dialogbody label { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.axs-dialogactions { display: flex; justify-content: center; gap: 10px; padding: 9px; border-top: 1px solid #c7c7c7; }
+.axs-note { font-size: 11px; color: #4b5563; margin: 0; font-weight: 400; }
+.axs-hoursinput { border: none; background: transparent; font: inherit; width: 100%; padding: 0; text-align: right; height: 21px; }
+.axs-hoursinput.axs-left { text-align: left; }
+.axs-hoursinput:focus { outline: 1px solid #4e7a2d; background: #fff; }
+.axs-printreport h3, .axs-printreport h4 { margin: 6px 0 4px; }
+@media print {
+  body * { visibility: hidden; }
+  .axs-dialog, .axs-dialog * { visibility: visible; }
+  .axs-dialog { position: absolute; inset: 0; box-shadow: none; border: none; max-width: none; }
+  .axs-dialogactions { display: none; }
+}

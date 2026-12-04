@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, DateTime, Integer, String, Text, select
+from sqlalchemy import Boolean, Date, DateTime, Integer, LargeBinary, String, Text, select
 
 from .webauth import AuthBase, _session
 
@@ -99,6 +99,153 @@ def last_chromedriver_report() -> dict | None:
         return {"computer": row.computer, "chrome_version": row.chrome_version,
                 "driver_version": row.driver_version, "action": row.action, "target": row.target,
                 "result": row.result, "reported_at": row.reported_at}
+
+
+class WebDocument(AuthBase):
+    """Protected persistent storage for the office documents the Access screen opens (W-9, WC/GL
+    certificates, contracts, timesheets - the HLink* files on the office drives). The office uploads
+    them with tools/office-docs (staff upload key); the website serves them to signed-in staff. One
+    current file per (entity, entity_id, kind); re-upload replaces."""
+
+    __tablename__ = "web_documents"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    entity: Mapped[str] = mapped_column(String(20))        # "customer" | "tracking"
+    entity_id: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(20))          # "w9" | "wc" | "gl" | "contract" | "timesheet"
+    filename: Mapped[str] = mapped_column(String(200))
+    content_type: Mapped[str] = mapped_column(String(100))
+    size: Mapped[int] = mapped_column(Integer)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+DOC_KINDS = ("w9", "wc", "gl", "contract", "timesheet")
+
+
+def save_document(entity: str, entity_id: int, kind: str, filename: str, content_type: str, data: bytes) -> int:
+    with _session() as s:
+        row = s.execute(select(WebDocument).where(WebDocument.entity == entity, WebDocument.entity_id == entity_id,
+                                                  WebDocument.kind == kind)).scalars().first()
+        if row is None:
+            row = WebDocument(entity=entity, entity_id=entity_id, kind=kind, filename=filename,
+                              content_type=content_type, size=len(data), data=data)
+            s.add(row)
+        else:
+            row.filename, row.content_type, row.size, row.data = filename, content_type, len(data), data
+            row.uploaded_at = datetime.utcnow()
+        s.commit()
+        return row.id
+
+
+def get_document(entity: str, entity_id: int, kind: str) -> dict | None:
+    with _session() as s:
+        row = s.execute(select(WebDocument).where(WebDocument.entity == entity, WebDocument.entity_id == entity_id,
+                                                  WebDocument.kind == kind)).scalars().first()
+        if row is None:
+            return None
+        return {"filename": row.filename, "content_type": row.content_type, "data": row.data,
+                "size": row.size, "uploaded_at": row.uploaded_at}
+
+
+def list_documents(entity: str, entity_id: int) -> list[dict]:
+    with _session() as s:
+        return [{"kind": r.kind, "filename": r.filename, "size": r.size, "uploaded_at": r.uploaded_at}
+                for r in s.execute(select(WebDocument).where(WebDocument.entity == entity,
+                                                             WebDocument.entity_id == entity_id)).scalars()]
+
+
+class WebSavedSearch(AuthBase):
+    """The web form of the Access saved multi-filter searches (front-end tblMultiFilter): a named set
+    of Weekly Tracking screen settings (customer, job, view, search text), applied from cboSearch."""
+
+    __tablename__ = "web_saved_searches"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(80))
+    params: Mapped[str] = mapped_column(Text)              # JSON of the screen settings
+    created_by: Mapped[str | None] = mapped_column(String(30))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+def list_searches() -> list[dict]:
+    with _session() as s:
+        return [{"id": r.id, "name": r.name, "params": r.params}
+                for r in s.execute(select(WebSavedSearch).order_by(WebSavedSearch.name)).scalars()]
+
+
+def save_search(name: str, params: str, by: str | None) -> int:
+    with _session() as s:
+        row = s.execute(select(WebSavedSearch).where(WebSavedSearch.name == name)).scalars().first()
+        if row is None:
+            row = WebSavedSearch(name=name, params=params, created_by=by)
+            s.add(row)
+        else:
+            row.params, row.created_by = params, by
+        s.commit()
+        return row.id
+
+
+def delete_search(search_id: int) -> bool:
+    with _session() as s:
+        row = s.get(WebSavedSearch, search_id)
+        if row is None:
+            return False
+        s.delete(row)
+        s.commit()
+        return True
+
+
+class WebWriteQueue(AuthBase):
+    """The authorized production write-back queue (prepared 2026-12; OFF until WRITEBACK_QUEUE=true).
+
+    On the search-only production site an administrator's tracking edit is stored here instead of
+    being refused - the website never writes the mirror or the office SQL Server itself. The office
+    applier tool (tools/office-writeback) fetches pending entries with the staff PC's upload key,
+    applies them to the office SQL Server locally (dry-run by default, per-row backup, transaction)
+    and reports the result back. The next sync then brings the change into the mirror.
+    """
+
+    __tablename__ = "web_write_queue"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    queued_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    queued_by: Mapped[str | None] = mapped_column(String(30))
+    method: Mapped[str] = mapped_column(String(8))
+    path: Mapped[str] = mapped_column(String(200))
+    table_name: Mapped[str] = mapped_column(String(60))
+    record_id: Mapped[int | None] = mapped_column(Integer)
+    payload: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(12), default="pending")   # pending / applied / failed / skipped
+    applied_at: Mapped[datetime | None] = mapped_column(DateTime)
+    result: Mapped[str | None] = mapped_column(String(400))
+
+
+def queue_write(method: str, path: str, table: str, record_id: int | None, payload: str | None, by: str | None) -> int:
+    with _session() as s:
+        row = WebWriteQueue(method=method, path=path[:200], table_name=table, record_id=record_id,
+                            payload=payload, queued_by=by)
+        s.add(row)
+        s.commit()
+        return row.id
+
+
+def list_writes(status: str | None = None, limit: int = 200) -> list[dict]:
+    with _session() as s:
+        q = select(WebWriteQueue).order_by(WebWriteQueue.id)
+        if status:
+            q = q.where(WebWriteQueue.status == status)
+        return [{"id": r.id, "queued_at": r.queued_at, "queued_by": r.queued_by, "method": r.method,
+                 "path": r.path, "table": r.table_name, "record_id": r.record_id, "payload": r.payload,
+                 "status": r.status, "applied_at": r.applied_at, "result": r.result}
+                for r in s.execute(q.limit(limit)).scalars()]
+
+
+def mark_write(write_id: int, status: str, result: str | None) -> bool:
+    with _session() as s:
+        row = s.get(WebWriteQueue, write_id)
+        if row is None:
+            return False
+        row.status, row.result, row.applied_at = status, (result or "")[:400], datetime.utcnow()
+        s.commit()
+        return True
 
 
 CONTENT_KEYS = (

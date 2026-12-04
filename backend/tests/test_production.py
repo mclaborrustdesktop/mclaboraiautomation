@@ -177,7 +177,7 @@ def test_production_queries_use_only_approved_columns(tmp_path):
     assert r["sensitive_requested"] == [] and r["not_approved"] == [] and r["not_in_schema_export"] == []
     assert r["restricted_still_mapped"] == [] and r["writes_attempted"] == []
     assert r["tsql_problems"] == [], r["tsql_problems"]  # e.g. "IS 1", which SQLite accepts and SQL Server rejects
-    assert r["tables_referenced"] == 33 and r["columns_referenced"] == 288
+    assert r["tables_referenced"] == 37 and r["columns_referenced"] == 381  # the This Week completion set approved 2026-12
     assert all(isinstance(v, int) and v > 0 for v in r["areas"].values()), r["areas"]
     assert r["forms"]["Employee"]["restricted"] == ["EmDOB", "USCitizen", "I9Complete"]
 

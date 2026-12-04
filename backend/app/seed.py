@@ -108,6 +108,7 @@ def seed(db: Session) -> dict[str, int]:
     if database_is_seeded(db):
         return {}
     random.seed(SEED)
+    _textrng = random.Random(SEED + 77)
     Faker.seed(SEED)
 
     # ---- lookups ------------------------------------------------------
@@ -144,6 +145,18 @@ def seed(db: Session) -> dict[str, int]:
     on_site = {ini: m.PullDownPayrollCoOnSite(PullDownPayrollCoOnSiteName=n, PullDownPayrollCoOnSiteInitials=ini, PullDownPayrollCoOnSiteSort=i) for i, (n, ini) in enumerate(PAYROLL_COS, 1)}
     flags = {f: m.PullDownStatusFlag(PullDownStatusFlag=f, PullDownStatusFlagDesc=d, PullDownStatusFlagSort=i) for i, (f, d) in enumerate(STATUS_FLAGS, 1)}
     titles = {n: m.PullDownCustomerContactTitle(PullDownCustomerContactTitle=n, PullDownCustomerContactTitleSort=i) for i, n in enumerate(CONTACT_TITLES, 1)}
+    s2s = [m.PullDownS2(PullDownS2=v, PullDownS2Sort=i, PullDownS2Active=True) for i, v in enumerate(["S2-A", "S2-B", "S2-C"], 1)]
+    ref_agencies = [m.PullDownReferralAgency(PullDownReferralAgency=v, PullDownReferralAgencySort=i, PullDownReferralAgencyActive=True)
+                    for i, v in enumerate(["Brightline Staffing", "Harbor Referrals", "SUB"], 1)]
+    japp_statuses = [m.PullDownJobApplicationStatus(PullDownJobApplicationStatusID=i, PullDownJobApplicationStatus=v,
+                                                    PullDownJobApplicationStatusDesc=d, PullDownJobApplicationStatusSort=i)
+                     for i, (v, d) in enumerate([("Sent", "Application sent"), ("Received", "Application received"),
+                                                 ("Incomplete", "Missing pages"), ("Expired", "Needs renewal"),
+                                                 ("N/A", "Not required"), ("Pending", "Waiting on employee"),
+                                                 ("OK", "Complete and on file"), ("Review", "Under review")], 1)]
+    # make 7 the "complete" status and 15 the second compliant one, like the office list (Not In (7,15) = problem)
+    japp_statuses.append(m.PullDownJobApplicationStatus(PullDownJobApplicationStatusID=15, PullDownJobApplicationStatus="Grandfathered",
+                                                        PullDownJobApplicationStatusDesc="Compliant - legacy", PullDownJobApplicationStatusSort=15))
     note_types = {n: m.PullDownEmployeeNoteType(PullDownEmployeeNoteType=n, PullDownEmployeeNoteTypeSort=i) for i, n in enumerate(NOTE_TYPES, 1)}
     features = {}
     for i, (obj, title, desc) in enumerate(FEATURES, 1):
@@ -153,6 +166,9 @@ def seed(db: Session) -> dict[str, int]:
     for group in (emp_status, quals, exp, lic_types, cust_status, cust_types, sales_status, proj_status, wccs, payroll,
                   on_site, flags, titles, note_types):
         db.add_all(group.values())
+    db.add_all(s2s)
+    db.add_all(ref_agencies)
+    db.add_all(japp_statuses)
     db.flush()
 
     # ---- office staff (application users) -----------------------------
@@ -229,6 +245,10 @@ def seed(db: Session) -> dict[str, int]:
             EmStreet=fake.street_address(), EmStateCityID=cities[(state, city)].PullDownStateCityID, EmCity=city,
             EmState=state, EmZip=fake.postcode(), EmHomePhone=_phone() if random.random() < 0.4 else None,
             EmMobilePhone=_phone(), EmEmail=f"{first.lower()}.{last.lower()}{random.randint(1, 99)}@example.com",
+            # drawn from a separate RNG so the long-standing main sequence (and the records the
+            # search tests look for) stays exactly as before these fields existed
+            TextMsgAddress=f"{_textrng.randint(2000000000, 9999999999)}@txt.example.net" if _textrng.random() < 0.85 else None,
+            EmUseTextA=_textrng.random() < 0.9,
             EmEmployeeStatusID=emp_status[status].PullDownEmployeeStatusID,
             EmQualificationID=quals[qual].PullDownQualificationID, EmTradeID=trades[trade].PullDownTradeID,
             SubTrade1ID=trades[random.choice(trade_names)].PullDownTradeID if random.random() < 0.35 else None,
@@ -333,6 +353,11 @@ def seed(db: Session) -> dict[str, int]:
             CustEntryUserName=random.choice(staff_initials),
             CustEntryTimestamp=datetime.now() - timedelta(days=random.randint(10, 2500)),
         )
+        # workers-comp / general-liability certificate dates (some missing, some expired - the WC/GL checks)
+        if status == "Active" and random.random() < 0.85:
+            c.WCxDate = date.today() + timedelta(days=random.randint(-90, 400))
+        if status == "Active" and random.random() < 0.8:
+            c.GLxDate = date.today() + timedelta(days=random.randint(-90, 400))
         db.add(c)
         customers.append(c)
     db.flush()
@@ -429,9 +454,58 @@ def seed(db: Session) -> dict[str, int]:
                     setattr(t, day, random.choices([8, 8, 8, 10, 0, 6, 9], weights=[40, 20, 10, 10, 8, 6, 6])[0])
                 if random.random() < 0.15:
                     t.SatHours = random.choice([4, 6, 8])
-                t.MonStatusFlagID = flags["W"].PullDownStatusFlagID
+                # the Access grid's per-day status flags: a worked day gets a flag, like the office sets them
+                flag_ids = [f.PullDownStatusFlagID for f in flags.values()]
+                for day in ("Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"):
+                    if getattr(t, f"{day}Hours") or 0:
+                        setattr(t, f"{day}StatusFlagID",
+                                flags["W"].PullDownStatusFlagID if random.random() < 0.8 else random.choice(flag_ids))
+            # the remaining Access grid columns (the office denormalizes these onto tblTracking)
+            t.JobApplicationStatusDesc = random.choices(["OK", "Incomplete", "Pending", None], weights=[70, 8, 8, 14])[0]
+            t.OSHA10StatusDesc = random.choices(["OSHA 10", "OSHA 30", "Needed", None], weights=[50, 15, 8, 27])[0]
+            t.HealthInsuranceDesc = random.choices(["Enrolled", "Waived", "Pending", None], weights=[40, 35, 8, 17])[0]
+            t.WCCDesc = f"{t.WCC} - {random.choice(['Carpentry', 'Electrical', 'Plumbing', 'Laborer', 'Roofing'])}" if t.WCC else None
+            t.ExpenseType = random.choices([None, "Per Diem", "Travel"], weights=[80, 14, 6])[0]
+            t.Semus = random.choices([None, "Y"], weights=[85, 15])[0]
+            t.SmartPhone = "SP" if random.random() < 0.8 else None
+            t.TextVerified = "TV" if random.random() < 0.5 else None
+            t.TrackMargin = round(random.uniform(0.18, 0.42), 2)
+            t.WccTracking = round(random.uniform(2.5, 9.5), 2)
+            t.CoExpHealthInsPerHr = round(random.uniform(0.6, 2.4), 2)
+            t.CoExpTravelPerHr = round(random.uniform(0, 1.5), 2)
+            t.CoExpVacationPerHr = round(random.uniform(0.4, 1.2), 2)
+            t.CoExpParkingPerHr = round(random.uniform(0, 0.8), 2)
+            t.SickTime = random.choice([0, 0, 0, 4, 8])
+            if random.random() < 0.25:
+                ag = random.choice(ref_agencies)
+                t.ReferralAgencyID = ag.PullDownReferralAgencyID
+                t.AgencyReferralRatePerHr = round(random.uniform(0.5, 2.0), 2)
+            if random.random() < 0.3:
+                t.S2ID = random.choice(s2s).PullDownS2ID
+                t.S2IDUserName = random.choice(staff_initials)
+                t.S2IDTimestamp = datetime.now() - timedelta(days=random.randint(1, 30))
+            if wk < 0 and random.random() < 0.6:
+                t.VerifySentUserName = random.choice(staff_initials)
+                t.VerifySentTimestamp = datetime.combine(we - timedelta(days=random.randint(0, 3)), datetime.min.time())
             t.recompute()
             db.add(t)
             count += 1
+    db.flush()
+    # per employee-per-payroll-co job-application status (the Job App Problems check source):
+    # most are compliant (7 or 15), a few are problems
+    seen_pairs: set[tuple[int, int]] = set()
+    epc_rows = db.execute(select(m.Tracking.EmployeeID, m.Tracking.PayrollCoOnSiteID).distinct()).all()
+    for eid, pid in epc_rows:
+        if pid is None or (eid, pid) in seen_pairs:
+            continue
+        seen_pairs.add((eid, pid))
+        db.add(m.EmployeePayrollCoOnSite(
+            EmployeeID=eid, PayrollCoOnSiteID=pid,
+            EmployeePayrollCoOnSiteJobApplicationStatusID=random.choices([7, 15, 3, 6], weights=[70, 15, 8, 7])[0]))
     db.commit()
+    try:
+        from . import demodocs
+        demodocs.seed_demo_documents(customers)
+    except Exception:  # noqa: BLE001 - demo convenience only; never block seeding
+        pass
     return {"staff": len(staff), "employees": len(employees), "customers": len(customers), "projects": len(projects), "tracking": count}

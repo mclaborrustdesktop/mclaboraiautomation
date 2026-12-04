@@ -22,7 +22,7 @@ def built(tmp_path_factory):
 def test_all_33_tables_exist_in_production_shape(built):
     url, counts, engine = built
     names = set(inspect(engine).get_table_names())
-    assert len(names) == 33 and {"tblEmployee", "tblEmployeeB", "tblPullDownYearsInTrade", "tblTracking", "tblOfficeStaff"} <= names
+    assert len(names) == 37 and {"tblEmployee", "tblEmployeeB", "tblPullDownYearsInTrade", "tblTracking", "tblOfficeStaff"} <= names
     cols = {c["name"] for c in inspect(engine).get_columns("tblEmployee")}
     assert "YearsInTradeID" in cols and "YearsInTrade" not in cols          # production shape, not the demo's convenience column
     assert "WillTravel" not in cols and "WillTravel" in {c["name"] for c in inspect(engine).get_columns("tblEmployeeB")}

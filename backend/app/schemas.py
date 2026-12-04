@@ -764,9 +764,19 @@ class TrackingUpdate(BaseModel):
     WedHours: float | None = None
     ThuHours: float | None = None
     FriHours: float | None = None
+    # The Access tracking grid's per-day status flags (tblPullDownStatusFlag) - all seven are
+    # approved mirror columns (required_schema.json) with sources in the office SQL tblTracking.
+    SatStatusFlagID: int | None = None
+    SunStatusFlagID: int | None = None
+    MonStatusFlagID: int | None = None
+    TueStatusFlagID: int | None = None
+    WedStatusFlagID: int | None = None
+    ThuStatusFlagID: int | None = None
+    FriStatusFlagID: int | None = None
     WCC: str | None = None
     Grade: str | None = None
     HoursNote: str | None = None
+    Semus: str | None = Field(None, max_length=5)  # the Seamus marker (All "Y" / Clear "Y")
     DirectionsSentEmail: bool | None = None
     DirectionsSentText: bool | None = None
     DirVerified: bool | None = None

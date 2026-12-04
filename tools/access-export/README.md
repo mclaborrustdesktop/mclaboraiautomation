@@ -2,7 +2,7 @@
 
 The one reader of the live McLabor database that exists in the office without any server change is Microsoft Access on
 a staff PC: its linked tables already connect. This utility reads **through those links**, read-only, selecting only the
-33 approved tables and 288 approved columns (`approved-columns.json`, generated from `backend/app/syncspec.py`), and
+33 approved tables and 294 approved columns (`approved-columns.json`, generated from `backend/app/syncspec.py`), and
 writes an export folder that the existing sync agent reads with `--source-export` (or `SYNC_EXPORT_DIR` in `sync.env`).
 Nothing in Access, in the file, or in SQL Server is modified; the connection credentials inside the links are never
 read, printed or stored (only `SERVER=` and `DATABASE=` are checked, so the export cannot come from the wrong database).

@@ -199,3 +199,32 @@ def test_chromedriver_status_and_office_report(client, admin_headers, monkeypatc
     assert out["office"]["computer"] == "OFFICE-1" and "Update needed" in out["office"]["result"]
     assert out["office"]["action"] == "check" and out["office"]["target"].endswith("SeleniumBasic")
     assert out["for_office_chrome"] == {"milestone": "131", "version": "131.0.6778.264"}
+
+
+# ---------------------------------------------------------------- Send Tracking Report (e-mail)
+def test_send_tracking_report_email(client, admin_headers, monkeypatch):
+    from app import mailer
+    from app.config import settings
+
+    body = {"recipients": ["office@example.com", "ray@example.com"]}
+    # unconfigured: a clear 503 naming the settings - never a pretend-send
+    r = client.post("/api/menu/send-tracking-report", headers=admin_headers, json=body)
+    assert r.status_code == 503 and "SMTP_HOST" in r.json()["detail"]
+
+    sent = {}
+    monkeypatch.setattr(settings, "smtp_host", "mail.example.com")
+    monkeypatch.setattr(settings, "smtp_from", "reports@example.com")
+    monkeypatch.setattr(mailer, "send", lambda rec, sub, txt, att=None: sent.update(
+        {"rec": rec, "sub": sub, "txt": txt, "att": att}))
+    r = client.post("/api/menu/send-tracking-report", headers=admin_headers, json=body)
+    assert r.status_code == 200 and r.json()["sent"] is True
+    assert sent["rec"] == body["recipients"]
+    assert sent["sub"].startswith("Job Assignments for Week Ending ")      # the Access subject
+    assert "Excel workbook is attached" in sent["txt"]                      # the Access body
+    name, data, maintype, subtype = sent["att"]
+    assert name.endswith(".xlsx") and "Tracking Report for Week Ending" in name
+    import io
+    import zipfile
+
+    with zipfile.ZipFile(io.BytesIO(data)) as z:                            # a genuine workbook attached
+        assert "Employee" in z.read("xl/worksheets/sheet1.xml").decode()

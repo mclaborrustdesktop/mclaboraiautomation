@@ -65,7 +65,7 @@ def test_connection_string_is_read_only_and_masks_password():
 
 def test_required_schema_excludes_sensitive_columns():
     req = json.loads((TOOL / "required_schema.json").read_text(encoding="utf-8"))
-    assert len(req["tables"]) == 33
+    assert len(req["tables"]) == 37
     emp = req["tables"]["tblEmployee"]
     for col in ("SSNum", "EmDOB", "BankAccountNumber", "BankRoutingNumber", "USCitizen", "I9Complete"):
         assert col not in emp
@@ -82,7 +82,7 @@ def test_required_schema_excludes_sensitive_columns():
                 statements.append(code)
         grant_lines = [s for s in statements if s.upper().startswith("GRANT")]
         deny_lines = [s for s in statements if s.upper().startswith("DENY")]
-        assert len(grant_lines) == 33 and all(s.upper().startswith("GRANT SELECT ON DBO.") for s in grant_lines)
+        assert len(grant_lines) == 37 and all(s.upper().startswith("GRANT SELECT ON DBO.") for s in grant_lines)
         for col in ("SSNum", "BankAccountNumber", "EmDOB", "OfficeStaffPassword"):
             assert not any(f"[{col}]" in s for s in grant_lines)          # never granted
             assert any(f"[{col}]" in s and "DENY SELECT" in s for s in deny_lines)  # explicitly refused

@@ -222,3 +222,49 @@ def uploads(limit: int = Query(100, ge=1, le=1000), _: m.OfficeStaff = Depends(r
     if not settings.upload_enabled:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found")
     return {"items": uploadsync.log_entries(limit)}
+
+
+# ---------------------------------------------------------------- the prepared production write-back
+# (webstore.WebWriteQueue; see tools/office-writeback). The office applier authenticates with the
+# staff PC's upload key, like the export upload.
+@router.get("/writeback")
+def writeback_pending(ip: str = Depends(require_uploader)):
+    from .. import webstore
+
+    return {"items": webstore.list_writes(status="pending")}
+
+
+class _WritebackMark(BaseModel):
+    status: str = Field(..., pattern="^(applied|failed|skipped)$")
+    result: str = Field("", max_length=400)
+
+
+@router.post("/writeback/{write_id}/mark")
+def writeback_mark(write_id: int, body: _WritebackMark, ip: str = Depends(require_uploader)):
+    from .. import webstore
+
+    if not webstore.mark_write(write_id, body.status, body.result):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Queue entry not found")
+    uploadsync.record(ip, "writeback", body.status, str(write_id), detail=body.result[:200])
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- office document uploads
+# (webstore.WebDocument; see tools/office-docs). The office uploads the files the Access screen
+# opens from the office drives (W-9 / WC / GL / contract per customer, timesheet per assignment).
+@router.put("/documents/{entity}/{entity_id}/{kind}")
+async def upload_document(entity: str, entity_id: int, kind: str, request: Request,
+                          filename: str = "document.pdf", ip: str = Depends(require_uploader)):
+    from .. import webstore
+
+    if entity not in ("customer", "tracking") or kind not in webstore.DOC_KINDS:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Unknown entity or document kind")
+    data = await request.body()
+    if not data:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Empty file")
+    if len(data) > 10 * 1024 * 1024:
+        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "Documents are limited to 10 MB")
+    ctype = request.headers.get("content-type") or "application/octet-stream"
+    doc_id = webstore.save_document(entity, entity_id, kind, filename[:200], ctype.split(";")[0], data)
+    uploadsync.record(ip, "document", "ok", f"{entity}/{entity_id}/{kind}", detail=f"{filename} ({len(data)} bytes)")
+    return {"ok": True, "id": doc_id, "size": len(data)}

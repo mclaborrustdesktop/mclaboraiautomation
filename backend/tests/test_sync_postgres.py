@@ -74,6 +74,19 @@ with TestClient(app) as c:
     out["ai_search"] = ai["total"] >= 1 and ai["ai"]["filters"].get("city") == look["cities"][0]["label"]
     out["customers"] = c.get("/api/customers?page_size=5", headers=h).json()["total"] >= 1000
     out["tracking_board"] = c.get("/api/tracking?page_size=5", headers=h).status_code
+    # The Access Weekly Tracking screen against the REAL synchronized structure: the mirror's
+    # tblTracking (datetime WeekEndingDate, Postgres) must feed the edit screen, with all seven
+    # approved day-status-flag columns present after the sync run.
+    wk = c.get("/api/tracking/weeks", headers=h).json()["weeks"]
+    es = None
+    for w in wk:
+        es = c.get(f"/api/tracking/edit-screen?week={w}", headers=h).json()
+        if es["rows"]:
+            break
+    out["edit_screen"] = (len(es["rows"]) > 0 if es else False,
+                          sorted(es["rows"][0]["day_flags"].keys()) if es and es["rows"] else [],
+                          "notes_count" in (es["rows"][0] if es and es["rows"] else {}),
+                          len(es["status_flags"]) if es else 0)
     out["dashboard"] = c.get("/api/dashboard", headers=h).status_code
     # search-only: every write refused, administrator included, at the API level
     out["writes"] = [c.post("/api/employees", json={"EmFirstName": "a", "EmLastName": "b"}, headers=h).status_code,
@@ -127,13 +140,15 @@ def test_agent_feeds_the_search_only_website_through_the_api(pg, tmp_path):  # n
     out = json.loads(p.stdout.strip().splitlines()[-1])
     print("SCENARIO", json.dumps(out, default=str))
     assert out["search_only"] is True and out["sync_enabled"] is True and out["writes_allowed"] is False
-    assert out["bootstrap_no_key"] == 401 and out["bootstrap_wrong_key"] == 401 and out["tables"] == 33
-    assert out["run1"]["mode"] == "full" and out["run1"]["tables"] == 33 and out["run1"]["deleted"] == 0 and out["run1"]["upserted"] >= 5000
+    assert out["bootstrap_no_key"] == 401 and out["bootstrap_wrong_key"] == 401 and out["tables"] == 37
+    assert out["run1"]["mode"] == "full" and out["run1"]["tables"] == 37 and out["run1"]["deleted"] == 0 and out["run1"]["upserted"] >= 5000
     assert out["ssn_refused"][0] == 422 and "not approved" in out["ssn_refused"][1] and out["table_refused"] == 422 and out["finished_twice"] == 409
     assert out["foreign_source_refused"] == 409
     assert out["agent_counts"] is True and out["agent_counts_anonymous"] in (401, 403)
     assert out["mirror_has_no_sensitive_columns"] and out["login"] == 200 and out["me"] == [True, True, "admin"] and out["site_mode"] == "search-only"
     assert out["employees_total"] and out["record"] == 200 and out["kw_search"] and out["ai_search"] and out["customers"] and out["tracking_board"] == 200 and out["dashboard"] == 200
+    assert out["edit_screen"][0] is True and out["edit_screen"][1] == ["fri", "mon", "sat", "sun", "thu", "tue", "wed"]
+    assert out["edit_screen"][2] is True and out["edit_screen"][3] >= 1
     assert out["writes"] == [423] * 6 and out["edit_features_hidden"] and out["grant_access"] == 200
     assert out["menu_content"] == [200, "Local: 1 - 617 - 000 - 0000", 423]
     assert out["status"] == [True, "fresh", False, True] and out["runs_admin"]

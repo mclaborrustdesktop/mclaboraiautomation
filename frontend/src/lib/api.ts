@@ -106,6 +106,24 @@ export async function downloadTrackingReport(week?: string): Promise<{ blob: Blo
   return { blob: await res.blob(), filename: m?.[1] ?? "Tracking Report.xlsx", rows: Number(res.headers.get("x-report-rows") ?? 0) };
 }
 
+/** Fetch any authenticated file (document store, report exports) as a blob + server filename. */
+export async function downloadFile(path: string): Promise<{ blob: Blob; filename: string }> {
+  const headers: Record<string, string> = {};
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`${API_URL}${path}`, { headers });
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`;
+    try {
+      const d = await res.json();
+      if (typeof d.detail === "string") detail = d.detail;
+    } catch { /* keep the generic message */ }
+    throw new ApiError(res.status, detail);
+  }
+  const m = (res.headers.get("content-disposition") ?? "").match(/filename="([^"]+)"/);
+  return { blob: await res.blob(), filename: m?.[1] ?? "file" };
+}
+
 export const api = {
   // auth
   login: (username: string, password: string) => request<{ access_token: string; user: User; must_change_password?: boolean }>("/api/auth/login", { method: "POST", body: json({ username, password }) }),
@@ -163,6 +181,30 @@ export const api = {
   trackingOne: (id: number) => request<Tracking>(`/api/tracking/${id}`),
   createTracking: (body: unknown) => request<Tracking>("/api/tracking", { method: "POST", body: json(body) }),
   updateTracking: (id: number, body: unknown) => request<Tracking>(`/api/tracking/${id}`, { method: "PUT", body: json(body) }),
+  trackingEditScreen: (params: { week?: string; customer_id?: number; project_id?: number }) => request<{
+    week_ending: string; locked: boolean;
+    customers: { CustomerID: number; name: string; contract_on_file: boolean; contract_date: string | null; wcx_date?: string | null; glx_date?: string | null }[];
+    projects: { ProjectID: number; SiteName: string }[];
+    payroll_cos: { id: number; initials: string; name: string }[];
+    jobapp_problem_employee_ids: number[];
+    customer_info: { name: string; salesman: string | null; contract_with: string | null; contract_date: string | null;
+      wcx_date?: string | null; glx_date?: string | null; qb_available?: boolean;
+      oldest_invoice_aging?: number | null; total_owed?: number | null } | null;
+    status_flags: { id: number; flag: string; desc: string }[];
+    rows: {
+      tracking_id: number; version: string; customer_id: number; project_id: number; employee_id: number;
+      payroll_initials: string | null; job: string | null; first: string | null; middle: string | null;
+      last: string | null; city: string | null; cell: string | null; wcc_state: string | null; wcc: string | null;
+      grade: string | null; sent_email: boolean; sent_text: boolean; dir_verified: boolean; margin: number | null;
+      day_flags: { sat: number | null; sun: number | null; mon: number | null; tue: number | null; wed: number | null; thu: number | null; fri: number | null };
+      notes_count: number;
+      hours: { sat: number; sun: number; mon: number; tue: number; wed: number; thu: number; fri: number };
+      pay_rate: number; bill_rate: number; bill_rate_ot: number; total_hours: number; invoice_amount: number;
+      assignment_user: string | null; assignment_ts: string | null; hours_note: string | null;
+      extra: Record<string, string | number | null>;
+    }[];
+    totals: { total_hours: number; total_invoice: number; total_payroll: number };
+  }>(`/api/tracking/edit-screen${buildQuery(params as Record<string, string | number | undefined>)}`),
   deleteTracking: (id: number) => request<void>(`/api/tracking/${id}`, { method: "DELETE" }),
 
   // accounts receivable (read-only report)
@@ -200,6 +242,22 @@ export const api = {
     office: { computer: string; chrome_version: string | null; driver_version: string | null; action: string; target: string | null; result: string; reported_at: string | null } | null;
     list_reachable: boolean;
   }>("/api/menu/chromedriver"),
+
+  // office documents (webstore.WebDocument; the office uploads with tools/office-docs)
+  documentsList: (entity: "customer" | "tracking", id: number) => request<{ items: { kind: string; filename: string; size: number }[] }>(`/api/menu/documents/${entity}/${id}`),
+
+  // saved searches (the Access multi-filter saved searches, web form)
+  menuSearches: () => request<{ items: { id: number; name: string; params: string }[] }>("/api/menu/searches"),
+  saveSearch: (name: string, params: string) => request<{ id: number }>("/api/menu/searches", { method: "POST", body: json({ name, params }) }),
+  deleteSearch: (id: number) => request<void>(`/api/menu/searches/${id}`, { method: "DELETE" }),
+
+  // the Schedule / Verify Hours / Hrs AutoText sends (SMTP-gated like the Tracking Report e-mail)
+  sendSchedule: (body: { week: string; customer_id: number; recipients: string[]; include_rates?: boolean; include_cell?: boolean; timesheet?: boolean }) =>
+    request<{ sent: boolean; recipients: string[]; rows: number; filename: string }>("/api/menu/send-schedule", { method: "POST", body: json(body) }),
+  sendVerifyHours: (body: { week: string; customer_id: number; recipients: string[]; tracking_ids: number[]; due?: string }) =>
+    request<{ sent: boolean; recipients: string[]; rows: number; stamped: number; filename: string }>("/api/menu/send-verify-hours", { method: "POST", body: json(body) }),
+  sendHoursAutotext: (body: { week: string; tracking_ids: number[]; template?: string }) =>
+    request<{ sent: string[]; skipped: { employee: string; reason: string }[] }>("/api/menu/send-hours-autotext", { method: "POST", body: json(body) }),
 
   // AI search
   searchStatus: () => request<{ mode: "claude" | "heuristic"; examples: Record<Entity, string[]> }>("/api/search/status"),

@@ -100,6 +100,18 @@ class Settings(BaseSettings):
     upload_max_age_hours: int = 36
     # The website warns when the last successful sync is older than this (twice-daily runs: 14 hours).
     sync_stale_hours: int = 14
+    # The authorized production write-back (prepared, OFF by default): WRITEBACK_QUEUE=true makes the
+    # search-only site QUEUE an administrator's tracking edits (webstore.WebWriteQueue) instead of
+    # refusing them; the office applier tool (tools/office-writeback) applies them to the office SQL
+    # Server locally and reports back. The website itself never writes the office database.
+    writeback_queue: bool = False
+    # Outgoing e-mail for the report/notification workflows (the Access Outlook sends). Unset = the
+    # send endpoints answer 503 naming these variables; nothing pretends to send.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_from: str | None = None
     sync_source_label: str = "the office McLabor system"
     # The ONLY source the ingest API accepts runs from, as the agent announces it: "<expected server name>/<database>" for
     # SQL Server, "sqlite (given)" for a synthetic file. Unset = the mirror still refuses a source different from the one

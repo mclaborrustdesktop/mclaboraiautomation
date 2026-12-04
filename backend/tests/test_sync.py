@@ -39,7 +39,7 @@ def _exec(url: str, sql: str, **params) -> None:
 
 def test_spec_is_the_approved_list_without_sensitive_columns():
     approved = syncspec.approved_tables()
-    assert len(approved) == 33 and {"tblEmployee", "tblEmployeeB", "tblCustomer", "tblProject", "tblTracking", "tblOfficeStaff"} <= set(approved)
+    assert len(approved) == 37 and {"tblEmployee", "tblEmployeeB", "tblCustomer", "tblProject", "tblTracking", "tblOfficeStaff"} <= set(approved)
     for bad in ("SSNum", "EmDOB", "BankAccountNumber", "BankRoutingNumber", "USCitizen", "I9Complete", "EmSex", "EmRaceID", "Citizenship"):
         assert bad not in approved["tblEmployee"]
     assert "OfficeStaffPassword" not in approved["tblOfficeStaff"] and "EmMobilePhone" in approved["tblEmployee"]
@@ -63,12 +63,12 @@ def test_initial_sync_then_incremental_updates_inserts_deletes_duplicates(source
     mirror_url = f"sqlite:///{(tmp_path / 'mirror.db').as_posix()}"
     state = syncagent.State(tmp_path / "state.db")
     target = syncagent.DirectTarget(mirror_url)
-    assert len(target.bootstrap()) == 33
+    assert len(target.bootstrap()) == 37
     source = syncagent.Source(source_url)
 
     # 1. initial run: everything copied, nothing deleted, every source row remembered
     rep = syncagent.run(source, target, state)
-    assert rep["mode"] == "full" and rep["tables"] == 33 and rep["deleted"] == 0 and rep["unchanged"] == 0
+    assert rep["mode"] == "full" and rep["tables"] == 37 and rep["deleted"] == 0 and rep["unchanged"] == 0
     n_emp = _count(source_url, "tblEmployee")
     assert rep["per_table"]["tblEmployee"]["source_rows"] == n_emp == _count(mirror_url, "tblEmployee") >= 1789
     assert _count(mirror_url, "tblTracking") == _count(source_url, "tblTracking") and _count(mirror_url, "tblEmployeeB") == n_emp

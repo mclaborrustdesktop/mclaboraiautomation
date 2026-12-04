@@ -371,9 +371,9 @@ function Home() {
                 <Link className="access-button" href="/tracking" title="Weekly tracking history">History</Link>
               </div>
               <div className="access-weeklinks">
-                <Link className="access-button" href="/tracking?week=last">Last Week</Link>
-                <Link className="access-button" href="/tracking?week=this">This Week</Link>
-                <Link className="access-button" href="/tracking?week=next">Next Week</Link>
+                <Link className="access-button" href="/tracking/week?week=last" title="The Access Weekly Tracking screen, set to last week's Friday">Last Week</Link>
+                <Link className="access-button" href="/tracking/week?week=this" title="The Access Weekly Tracking screen (frmTrackingEdit), set to this week's Friday - rebuilt from the original form">This Week</Link>
+                <Link className="access-button" href="/tracking/week?week=next" title="The Access Weekly Tracking screen, set to next week's Friday">Next Week</Link>
               </div>
             </div>
             <div className="access-server-caption">Connected to approved MC Labor office data (search-only copy)</div>

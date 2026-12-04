@@ -44,6 +44,18 @@ async def lifespan(app: FastAPI):
                      "SEARCH-ONLY mirror fed by the office sync agent" if settings.search_only else "read-write")
             if settings.search_only and not settings.sync_enabled:
                 log.warning("CONFIG: the site is search-only but SYNC_API_KEY is not set: the office agent cannot refresh it.")
+            if settings.search_only:
+                # ADD-ONLY mirror migration (create missing approved tables, add missing approved columns
+                # as NULL). Never alters or drops anything, never touches rows: it only keeps the mirror's
+                # shape in step with the deployed approved schema, so a deploy that widens the schema cannot
+                # break the site. The new columns stay empty until the office agent's next synchronization.
+                try:
+                    from . import syncmirror
+
+                    made = syncmirror.bootstrap(engine)
+                    log.info("Mirror schema check: %s approved table(s) present (add-only migration applied where needed)", len(made))
+                except Exception as exc:  # noqa: BLE001 - a shape check must never stop the site from starting
+                    log.error("Mirror schema check failed: %s", exc)
         else:
             log.info("Environment: %s on SQL Server %s (%s)", settings.environment_label, settings.db_expected_server_name, "read-write" if settings.sql_writes_allowed else "read-only")
         from .routers.users import access_summary
@@ -94,7 +106,11 @@ _READ_ONLY_ALLOWED_POSTS = ("/api/auth/login", "/api/auth/unlock", "/api/auth/ch
 # the search-only site. The business deletions under /api/menu/ (delete-week, delete-blank-employees) are
 # NOT listed and stay blocked until production write-back is approved.
 _WEBSTORE_MENU_WRITES = ("/api/menu/locks/", "/api/menu/content/", "/api/menu/maps",
-                         "/api/menu/chromedriver/report")  # the office updater's status report (upload key)
+                         "/api/menu/chromedriver/report",  # the office updater's status report (upload key)
+                         "/api/menu/send-tracking-report",  # e-mails a report; writes no business data
+                         "/api/menu/searches",              # saved searches live in the web store
+                         "/api/menu/send-schedule", "/api/menu/send-verify-hours",
+                         "/api/menu/send-hours-autotext")   # mail sends; business stamps only via demo/queue
 
 
 def _is_business_write(request: Request) -> bool:
@@ -110,10 +126,54 @@ def _is_business_write(request: Request) -> bool:
     return not path.endswith(_READ_ONLY_ALLOWED_POSTS)
 
 
+async def _queue_writeback(request: Request):
+    """The prepared production write-back: with WRITEBACK_QUEUE=true, an ADMINISTRATOR's tracking edit
+    on the search-only site is queued for the office applier instead of refused. Returns the 202
+    response, or None when the request does not qualify (it then gets the usual 423)."""
+    import json as _json
+
+    import jwt as _jwt
+
+    from . import webstore
+
+    auth = request.headers.get("authorization", "")
+    if not auth.lower().startswith("bearer "):
+        return None
+    try:
+        claims = _jwt.decode(auth[7:], settings.jwt_secret, algorithms=[settings.jwt_algorithm])
+    except Exception:  # noqa: BLE001 - not a valid token: fall through to the 423
+        return None
+    if not claims.get("admin") or claims.get("env") != settings.environment:
+        return None
+    path = request.url.path
+    rec = None
+    tail = path.rsplit("/", 1)[-1]
+    if tail.isdigit():
+        rec = int(tail)
+    body = (await request.body()).decode("utf-8", "replace") or None
+    try:
+        if body:
+            _json.loads(body)  # store only well-formed JSON payloads
+    except ValueError:
+        return None
+    qid = webstore.queue_write(request.method, path, "tblTracking", rec, body, claims.get("initials"))
+    log.info("writeback: queued #%s %s %s by %s", qid, request.method, path, claims.get("initials"))
+    return JSONResponse(status_code=202, content={
+        "queued": True, "queue_id": qid,
+        "detail": "The change was QUEUED for the office (write-back). It is applied to the office "
+                  "McLabor system by the office applier and appears here after the next synchronization.",
+    })
+
+
 @app.middleware("http")
 async def _production_read_only(request: Request, call_next):
     # While production writes are not approved, or while the site is a search-only mirror, edits get a clear 423.
     is_write = _is_business_write(request)
+    if (is_write and settings.search_only and settings.writeback_queue
+            and request.url.path.startswith("/api/tracking")):
+        queued = await _queue_writeback(request)
+        if queued is not None:
+            return queued
     if is_write and settings.search_only:
         return JSONResponse(status_code=423, content={"detail": f"This website is search-only. Records are added and changed in {settings.sync_source_label}; the website shows a copy that is refreshed from it."})
     if not settings.writes_allowed and is_write:
@@ -152,7 +212,7 @@ async def _integrity_error(request: Request, exc: IntegrityError):
     return JSONResponse(status_code=409, content={"detail": "The change conflicts with existing data (a required field is missing or a linked record does not exist)."})
 
 
-APP_BUILD = "chromedriver-2026-12-04"
+APP_BUILD = "thisweek-complete-2026-12-04"
 
 
 @app.get("/api/health", tags=["system"])

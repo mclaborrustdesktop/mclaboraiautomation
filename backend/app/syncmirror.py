@@ -114,9 +114,27 @@ def prepare_rows(table: str, rows: list[dict[str, Any]]) -> tuple[Any, str, list
 
 # ---------------------------------------------------------------- writes
 def bootstrap(engine) -> list[str]:
-    """Create the mirror tables that do not exist yet (never drops, never alters). Returns the table names."""
+    """Create the mirror tables that do not exist yet and ADD approved columns that are missing from
+    existing ones (add-only: never drops, never changes or removes a column). This is how a newly
+    approved column - e.g. the six day status flags of 2026-12 - reaches a mirror that was created
+    before it; the next full sync run then fills its values. Returns the table names."""
+    from sqlalchemy import inspect, text
+
     md = syncspec.mirror_metadata()
     md.create_all(engine, checkfirst=True)
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        pre = conn.dialect.identifier_preparer
+        for table in md.sorted_tables:
+            if not insp.has_table(table.name):
+                continue
+            existing = {c["name"] for c in insp.get_columns(table.name)}
+            for col in table.columns:
+                if col.name in existing:
+                    continue
+                ddl = f"ALTER TABLE {pre.quote(table.name)} ADD COLUMN {pre.quote(col.name)} {col.type.compile(engine.dialect)} NULL"
+                conn.execute(text(ddl))
+                log.info("mirror: added approved column %s.%s", table.name, col.name)
     from . import arviews
     arviews.ensure_views(engine)  # AR report views over the raw mirror tables (no-op until AR tables are synced)
     return [t.name for t in md.sorted_tables]

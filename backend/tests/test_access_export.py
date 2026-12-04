@@ -100,7 +100,7 @@ def test_the_approved_columns_file_matches_the_agents_spec():
     for table, cols in syncspec.approved_tables().items():
         assert by_name[table]["columns"] == cols
         assert by_name[table]["key"] == syncspec.primary_key(table)
-    assert sum(len(t["columns"]) for t in spec["tables"]) == 288
+    assert sum(len(t["columns"]) for t in spec["tables"]) == 381  # the This Week completion set approved 2026-12
     for table, cols in syncspec.sensitive_columns().items():
         assert not set(cols) & set(by_name[table]["columns"])
 
