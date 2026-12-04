@@ -204,9 +204,11 @@ function TopBar({ pathname, onMenu, canAi, creates, email, onLogout, onChangePas
 
       <EnvironmentBadge environment={environment} className="hidden sm:inline-flex" />
 
-      <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 lg:flex-none">
+      {/* flex-1 + max-width (not a fixed width): the Ask-AI box keeps its usual size but may shrink,
+          so the bar never pushes the page wider at large Screen Size zoom presets on small screens */}
+      <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
         {canAi && !onSearchPage && (
-          <form onSubmit={submit} className="relative w-full min-w-0 max-w-md lg:w-80">
+          <form onSubmit={submit} className="relative w-full min-w-0 max-w-md lg:max-w-[20rem]">
             <Sparkles className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-brand-500" aria-hidden />
             <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Ask AI${entity ? ` about ${entity === "projects" ? "jobs" : entity}` : ""}…`} aria-label="Ask AI search"
               className="h-9 w-full rounded-[2px] border border-[#a6a6a6] bg-[#f6f6f6] pr-14 pl-9 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-[#6f9663] focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-200" />

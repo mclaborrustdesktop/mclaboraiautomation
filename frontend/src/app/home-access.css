@@ -25,13 +25,16 @@
 .access-home .access-button.mini { min-width: 82px; padding: 2px 6px; height: 22px; }
 .left-office { padding-top: 46px; }
 .left-office .access-column-caption { height: 24px; }
-.access-paper { background: #fff; border: 1px solid #c7c7c7; color: #111; overflow: hidden; }
-.policy-paper { height: 306px; padding: 2px 3px; }
-.policy-top { height: 110px; display: flex; justify-content: space-between; gap: 8px; font-size: 16px; line-height: 17px; font-weight: 700; }
+/* The papers grow with their text instead of clipping it (overflow stays hidden only as a guard;
+   wrapped text is always fully visible, also after Edit Policies / Edit Notes save longer values). */
+.access-paper { background: #fff; border: 1px solid #c7c7c7; color: #111; overflow: hidden; overflow-wrap: break-word; }
+.policy-paper { min-height: 306px; padding: 2px 3px; }
+.policy-top { min-height: 110px; display: flex; justify-content: space-between; gap: 8px; font-size: 16px; line-height: 17px; font-weight: 700; }
 .policy-top > div:first-child { width: 57%; }
 .policy-top b { font-size: 16px; line-height: 17px; }
 .red-underline { display: block; color: #c12532; text-decoration: underline; font-weight: 800; font-size: 16px; }
-.policy-organization { max-width: 45%; text-align: center; white-space: nowrap; }
+/* no nowrap: the highlighted labels wrap inside the box, so "Date of Organization in MA:" is never cut off */
+.policy-organization { max-width: 45%; text-align: center; }
 .policy-organization mark { font-weight: 800; background: #ffec00; padding: 0 1px; }
 .policy-organization > b { display: block; margin-top: 1px; }
 .policy-address { font-size: 15px; font-weight: 700; line-height: 19px; }
@@ -77,14 +80,14 @@
 .access-map-controls select { border: 1px solid #aaa; background: #eee; height: 22px; width: 160px; font-size: 11px; }
 .access-map-controls .access-button { height: 22px; }
 .right-office .access-column-caption { height: 26px; }
-.company-history { height: 306px; padding: 4px 10px; font-size: 13px; font-weight: 700; line-height: 18px; }
+.company-history { min-height: 306px; padding: 4px 10px; font-size: 13px; font-weight: 700; line-height: 18px; }
 .history-brand { text-align: center; text-decoration: underline; font-size: 23px; font-weight: 800; line-height: 30px; margin: 0 0 17px; }
 .company-history mark { background: #ffff00; }
 .company-history h4 { text-align: center; color: #d12a2e; font-size: 15px; text-decoration: underline; margin: 16px 0 14px; }
-.payroll-history { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); font-size: 13px; line-height: 19px; column-gap: 8px; white-space: nowrap; }
+.payroll-history { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); font-size: 13px; line-height: 19px; column-gap: 8px; }
 .company-history p { margin: 12px 0 0; }
 .company-history .history-red { margin-top: 12px; text-decoration: underline; color: #c32f38; font-size: 11px; font-weight: 400; }
-.access-right-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 17px; margin-top: 51px; align-items: center; justify-items: center; }
+.access-right-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 17px; margin-top: 51px; align-items: center; justify-items: center; }
 .access-right-actions .access-button { height: 35px; width: 122px; max-width: 100%; font-weight: 700; font-size: 10px; white-space: normal; }
 .access-right-actions .access-button:nth-child(4) { grid-column: 2; }
 .access-right-actions .access-button:nth-child(5) { grid-column: 1; }
@@ -118,7 +121,7 @@
 .access-home .week-delete select:not(:disabled), .access-home .access-map-controls select:not(:disabled) { background: #fff; border: 1px solid #7e7e7e; cursor: pointer; }
 
 @media (max-width: 1280px) {
-  .access-homegrid { grid-template-columns: 1fr 1.2fr 1fr; gap: 14px; }
+  .access-homegrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; }
   .access-hero-title { font-size: 28px; }
   .policy-top, .policy-top b { font-size: 12px; line-height: 15px; }
   .policy-address, .policy-address p { font-size: 12px; }
@@ -156,12 +159,12 @@
   .access-weeklinks { gap: 8px; margin-top: 23px; }
   .access-workbottom { flex-wrap: wrap; justify-content: center; }
   .access-column-caption { font-size: 12px; }
-  .policy-paper { height: 300px; }
+  .policy-paper { min-height: 300px; }
   .policy-top { font-size: 13px; }
   .policy-top b { font-size: 13px; }
   .policy-address, .policy-address p { font-size: 13px; }
-  .right-office .access-right-actions { grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .right-office .access-right-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
   .access-right-actions .access-button { font-size: 9px; width: 100%; max-width: 130px; }
-  .right-office .access-paper { height: 315px; }
+  .right-office .access-paper { min-height: 315px; }
   .history-brand { font-size: 22px; }
 }
