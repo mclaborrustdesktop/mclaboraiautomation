@@ -123,18 +123,26 @@ def bootstrap(engine) -> list[str]:
     md = syncspec.mirror_metadata()
     md.create_all(engine, checkfirst=True)
     insp = inspect(engine)
-    with engine.begin() as conn:
-        pre = conn.dialect.identifier_preparer
-        for table in md.sorted_tables:
-            if not insp.has_table(table.name):
+    pre = engine.dialect.identifier_preparer
+    for table in md.sorted_tables:
+        if not insp.has_table(table.name):
+            continue
+        existing = {c["name"] for c in insp.get_columns(table.name)}
+        for col in table.columns:
+            if col.name in existing:
                 continue
-            existing = {c["name"] for c in insp.get_columns(table.name)}
-            for col in table.columns:
-                if col.name in existing:
-                    continue
-                ddl = f"ALTER TABLE {pre.quote(table.name)} ADD COLUMN {pre.quote(col.name)} {col.type.compile(engine.dialect)} NULL"
-                conn.execute(text(ddl))
+            ddl = f"ALTER TABLE {pre.quote(table.name)} ADD COLUMN {pre.quote(col.name)} {col.type.compile(engine.dialect)} NULL"
+            # One statement per transaction, tolerant of "already exists": several web workers run
+            # this at the same moment on startup, and whoever loses the race must carry on with the
+            # remaining columns instead of aborting the whole migration.
+            try:
+                with engine.begin() as conn:
+                    conn.execute(text(ddl))
                 log.info("mirror: added approved column %s.%s", table.name, col.name)
+            except Exception as exc:  # noqa: BLE001
+                if "already exists" in str(exc).lower() or "duplicate" in str(exc).lower():
+                    continue
+                raise
     from . import arviews
     arviews.ensure_views(engine)  # AR report views over the raw mirror tables (no-op until AR tables are synced)
     return [t.name for t in md.sorted_tables]
