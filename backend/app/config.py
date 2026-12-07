@@ -112,6 +112,7 @@ class Settings(BaseSettings):
     smtp_username: str | None = None
     smtp_password: str | None = None
     smtp_from: str | None = None
+    smtp_starttls: bool = True  # STARTTLS on non-465 ports; turn off only for a trusted local relay
     sync_source_label: str = "the office McLabor system"
     # The ONLY source the ingest API accepts runs from, as the agent announces it: "<expected server name>/<database>" for
     # SQL Server, "sqlite (given)" for a synthetic file. Unset = the mirror still refuses a source different from the one

@@ -212,7 +212,7 @@ async def _integrity_error(request: Request, exc: IntegrityError):
     return JSONResponse(status_code=409, content={"detail": "The change conflicts with existing data (a required field is missing or a linked record does not exist)."})
 
 
-APP_BUILD = "thisweek-complete-2026-12-04"
+APP_BUILD = "lastweek-copyforward-2026-12-07"
 
 
 @app.get("/api/health", tags=["system"])

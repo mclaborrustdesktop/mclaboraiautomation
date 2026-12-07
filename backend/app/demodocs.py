@@ -32,7 +32,7 @@ def seed_demo_documents(customers) -> int:
     if not customers or webstore.list_documents("customer", customers[0].CustomerID):
         return 0
     made = 0
-    for cust in customers[:3]:
+    for cust in customers:  # every demo customer, so any week's selection has its documents
         for kind, label in (("w9", "W-9"), ("wc", "WC Certificate"), ("gl", "GL Certificate"), ("contract", "Contract")):
             webstore.save_document("customer", cust.CustomerID, kind, f"{label} {cust.CustBusName}.pdf",
                                    "application/pdf", _pdf(f"{label} - {cust.CustBusName} - demo document"))

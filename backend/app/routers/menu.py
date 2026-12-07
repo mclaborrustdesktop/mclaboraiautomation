@@ -417,7 +417,8 @@ def _week_rows(db: Session, we, customer_id: int | None, tracking_ids: list[int]
 class SendScheduleBody(BaseModel):
     week: date | None = None
     customer_id: int
-    recipients: list[str] = Field(..., min_length=1, max_length=20)
+    recipients: list[str] = Field(default_factory=list, max_length=20)
+    to_salesman: bool = False     # the Access Salesmen option: send to the customer's salesman
     include_rates: bool = False   # the Access Show Rates checkbox
     include_cell: bool = False    # the Access Show Cell checkbox
     timesheet: bool = False       # False = Manpower Schedule, True = Timesheet (Show Hours grid)
@@ -436,6 +437,17 @@ def send_schedule(body: SendScheduleBody, db: Session = Depends(get_db),
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY,
                             "All of the assignments are for placeholders, or there are no assignments.  Cannot continue.")
     cust = db.get(m.Customer, body.customer_id)
+    recipients = list(body.recipients)
+    if body.to_salesman:
+        # the Access Salesmen option: the send goes to the salesman's e-mail (tblPullDownSalesman.PullDownSalesmanEmail)
+        sm = db.get(m.PullDownSalesman, cust.SalesmanID) if cust and cust.SalesmanID else None
+        if sm is None or not (sm.PullDownSalesmanEmail or "").strip():
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY,
+                                "This customer's salesman has no e-mail address on file.")
+        recipients.append(sm.PullDownSalesmanEmail.strip())
+    if not recipients:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            "Please select some customer contacts using the Select column.  Each contact must have an email address.")
     name = "Timesheet" if body.timesheet else "Manpower Schedule"
     header = ["Employee"] + (["Cell #"] if body.include_cell else []) + ["Job"]
     if body.timesheet:
@@ -458,14 +470,14 @@ def send_schedule(body: SendScheduleBody, db: Session = Depends(get_db),
     text = (f"The {name.lower()} for {cust.CustBusName if cust else 'the customer'} for the week ending "
             f"{we.strftime('%m/%d/%Y')} is attached.")
     try:
-        mailer.send(body.recipients, subject, text,
+        mailer.send(recipients, subject, text,
                     (filename, content, "application", "vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"The e-mail service refused the message: {exc}")
     audit.record(user, "schedule.email", "tblTracking", None, None,
-                 {"week": str(we), "customer": body.customer_id, "recipients": body.recipients, "timesheet": body.timesheet},
-                 summary=f"{name} for week {we} e-mailed to {len(body.recipients)} contact(s)")
-    return {"sent": True, "recipients": body.recipients, "rows": len(rows), "filename": filename}
+                 {"week": str(we), "customer": body.customer_id, "recipients": recipients, "timesheet": body.timesheet},
+                 summary=f"{name} for week {we} e-mailed to {len(recipients)} recipient(s)")
+    return {"sent": True, "recipients": recipients, "rows": len(rows), "filename": filename}
 
 
 class SendVerifyBody(BaseModel):

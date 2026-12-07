@@ -187,7 +187,7 @@ export const api = {
     projects: { ProjectID: number; SiteName: string }[];
     payroll_cos: { id: number; initials: string; name: string }[];
     jobapp_problem_employee_ids: number[];
-    customer_info: { name: string; salesman: string | null; contract_with: string | null; contract_date: string | null;
+    customer_info: { name: string; salesman: string | null; salesman_email?: string | null; contract_with: string | null; contract_date: string | null;
       wcx_date?: string | null; glx_date?: string | null; qb_available?: boolean;
       oldest_invoice_aging?: number | null; total_owed?: number | null } | null;
     status_flags: { id: number; flag: string; desc: string }[];
@@ -243,6 +243,18 @@ export const api = {
     list_reachable: boolean;
   }>("/api/menu/chromedriver"),
 
+  // Copy Forward (Access: frmCopyTrackingForward over qryTracking_Append_CopyTrackingForward)
+  copyForwardPreview: (week: string) => request<{
+    from_week: string; from_assign_week: number; from_assign_year: number;
+    to_week: string; to_assign_week: number; to_assign_year: number;
+    will_copy: number; already_in_target: number; inactive_customers: string[];
+    ended_employees_to_free: number; target_locked: boolean;
+  }>(`/api/tracking/copy-forward/preview?week=${encodeURIComponent(week)}`),
+  copyForward: (week: string, confirm_inactive: boolean) => request<{
+    from_week: string; to_week: string; copied: number; skipped_existing: number;
+    inactive_customers: string[]; employees_freed: number;
+  }>("/api/tracking/copy-forward", { method: "POST", body: json({ week, confirm_inactive }) }),
+
   // office documents (webstore.WebDocument; the office uploads with tools/office-docs)
   documentsList: (entity: "customer" | "tracking", id: number) => request<{ items: { kind: string; filename: string; size: number }[] }>(`/api/menu/documents/${entity}/${id}`),
 
@@ -252,7 +264,7 @@ export const api = {
   deleteSearch: (id: number) => request<void>(`/api/menu/searches/${id}`, { method: "DELETE" }),
 
   // the Schedule / Verify Hours / Hrs AutoText sends (SMTP-gated like the Tracking Report e-mail)
-  sendSchedule: (body: { week: string; customer_id: number; recipients: string[]; include_rates?: boolean; include_cell?: boolean; timesheet?: boolean }) =>
+  sendSchedule: (body: { week: string; customer_id: number; recipients: string[]; to_salesman?: boolean; include_rates?: boolean; include_cell?: boolean; timesheet?: boolean }) =>
     request<{ sent: boolean; recipients: string[]; rows: number; filename: string }>("/api/menu/send-schedule", { method: "POST", body: json(body) }),
   sendVerifyHours: (body: { week: string; customer_id: number; recipients: string[]; tracking_ids: number[]; due?: string }) =>
     request<{ sent: boolean; recipients: string[]; rows: number; stamped: number; filename: string }>("/api/menu/send-verify-hours", { method: "POST", body: json(body) }),

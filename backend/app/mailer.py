@@ -40,7 +40,8 @@ def send(recipients: list[str], subject: str, body: str,
             s.send_message(msg)
     else:
         with smtplib.SMTP(settings.smtp_host, port, timeout=30) as s:
-            s.starttls()
+            if settings.smtp_starttls:
+                s.starttls()
             if settings.smtp_username:
                 s.login(settings.smtp_username, settings.smtp_password or "")
             s.send_message(msg)

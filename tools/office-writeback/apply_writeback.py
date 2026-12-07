@@ -134,10 +134,25 @@ def main() -> int:
     ap.add_argument("--conn", required=True, help="pyodbc connection string to the office SQL Server")
     ap.add_argument("--apply", action="store_true", help="execute the changes (default: dry-run, show only)")
     ap.add_argument("--backup", default="writeback-backup.jsonl", help="backup file for touched rows")
+    ap.add_argument("--watch", type=int, metavar="SECONDS", default=0,
+                    help="keep running: poll the queue every SECONDS (e.g. 60) instead of one pass")
     args = ap.parse_args()
     if not args.key:
         print("No upload key (--key or MCLABOR_UPLOAD_KEY).")
         return 2
+    if args.watch:
+        import time
+
+        print(f"watch mode: polling every {args.watch}s (Ctrl+C stops; {'APPLYING' if args.apply else 'dry-run'})")
+        while True:
+            code = run_once(args)
+            if code == 2:
+                return code
+            time.sleep(max(10, args.watch))
+    return run_once(args)
+
+
+def run_once(args) -> int:
     pending = http(args.site, args.key, "/api/sync/writeback")["items"]
     print(f"{len(pending)} pending write-back entr{'y' if len(pending) == 1 else 'ies'}"
           + ("" if args.apply else "  (DRY-RUN - nothing is changed; add --apply to execute)"))

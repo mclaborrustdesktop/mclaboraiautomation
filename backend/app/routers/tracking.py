@@ -14,7 +14,7 @@ from ..database import get_db
 from ..integrity import validate_references
 from ..schemas import Page, TrackingCreate, TrackingOut, TrackingSummary, TrackingUpdate
 from ..search import DEFAULT_PAGE_SIZE, TRACKING_MAX_PAGE_SIZE, search_tracking, tracking_summary
-from ..seed import week_ending
+from ..seed import access_week_year, week_ending
 from ..security import require_feature
 
 router = APIRouter(prefix="/api/tracking", tags=["tracking"])
@@ -134,13 +134,13 @@ def create_tracking(body: TrackingCreate, db: Session = Depends(get_db), user: m
     ).first()
     if dup:
         raise HTTPException(status.HTTP_409_CONFLICT, "This employee is already assigned to that job for this week")
-    iso = we.isocalendar()
+    aw, ay = access_week_year(we)   # the Access DatePart("ww", d, 7, 1) numbering, not ISO
     data["WeekEndingDate"] = we
     if data.get("OTPayRate") is None:
         data["OTPayRate"] = round(float(data["PayRate"]) * 1.5, 2)
     if data.get("BillRateOT") is None:
         data["BillRateOT"] = round(float(data["BillRate"]) * 1.5, 2)
-    t = m.Tracking(**data, AssignWeek=iso.week, AssignYear=iso.year, AssignmentUserName=user.Initials)
+    t = m.Tracking(**data, AssignWeek=aw, AssignYear=ay, AssignmentUserName=user.Initials)
     t.recompute()
     db.add(t)
     db.flush()
@@ -169,7 +169,7 @@ def bulk_assign(body: BulkAssignRequest, db: Session = Depends(get_db), user: m.
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown project")
     we = week_ending(body.WeekEndingDate)
     _refuse_locked(we)
-    iso = we.isocalendar()
+    aw, ay = access_week_year(we)
     created, skipped = [], []
     for eid in dict.fromkeys(body.EmployeeIDs):
         e = db.get(m.Employee, eid)
@@ -185,7 +185,7 @@ def bulk_assign(body: BulkAssignRequest, db: Session = Depends(get_db), user: m.
         pay = body.PayRate if body.PayRate is not None else float(e.BaseSalary or 0)
         bill = body.BillRate if body.BillRate is not None else round(pay * body.BillMultiplier, 2)
         t = m.Tracking(
-            CustomerID=p.CustomerID, EmployeeID=eid, ProjectID=p.ProjectID, WeekEndingDate=we, AssignWeek=iso.week, AssignYear=iso.year,
+            CustomerID=p.CustomerID, EmployeeID=eid, ProjectID=p.ProjectID, WeekEndingDate=we, AssignWeek=aw, AssignYear=ay,
             PayrollCoOnSiteID=body.PayrollCoOnSiteID, PayRate=pay, OTPayRate=round(pay * 1.5, 2), BillRate=bill, BillRateOT=round(bill * 1.5, 2),
             WCC=p.wcc.PullDownWCC if p.wcc else None, AssignmentUserName=user.Initials,
         )
@@ -270,11 +270,12 @@ def edit_screen(week: date | None = Query(None), customer_id: int | None = Query
     if customer_id:
         c = db.get(m.Customer, customer_id)
         if c is not None:
-            salesman = None
+            salesman = salesman_email = None
             if c.SalesmanID:
                 s = db.get(m.PullDownSalesman, c.SalesmanID)
                 if s is not None:
                     salesman = f"{s.PullDownSalesmanFName} {s.PullDownSalesmanLName}".strip()
+                    salesman_email = s.PullDownSalesmanEmail  # the Access salesmen send uses exactly this column
             contract_with = None
             if c.CustContractWith_PayrollCoID:
                 pc = db.get(m.PullDownContractWithPayrollCo, c.CustContractWith_PayrollCoID)
@@ -297,7 +298,8 @@ def edit_screen(week: date | None = Query(None), customer_id: int | None = Query
                                                  "AND \"TotalDesc\" <> 'TOTAL'"), {"c": customer_id}).scalar()
             except Exception:  # noqa: BLE001 - the AR table is optional
                 qb = False
-            customer_info = {"name": c.CustBusName, "salesman": salesman, "contract_with": contract_with,
+            customer_info = {"name": c.CustBusName, "salesman": salesman, "salesman_email": salesman_email,
+                             "contract_with": contract_with,
                              "contract_date": c.ContractDate, "wcx_date": wcx, "glx_date": glx,
                              "qb_available": qb, "oldest_invoice_aging": oldest_aging,
                              "total_owed": float(total_owed) if total_owed is not None else None}
@@ -399,6 +401,164 @@ def edit_screen(week: date | None = Query(None), customer_id: int | None = Query
                                      "total_payroll": round(total_payroll, 2)}}
 
 
+
+
+# ---------------------------------------------------------------------------
+# Copy Forward (Access: cmdCopyForward -> frmCopyTrackingForward ->
+# qryTracking_Append_CopyTrackingForward + qryEmployee_UpdateEmployeeStatus_CopyTrackingForward,
+# extracted from the original). Copies the week\'s assignments into the next week:
+#   - skips rows whose Friday flag is 5 (red) or 8 (ended)  [Nz(FriStatusFlagID,0) Not In (5,8)]
+#   - skips customers whose CustStatusID = 2 (InActive) - Access lists them and asks "Continue?"
+#   - carries the assignment fields (rates, benefits, descs, grades, S2, Semus, ...) but NOT the
+#     day hours, day flags, hours note, or the Verify/AutoText stamps - a fresh week
+#   - employees with an "ended" (flag 8) day in the source week get the Access status 16
+# The office tblCustomerWeeks/tblProjectWeeks and employee Max* bookkeeping are office-side tables
+# outside the approved mirror; the website\'s week store stands in for them.
+_CF_SKIP_COLUMNS = {
+    "TrackingID", "WeekEndingDate", "AssignWeek", "AssignYear",
+    "SatHours", "SunHours", "MonHours", "TueHours", "WedHours", "ThuHours", "FriHours",
+    "TotalHours", "RegularHours", "OvertimeHours", "InvoiceAmount", "EmGrossPayroll",
+    "SatStatusFlagID", "SunStatusFlagID", "MonStatusFlagID", "TueStatusFlagID",
+    "WedStatusFlagID", "ThuStatusFlagID", "FriStatusFlagID",
+    "HoursNote", "VerifySentUserName", "VerifySentTimestamp",
+    "AutoTextUserName1", "AutoTextTimestamp1", "AutoTextUserName2", "AutoTextTimestamp2",
+    "TimeTextSummary", "TimeTextUserDate",
+}
+
+_DAY_FLAG_COLS = ("SatStatusFlagID", "SunStatusFlagID", "MonStatusFlagID", "TueStatusFlagID",
+                  "WedStatusFlagID", "ThuStatusFlagID", "FriStatusFlagID")
+
+
+def _access_flag_ids(db: Session) -> tuple[int, int]:
+    """The Access day-flag ids: 5 = red / not working, 8 = assignment ended. The production mirror
+    carries the office ids, so 5/8 are exact there; the demo's own small flag list stands in by
+    position (first = red, last = ended) - the same resolution the End Assignment flow uses."""
+    ids = [f.PullDownStatusFlagID for f in db.execute(
+        select(m.PullDownStatusFlag).order_by(m.PullDownStatusFlag.PullDownStatusFlagSort)).scalars()]
+    red = 5 if 5 in ids else (ids[0] if ids else 5)
+    ended = 8 if 8 in ids else (ids[-1] if ids else 8)
+    return red, ended
+
+
+def _copy_forward_candidates(db: Session, we):
+    """The source-week rows the Access append copies, plus the InActive-customer warning list."""
+    red_id, end_id = _access_flag_ids(db)
+    rows = db.execute(
+        select(m.Tracking).where(m.Tracking.WeekEndingDate == we)
+        .options(selectinload(m.Tracking.customer), selectinload(m.Tracking.employee))
+    ).scalars().all()
+    eligible, inactive_names = [], set()
+    for t in rows:
+        inactive = t.customer is not None and (t.customer.CustStatusID or 0) == 2
+        fri = t.FriStatusFlagID or 0
+        if inactive:
+            if fri not in (red_id, end_id):
+                inactive_names.add(t.customer.CustBusName)   # the Access warning list
+            continue
+        if fri in (red_id, end_id):
+            continue
+        eligible.append(t)
+    return rows, eligible, sorted(inactive_names)
+
+
+@router.get("/copy-forward/preview")
+def copy_forward_preview(week: date | None = Query(None), db: Session = Depends(get_db),
+                         _: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """What the Copy Forward dialog shows before the copy: From/To weeks, how many assignments
+    qualify, the InActive customers whose assignments will NOT copy (the Access prompt), and how
+    many already exist in the target week (those are skipped, never duplicated)."""
+    we = week_ending(week or date.today())
+    to_we = week_ending(we + timedelta(days=7))
+    rows, eligible, inactive = _copy_forward_candidates(db, we)
+    existing = {(r[0], r[1]) for r in db.execute(
+        select(m.Tracking.EmployeeID, m.Tracking.ProjectID).where(m.Tracking.WeekEndingDate == to_we))}
+    already = sum(1 for t in eligible if (t.EmployeeID, t.ProjectID) in existing)
+    _, end_id = _access_flag_ids(db)
+    ended = len({t.EmployeeID for t in rows
+                 if not x_placeholder(t)
+                 and (t.customer is None or (t.customer.CustStatusID or 0) != 2)
+                 and any((getattr(t, c) or 0) == end_id for c in _DAY_FLAG_COLS)})
+    aw, ay = access_week_year(we)
+    taw, tay = access_week_year(to_we)
+    return {"from_week": we, "from_assign_week": aw, "from_assign_year": ay,
+            "to_week": to_we, "to_assign_week": taw, "to_assign_year": tay,
+            "will_copy": len(eligible) - already, "already_in_target": already,
+            "inactive_customers": inactive, "ended_employees_to_free": ended,
+            "target_locked": webstore.week_is_locked(to_we)}
+
+
+def x_placeholder(t) -> bool:
+    return bool(getattr(t, "Placeholder", False))
+
+
+class CopyForwardBody(BaseModel):
+    week: date | None = None          # the From week (any date in it); To = +1 week, like Access
+    confirm_inactive: bool = False    # the Access "Continue?" answer when InActive customers exist
+
+
+@router.post("/copy-forward")
+def copy_forward(body: CopyForwardBody, db: Session = Depends(get_db),
+                 user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
+    we = week_ending(body.week or date.today())
+    to_we = week_ending(we + timedelta(days=7))
+    _refuse_locked(to_we)
+    rows, eligible, inactive = _copy_forward_candidates(db, we)
+    if not eligible:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                            "There are no assignments to copy forward for this week.")
+    if inactive and not body.confirm_inactive:
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            "These customers are set to 'InActive'.  Their assignments will not copy forward: "
+                            + ", ".join(inactive) + "  Continue?")
+    existing = {(r[0], r[1]) for r in db.execute(
+        select(m.Tracking.EmployeeID, m.Tracking.ProjectID).where(m.Tracking.WeekEndingDate == to_we))}
+    aw, ay = access_week_year(to_we)
+    cols = [c.key for c in m.Tracking.__mapper__.column_attrs if c.key not in _CF_SKIP_COLUMNS]
+    copied, skipped_existing = [], 0
+    for t in eligible:
+        if (t.EmployeeID, t.ProjectID) in existing:
+            skipped_existing += 1
+            continue
+        new = m.Tracking(**{k: getattr(t, k) for k in cols})
+        new.WeekEndingDate, new.AssignWeek, new.AssignYear = to_we, aw, ay
+        new.recompute()
+        db.add(new)
+        db.flush()
+        copied.append(new.TrackingID)
+    # qryEmployee_UpdateEmployeeStatus_CopyTrackingForward: any source-week day flag 8 (ended,
+    # non-placeholder, active customer) -> the Access employee status 16; the demo pull-down list
+    # has no id 16, so the "Available" status stands in for it there.
+    status_id = 16
+    if db.get(m.PullDownEmployeeStatus, 16) is None:
+        avail = db.execute(select(m.PullDownEmployeeStatus).where(
+            m.PullDownEmployeeStatus.PullDownEmployeeStatus == "Available")).scalars().first()
+        status_id = avail.PullDownEmployeeStatusID if avail else None
+    freed = 0
+    if status_id is not None:
+        _, end_id = _access_flag_ids(db)
+        ended_ids = {t.EmployeeID for t in rows
+                     if not x_placeholder(t)
+                     and (t.customer is None or (t.customer.CustStatusID or 0) != 2)
+                     and any((getattr(t, c) or 0) == end_id for c in _DAY_FLAG_COLS)}
+        for eid in ended_ids:
+            e = db.get(m.Employee, eid)
+            if e is not None and e.EmEmployeeStatusID != status_id:
+                e.EmEmployeeStatusID = status_id
+                freed += 1
+    db.add(m.OfficeStaffActivity(OfficeStaffID=user.OfficeStaffID,
+                                 OfficeStaffActivityObjectName="tracking.copy_forward",
+                                 OfficeStaffActivityObjectID=len(copied)))
+    db.commit()
+    audit.record(user, "tracking.copy_forward", "tblTracking", None, None,
+                 {"from_week": str(we), "to_week": str(to_we), "copied": len(copied),
+                  "skipped_existing": skipped_existing, "inactive_customers": inactive, "freed": freed},
+                 summary=f"Copy Forward: {len(copied)} assignment(s) {we} -> {to_we}")
+    return {"from_week": we, "to_week": to_we, "copied": len(copied),
+            "skipped_existing": skipped_existing, "inactive_customers": inactive,
+            "employees_freed": freed}
+
+
+
 @router.get("/{tracking_id}", response_model=TrackingOut)
 def get_tracking(tracking_id: int, db: Session = Depends(get_db), _: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     return tracking_out(_load(db, tracking_id))
@@ -423,8 +583,7 @@ def update_tracking(tracking_id: int, body: TrackingUpdate, db: Session = Depend
     if "WeekEndingDate" in data:
         we = week_ending(data["WeekEndingDate"])
         data["WeekEndingDate"] = we
-        iso = we.isocalendar()
-        t.AssignWeek, t.AssignYear = iso.week, iso.year
+        t.AssignWeek, t.AssignYear = access_week_year(we)
     for k, v in data.items():
         setattr(t, k, v)
     if any(k in data for k in ("EmployeeID", "ProjectID", "WeekEndingDate")):

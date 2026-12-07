@@ -217,3 +217,148 @@ def test_writeback_queue_to_applier_roundtrip(client, admin_headers, monkeypatch
     backup = (tmp_path / "backup.jsonl").read_text(encoding="utf-8")
     assert '"before"' in backup  # the pre-change row was saved
     con.close()
+
+
+# ---------------------------------------------------------------- Copy Forward (frmCopyTrackingForward)
+def test_copy_forward_matches_access_semantics(client, admin_headers):
+    """The extracted qryTracking_Append_CopyTrackingForward behavior: rows with a red/ended Friday
+    flag do not copy; carried fields persist; hours/flags reset; re-running never duplicates; the
+    ended employee is freed (qryEmployee_UpdateEmployeeStatus_CopyTrackingForward)."""
+    week = _friday(45)
+    flags = client.get("/api/lookups/status-flags", headers=admin_headers)
+    if flags.status_code == 404:  # fall back to the edit-screen lookup
+        flags = client.get(f"/api/tracking/edit-screen?week={week}", headers=admin_headers).json()["status_flags"]
+    else:
+        flags = flags.json()["items"]
+    red_id = 5 if any(f["id"] == 5 for f in flags) else flags[0]["id"]
+    end_id = 8 if any(f["id"] == 8 for f in flags) else flags[-1]["id"]
+
+    emps = client.get("/api/employees?page=1&page_size=40", headers=admin_headers).json()["items"]
+    proj = client.get("/api/projects?page=1&page_size=1", headers=admin_headers).json()["items"][0]
+    made = []
+    for emp in emps:
+        r = client.post("/api/tracking", headers=admin_headers, json={
+            "EmployeeID": emp["EmployeeID"], "ProjectID": proj["ProjectID"], "CustomerID": proj["CustomerID"],
+            "WeekEndingDate": week, "PayRate": 21, "BillRate": 33})
+        if r.status_code == 201:
+            made.append(r.json())
+        if len(made) == 3:
+            break
+    assert len(made) == 3, "could not stage three assignments"
+    # row 1: red Friday -> will NOT copy; row 2: ended Monday -> copies, employee freed;
+    # row 3: plain -> copies
+    client.put(f"/api/tracking/{made[0]['TrackingID']}", headers=admin_headers, json={"FriStatusFlagID": red_id})
+    client.put(f"/api/tracking/{made[1]['TrackingID']}", headers=admin_headers,
+               json={"MonStatusFlagID": end_id, "MonHours": 8, "HoursNote": "last day"})
+
+    pv = client.get(f"/api/tracking/copy-forward/preview?week={week}", headers=admin_headers).json()
+    assert pv["will_copy"] == 2 and pv["already_in_target"] == 0 and pv["ended_employees_to_free"] == 1
+
+    r = client.post("/api/tracking/copy-forward", headers=admin_headers, json={"week": week})
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["copied"] == 2 and out["skipped_existing"] == 0 and out["employees_freed"] == 1
+
+    to_week = out["to_week"]
+    scr = client.get(f"/api/tracking/edit-screen?week={to_week}", headers=admin_headers).json()
+    rows = {x["employee_id"]: x for x in scr["rows"]}
+    assert made[0]["EmployeeID"] not in rows          # red Friday did not copy
+    carried = rows[made[1]["EmployeeID"]]
+    assert carried["bill_rate"] == 33 and carried["pay_rate"] == 21
+    assert carried["total_hours"] == 0 and carried["hours_note"] in (None, "")   # fresh week
+    assert all(v is None for v in carried["day_flags"].values())                 # flags reset
+    # the ended employee is freed (Access status 16; "Available" stands in on the demo)
+    emp = client.get(f"/api/employees/{made[1]['EmployeeID']}", headers=admin_headers).json()
+    statuses = client.get("/api/lookups", headers=admin_headers).json().get("employee_statuses", [])
+    by_id = {x.get("id"): x.get("label") for x in statuses}
+    got = by_id.get(emp.get("EmEmployeeStatusID"), "")
+    assert emp.get("EmEmployeeStatusID") == 16 or "avail" in str(got).lower(), (emp.get("EmEmployeeStatusID"), got)
+
+    # re-run: nothing duplicates
+    r2 = client.post("/api/tracking/copy-forward", headers=admin_headers, json={"week": week}).json()
+    assert r2["copied"] == 0 and r2["skipped_existing"] == 2
+
+    # a locked target week refuses, like every other change
+    assert client.put(f"/api/menu/locks/{to_week}", headers=admin_headers, json={"locked": True}).status_code == 200
+    assert client.post("/api/tracking/copy-forward", headers=admin_headers, json={"week": week}).status_code == 409
+    client.put(f"/api/menu/locks/{to_week}", headers=admin_headers, json={"locked": False})
+
+    # tidy: remove the staged rows so other tests see the shared database unchanged
+    for t in made:
+        client.delete(f"/api/tracking/{t['TrackingID']}", headers=admin_headers)
+    for x in scr["rows"]:
+        client.delete(f"/api/tracking/{x['tracking_id']}", headers=admin_headers)
+
+
+# ---------------------------------------------------------------- actual e-mail delivery (no mocks)
+def test_send_tracking_report_actual_smtp_delivery(client, admin_headers, monkeypatch):
+    """Spins up a REAL local SMTP server (socket level) and proves the report e-mail is delivered
+    over the wire: envelope, recipients, subject and the Excel attachment bytes."""
+    import base64
+    import socket
+    import socketserver
+    import threading
+
+    messages = []
+
+    class SMTPHandler(socketserver.StreamRequestHandler):
+        def handle(self):
+            def send(line):
+                self.wfile.write((line + "\r\n").encode())
+            send("220 localtest ESMTP")
+            mail_from, rcpts, data = None, [], None
+            while True:
+                raw = self.rfile.readline()
+                if not raw:
+                    return
+                line = raw.decode("utf-8", "replace").strip()
+                up = line.upper()
+                if up.startswith("EHLO") or up.startswith("HELO"):
+                    self.wfile.write(b"250-localtest\r\n250 OK\r\n")
+                elif up.startswith("MAIL FROM"):
+                    mail_from = line.split(":", 1)[1].strip(); send("250 OK")
+                elif up.startswith("RCPT TO"):
+                    rcpts.append(line.split(":", 1)[1].strip()); send("250 OK")
+                elif up == "DATA":
+                    send("354 go ahead")
+                    chunks = []
+                    while True:
+                        dl = self.rfile.readline()
+                        if dl in (b".\r\n", b".\n", b""):
+                            break
+                        chunks.append(dl)
+                    data = b"".join(chunks)
+                    messages.append({"from": mail_from, "rcpts": list(rcpts), "data": data})
+                    send("250 accepted")
+                elif up == "QUIT":
+                    send("221 bye"); return
+                else:
+                    send("250 OK")
+
+    srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), SMTPHandler)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        monkeypatch.setattr(settings, "smtp_host", "127.0.0.1")
+        monkeypatch.setattr(settings, "smtp_port", port)
+        monkeypatch.setattr(settings, "smtp_username", None)
+        monkeypatch.setattr(settings, "smtp_from", "tracking@mclabor.example")
+        monkeypatch.setattr(settings, "smtp_starttls", False)  # trusted local relay for the test
+        r = client.post("/api/menu/send-tracking-report", headers=admin_headers,
+                        json={"recipients": ["office@example.com", "ray@example.com"]})
+        assert r.status_code == 200, r.text
+        assert len(messages) == 1
+        msgd = messages[0]
+        assert "tracking@mclabor.example" in msgd["from"]
+        assert any("office@example.com" in x for x in msgd["rcpts"]) and any("ray@example.com" in x for x in msgd["rcpts"])
+        text = msgd["data"].decode("utf-8", "replace")
+        assert "Job Assignments for Week Ending" in text
+        assert "Tracking Report for Week Ending" in text  # the Access attachment name
+        # the attachment is a real xlsx: find the base64 body and check the zip magic
+        b64 = "".join(l for l in text.splitlines() if l and " " not in l and len(l) > 60)
+        blob = base64.b64decode(b64[: len(b64) - len(b64) % 4])
+        assert blob[:2] == b"PK"
+    finally:
+        srv.shutdown()
+        srv.server_close()

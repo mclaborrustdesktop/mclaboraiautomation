@@ -96,6 +96,15 @@ def week_ending(d: date) -> date:
     return d + timedelta(days=(4 - d.weekday()) % 7)
 
 
+def access_week_year(d: date) -> tuple[int, int]:
+    """The Access week number: DatePart("ww", d, 7, 1) - weeks start SATURDAY, week 1 is the week
+    containing January 1 - and DatePart("yyyy") (the plain calendar year). NOT the ISO numbering:
+    e.g. Friday 1/1/2027 is Access week 1 of 2027 but ISO week 53 of 2026."""
+    jan1 = date(d.year, 1, 1)
+    start = jan1 - timedelta(days=(jan1.weekday() + 2) % 7)  # Saturday on-or-before Jan 1
+    return (d - start).days // 7 + 1, d.year
+
+
 def _phone() -> str:
     return f"({random.randint(201, 989)}) {random.randint(200, 999)}-{random.randint(1000, 9999)}"
 
@@ -430,7 +439,7 @@ def seed(db: Session) -> dict[str, int]:
     count = 0
     for wk in range(-14, 2):
         we = this_we + timedelta(weeks=wk)
-        iso = we.isocalendar()
+        aw, ay = access_week_year(we)
         pool = random.sample(workers, k=min(len(workers), random.randint(45, 70)))
         for e in pool:
             cands = [p for p in active_projects if p.StartDate and p.StartDate <= we and (p.EndDate is None or p.EndDate >= we - timedelta(days=6))]
@@ -441,7 +450,7 @@ def seed(db: Session) -> dict[str, int]:
             bill = round(pay * random.choice([1.45, 1.5, 1.55, 1.6]), 2)
             t = m.Tracking(
                 CustomerID=p.CustomerID, EmployeeID=e.EmployeeID, ProjectID=p.ProjectID,
-                AssignWeek=iso.week, AssignYear=iso.year, WeekEndingDate=we,
+                AssignWeek=aw, AssignYear=ay, WeekEndingDate=we,
                 PayrollCoOnSiteID=random.choice(list(on_site.values())).PullDownPayrollCoOnSiteID,
                 PayRate=pay, OTPayRate=round(pay * 1.5, 2), BillRate=bill, BillRateOT=round(bill * 1.5, 2),
                 WCC=p.wcc.PullDownWCC if p.wcc else None, Grade=random.choice(["A", "B", "C"]),

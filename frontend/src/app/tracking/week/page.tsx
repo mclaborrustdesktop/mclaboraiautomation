@@ -28,9 +28,13 @@ const OFFICE = "Office-only field: its source column exists in the office SQL tb
 const DAYS = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"] as const;
 
 function fridayOf(d: Date): string {
+  // The Access ThisWeekDayDate(date, 7): the Friday that ends the Sat-Fri work week holding the
+  // date (the next Friday on or after it). Built from LOCAL date parts - toISOString() is UTC and
+  // can land a day off around local midnight.
   const x = new Date(d);
   x.setDate(x.getDate() + ((5 - x.getDay() + 7) % 7));
-  return x.toISOString().slice(0, 10);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`;
 }
 
 function accessWeekNumber(iso: string): number {
@@ -98,7 +102,8 @@ function WeekScreen() {
   const [view, setView] = useState<"1" | "2" | "3" | "5">("1");
   const [custDetail, setCustDetail] = useState<CustDetail | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
-  const [dlg, setDlg] = useState<"" | "new" | "delete" | "end" | "transfer" | "onsite" | "cell" | "report" | "contracts" | "autotext">("");
+  const [dlg, setDlg] = useState<"" | "new" | "delete" | "end" | "transfer" | "onsite" | "cell" | "report" | "contracts" | "autotext" | "copyfwd">("");
+  const [cfPreview, setCfPreview] = useState<Awaited<ReturnType<typeof api.copyForwardPreview>> | null>(null);
   const [employees, setEmployees] = useState<{ EmployeeID: number; name: string }[]>([]);
   const [newEmp, setNewEmp] = useState("");
   const [newPay, setNewPay] = useState("");
@@ -212,11 +217,12 @@ function WeekScreen() {
 
   const runSendSchedule = async (timesheet: boolean) => {
     if (customerId === "") { setMsg("Select an Assigned Customer and Date first (like the Access prompt)."); return; }
-    const recipients = contactEmails();
-    if (!recipients.length) { setMsg("Please select some customer contacts using the Select column.  Each contact must have an email address."); return; }
+    const toSalesman = whoGroup === "salesmen";
+    const recipients = toSalesman ? [] : contactEmails();
+    if (!toSalesman && !recipients.length) { setMsg("Please select some customer contacts using the Select column.  Each contact must have an email address."); return; }
     setSendBusy(true);
     try {
-      const r = await api.sendSchedule({ week, customer_id: customerId, recipients, include_rates: showRates, include_cell: showCell, timesheet });
+      const r = await api.sendSchedule({ week, customer_id: customerId, recipients, to_salesman: toSalesman, include_rates: showRates, include_cell: showCell, timesheet });
       setMsg(`${timesheet ? "Timesheet" : "Manpower Schedule"} e-mailed to ${r.recipients.join(", ")} (${r.rows} assignments).`);
     } catch (e) { setMsg(describeError(e)); } finally { setSendBusy(false); }
   };
@@ -667,6 +673,14 @@ function WeekScreen() {
             <span className="axs-label">Week</span>
             <span className="axs-input axs-white wk-weekno" style={{ width: 42, display: "inline-flex", alignItems: "center" }}>{accessWeekNumber(week)}</span>
             <Link className="axs-btn" href="/employees" title="Opens the employee search (Access: Empl Quick Search)">Empl Quick Search</Link>
+            <button type="button" className="axs-btn" onClick={async () => {
+                      if (!canEdit) { setMsg("This site is search-only: Copy Forward happens in the office."); return; }
+                      try { setCfPreview(await api.copyForwardPreview(week)); setDlg("copyfwd"); setMsg(""); }
+                      catch (e) { setMsg(describeError(e)); }
+                    }}
+                    title="Copies this week's assignments into next week (Access: Copy Forward / frmCopyTrackingForward). Red or ended Friday rows and InActive customers do not copy; hours and day flags start fresh.">
+              Copy Forward
+            </button>
             <span style={{ flex: 1 }} />
             <Link className="axs-btn" href="/tracking/locks" title="Lock or unlock tracking weeks (Access: frmLockWeeks)">Lock Weeks</Link>
           </div>
@@ -958,7 +972,11 @@ function WeekScreen() {
                       <label style={{ display: "flex", gap: 3, alignItems: "center" }}><input type="checkbox" checked={showHoursTS} onChange={(e) => setShowHoursTS(e.target.checked)} />Show Hours</label>
                     </div>
                     {whoGroup === "salesmen" ? (
-                      <span className="axs-note">Salesman: {info?.salesman ?? "(none)"} - salesman e-mail addresses are office staff data not in the approved mirror, so the salesman send stays an office flow.</span>
+                      <span className="axs-note">
+                        Salesman: {info?.salesman ?? "(none)"}
+                        {info?.salesman_email ? ` <${info.salesman_email}> — Email Schedule / Email Timesheet send to this address (the Access Salesmen option).`
+                          : " — no e-mail address on file for this salesman (tblPullDownSalesman)."}
+                      </span>
                     ) : custDetail === null ? <span>Loading…</span> : !custDetail.contacts?.length ? <span>No contacts on file for this customer.</span> : (
                       <table className="axs-contacts">
                         <thead><tr><th>Select</th><th>Name</th><th>E-mail</th></tr></thead>
@@ -1249,6 +1267,47 @@ function WeekScreen() {
           </div>
         </div>
       )}
+
+      <Dialog name="copyfwd" title="Copy Tracking Forward" actions={<>
+        <button type="button" className="axs-btn" disabled={sendBusy || !cfPreview || cfPreview.target_locked}
+                onClick={async () => {
+                  if (!cfPreview) return;
+                  setSendBusy(true);
+                  try {
+                    const r = await api.copyForward(week, cfPreview.inactive_customers.length > 0);
+                    setDlg("");
+                    setMsg(`Copy Forward: ${r.copied} assignment(s) copied to week ending ${r.to_week}`
+                      + (r.skipped_existing ? `; ${r.skipped_existing} already there` : "")
+                      + (r.employees_freed ? `; ${r.employees_freed} ended employee(s) set Available` : "") + ".");
+                    setCustomerId(""); setProjectId("");
+                    setWeek(r.to_week);
+                    router.replace(`/tracking/week?week=${r.to_week}`);
+                  } catch (e) { setMsg(describeError(e)); } finally { setSendBusy(false); }
+                }}>Copy Forward</button>
+        <button type="button" className="axs-btn" onClick={() => setDlg("")}>Cancel</button>
+      </>}>
+        {cfPreview && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <table className="axs-contacts">
+              <thead><tr><th></th><th>Week Ending Friday</th><th>Week</th><th>Year</th></tr></thead>
+              <tbody>
+                <tr><td><b>From</b></td><td>{cfPreview.from_week}</td><td>{cfPreview.from_assign_week}</td><td>{cfPreview.from_assign_year}</td></tr>
+                <tr><td><b>To</b></td><td>{cfPreview.to_week}</td><td>{cfPreview.to_assign_week}</td><td>{cfPreview.to_assign_year}</td></tr>
+              </tbody>
+            </table>
+            <span>{cfPreview.will_copy} assignment(s) will copy forward
+              {cfPreview.already_in_target ? `; ${cfPreview.already_in_target} already exist in the target week and are skipped` : ""}
+              {cfPreview.ended_employees_to_free ? `; ${cfPreview.ended_employees_to_free} ended employee(s) will be set Available` : ""}.</span>
+            {cfPreview.inactive_customers.length > 0 && (
+              <span className="axs-note">These customers are set to &apos;InActive&apos;.  Their assignments will not copy forward:{" "}
+                {cfPreview.inactive_customers.join(", ")}.  Continue?</span>
+            )}
+            {cfPreview.target_locked && <span className="axs-note">The target week is locked (Lock Weeks) — unlock it first.</span>}
+            <span className="axs-note">Rates, grades, WCC, Semus, S2 and the other assignment fields carry over; day hours,
+              day flags and notes start fresh — exactly the Access qryTracking_Append_CopyTrackingForward.</span>
+          </div>
+        )}
+      </Dialog>
 
       <Dialog name="autotext" title="Hours/Timesheet Text" actions={<>
         <button type="button" className="axs-btn" disabled={sendBusy} onClick={runAutoText}>Send</button>
