@@ -81,6 +81,7 @@
   },
   "tblEmployee": {
    "BaseSalary": "number",
+   "CallNumberID": "int",
    "EmAdminNotes": "text",
    "EmApplComplete": "bool",
    "EmCity": "text",
@@ -109,8 +110,10 @@
    "EmUseTextA": "bool",
    "EmZip": "text",
    "EmployeeDuplicate": "bool",
+   "EmployeeFutureCall": "datetime",
    "EmployeeID": "int",
    "EmployeeNoCommunication": "bool",
+   "InterviewNumberID": "int",
    "JobApplComplete": "bool",
    "OSHA10": "text",
    "PostEmployeeAsAvailable": "bool",
@@ -122,8 +125,36 @@
    "YearsInTradeID": "int"
   },
   "tblEmployeeB": {
+   "EmMobilePhone2": "text",
+   "EmMobilePhone3": "text",
+   "EmMobilePhone4": "text",
    "EmployeeID": "int",
+   "TextMsgAddress2": "text",
+   "TextMsgAddress3": "text",
+   "TextMsgAddress4": "text",
    "WillTravel": "text"
+  },
+  "tblEmployeeContactHistory": {
+   "EmployeeContactHistoryActionTypeID": "int",
+   "EmployeeContactHistoryContactID": "int",
+   "EmployeeContactHistoryFutureCallDays": "int",
+   "EmployeeContactHistoryID": "int",
+   "EmployeeContactHistoryNote": "text",
+   "EmployeeContactHistoryTimestamp": "datetime",
+   "EmployeeContactHistoryUserName": "text",
+   "EmployeeID": "int"
+  },
+  "tblEmployeeContacts": {
+   "EmployeeContactCell": "text",
+   "EmployeeContactEmail": "text",
+   "EmployeeContactEmergency": "bool",
+   "EmployeeContactFName": "text",
+   "EmployeeContactID": "int",
+   "EmployeeContactLName": "text",
+   "EmployeeContactPhone": "text",
+   "EmployeeContactRelationship": "text",
+   "EmployeeContactTextMsgAddress": "text",
+   "EmployeeID": "int"
   },
   "tblEmployeeLicenses": {
    "EmployeeID": "int",
@@ -222,6 +253,12 @@
    "SiteZip": "text",
    "StartDate": "date"
   },
+  "tblPullDownCallNumbers": {
+   "PullDownCallNumber": "text",
+   "PullDownCallNumberDesc": "text",
+   "PullDownCallNumberID": "int",
+   "PullDownCallNumberSort": "int"
+  },
   "tblPullDownContractWith_PayrollCo": {
    "PullDownContractWith_PayrollCoID": "int",
    "PullDownContractWith_PayrollCoInitials": "text",
@@ -264,6 +301,12 @@
    "PullDownExperience": "text",
    "PullDownExperienceID": "int",
    "PullDownExperienceSort": "int"
+  },
+  "tblPullDownInterviewNumbers": {
+   "PullDownInterviewNumber": "text",
+   "PullDownInterviewNumberDesc": "text",
+   "PullDownInterviewNumberID": "int",
+   "PullDownInterviewNumberSort": "int"
   },
   "tblPullDownJobApplicationStatus": {
    "PullDownJobApplicationStatus": "text",

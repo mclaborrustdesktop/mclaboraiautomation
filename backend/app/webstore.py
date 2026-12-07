@@ -154,6 +154,48 @@ def list_documents(entity: str, entity_id: int) -> list[dict]:
                                                              WebDocument.entity_id == entity_id)).scalars()]
 
 
+class WebCallLog(AuthBase):
+    """The web form of the recruiter call history (the Access Call Lists pages log calls into
+    office contact-history tables, which are outside the approved sync; the website keeps its own
+    call log here so the Call Lists workflow is genuinely usable)."""
+
+    __tablename__ = "web_call_log"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    employee_id: Mapped[int] = mapped_column(Integer, index=True)
+    outcome: Mapped[str] = mapped_column(String(40))       # e.g. "Spoke", "Voicemail", "No Answer"
+    note: Mapped[str | None] = mapped_column(Text)
+    by: Mapped[str | None] = mapped_column(String(30))
+    at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+def add_call(employee_id: int, outcome: str, note: str | None, by: str | None) -> int:
+    with _session() as s:
+        row = WebCallLog(employee_id=employee_id, outcome=outcome, note=note, by=by)
+        s.add(row)
+        s.commit()
+        return row.id
+
+
+def calls_for(employee_id: int, limit: int = 50) -> list[dict]:
+    with _session() as s:
+        rows = s.execute(select(WebCallLog).where(WebCallLog.employee_id == employee_id)
+                         .order_by(WebCallLog.at.desc()).limit(limit)).scalars()
+        return [{"outcome": r.outcome, "note": r.note, "by": r.by, "at": r.at} for r in rows]
+
+
+def last_calls(employee_ids: list[int]) -> dict[int, dict]:
+    if not employee_ids:
+        return {}
+    with _session() as s:
+        out: dict[int, dict] = {}
+        rows = s.execute(select(WebCallLog).where(WebCallLog.employee_id.in_(employee_ids))
+                         .order_by(WebCallLog.at.desc())).scalars()
+        for r in rows:
+            if r.employee_id not in out:
+                out[r.employee_id] = {"outcome": r.outcome, "by": r.by, "at": r.at}
+        return out
+
+
 class WebSavedSearch(AuthBase):
     """The web form of the Access saved multi-filter searches (front-end tblMultiFilter): a named set
     of Weekly Tracking screen settings (customer, job, view, search text), applied from cboSearch."""

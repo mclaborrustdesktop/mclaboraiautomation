@@ -56,7 +56,11 @@ def test_schema_matches_client_export():
     rep = production.validate_against_csv()
     assert rep.tables_checked >= 30 and rep.columns_checked >= 250
     assert rep.ok, rep.as_dict()
-    assert {"tblEmployee.YearsInTrade", "tblEmployee.WillTravel", "tblProject.SiteCity", "tblProject.SiteState"} == {
+    assert {"tblEmployee.YearsInTrade", "tblEmployee.WillTravel", "tblProject.SiteCity", "tblProject.SiteState",
+            # the extra cell numbers + text gateways live in tblEmployeeB (the Access Text All #)
+            "tblEmployee.EmMobilePhone2", "tblEmployee.TextMsgAddress2",
+            "tblEmployee.EmMobilePhone3", "tblEmployee.TextMsgAddress3",
+            "tblEmployee.EmMobilePhone4", "tblEmployee.TextMsgAddress4"} == {
         m.split(" ")[0] for m in rep.mapped_columns
     }
 
@@ -177,7 +181,7 @@ def test_production_queries_use_only_approved_columns(tmp_path):
     assert r["sensitive_requested"] == [] and r["not_approved"] == [] and r["not_in_schema_export"] == []
     assert r["restricted_still_mapped"] == [] and r["writes_attempted"] == []
     assert r["tsql_problems"] == [], r["tsql_problems"]  # e.g. "IS 1", which SQLite accepts and SQL Server rejects
-    assert r["tables_referenced"] == 37 and r["columns_referenced"] == 381  # the This Week completion set approved 2026-12
+    assert r["tables_referenced"] == 41 and r["columns_referenced"] == 416  # the This Week completion set approved 2026-12
     assert all(isinstance(v, int) and v > 0 for v in r["areas"].values()), r["areas"]
     assert r["forms"]["Employee"]["restricted"] == ["EmDOB", "USCitizen", "I9Complete"]
 

@@ -2,7 +2,7 @@
 -- For whoever administers the McLabor SQL Server (a sysadmin), in SQL Server Management Studio.
 --
 -- What it does: creates ONE login that can only read approved columns of the McLabor database.
---   37 tables, 381 columns, read access only. It cannot change, add or remove anything,
+--   41 tables, 416 columns, read access only. It cannot change, add or remove anything,
 --   cannot run stored procedures, and cannot see any other table or database.
 --   STEP 3b adds explicit DENYs so that no later GRANT or role membership can ever give it a write right.
 -- What it does not do: it creates no tables, changes no data, and changes no server setting.
@@ -55,8 +55,10 @@ GO
 GRANT SELECT ON dbo.[tblCustomer] ([BillRateOTMultiplier], [City], [CollectionsNote], [ContractDate], [ContractOnFile], [CreditLimit], [CustBusName], [CustContractWith_PayrollCoID], [CustEmail], [CustEntryTimestamp], [CustEntryUserName], [CustFaxNum], [CustStatusID], [CustWebSiteHLink], [CustomerDescription], [CustomerID], [CustomerLicenseNumber], [CustomerNote], [CustomerTypeID], [EmployeeSize], [FutureCall], [FutureSales], [GLxDate], [GLxDateAMP], [GLxDateHDE], [GLxDateHSG], [GLxDateIPG], [GLxDateISG], [GLxDateMLS], [GLxDateT_R], [Industry], [InvoiceNote], [LaborRateAFrom], [LaborRateATo], [LaborRateBFrom], [LaborRateBTo], [OnHold], [Phone], [RevenuePerYear], [SalesStatusID], [SalesmanID], [State], [StateCityID], [Street], [WCxDate], [WCxDateAMP], [WCxDateHDE], [WCxDateHSG], [WCxDateIPG], [WCxDateISG], [WCxDateMLS], [WCxDateT_R], [Zip]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblCustomerContacts] ([CustomerContactCell], [CustomerContactEmail], [CustomerContactFName], [CustomerContactID], [CustomerContactLName], [CustomerContactNotes], [CustomerContactOfficePhone], [CustomerContactPriority], [CustomerContactTimestamp], [CustomerContactTitleID], [CustomerContactUserName], [CustomerID]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblCustomerNotes] ([CustomerID], [CustomerNote], [CustomerNoteActive], [CustomerNoteID], [CustomerNoteTimestamp], [CustomerNoteUserName]) TO [mclabor_web_readonly];
-GRANT SELECT ON dbo.[tblEmployee] ([BaseSalary], [EmAdminNotes], [EmApplComplete], [EmCity], [EmContractWith_PayrollCoID], [EmEmail], [EmEmployeeStatusID], [EmEntryTimestamp], [EmEntryUserName], [EmExperienceID], [EmFirstName], [EmHomePhone], [EmHowReferredID], [EmLastName], [EmLicenseDateExpires], [EmLicenseNum], [EmLicensedIn], [EmMiddle], [EmMobilePhone], [EmQualificationID], [EmReferredBy], [EmSalesNotes], [EmState], [EmStateCityID], [EmStreet], [EmTradeID], [EmUseTextA], [EmZip], [EmployeeDuplicate], [EmployeeID], [EmployeeNoCommunication], [JobApplComplete], [OSHA10], [PostEmployeeAsAvailable], [Recruiter], [ReferrerEmployeeID], [SubTrade1ID], [SubTrade2ID], [TextMsgAddress], [YearsInTradeID]) TO [mclabor_web_readonly];
-GRANT SELECT ON dbo.[tblEmployeeB] ([EmployeeID], [WillTravel]) TO [mclabor_web_readonly];
+GRANT SELECT ON dbo.[tblEmployee] ([BaseSalary], [CallNumberID], [EmAdminNotes], [EmApplComplete], [EmCity], [EmContractWith_PayrollCoID], [EmEmail], [EmEmployeeStatusID], [EmEntryTimestamp], [EmEntryUserName], [EmExperienceID], [EmFirstName], [EmHomePhone], [EmHowReferredID], [EmLastName], [EmLicenseDateExpires], [EmLicenseNum], [EmLicensedIn], [EmMiddle], [EmMobilePhone], [EmQualificationID], [EmReferredBy], [EmSalesNotes], [EmState], [EmStateCityID], [EmStreet], [EmTradeID], [EmUseTextA], [EmZip], [EmployeeDuplicate], [EmployeeFutureCall], [EmployeeID], [EmployeeNoCommunication], [InterviewNumberID], [JobApplComplete], [OSHA10], [PostEmployeeAsAvailable], [Recruiter], [ReferrerEmployeeID], [SubTrade1ID], [SubTrade2ID], [TextMsgAddress], [YearsInTradeID]) TO [mclabor_web_readonly];
+GRANT SELECT ON dbo.[tblEmployeeB] ([EmMobilePhone2], [EmMobilePhone3], [EmMobilePhone4], [EmployeeID], [TextMsgAddress2], [TextMsgAddress3], [TextMsgAddress4], [WillTravel]) TO [mclabor_web_readonly];
+GRANT SELECT ON dbo.[tblEmployeeContactHistory] ([EmployeeContactHistoryActionTypeID], [EmployeeContactHistoryContactID], [EmployeeContactHistoryFutureCallDays], [EmployeeContactHistoryID], [EmployeeContactHistoryNote], [EmployeeContactHistoryTimestamp], [EmployeeContactHistoryUserName], [EmployeeID]) TO [mclabor_web_readonly];
+GRANT SELECT ON dbo.[tblEmployeeContacts] ([EmployeeContactCell], [EmployeeContactEmail], [EmployeeContactEmergency], [EmployeeContactFName], [EmployeeContactID], [EmployeeContactLName], [EmployeeContactPhone], [EmployeeContactRelationship], [EmployeeContactTextMsgAddress], [EmployeeID]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblEmployeeLicenses] ([EmployeeID], [EmployeeLicenseCopyOnFile], [EmployeeLicenseExpDate], [EmployeeLicenseID], [EmployeeLicenseNotes], [EmployeeLicenseNumber], [EmployeeLicenseStateID], [EmployeeLicenseTradeID], [EmployeeLicenseTypeID]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblEmployeeNotes] ([EmployeeID], [EmployeeNote], [EmployeeNoteCustomerID], [EmployeeNoteID], [EmployeeNoteTimestamp], [EmployeeNoteTypeID], [EmployeeNoteUserName]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblEmployeePayrollCoOnSite] ([EmployeeID], [EmployeePayrollCoOnSiteHealthInsuranceID], [EmployeePayrollCoOnSiteID], [EmployeePayrollCoOnSiteJobApplicationStatusID], [PayrollCoOnSiteID]) TO [mclabor_web_readonly];
@@ -65,6 +67,7 @@ GRANT SELECT ON dbo.[tblOfficeStaff] ([Initials], [OfficeStaffActive], [OfficeSt
 GRANT SELECT ON dbo.[tblOfficeStaffActivity] ([OfficeStaffActivityID], [OfficeStaffActivityObjectID], [OfficeStaffActivityObjectName], [OfficeStaffActivityTimestampStart], [OfficeStaffID]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblOfficeStaffPermission] ([FeatureID], [OfficeStaffID], [OfficeStaffPermissionID]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblProject] ([ARateQty], [BRateQty], [CRateQty], [ContractAmount], [ContractBalanceOwed], [ContractTotalPayments], [CustomerContact], [CustomerEmail], [CustomerID], [CustomerPhone], [EndDate], [GCOnSite], [JobBeingManned], [JobNote], [NumberOfEmployees], [OCIPJob], [ParentProjectID], [ProjNote], [ProjOfficeNote], [ProjStartTime], [ProjStatusID], [ProjectEntryTimestamp], [ProjectEntryUserName], [ProjectID], [ProjectWCCID], [RateJob], [ShiftDifferential], [SiteName], [SiteStateCityID], [SiteStreet], [SiteZip], [StartDate]) TO [mclabor_web_readonly];
+GRANT SELECT ON dbo.[tblPullDownCallNumbers] ([PullDownCallNumber], [PullDownCallNumberDesc], [PullDownCallNumberID], [PullDownCallNumberSort]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblPullDownContractWith_PayrollCo] ([PullDownContractWith_PayrollCoID], [PullDownContractWith_PayrollCoInitials], [PullDownContractWith_PayrollCoName], [PullDownContractWith_PayrollCoSort]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblPullDownCustStatus] ([PulldownCustStatus], [PulldownCustStatusID], [PulldownCustStatusSort]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblPullDownCustomerContactTitles] ([PullDownCustomerContactTitle], [PullDownCustomerContactTitleID], [PullDownCustomerContactTitleSort]) TO [mclabor_web_readonly];
@@ -73,6 +76,7 @@ GRANT SELECT ON dbo.[tblPullDownDivisions] ([PullDownDivision], [PullDownDivisio
 GRANT SELECT ON dbo.[tblPullDownEmployeeNoteTypes] ([PullDownEmployeeNoteType], [PullDownEmployeeNoteTypeID], [PullDownEmployeeNoteTypeSort]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblPullDownEmployeeStatus] ([PullDownEmployeeStatus], [PullDownEmployeeStatusID], [PullDownEmployeeStatusSort]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblPullDownExperience] ([PullDownExperience], [PullDownExperienceID], [PullDownExperienceSort]) TO [mclabor_web_readonly];
+GRANT SELECT ON dbo.[tblPullDownInterviewNumbers] ([PullDownInterviewNumber], [PullDownInterviewNumberDesc], [PullDownInterviewNumberID], [PullDownInterviewNumberSort]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblPullDownJobApplicationStatus] ([PullDownJobApplicationStatus], [PullDownJobApplicationStatusDesc], [PullDownJobApplicationStatusID], [PullDownJobApplicationStatusSort]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblPullDownLicenseTypes] ([PullDownLicenseType], [PullDownLicenseTypeActive], [PullDownLicenseTypeID], [PullDownLicenseTypeSort]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblPullDownPayrollCoOnSite] ([PullDownPayrollCoOnSiteActive], [PullDownPayrollCoOnSiteID], [PullDownPayrollCoOnSiteInitials], [PullDownPayrollCoOnSiteName], [PullDownPayrollCoOnSiteSort]) TO [mclabor_web_readonly];
@@ -100,7 +104,7 @@ DENY SELECT ON dbo.[tblOfficeStaff] ([OfficeStaffPassword]) TO [mclabor_web_read
 GO
 
 -- STEP 4 - check the result (read-only queries).
--- Expect 381 SELECT column permissions on 37 tables:
+-- Expect 416 SELECT column permissions on 41 tables:
 SELECT COUNT(*) AS select_column_permissions, COUNT(DISTINCT major_id) AS tables
 FROM sys.database_permissions WHERE grantee_principal_id = DATABASE_PRINCIPAL_ID(N'mclabor_web_readonly') AND class = 1 AND state = 'G' AND permission_name = 'SELECT';
 -- Expect 18 database-level DENYs and 17 column DENYs:

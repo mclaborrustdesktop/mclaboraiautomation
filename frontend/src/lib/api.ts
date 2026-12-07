@@ -271,6 +271,30 @@ export const api = {
   sendHoursAutotext: (body: { week: string; tracking_ids: number[]; template?: string }) =>
     request<{ sent: string[]; skipped: { employee: string; reason: string }[] }>("/api/menu/send-hours-autotext", { method: "POST", body: json(body) }),
 
+  // the Access Employee Search screen (frmEmployeeSearch3)
+  employeeSearchScreen: (params: Record<string, string | number | undefined>) => request<{
+    total: number; shown: number;
+    rows: { employee_id: number; first: string | null; last: string | null; city: string | null;
+      state: string | null; cell: string | null; email: string | null; status_id: number | null;
+      extra: Record<string, string | number | boolean | null> }[];
+    trades: { id: number; name: string }[];
+    statuses: { id: number; name: string }[];
+    call_numbers: { id: number; name: string }[];
+    interview_numbers: { id: number; name: string }[];
+  }>(`/api/employees/search-screen${buildQuery(params)}`),
+  mergeEmployees: (keep_id: number, merge_ids: number[]) =>
+    request<{ keep_id: number; merged: number[]; repointed: number }>("/api/employees/merge", { method: "POST", body: json({ keep_id, merge_ids }) }),
+  sendEmployeeMessage: (body: { employee_ids: number[]; subject?: string; message: string; mode: "email" | "text"; all_numbers?: boolean }) =>
+    request<{ sent: string[]; skipped: { employee: string; reason: string }[] }>("/api/menu/send-employee-message", { method: "POST", body: json(body) }),
+
+  // the web call log (the Call Lists workflow's history store)
+  callLogAdd: (employeeId: number, body: { outcome: string; note?: string }) =>
+    request<{ id: number }>(`/api/menu/call-log/${employeeId}`, { method: "POST", body: json(body) }),
+  callLogHistory: (employeeId: number) =>
+    request<{ items: { outcome: string; note: string | null; by: string | null; at: string }[] }>(`/api/menu/call-log/${employeeId}`),
+  callLogLast: (employee_ids: number[]) =>
+    request<{ items: Record<string, { outcome: string; by: string | null; at: string }> }>("/api/menu/call-log/last", { method: "POST", body: json({ employee_ids }) }),
+
   // AI search
   searchStatus: () => request<{ mode: "claude" | "heuristic"; examples: Record<Entity, string[]> }>("/api/search/status"),
   aiSearch: <T>(entity: Entity, query: string, page = 1, page_size = 50) =>

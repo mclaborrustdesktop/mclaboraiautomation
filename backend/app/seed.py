@@ -157,7 +157,16 @@ def seed(db: Session) -> dict[str, int]:
     s2s = [m.PullDownS2(PullDownS2=v, PullDownS2Sort=i, PullDownS2Active=True) for i, v in enumerate(["S2-A", "S2-B", "S2-C"], 1)]
     ref_agencies = [m.PullDownReferralAgency(PullDownReferralAgency=v, PullDownReferralAgencySort=i, PullDownReferralAgencyActive=True)
                     for i, v in enumerate(["Brightline Staffing", "Harbor Referrals", "SUB"], 1)]
-    japp_statuses = [m.PullDownJobApplicationStatus(PullDownJobApplicationStatusID=i, PullDownJobApplicationStatus=v,
+    call_numbers = {n: m.PullDownCallNumber(PullDownCallNumber=n, PullDownCallNumberDesc=d, PullDownCallNumberSort=i)
+                    for i, (n, d) in enumerate([("None", "No call status"), ("Available for Work", "Said available for work"),
+                                                ("Schedule an Interview", "Wants an interview"), ("Do Not Call", "Asked not to be called")], 1)}
+    for v in call_numbers.values():
+        db.add(v)
+    interview_numbers = {n: m.PullDownInterviewNumber(PullDownInterviewNumber=n, PullDownInterviewNumberDesc=d, PullDownInterviewNumberSort=i)
+                         for i, (n, d) in enumerate([("1", "First interview"), ("2", "Second interview"), ("Done", "Interview complete")], 1)}
+    for v in interview_numbers.values():
+        db.add(v)
+        japp_statuses = [m.PullDownJobApplicationStatus(PullDownJobApplicationStatusID=i, PullDownJobApplicationStatus=v,
                                                     PullDownJobApplicationStatusDesc=d, PullDownJobApplicationStatusSort=i)
                      for i, (v, d) in enumerate([("Sent", "Application sent"), ("Received", "Application received"),
                                                  ("Incomplete", "Missing pages"), ("Expired", "Needs renewal"),
@@ -258,6 +267,9 @@ def seed(db: Session) -> dict[str, int]:
             # search tests look for) stays exactly as before these fields existed
             TextMsgAddress=f"{_textrng.randint(2000000000, 9999999999)}@txt.example.net" if _textrng.random() < 0.85 else None,
             EmUseTextA=_textrng.random() < 0.9,
+            EmployeeFutureCall=datetime.now() + timedelta(days=_textrng.randint(1, 45)) if _textrng.random() < 0.3 else None,
+            CallNumberID=_textrng.choice([None, 1, 2, 3, 4]),
+            InterviewNumberID=_textrng.choice([None, None, 1, 2, 3]),
             EmEmployeeStatusID=emp_status[status].PullDownEmployeeStatusID,
             EmQualificationID=quals[qual].PullDownQualificationID, EmTradeID=trades[trade].PullDownTradeID,
             SubTrade1ID=trades[random.choice(trade_names)].PullDownTradeID if random.random() < 0.35 else None,
@@ -430,6 +442,33 @@ def seed(db: Session) -> dict[str, int]:
         )
         db.add(p)
         projects.append(p)
+    db.flush()
+
+    # contact persons, extra cell numbers (tblEmployeeB) and recruiter contact history
+    relationships = ["Wife", "Husband", "Mother", "Father", "Brother", "Sister", "Friend"]
+    for e in employees:
+        if _textrng.random() < 0.6:
+            first, last = fake.first_name(), e.EmLastName or fake.last_name()
+            db.add(m.EmployeeContact(
+                EmployeeID=e.EmployeeID, EmployeeContactFName=first, EmployeeContactLName=last,
+                EmployeeContactEmail=f"{first.lower()}.{last.lower()}@contact.example.com" if _textrng.random() < 0.7 else None,
+                EmployeeContactCell=_phone(),
+                EmployeeContactTextMsgAddress=f"{_textrng.randint(2000000000, 9999999999)}@txt.example.net" if _textrng.random() < 0.5 else None,
+                EmployeeContactPhone=_phone() if _textrng.random() < 0.3 else None,
+                EmployeeContactRelationship=_textrng.choice(relationships),
+                EmployeeContactEmergency=_textrng.random() < 0.6))
+        if _textrng.random() < 0.25:
+            # a second cell + its gateway (tblEmployeeB in production; demo convenience columns here)
+            e.EmMobilePhone2 = f"({_textrng.randint(201, 989)}) {_textrng.randint(200, 999)}-{_textrng.randint(1000, 9999)}"
+            e.TextMsgAddress2 = f"{_textrng.randint(2000000000, 9999999999)}@txt.example.net"
+        for _ in range(_textrng.randint(0, 3)):
+            db.add(m.EmployeeContactHistory(
+                EmployeeID=e.EmployeeID, EmployeeContactHistoryActionTypeID=_textrng.randint(1, 5),
+                EmployeeContactHistoryUserName=_textrng.choice(["MC", "MS", "JH", "BH"]),
+                EmployeeContactHistoryTimestamp=datetime.now() - timedelta(days=_textrng.randint(1, 240)),
+                EmployeeContactHistoryNote=_textrng.choice(["Called about work", "Left voicemail", "Updated availability",
+                                                            "Asked about licenses", "Interview scheduled"]),
+                EmployeeContactHistoryFutureCallDays=_textrng.choice([None, 7, 14, 30])))
     db.flush()
 
     # ---- tracking (weekly assignments, last 14 weeks + next) -------------

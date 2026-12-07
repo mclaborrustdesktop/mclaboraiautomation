@@ -35,7 +35,10 @@ NEVER_NEEDED = {
 # Production-only tables/columns the app reads instead of the demo-only columns.
 PRODUCTION_EXTRA = {
     "tblEmployee": {"YearsInTradeID": "int"},
-    "tblEmployeeB": {"EmployeeID": "int", "WillTravel": "text"},
+    "tblEmployeeB": {"EmployeeID": "int", "WillTravel": "text",
+                     "EmMobilePhone2": "text", "TextMsgAddress2": "text",
+                     "EmMobilePhone3": "text", "TextMsgAddress3": "text",
+                     "EmMobilePhone4": "text", "TextMsgAddress4": "text"},
     "tblPullDownYearsInTrade": {"PullDownYearsInTradeID": "int", "PullDownYearsInTrade": "text"},
 }
 

@@ -29,11 +29,23 @@
    "name": "tblEmployeeB",
    "key": "EmployeeID",
    "columns": [
+    "EmMobilePhone2",
+    "EmMobilePhone3",
+    "EmMobilePhone4",
     "EmployeeID",
+    "TextMsgAddress2",
+    "TextMsgAddress3",
+    "TextMsgAddress4",
     "WillTravel"
    ],
    "types": {
+    "EmMobilePhone2": "text",
+    "EmMobilePhone3": "text",
+    "EmMobilePhone4": "text",
     "EmployeeID": "int",
+    "TextMsgAddress2": "text",
+    "TextMsgAddress3": "text",
+    "TextMsgAddress4": "text",
     "WillTravel": "text"
    }
   },
@@ -109,6 +121,22 @@
     "OfficeStaffTitle": "text",
     "OfficeStaffTrackingReportEmailReceive": "bool",
     "Profile": "bool"
+   }
+  },
+  {
+   "name": "tblPullDownCallNumbers",
+   "key": "PullDownCallNumberID",
+   "columns": [
+    "PullDownCallNumber",
+    "PullDownCallNumberDesc",
+    "PullDownCallNumberID",
+    "PullDownCallNumberSort"
+   ],
+   "types": {
+    "PullDownCallNumber": "text",
+    "PullDownCallNumberDesc": "text",
+    "PullDownCallNumberID": "int",
+    "PullDownCallNumberSort": "int"
    }
   },
   {
@@ -211,6 +239,22 @@
     "PullDownExperience": "text",
     "PullDownExperienceID": "int",
     "PullDownExperienceSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownInterviewNumbers",
+   "key": "PullDownInterviewNumberID",
+   "columns": [
+    "PullDownInterviewNumber",
+    "PullDownInterviewNumberDesc",
+    "PullDownInterviewNumberID",
+    "PullDownInterviewNumberSort"
+   ],
+   "types": {
+    "PullDownInterviewNumber": "text",
+    "PullDownInterviewNumberDesc": "text",
+    "PullDownInterviewNumberID": "int",
+    "PullDownInterviewNumberSort": "int"
    }
   },
   {
@@ -632,6 +676,7 @@
    "key": "EmployeeID",
    "columns": [
     "BaseSalary",
+    "CallNumberID",
     "EmAdminNotes",
     "EmApplComplete",
     "EmCity",
@@ -660,8 +705,10 @@
     "EmUseTextA",
     "EmZip",
     "EmployeeDuplicate",
+    "EmployeeFutureCall",
     "EmployeeID",
     "EmployeeNoCommunication",
+    "InterviewNumberID",
     "JobApplComplete",
     "OSHA10",
     "PostEmployeeAsAvailable",
@@ -674,6 +721,7 @@
    ],
    "types": {
     "BaseSalary": "number",
+    "CallNumberID": "int",
     "EmAdminNotes": "text",
     "EmApplComplete": "bool",
     "EmCity": "text",
@@ -702,8 +750,10 @@
     "EmUseTextA": "bool",
     "EmZip": "text",
     "EmployeeDuplicate": "bool",
+    "EmployeeFutureCall": "datetime",
     "EmployeeID": "int",
     "EmployeeNoCommunication": "bool",
+    "InterviewNumberID": "int",
     "JobApplComplete": "bool",
     "OSHA10": "text",
     "PostEmployeeAsAvailable": "bool",
@@ -765,6 +815,58 @@
     "CustomerNoteID": "int",
     "CustomerNoteTimestamp": "datetime",
     "CustomerNoteUserName": "text"
+   }
+  },
+  {
+   "name": "tblEmployeeContactHistory",
+   "key": "EmployeeContactHistoryID",
+   "columns": [
+    "EmployeeContactHistoryActionTypeID",
+    "EmployeeContactHistoryContactID",
+    "EmployeeContactHistoryFutureCallDays",
+    "EmployeeContactHistoryID",
+    "EmployeeContactHistoryNote",
+    "EmployeeContactHistoryTimestamp",
+    "EmployeeContactHistoryUserName",
+    "EmployeeID"
+   ],
+   "types": {
+    "EmployeeContactHistoryActionTypeID": "int",
+    "EmployeeContactHistoryContactID": "int",
+    "EmployeeContactHistoryFutureCallDays": "int",
+    "EmployeeContactHistoryID": "int",
+    "EmployeeContactHistoryNote": "text",
+    "EmployeeContactHistoryTimestamp": "datetime",
+    "EmployeeContactHistoryUserName": "text",
+    "EmployeeID": "int"
+   }
+  },
+  {
+   "name": "tblEmployeeContacts",
+   "key": "EmployeeContactID",
+   "columns": [
+    "EmployeeContactCell",
+    "EmployeeContactEmail",
+    "EmployeeContactEmergency",
+    "EmployeeContactFName",
+    "EmployeeContactID",
+    "EmployeeContactLName",
+    "EmployeeContactPhone",
+    "EmployeeContactRelationship",
+    "EmployeeContactTextMsgAddress",
+    "EmployeeID"
+   ],
+   "types": {
+    "EmployeeContactCell": "text",
+    "EmployeeContactEmail": "text",
+    "EmployeeContactEmergency": "bool",
+    "EmployeeContactFName": "text",
+    "EmployeeContactID": "int",
+    "EmployeeContactLName": "text",
+    "EmployeeContactPhone": "text",
+    "EmployeeContactRelationship": "text",
+    "EmployeeContactTextMsgAddress": "text",
+    "EmployeeID": "int"
    }
   },
   {
@@ -1084,5 +1186,5 @@
    }
   }
  ],
- "spec_hash": "d5545a6521a50d17"
+ "spec_hash": "6fe43c56946c2087"
 }

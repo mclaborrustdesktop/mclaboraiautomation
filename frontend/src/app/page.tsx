@@ -492,7 +492,7 @@ function Home() {
               </button>
             )}
             <Link className="access-button" href="/customers">Customer Search</Link>
-            <Link className="access-button" href="/employees">Employee Search</Link>
+            <Link className="access-button" href="/employees/search" title="The Access Employee Search screen (frmEmployeeSearch3)">Employee Search</Link>
             <Link className="access-button licensed" href="/employees?licensed=true">
               Licensed Employee<br />Search
             </Link>

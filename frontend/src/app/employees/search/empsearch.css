@@ -1,0 +1,64 @@
+/* frmEmployeeSearch3 exact-geometry styles, corrected against the real form capture
+   (37-Access-frmEmployeeSearch3-original.png): the rendered form is LIGHT GRAY (#f0f0f0), not the
+   section's stored BackColor; the control-tip label is YELLOW; the sort buttons are blue link
+   buttons; the active view toggle is bold+underlined; the multi-filter combo is cyan.
+   1px = 15 twips of the exported layout. */
+.es-scroll { overflow-x: auto; background: #e6e6e6; }
+.es-header {
+  position: relative;
+  width: 1902px;
+  height: 328px;
+  background: #f0f0f0;                 /* the real rendered Detail background */
+  font: 11px/1.2 Calibri, Arial, sans-serif;
+  flex: none;
+}
+.es-title { font-size: 22px; font-weight: 700; color: #000; display: inline-flex; align-items: center; }
+.es-lbl { color: #000; display: inline-flex; align-items: center; }
+.es-colhead {
+  color: #000; text-align: center; justify-content: center; display: inline-flex; align-items: center;
+  font-weight: 600; background: #d9d9d9; border: 1px solid #7e7e7e;   /* the gray header boxes */
+}
+.es-vlabel {
+  white-space: pre-line; font-size: 12px; font-weight: 700; text-align: center; line-height: 1.55;
+  background: #d9d9d9; border: 1px solid #000;                        /* the bordered SEARCH strip */
+}
+.es-input {
+  border: 1px solid #7e7e7e; background: #fff; font: 11px Calibri, Arial, sans-serif;
+  padding: 1px 4px; box-sizing: border-box;
+}
+.es-input.es-red { color: #f00; font-weight: 700; }
+.es-combo { border: 1px solid #7e7e7e; background: #fff; font: 11px Calibri, Arial, sans-serif; box-sizing: border-box; }
+.es-combo.es-cyan { background: #aee6f2; }                            /* the cyan multi-filter combo */
+.es-btn {
+  border: 1px solid #c3c3c3; background: #f3f3f3; color: #000012;
+  font: 11px Calibri, Arial, sans-serif; cursor: pointer; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0 2px;
+}
+.es-btn:hover { background: #e4eefb; border-color: #5f9bd5; }
+.es-btn.es-danger { background: #c00000; color: #fff; border-color: #900; }
+.es-btn.es-toggle.es-on { font-weight: 700; text-decoration: underline; }   /* the Access active view */
+.es-btn.es-redcap { color: #c00000; font-weight: 700; }
+.es-btn.es-save { font-size: 9px; }
+.es-link {                                                             /* Wk End Dt / Entry Dt links */
+  background: #f3f3f3; border: 1px solid #c3c3c3; color: #1b45b7; text-decoration: underline;
+  font: 11px Calibri, Arial, sans-serif; cursor: pointer; padding: 0 6px; height: 22px;
+}
+.es-frame { border: 1px solid #7e7e7e; border-radius: 2px; position: absolute; pointer-events: none; }
+.es-opt { display: inline-flex; align-items: center; gap: 3px; font: 11px Calibri, Arial, sans-serif; }
+.es-tip {
+  color: #2f3699; font-style: italic; display: inline-flex; align-items: center;
+  overflow: hidden; white-space: nowrap; background: #ffff9e; border: 1px solid #d9d98a;  /* yellow */
+}
+.es-tabzone {
+  background: #f0f0f0;
+  border: 1px solid #a6a6a6;
+  display: flex; flex-direction: column; box-sizing: border-box;
+}
+.es-tabstrip { background: #f0f0f0; border-bottom: 1px solid #a6a6a6; flex: none; }
+.es-tabbody { flex: 1; overflow: auto; padding: 6px 8px; background: #f0f0f0; }
+.es-togglegrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.es-togglegrid .es-btn { position: static; width: auto; height: 24px; padding: 0 7px; }
+.es-filterrow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+.es-sheet { max-height: 46vh; width: 1902px; box-sizing: border-box; }
+.es-colflash { background: #ffd966 !important; }
+.es-callrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; border: 1px solid #a6a6a6; padding: 3px 6px; background: #f8f8f8; }

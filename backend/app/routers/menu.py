@@ -593,3 +593,87 @@ def send_hours_autotext(body: AutoTextBody, db: Session = Depends(get_db),
                  {"week": str(we), "sent": sent, "skipped": skipped},
                  summary=f"Hours auto-text sent to {len(sent)} employee(s), {len(skipped)} skipped")
     return {"sent": sent, "skipped": skipped}
+
+
+# ---------------------------------------------------------------- Employee Search sends
+# (Access: frmEmployeeSearch3 cmdSendEmail / cmdSendText / cmdSendTextAll - a message to the
+# selected employees, e-mail or text-by-gateway. Same SMTP gate as every other send.)
+class EmployeeMessageBody(BaseModel):
+    employee_ids: list[int] = Field(..., min_length=1, max_length=300)
+    subject: str = Field("", max_length=200)
+    message: str = Field(..., min_length=1, max_length=4000)
+    mode: str = Field(..., pattern="^(email|text)$")
+    all_numbers: bool = False   # the Access Text All #: every cell's gateway (TextMsgAddress 1-4)
+
+
+@router.post("/send-employee-message")
+def send_employee_message(body: EmployeeMessageBody, db: Session = Depends(get_db),
+                          user: m.OfficeStaff = Depends(require_admin)):
+    from .. import mailer
+
+    if not mailer.configured():
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, mailer.MISSING)
+    emps = db.execute(select(m.Employee).where(m.Employee.EmployeeID.in_(body.employee_ids))).scalars().all()
+    sent, skipped = [], []
+    for e in emps:
+        who = f"{e.EmFirstName or ''} {e.EmLastName or ''}".strip()
+        if body.mode == "email":
+            addrs = [a for a in [(e.EmEmail or "").strip()] if a]
+            reason = "no e-mail address on file"
+        else:
+            allow = bool(e.EmUseTextA) if e.EmUseTextA is not None else True
+            gateways = [(e.TextMsgAddress or "").strip()]
+            if body.all_numbers:   # the Access Text All #: gateways for cell numbers 2-4 (tblEmployeeB)
+                gateways += [(getattr(e, f"TextMsgAddress{i}", None) or "").strip() for i in (2, 3, 4)]
+            addrs = [a for a in gateways if a]
+            reason = "no Text Message Address" if not addrs else ("does not allow time text messages" if not allow else "")
+            if addrs and not allow:
+                addrs = []
+        if not addrs:
+            skipped.append({"employee": who, "reason": reason})
+            continue
+        try:
+            for addr in addrs:
+                mailer.send([addr], body.subject if body.mode == "email" else "", body.message)
+            sent.append(who if len(addrs) == 1 else f"{who} ({len(addrs)} numbers)")
+        except Exception as exc:  # noqa: BLE001
+            skipped.append({"employee": who, "reason": f"send failed: {exc}"})
+    audit.record(user, f"employee.{body.mode}", "tblEmployee", None, None,
+                 {"sent": sent, "skipped": skipped, "subject": body.subject},
+                 summary=f"Employee {body.mode} sent to {len(sent)}, {len(skipped)} skipped")
+    return {"sent": sent, "skipped": skipped}
+
+
+# ---------------------------------------------------------------- the web call log (Call Lists)
+class CallLogBulkBody(BaseModel):
+    employee_ids: list[int] = Field(..., min_length=1, max_length=600)
+
+
+@router.post("/call-log/last")
+def call_log_last(body: CallLogBulkBody, _: m.OfficeStaff = Depends(require_feature("employees.view"))):
+    out = webstore.last_calls(body.employee_ids)
+    return {"items": {str(k): v for k, v in out.items()}}
+
+
+class CallLogBody(BaseModel):
+    outcome: str = Field(..., min_length=1, max_length=40)
+    note: str = Field("", max_length=1000)
+
+
+@router.post("/call-log/{employee_id}", status_code=201)
+def call_log_add(employee_id: int, body: CallLogBody, db: Session = Depends(get_db),
+                 user: m.OfficeStaff = Depends(require_feature("employees.view"))):
+    if db.get(m.Employee, employee_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown employee")
+    cid = webstore.add_call(employee_id, body.outcome.strip(), body.note.strip() or None, user.Initials)
+    audit.record(user, "call.log", "web_call_log", cid, None,
+                 {"employee_id": employee_id, "outcome": body.outcome},
+                 summary=f"Call logged for employee {employee_id}: {body.outcome}")
+    return {"id": cid}
+
+
+@router.get("/call-log/{employee_id}")
+def call_log_history(employee_id: int, _: m.OfficeStaff = Depends(require_feature("employees.view"))):
+    return {"items": webstore.calls_for(employee_id)}
+
+

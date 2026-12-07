@@ -22,7 +22,11 @@ from .database import Base
 # PostgreSQL database built from the same structure) those attributes become SQL expressions over the real tables;
 # writes to them are mapped back by derived.py.
 _PRODUCTION = settings.production_shape
-_tblEmployeeB = table("tblEmployeeB", sa_column("EmployeeBID"), sa_column("EmployeeID"), sa_column("WillTravel"))
+_tblEmployeeB = table("tblEmployeeB", sa_column("EmployeeBID"), sa_column("EmployeeID"), sa_column("WillTravel"),
+                      # the extra cell numbers and their text gateways (the Access Text All #)
+                      sa_column("EmMobilePhone2"), sa_column("TextMsgAddress2"),
+                      sa_column("EmMobilePhone3"), sa_column("TextMsgAddress3"),
+                      sa_column("EmMobilePhone4"), sa_column("TextMsgAddress4"))
 _tblYearsInTrade = table("tblPullDownYearsInTrade", sa_column("PullDownYearsInTradeID"), sa_column("PullDownYearsInTrade"))
 # the leading number of a years-in-trade label ("5 years", "25+ years"), per database engine
 _YEARS_FROM_LABEL = (
@@ -305,6 +309,9 @@ class Employee(Base):
     EmHomePhone: Mapped[str | None] = mapped_column(String(30))
     EmMobilePhone: Mapped[str | None] = mapped_column(String(30))
     TextMsgAddress: Mapped[str | None] = mapped_column(String(100))  # e-mail-to-text gateway address (the Access Hrs AutoText SMS path)
+    EmployeeFutureCall: Mapped[datetime | None] = mapped_column(DateTime)   # the recruiter future-call date
+    CallNumberID: Mapped[int | None] = mapped_column(Integer)               # tblPullDownCallNumbers (the Call # Filter | 036)
+    InterviewNumberID: Mapped[int | None] = mapped_column(Integer)          # tblPullDownInterviewNumbers
     EmUseTextA: Mapped[bool | None] = mapped_column(Boolean)         # employee allows time text messages
     EmEmail: Mapped[str | None] = mapped_column(String(120))
     EmEmployeeStatusID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownEmployeeStatus.PullDownEmployeeStatusID"))
@@ -354,8 +361,26 @@ class Employee(Base):
         WillTravel: Mapped[str | None] = column_property(
             select(_tblEmployeeB.c.WillTravel).where(_tblEmployeeB.c.EmployeeID == EmployeeID).limit(1).scalar_subquery()
         )
+        EmMobilePhone2: Mapped[str | None] = column_property(
+            select(_tblEmployeeB.c.EmMobilePhone2).where(_tblEmployeeB.c.EmployeeID == EmployeeID).limit(1).scalar_subquery())
+        TextMsgAddress2: Mapped[str | None] = column_property(
+            select(_tblEmployeeB.c.TextMsgAddress2).where(_tblEmployeeB.c.EmployeeID == EmployeeID).limit(1).scalar_subquery())
+        EmMobilePhone3: Mapped[str | None] = column_property(
+            select(_tblEmployeeB.c.EmMobilePhone3).where(_tblEmployeeB.c.EmployeeID == EmployeeID).limit(1).scalar_subquery())
+        TextMsgAddress3: Mapped[str | None] = column_property(
+            select(_tblEmployeeB.c.TextMsgAddress3).where(_tblEmployeeB.c.EmployeeID == EmployeeID).limit(1).scalar_subquery())
+        EmMobilePhone4: Mapped[str | None] = column_property(
+            select(_tblEmployeeB.c.EmMobilePhone4).where(_tblEmployeeB.c.EmployeeID == EmployeeID).limit(1).scalar_subquery())
+        TextMsgAddress4: Mapped[str | None] = column_property(
+            select(_tblEmployeeB.c.TextMsgAddress4).where(_tblEmployeeB.c.EmployeeID == EmployeeID).limit(1).scalar_subquery())
     else:
         WillTravel: Mapped[str | None] = mapped_column(String(50))
+        EmMobilePhone2: Mapped[str | None] = mapped_column(String(30))
+        TextMsgAddress2: Mapped[str | None] = mapped_column(String(100))
+        EmMobilePhone3: Mapped[str | None] = mapped_column(String(30))
+        TextMsgAddress3: Mapped[str | None] = mapped_column(String(100))
+        EmMobilePhone4: Mapped[str | None] = mapped_column(String(30))
+        TextMsgAddress4: Mapped[str | None] = mapped_column(String(100))
     EmAdminNotes: Mapped[str | None] = mapped_column(Text)
     EmSalesNotes: Mapped[str | None] = mapped_column(Text)
     EmEntryUserName: Mapped[str | None] = mapped_column(String(50))
@@ -394,6 +419,54 @@ class EmployeeLicense(Base):
     state: Mapped[PullDownState | None] = relationship()
     trade: Mapped[PullDownTrade | None] = relationship()
     license_type: Mapped[PullDownLicenseType | None] = relationship()
+
+
+class EmployeeContact(Base):
+    """The employee's contact persons (tblEmployeeContacts) - the Access contact searches
+    (txtSearchForContact/Cell/Email/Text) and the emergency-contact views read these."""
+
+    __tablename__ = "tblEmployeeContacts"
+    EmployeeContactID: Mapped[int] = mapped_column(Integer, primary_key=True)
+    EmployeeID: Mapped[int] = mapped_column(ForeignKey("tblEmployee.EmployeeID", ondelete="CASCADE"))
+    EmployeeContactFName: Mapped[str | None] = mapped_column(String(50))
+    EmployeeContactLName: Mapped[str | None] = mapped_column(String(50))
+    EmployeeContactEmail: Mapped[str | None] = mapped_column(String(120))
+    EmployeeContactCell: Mapped[str | None] = mapped_column(String(30))
+    EmployeeContactTextMsgAddress: Mapped[str | None] = mapped_column(String(100))
+    EmployeeContactPhone: Mapped[str | None] = mapped_column(String(30))
+    EmployeeContactRelationship: Mapped[str | None] = mapped_column(String(50))
+    EmployeeContactEmergency: Mapped[bool | None] = mapped_column(Boolean)
+
+
+class EmployeeContactHistory(Base):
+    """The recruiter contact history (tblEmployeeContactHistory) - the Last Action / Call History
+    views and the call-number logic read these; the website also keeps its own web call log."""
+
+    __tablename__ = "tblEmployeeContactHistory"
+    EmployeeContactHistoryID: Mapped[int] = mapped_column(Integer, primary_key=True)
+    EmployeeID: Mapped[int] = mapped_column(ForeignKey("tblEmployee.EmployeeID", ondelete="CASCADE"))
+    EmployeeContactHistoryActionTypeID: Mapped[int | None] = mapped_column(Integer)
+    EmployeeContactHistoryUserName: Mapped[str | None] = mapped_column(String(50))
+    EmployeeContactHistoryTimestamp: Mapped[datetime | None] = mapped_column(DateTime)
+    EmployeeContactHistoryNote: Mapped[str | None] = mapped_column(Text)
+    EmployeeContactHistoryFutureCallDays: Mapped[int | None] = mapped_column(Integer)
+    EmployeeContactHistoryContactID: Mapped[int | None] = mapped_column(Integer)
+
+
+class PullDownCallNumber(Base):
+    __tablename__ = "tblPullDownCallNumbers"
+    PullDownCallNumberID: Mapped[int] = mapped_column(Integer, primary_key=True)
+    PullDownCallNumber: Mapped[str | None] = mapped_column(String(50))
+    PullDownCallNumberDesc: Mapped[str | None] = mapped_column(String(255))
+    PullDownCallNumberSort: Mapped[int | None] = mapped_column(Integer)
+
+
+class PullDownInterviewNumber(Base):
+    __tablename__ = "tblPullDownInterviewNumbers"
+    PullDownInterviewNumberID: Mapped[int] = mapped_column(Integer, primary_key=True)
+    PullDownInterviewNumber: Mapped[str | None] = mapped_column(String(50))
+    PullDownInterviewNumberDesc: Mapped[str | None] = mapped_column(String(255))
+    PullDownInterviewNumberSort: Mapped[int | None] = mapped_column(Integer)
 
 
 class EmployeeNote(Base):

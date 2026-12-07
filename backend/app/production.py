@@ -47,6 +47,12 @@ PRODUCTION_MAPPED: dict[str, dict[str, str]] = {
     "tblEmployee": {
         "YearsInTrade": "from YearsInTradeID -> tblPullDownYearsInTrade",
         "WillTravel": "from tblEmployeeB.WillTravel",
+        "EmMobilePhone2": "from tblEmployeeB.EmMobilePhone2",
+        "TextMsgAddress2": "from tblEmployeeB.TextMsgAddress2",
+        "EmMobilePhone3": "from tblEmployeeB.EmMobilePhone3",
+        "TextMsgAddress3": "from tblEmployeeB.TextMsgAddress3",
+        "EmMobilePhone4": "from tblEmployeeB.EmMobilePhone4",
+        "TextMsgAddress4": "from tblEmployeeB.TextMsgAddress4",
     },
     "tblProject": {
         "SiteCity": "from SiteStateCityID -> tblPullDownStateCities.City",

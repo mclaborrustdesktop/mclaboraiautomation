@@ -112,7 +112,7 @@ def test_staging_queries_use_only_approved_columns(tmp_path):
     assert p.returncode == 0, p.stderr[-1500:]
     r = json.loads(p.stdout.strip().splitlines()[-1])
     assert r["sensitive_requested"] == [] and r["not_approved"] == [] and r["tsql_problems"] == [] and r["writes_attempted"] == []
-    assert r["tables_referenced"] == 37 and r["columns_referenced"] == 381  # the This Week completion set approved 2026-12
+    assert r["tables_referenced"] == 41 and r["columns_referenced"] == 416  # the This Week completion set approved 2026-12
 
 
 def test_lookups_and_health_report_the_environment(client, admin_headers):

@@ -110,7 +110,9 @@ _WEBSTORE_MENU_WRITES = ("/api/menu/locks/", "/api/menu/content/", "/api/menu/ma
                          "/api/menu/send-tracking-report",  # e-mails a report; writes no business data
                          "/api/menu/searches",              # saved searches live in the web store
                          "/api/menu/send-schedule", "/api/menu/send-verify-hours",
-                         "/api/menu/send-hours-autotext")   # mail sends; business stamps only via demo/queue
+                         "/api/menu/send-hours-autotext",
+                         "/api/menu/send-employee-message",
+                         "/api/menu/call-log")           # the web call log lives in the web store
 
 
 def _is_business_write(request: Request) -> bool:
@@ -212,7 +214,7 @@ async def _integrity_error(request: Request, exc: IntegrityError):
     return JSONResponse(status_code=409, content={"detail": "The change conflicts with existing data (a required field is missing or a linked record does not exist)."})
 
 
-APP_BUILD = "lastweek-copyforward-2026-12-07"
+APP_BUILD = "employee-search-2026-12-07"
 
 
 @app.get("/api/health", tags=["system"])
