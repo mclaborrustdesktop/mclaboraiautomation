@@ -20,7 +20,7 @@ from sqlalchemy import Boolean, Date, DateTime, Float, Integer, Numeric  # noqa:
 
 from app import models  # noqa: E402,F401
 from app.database import Base  # noqa: E402
-from app.config import UNAUTHORIZED_FIELDS, UNAUTHORIZED_TABLES  # noqa: E402
+from app.config import PENDING_FIELDS, PENDING_TABLES, UNAUTHORIZED_FIELDS, UNAUTHORIZED_TABLES  # noqa: E402
 from app.production import PRODUCTION_MAPPED  # noqa: E402
 
 # Columns a restricted web login must NOT be able to read. The first group is used by the
@@ -34,24 +34,10 @@ NEVER_NEEDED = {
     "tblEmployee": ["SSNum", "BankName", "BankRoutingNumber", "BankAccountNumber", "BankAccountTypeID", "BankAccountActionID",
                     "Dependents", "Citizenship", "EmCountryOfBirth", "EmSex", "EmRaceID", "EmW4Notes", "EmI9Notes"],
 }
-# Items that are prepared but NOT approved (docs/production/this-week-approval-list-round16.md, tier 1). They stay in
-# required_schema.json (the app is built for them) but every grant script writes them as COMMENTS, one per item, so nothing
-# pending can be executed by running a script. Remove an entry here only after Ray's explicit approval of that item.
-PENDING_TABLES = {"tblEmployeeImportFields": "H1", "tblEmployeeImportNewAddressesFields": "H2", "tblCustomerImportFields": "H3",
-                  "tblCustomerImport2CFields": "H4", "tblCustomerImport3CFields": "H5", "tblCustomerImport3CNewFields": "H6",
-                  "tblPullDownHowReferred": "H7", "tblPullDownWhereCustomerFound": "H8"}
-PENDING_COLUMNS = {
-    "tblEmployee": {"EmMobilePhoneUserName": "I2", "EmMobilePhoneTimestamp": "I2"},
-    "tblEmployeeB": {"EmployeeBCreate": "I3"},
-    "tblCustomer": {**dict.fromkeys(("MailStreet", "MailStateCityID", "MailCity", "MailState", "MailZip", "Address"), "I4"),
-                    **dict.fromkeys(("AllowContractWith_PayrollCoID", "CustomerUserFlag1", "WhereCustomerFoundID", "ImportNote", "LegalStatusID"), "I5"),
-                    **dict.fromkeys(("InternetSalesReadyID", "InternetSalesReadyUserName", "InternetSalesReadyTimestamp", "CustomerNoCommunication"), "I6"),
-                    **dict.fromkeys(("CustomerLinkedInProfile", "CustomerUserFlag8", "CustomerLicenseIssueDate", "CustomerLicenseExpDate"), "I8")},
-    "tblCustomerContacts": {"CustomerContactSort": "I9"},
-    "tblPullDownCustomerTypes": {"PullDownCustomerTypeContractWith_PayrollCoID": "I11"},
-    "tblPullDownStateCities": {"PullDownStateCityValidated": "J1", "PullDownStateCityNotes": "J1"},
-    "tblPullDownStates": {"PullDownStateValidated": "J2"},
-}
+# Items that are prepared but NOT approved live in app.config (PENDING_TABLES / PENDING_FIELDS): the app does not map them on
+# real data, required_schema.json and the sync spec leave them out, and every grant script writes them as COMMENTS, one
+# per item, so nothing pending can be executed by running a script.
+PENDING_COLUMNS = {t: {c: i for c, i in cols.items() if not (t == 'tblEmployeeB' and c == 'EmployeeBID')} for t, cols in PENDING_FIELDS.items()}
 
 
 def approved_only(tables: dict) -> dict:
@@ -103,11 +89,20 @@ def family(sa_type) -> str:
 
 def main() -> None:
     tables: dict[str, dict[str, str]] = {}
+    pending: dict[str, dict[str, str]] = {}   # table -> column -> type, for the commented-out grant lines only
     for t in Base.metadata.sorted_tables:
         if t.name in UNAUTHORIZED_TABLES:   # needs separate authorization: not requested
             continue
+        if t.name in PENDING_TABLES:        # not approved yet: not requested
+            pending[t.name] = {c.name: family(c.type) for c in t.columns}
+            continue
         skip = set(PRODUCTION_MAPPED.get(t.name, {})) | set(WITHHELD_FROM_APP.get(t.name, [])) | set(UNAUTHORIZED_FIELDS.get(t.name, ()))
-        tables[t.name] = {c.name: family(c.type) for c in t.columns if c.name not in skip}
+        hold = set(PENDING_FIELDS.get(t.name, {}))
+        if hold & {c.name for c in t.columns}:
+            pending[t.name] = {c.name: family(c.type) for c in t.columns if c.name in hold}
+        cols = {c.name: family(c.type) for c in t.columns if c.name not in skip and c.name not in hold}
+        if cols:
+            tables[t.name] = cols
     for t, cols in PRODUCTION_EXTRA.items():
         tables.setdefault(t, {}).update(cols)
     tables = {t: dict(sorted(c.items())) for t, c in sorted(tables.items())}
@@ -123,11 +118,11 @@ def main() -> None:
     n_sensitive = sum(len(c) for c in sensitive.values())
     for variant in ("staging", "production"):
         (HERE / ("proposed-grants.sql" if variant == "staging" else "proposed-grants-production.sql")).write_text(
-            "\n".join(grant_script(variant, ok, sensitive, ok_cols, n_sensitive, pending_grant_comments(tables))), encoding="utf-8")
+            "\n".join(grant_script(variant, ok, sensitive, ok_cols, n_sensitive, pending_grant_comments(pending))), encoding="utf-8")
     (HERE / "verify-readonly-login.sql").write_text("\n".join(verify_script(ok, sensitive, ok_cols)), encoding="utf-8")
     print(f"required_schema.json: {len(tables)} tables, {n_cols} columns; sensitive columns listed: {n_sensitive}")
     print(f"grant scripts: {len(ok)} approved tables / {ok_cols} columns executable; "
-          f"{len(tables) - len(ok)} tables / {n_cols - ok_cols} columns pending (comments only)")
+          f"{sum(1 for x in pending if x in PENDING_TABLES)} tables / {sum(len(v) for v in pending.values())} columns pending (comments only, not in the schema)")
     print("proposed-grants.sql, proposed-grants-production.sql, verify-readonly-login.sql regenerated")
 
 

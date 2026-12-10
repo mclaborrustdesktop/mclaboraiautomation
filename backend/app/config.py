@@ -23,6 +23,26 @@ UNAUTHORIZED_FIELDS: dict[str, tuple[str, ...]] = {
 }
 UNAUTHORIZED_TABLES: tuple[str, ...] = ("tblCustomerPermits",)                                                               # H9 permit fee / value
 
+# Round-16 / 17 items that are prepared but NOT yet approved by Ray (approval list tier 1: H1-H8, I2-I6, I8, I9, I11, J1, J2).
+# On real data they are handled exactly like the unauthorized ones above: not mapped, not in the required schema or the sync
+# spec, never requested. Remove an entry here (and regenerate the schema files) only after Ray approves that item.
+PENDING_TABLES: dict[str, str] = {
+    "tblEmployeeImportFields": "H1", "tblEmployeeImportNewAddressesFields": "H2", "tblCustomerImportFields": "H3", "tblCustomerImport2CFields": "H4",
+    "tblCustomerImport3CFields": "H5", "tblCustomerImport3CNewFields": "H6", "tblPullDownHowReferred": "H7", "tblPullDownWhereCustomerFound": "H8",
+}
+PENDING_FIELDS: dict[str, dict[str, str]] = {
+    "tblEmployee": {"EmMobilePhoneUserName": "I2", "EmMobilePhoneTimestamp": "I2"},
+    "tblEmployeeB": {"EmployeeBCreate": "I3", "EmployeeBID": "I3"},
+    "tblCustomer": {**dict.fromkeys(("MailStreet", "MailStateCityID", "MailCity", "MailState", "MailZip", "Address"), "I4"),
+                    **dict.fromkeys(("AllowContractWith_PayrollCoID", "CustomerUserFlag1", "WhereCustomerFoundID", "ImportNote", "LegalStatusID"), "I5"),
+                    **dict.fromkeys(("InternetSalesReadyID", "InternetSalesReadyUserName", "InternetSalesReadyTimestamp", "CustomerNoCommunication"), "I6"),
+                    **dict.fromkeys(("CustomerLinkedInProfile", "CustomerUserFlag8", "CustomerLicenseIssueDate", "CustomerLicenseExpDate"), "I8")},
+    "tblCustomerContacts": {"CustomerContactSort": "I9"},
+    "tblPullDownCustomerTypes": {"PullDownCustomerTypeContractWith_PayrollCoID": "I11"},
+    "tblPullDownStateCities": {"PullDownStateCityValidated": "J1", "PullDownStateCityNotes": "J1"},
+    "tblPullDownStates": {"PullDownStateValidated": "J2"},
+}
+
 # Columns the web app must never request from the production SQL Server.  In production
 # mode they are not mapped at all, so no SQL statement can mention them (models.py).
 RESTRICTED_FIELDS: dict[str, tuple[str, ...]] = {

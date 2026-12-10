@@ -73,7 +73,7 @@ class PullDownState(Base):
     PullDownStateSort: Mapped[int] = mapped_column(Integer, default=0)
     PullDownStateWorkHoursFor1SickTimeHour: Mapped[int | None] = mapped_column(Integer)  # sick-time accrual (DoCalculations)
     PullDownStateSalesTaxPercent: Mapped[float | None] = mapped_column(Float)  # qrySalesTaxByProject (invoices)
-    PullDownStateValidated: Mapped[bool | None] = mapped_column(Boolean)   # round 17 PENDING: frmCityAndState State list's Valid column
+    PullDownStateValidated = None if _PRODUCTION else mapped_column(Boolean)   # round 17 PENDING: frmCityAndState State list's Valid column   # PENDING approval: not mapped on real data
 
 
 class PullDownStateCity(Base):
@@ -84,8 +84,8 @@ class PullDownStateCity(Base):
     PullDownStateCitySort: Mapped[int] = mapped_column(Integer, default=0)
     PullDownStateCityActive: Mapped[bool] = mapped_column(Boolean, default=True)
     # round 17 (PENDING approval): frmCityAndState's Valid column and Request City Validation
-    PullDownStateCityValidated: Mapped[bool | None] = mapped_column(Boolean)
-    PullDownStateCityNotes: Mapped[str | None] = mapped_column(Text)
+    PullDownStateCityValidated = None if _PRODUCTION else mapped_column(Boolean)   # PENDING approval: not mapped on real data
+    PullDownStateCityNotes = None if _PRODUCTION else mapped_column(Text)   # PENDING approval: not mapped on real data
     state: Mapped[PullDownState] = relationship()
 
 
@@ -132,7 +132,7 @@ class PullDownCustomerType(Base):
     PullDownCustomerType: Mapped[str] = mapped_column(String(100))
     PullDownCustomerTypeSort: Mapped[int] = mapped_column(Integer, default=0)
     PullDownCustomerTypeDivisionID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownDivisions.PullDownDivisionID"))
-    PullDownCustomerTypeContractWith_PayrollCoID: Mapped[int | None] = mapped_column(Integer)   # round 16 PENDING: Allow Contract With default
+    PullDownCustomerTypeContractWith_PayrollCoID = None if _PRODUCTION else mapped_column(Integer)   # round 16 PENDING: Allow Contract With default   # PENDING approval: not mapped on real data
 
 
 class PullDownSalesStatus(Base):
@@ -404,133 +404,157 @@ class EmployeeImportCarriersField(Base):
     ControlHidden: Mapped[bool | None] = mapped_column(Boolean)
 
 
-class EmployeeImportField(Base):
-    """tblEmployeeImportFields - the Import Employees field catalogue (frmEmployeeImportProcess): the same structure and role as tblCustomerImportUpdateFields
-    (match list, DefaultImportField, holding column, required fields, hidden columns). PENDING approval (round 16)."""
+if _PRODUCTION:   # PENDING approval (config.PENDING_TABLES / PENDING_FIELDS): not mapped on real data
+    EmployeeImportField = None
+else:
+    class EmployeeImportField(Base):
+        """tblEmployeeImportFields - the Import Employees field catalogue (frmEmployeeImportProcess): the same structure and role as tblCustomerImportUpdateFields
+        (match list, DefaultImportField, holding column, required fields, hidden columns). PENDING approval (round 16)."""
 
-    __tablename__ = "tblEmployeeImportFields"
-    EmployeeImportFieldID: Mapped[int] = mapped_column(Integer, primary_key=True)
-    DatabaseFieldDescription: Mapped[str | None] = mapped_column(String(255))
-    DatabaseFieldSort: Mapped[int | None] = mapped_column(Integer)
-    DefaultImportField: Mapped[str | None] = mapped_column(String(255))
-    MatchField: Mapped[bool | None] = mapped_column(Boolean)
-    TableName: Mapped[str | None] = mapped_column(String(255))
-    FieldName: Mapped[str | None] = mapped_column(String(255))
-    ImportField: Mapped[bool | None] = mapped_column(Boolean)
-    ControlName: Mapped[str | None] = mapped_column(String(255))
-    ControlRequired: Mapped[bool | None] = mapped_column(Boolean)
-    ControlHidden: Mapped[bool | None] = mapped_column(Boolean)
-
-
-class EmployeeImportNewAddressesField(Base):
-    """tblEmployeeImportNewAddressesFields - the Import Employee New Addresses field catalogue (frmEmployeeImportNewAddressesProcess): the same structure and role as tblCustomerImportUpdateFields
-    (match list, DefaultImportField, holding column, required fields, hidden columns). PENDING approval (round 16)."""
-
-    __tablename__ = "tblEmployeeImportNewAddressesFields"
-    EmployeeImportNewAddressesFieldID: Mapped[int] = mapped_column(Integer, primary_key=True)
-    DatabaseFieldDescription: Mapped[str | None] = mapped_column(String(255))
-    DatabaseFieldSort: Mapped[int | None] = mapped_column(Integer)
-    DefaultImportField: Mapped[str | None] = mapped_column(String(255))
-    MatchField: Mapped[bool | None] = mapped_column(Boolean)
-    TableName: Mapped[str | None] = mapped_column(String(255))
-    FieldName: Mapped[str | None] = mapped_column(String(255))
-    ImportField: Mapped[bool | None] = mapped_column(Boolean)
-    ControlName: Mapped[str | None] = mapped_column(String(255))
-    ControlRequired: Mapped[bool | None] = mapped_column(Boolean)
-    ControlHidden: Mapped[bool | None] = mapped_column(Boolean)
+        __tablename__ = "tblEmployeeImportFields"
+        EmployeeImportFieldID: Mapped[int] = mapped_column(Integer, primary_key=True)
+        DatabaseFieldDescription: Mapped[str | None] = mapped_column(String(255))
+        DatabaseFieldSort: Mapped[int | None] = mapped_column(Integer)
+        DefaultImportField: Mapped[str | None] = mapped_column(String(255))
+        MatchField: Mapped[bool | None] = mapped_column(Boolean)
+        TableName: Mapped[str | None] = mapped_column(String(255))
+        FieldName: Mapped[str | None] = mapped_column(String(255))
+        ImportField: Mapped[bool | None] = mapped_column(Boolean)
+        ControlName: Mapped[str | None] = mapped_column(String(255))
+        ControlRequired: Mapped[bool | None] = mapped_column(Boolean)
+        ControlHidden: Mapped[bool | None] = mapped_column(Boolean)
 
 
-class CustomerImportField(Base):
-    """tblCustomerImportFields - the Import Customers field catalogue (frmCustomerImportProcess): the same structure and role as tblCustomerImportUpdateFields
-    (match list, DefaultImportField, holding column, required fields, hidden columns). PENDING approval (round 16)."""
+if _PRODUCTION:   # PENDING approval (config.PENDING_TABLES / PENDING_FIELDS): not mapped on real data
+    EmployeeImportNewAddressesField = None
+else:
+    class EmployeeImportNewAddressesField(Base):
+        """tblEmployeeImportNewAddressesFields - the Import Employee New Addresses field catalogue (frmEmployeeImportNewAddressesProcess): the same structure and role as tblCustomerImportUpdateFields
+        (match list, DefaultImportField, holding column, required fields, hidden columns). PENDING approval (round 16)."""
 
-    __tablename__ = "tblCustomerImportFields"
-    CustomerImportFieldID: Mapped[int] = mapped_column(Integer, primary_key=True)
-    DatabaseFieldDescription: Mapped[str | None] = mapped_column(String(255))
-    DatabaseFieldSort: Mapped[int | None] = mapped_column(Integer)
-    DefaultImportField: Mapped[str | None] = mapped_column(String(255))
-    MatchField: Mapped[bool | None] = mapped_column(Boolean)
-    TableName: Mapped[str | None] = mapped_column(String(255))
-    FieldName: Mapped[str | None] = mapped_column(String(255))
-    ImportField: Mapped[bool | None] = mapped_column(Boolean)
-    ControlName: Mapped[str | None] = mapped_column(String(255))
-    ControlRequired: Mapped[bool | None] = mapped_column(Boolean)
-    ControlHidden: Mapped[bool | None] = mapped_column(Boolean)
-
-
-class CustomerImport2CField(Base):
-    """tblCustomerImport2CFields - the Import Customers - 2 Contacts field catalogue (frmCustomerImport2CProcess): the same structure and role as tblCustomerImportUpdateFields
-    (match list, DefaultImportField, holding column, required fields, hidden columns). PENDING approval (round 16)."""
-
-    __tablename__ = "tblCustomerImport2CFields"
-    CustomerImport2CFieldID: Mapped[int] = mapped_column(Integer, primary_key=True)
-    DatabaseFieldDescription: Mapped[str | None] = mapped_column(String(255))
-    DatabaseFieldSort: Mapped[int | None] = mapped_column(Integer)
-    DefaultImportField: Mapped[str | None] = mapped_column(String(255))
-    MatchField: Mapped[bool | None] = mapped_column(Boolean)
-    TableName: Mapped[str | None] = mapped_column(String(255))
-    FieldName: Mapped[str | None] = mapped_column(String(255))
-    ImportField: Mapped[bool | None] = mapped_column(Boolean)
-    ControlName: Mapped[str | None] = mapped_column(String(255))
-    ControlRequired: Mapped[bool | None] = mapped_column(Boolean)
-    ControlHidden: Mapped[bool | None] = mapped_column(Boolean)
+        __tablename__ = "tblEmployeeImportNewAddressesFields"
+        EmployeeImportNewAddressesFieldID: Mapped[int] = mapped_column(Integer, primary_key=True)
+        DatabaseFieldDescription: Mapped[str | None] = mapped_column(String(255))
+        DatabaseFieldSort: Mapped[int | None] = mapped_column(Integer)
+        DefaultImportField: Mapped[str | None] = mapped_column(String(255))
+        MatchField: Mapped[bool | None] = mapped_column(Boolean)
+        TableName: Mapped[str | None] = mapped_column(String(255))
+        FieldName: Mapped[str | None] = mapped_column(String(255))
+        ImportField: Mapped[bool | None] = mapped_column(Boolean)
+        ControlName: Mapped[str | None] = mapped_column(String(255))
+        ControlRequired: Mapped[bool | None] = mapped_column(Boolean)
+        ControlHidden: Mapped[bool | None] = mapped_column(Boolean)
 
 
-class CustomerImport3CField(Base):
-    """tblCustomerImport3CFields - the Import Customers - 3 Contacts field catalogue (frmCustomerImport3CProcess): the same structure and role as tblCustomerImportUpdateFields
-    (match list, DefaultImportField, holding column, required fields, hidden columns). PENDING approval (round 16)."""
+if _PRODUCTION:   # PENDING approval (config.PENDING_TABLES / PENDING_FIELDS): not mapped on real data
+    CustomerImportField = None
+else:
+    class CustomerImportField(Base):
+        """tblCustomerImportFields - the Import Customers field catalogue (frmCustomerImportProcess): the same structure and role as tblCustomerImportUpdateFields
+        (match list, DefaultImportField, holding column, required fields, hidden columns). PENDING approval (round 16)."""
 
-    __tablename__ = "tblCustomerImport3CFields"
-    CustomerImport3CFieldID: Mapped[int] = mapped_column(Integer, primary_key=True)
-    DatabaseFieldDescription: Mapped[str | None] = mapped_column(String(255))
-    DatabaseFieldSort: Mapped[int | None] = mapped_column(Integer)
-    DefaultImportField: Mapped[str | None] = mapped_column(String(255))
-    MatchField: Mapped[bool | None] = mapped_column(Boolean)
-    TableName: Mapped[str | None] = mapped_column(String(255))
-    FieldName: Mapped[str | None] = mapped_column(String(255))
-    ImportField: Mapped[bool | None] = mapped_column(Boolean)
-    ControlName: Mapped[str | None] = mapped_column(String(255))
-    ControlRequired: Mapped[bool | None] = mapped_column(Boolean)
-    ControlHidden: Mapped[bool | None] = mapped_column(Boolean)
-
-
-class CustomerImport3CNewField(Base):
-    """tblCustomerImport3CNewFields - the Import Customers - 3 Contacts [NR] field catalogue (frmCustomerImport3CNewProcess): the same structure and role as tblCustomerImportUpdateFields
-    (match list, DefaultImportField, holding column, required fields, hidden columns). PENDING approval (round 16)."""
-
-    __tablename__ = "tblCustomerImport3CNewFields"
-    CustomerImport3CNewFieldID: Mapped[int] = mapped_column(Integer, primary_key=True)
-    DatabaseFieldDescription: Mapped[str | None] = mapped_column(String(255))
-    DatabaseFieldSort: Mapped[int | None] = mapped_column(Integer)
-    DefaultImportField: Mapped[str | None] = mapped_column(String(255))
-    MatchField: Mapped[bool | None] = mapped_column(Boolean)
-    TableName: Mapped[str | None] = mapped_column(String(255))
-    FieldName: Mapped[str | None] = mapped_column(String(255))
-    ImportField: Mapped[bool | None] = mapped_column(Boolean)
-    ControlName: Mapped[str | None] = mapped_column(String(255))
-    ControlRequired: Mapped[bool | None] = mapped_column(Boolean)
-    ControlHidden: Mapped[bool | None] = mapped_column(Boolean)
+        __tablename__ = "tblCustomerImportFields"
+        CustomerImportFieldID: Mapped[int] = mapped_column(Integer, primary_key=True)
+        DatabaseFieldDescription: Mapped[str | None] = mapped_column(String(255))
+        DatabaseFieldSort: Mapped[int | None] = mapped_column(Integer)
+        DefaultImportField: Mapped[str | None] = mapped_column(String(255))
+        MatchField: Mapped[bool | None] = mapped_column(Boolean)
+        TableName: Mapped[str | None] = mapped_column(String(255))
+        FieldName: Mapped[str | None] = mapped_column(String(255))
+        ImportField: Mapped[bool | None] = mapped_column(Boolean)
+        ControlName: Mapped[str | None] = mapped_column(String(255))
+        ControlRequired: Mapped[bool | None] = mapped_column(Boolean)
+        ControlHidden: Mapped[bool | None] = mapped_column(Boolean)
 
 
-class PullDownHowReferred(Base):
-    """tblPullDownHowReferred - Import Employees: How Referred by name (4 Other / 5 Employee Referral take the Other Desc/Employee
-    text). PENDING approval (round 16)."""
+if _PRODUCTION:   # PENDING approval (config.PENDING_TABLES / PENDING_FIELDS): not mapped on real data
+    CustomerImport2CField = None
+else:
+    class CustomerImport2CField(Base):
+        """tblCustomerImport2CFields - the Import Customers - 2 Contacts field catalogue (frmCustomerImport2CProcess): the same structure and role as tblCustomerImportUpdateFields
+        (match list, DefaultImportField, holding column, required fields, hidden columns). PENDING approval (round 16)."""
 
-    __tablename__ = "tblPullDownHowReferred"
-    PullDownHowReferredID: Mapped[int] = mapped_column(Integer, primary_key=True)
-    PullDownHowReferred: Mapped[str | None] = mapped_column(String(255))
-    PullDownHowReferredSort: Mapped[int | None] = mapped_column(Integer)
-    PullDownHowReferredActive: Mapped[bool | None] = mapped_column(Boolean)
+        __tablename__ = "tblCustomerImport2CFields"
+        CustomerImport2CFieldID: Mapped[int] = mapped_column(Integer, primary_key=True)
+        DatabaseFieldDescription: Mapped[str | None] = mapped_column(String(255))
+        DatabaseFieldSort: Mapped[int | None] = mapped_column(Integer)
+        DefaultImportField: Mapped[str | None] = mapped_column(String(255))
+        MatchField: Mapped[bool | None] = mapped_column(Boolean)
+        TableName: Mapped[str | None] = mapped_column(String(255))
+        FieldName: Mapped[str | None] = mapped_column(String(255))
+        ImportField: Mapped[bool | None] = mapped_column(Boolean)
+        ControlName: Mapped[str | None] = mapped_column(String(255))
+        ControlRequired: Mapped[bool | None] = mapped_column(Boolean)
+        ControlHidden: Mapped[bool | None] = mapped_column(Boolean)
 
 
-class PullDownWhereCustomerFound(Base):
-    """tblPullDownWhereCustomerFound - the customer imports' required Where Found list. PENDING approval (round 16)."""
+if _PRODUCTION:   # PENDING approval (config.PENDING_TABLES / PENDING_FIELDS): not mapped on real data
+    CustomerImport3CField = None
+else:
+    class CustomerImport3CField(Base):
+        """tblCustomerImport3CFields - the Import Customers - 3 Contacts field catalogue (frmCustomerImport3CProcess): the same structure and role as tblCustomerImportUpdateFields
+        (match list, DefaultImportField, holding column, required fields, hidden columns). PENDING approval (round 16)."""
 
-    __tablename__ = "tblPullDownWhereCustomerFound"
-    PullDownWhereCustomerFoundID: Mapped[int] = mapped_column(Integer, primary_key=True)
-    PullDownWhereCustomerFound: Mapped[str | None] = mapped_column(String(255))
-    PullDownWhereCustomerFoundSort: Mapped[int | None] = mapped_column(Integer)
-    PullDownWhereCustomerFoundActive: Mapped[bool | None] = mapped_column(Boolean)
+        __tablename__ = "tblCustomerImport3CFields"
+        CustomerImport3CFieldID: Mapped[int] = mapped_column(Integer, primary_key=True)
+        DatabaseFieldDescription: Mapped[str | None] = mapped_column(String(255))
+        DatabaseFieldSort: Mapped[int | None] = mapped_column(Integer)
+        DefaultImportField: Mapped[str | None] = mapped_column(String(255))
+        MatchField: Mapped[bool | None] = mapped_column(Boolean)
+        TableName: Mapped[str | None] = mapped_column(String(255))
+        FieldName: Mapped[str | None] = mapped_column(String(255))
+        ImportField: Mapped[bool | None] = mapped_column(Boolean)
+        ControlName: Mapped[str | None] = mapped_column(String(255))
+        ControlRequired: Mapped[bool | None] = mapped_column(Boolean)
+        ControlHidden: Mapped[bool | None] = mapped_column(Boolean)
+
+
+if _PRODUCTION:   # PENDING approval (config.PENDING_TABLES / PENDING_FIELDS): not mapped on real data
+    CustomerImport3CNewField = None
+else:
+    class CustomerImport3CNewField(Base):
+        """tblCustomerImport3CNewFields - the Import Customers - 3 Contacts [NR] field catalogue (frmCustomerImport3CNewProcess): the same structure and role as tblCustomerImportUpdateFields
+        (match list, DefaultImportField, holding column, required fields, hidden columns). PENDING approval (round 16)."""
+
+        __tablename__ = "tblCustomerImport3CNewFields"
+        CustomerImport3CNewFieldID: Mapped[int] = mapped_column(Integer, primary_key=True)
+        DatabaseFieldDescription: Mapped[str | None] = mapped_column(String(255))
+        DatabaseFieldSort: Mapped[int | None] = mapped_column(Integer)
+        DefaultImportField: Mapped[str | None] = mapped_column(String(255))
+        MatchField: Mapped[bool | None] = mapped_column(Boolean)
+        TableName: Mapped[str | None] = mapped_column(String(255))
+        FieldName: Mapped[str | None] = mapped_column(String(255))
+        ImportField: Mapped[bool | None] = mapped_column(Boolean)
+        ControlName: Mapped[str | None] = mapped_column(String(255))
+        ControlRequired: Mapped[bool | None] = mapped_column(Boolean)
+        ControlHidden: Mapped[bool | None] = mapped_column(Boolean)
+
+
+if _PRODUCTION:   # PENDING approval (config.PENDING_TABLES / PENDING_FIELDS): not mapped on real data
+    PullDownHowReferred = None
+else:
+    class PullDownHowReferred(Base):
+        """tblPullDownHowReferred - Import Employees: How Referred by name (4 Other / 5 Employee Referral take the Other Desc/Employee
+        text). PENDING approval (round 16)."""
+
+        __tablename__ = "tblPullDownHowReferred"
+        PullDownHowReferredID: Mapped[int] = mapped_column(Integer, primary_key=True)
+        PullDownHowReferred: Mapped[str | None] = mapped_column(String(255))
+        PullDownHowReferredSort: Mapped[int | None] = mapped_column(Integer)
+        PullDownHowReferredActive: Mapped[bool | None] = mapped_column(Boolean)
+
+
+if _PRODUCTION:   # PENDING approval (config.PENDING_TABLES / PENDING_FIELDS): not mapped on real data
+    PullDownWhereCustomerFound = None
+else:
+    class PullDownWhereCustomerFound(Base):
+        """tblPullDownWhereCustomerFound - the customer imports' required Where Found list. PENDING approval (round 16)."""
+
+        __tablename__ = "tblPullDownWhereCustomerFound"
+        PullDownWhereCustomerFoundID: Mapped[int] = mapped_column(Integer, primary_key=True)
+        PullDownWhereCustomerFound: Mapped[str | None] = mapped_column(String(255))
+        PullDownWhereCustomerFoundSort: Mapped[int | None] = mapped_column(Integer)
+        PullDownWhereCustomerFoundActive: Mapped[bool | None] = mapped_column(Boolean)
 
 
 if _PRODUCTION:   # needs separate authorization (config.UNAUTHORIZED_TABLES): the table is not mapped on real data
@@ -554,14 +578,17 @@ else:
         CustomerPermitTimestamp: Mapped[datetime | None] = mapped_column(DateTime)
 
 
-class EmployeeBRow(Base):
-    """tblEmployeeB - Import Employees creates the 1:1 extension row: INSERT (EmployeeID, EmployeeBCreate = True). Only these
-    columns are mapped here (the read side of this table is the Core table _tblEmployeeB above). EmployeeBCreate PENDING (round 16)."""
+if _PRODUCTION:   # PENDING approval (config.PENDING_TABLES / PENDING_FIELDS): not mapped on real data
+    EmployeeBRow = None
+else:
+    class EmployeeBRow(Base):
+        """tblEmployeeB - Import Employees creates the 1:1 extension row: INSERT (EmployeeID, EmployeeBCreate = True). Only these
+        columns are mapped here (the read side of this table is the Core table _tblEmployeeB above). EmployeeBCreate PENDING (round 16)."""
 
-    __tablename__ = "tblEmployeeB"
-    EmployeeBID: Mapped[int] = mapped_column(Integer, primary_key=True)
-    EmployeeID: Mapped[int | None] = mapped_column(Integer)
-    EmployeeBCreate: Mapped[bool | None] = mapped_column(Boolean)
+        __tablename__ = "tblEmployeeB"
+        EmployeeBID: Mapped[int] = mapped_column(Integer, primary_key=True)
+        EmployeeID: Mapped[int | None] = mapped_column(Integer)
+        EmployeeBCreate: Mapped[bool | None] = mapped_column(Boolean)
 
 
 class OfficeStaffNote(Base):
@@ -904,8 +931,8 @@ class Employee(Base):
         EmMailCity: Mapped[str | None] = mapped_column(String(255))
         EmMailState: Mapped[str | None] = mapped_column(String(255))
         EmMailZip: Mapped[str | None] = mapped_column(String(255))
-    EmMobilePhoneUserName: Mapped[str | None] = mapped_column(String(255))
-    EmMobilePhoneTimestamp: Mapped[datetime | None] = mapped_column(DateTime)
+    EmMobilePhoneUserName = None if _PRODUCTION else mapped_column(String(255))   # PENDING approval: not mapped on real data
+    EmMobilePhoneTimestamp = None if _PRODUCTION else mapped_column(DateTime)   # PENDING approval: not mapped on real data
     EmNote5: Mapped[str | None] = mapped_column(Text)                                 # "App Front Desk Note"
     EmExperienceID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownExperience.PullDownExperienceID"))
     if _PRODUCTION:
@@ -1513,25 +1540,25 @@ class Customer(Base):
     else:
         PPELoanAmount: Mapped[float | None] = mapped_column(Numeric(19, 4))
         JobsSaved: Mapped[int | None] = mapped_column(Integer)
-    MailStreet: Mapped[str | None] = mapped_column(String(255))
-    MailStateCityID: Mapped[int | None] = mapped_column(Integer)
-    MailCity: Mapped[str | None] = mapped_column(String(255))
-    MailState: Mapped[str | None] = mapped_column(String(255))
-    MailZip: Mapped[str | None] = mapped_column(String(255))
-    Address: Mapped[str | None] = mapped_column(String(255))
-    AllowContractWith_PayrollCoID: Mapped[int | None] = mapped_column(Integer)
-    CustomerUserFlag1: Mapped[str | None] = mapped_column(String(255))
-    CustomerUserFlag8: Mapped[str | None] = mapped_column(String(255))
-    WhereCustomerFoundID: Mapped[int | None] = mapped_column(Integer)
-    ImportNote: Mapped[str | None] = mapped_column(Text)
-    LegalStatusID: Mapped[int | None] = mapped_column(Integer)
-    InternetSalesReadyID: Mapped[int | None] = mapped_column(Integer)
-    InternetSalesReadyUserName: Mapped[str | None] = mapped_column(String(255))
-    InternetSalesReadyTimestamp: Mapped[datetime | None] = mapped_column(DateTime)
-    CustomerNoCommunication: Mapped[bool | None] = mapped_column(Boolean)
-    CustomerLinkedInProfile: Mapped[str | None] = mapped_column(Text)
-    CustomerLicenseIssueDate: Mapped[datetime | None] = mapped_column(DateTime)
-    CustomerLicenseExpDate: Mapped[datetime | None] = mapped_column(DateTime)
+    MailStreet = None if _PRODUCTION else mapped_column(String(255))   # PENDING approval: not mapped on real data
+    MailStateCityID = None if _PRODUCTION else mapped_column(Integer)   # PENDING approval: not mapped on real data
+    MailCity = None if _PRODUCTION else mapped_column(String(255))   # PENDING approval: not mapped on real data
+    MailState = None if _PRODUCTION else mapped_column(String(255))   # PENDING approval: not mapped on real data
+    MailZip = None if _PRODUCTION else mapped_column(String(255))   # PENDING approval: not mapped on real data
+    Address = None if _PRODUCTION else mapped_column(String(255))   # PENDING approval: not mapped on real data
+    AllowContractWith_PayrollCoID = None if _PRODUCTION else mapped_column(Integer)   # PENDING approval: not mapped on real data
+    CustomerUserFlag1 = None if _PRODUCTION else mapped_column(String(255))   # PENDING approval: not mapped on real data
+    CustomerUserFlag8 = None if _PRODUCTION else mapped_column(String(255))   # PENDING approval: not mapped on real data
+    WhereCustomerFoundID = None if _PRODUCTION else mapped_column(Integer)   # PENDING approval: not mapped on real data
+    ImportNote = None if _PRODUCTION else mapped_column(Text)   # PENDING approval: not mapped on real data
+    LegalStatusID = None if _PRODUCTION else mapped_column(Integer)   # PENDING approval: not mapped on real data
+    InternetSalesReadyID = None if _PRODUCTION else mapped_column(Integer)   # PENDING approval: not mapped on real data
+    InternetSalesReadyUserName = None if _PRODUCTION else mapped_column(String(255))   # PENDING approval: not mapped on real data
+    InternetSalesReadyTimestamp = None if _PRODUCTION else mapped_column(DateTime)   # PENDING approval: not mapped on real data
+    CustomerNoCommunication = None if _PRODUCTION else mapped_column(Boolean)   # PENDING approval: not mapped on real data
+    CustomerLinkedInProfile = None if _PRODUCTION else mapped_column(Text)   # PENDING approval: not mapped on real data
+    CustomerLicenseIssueDate = None if _PRODUCTION else mapped_column(DateTime)   # PENDING approval: not mapped on real data
+    CustomerLicenseExpDate = None if _PRODUCTION else mapped_column(DateTime)   # PENDING approval: not mapped on real data
     # This Week's customer drop-down (qryTrackingEditCustomerSelectDropDown_Append: ProfileType 1 and Show In Tracking)
     CustomerProfileTypeID: Mapped[int | None] = mapped_column(Integer)   # not set by the website: the office default applies
     CustomerShowInTracking: Mapped[bool | None] = mapped_column(Boolean)
@@ -1622,7 +1649,7 @@ class CustomerContact(Base):
         CustomerContactCellCarrierID: Mapped[int | None] = mapped_column(Integer)
         CustomerContactTextMsgAddress: Mapped[str | None] = mapped_column(String(255))
         CustomerContactLinkedInProfile: Mapped[str | None] = mapped_column(Text)
-    CustomerContactSort: Mapped[int | None] = mapped_column(Integer)
+    CustomerContactSort = None if _PRODUCTION else mapped_column(Integer)   # PENDING approval: not mapped on real data
     # the This Week Cust Contact Kickbacks process (Set to Kickback)
     CustomerContactKickback: Mapped[bool | None] = mapped_column(Boolean)
     CustomerContactKickbackTimes: Mapped[int | None] = mapped_column(Integer)

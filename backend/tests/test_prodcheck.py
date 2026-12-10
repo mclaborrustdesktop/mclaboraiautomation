@@ -65,7 +65,7 @@ def test_connection_string_is_read_only_and_masks_password():
 
 def test_required_schema_excludes_sensitive_columns():
     req = json.loads((TOOL / "required_schema.json").read_text(encoding="utf-8"))
-    assert len(req["tables"]) == 93  # round 18: tblCustomerPermits out; round 16: +9 PENDING; round 15: +1 table PENDING approval; round 14: +5 tables PENDING approval; round 13: +12 tables PENDING approval; round 12: +tblPullDownTrackingReports, tblConcurrentOfficeStaff, tblShortcuts (approved by Ray 2026-12-09); round 11: +tblPullDownCellCarriers
+    assert len(req["tables"]) == 85  # round 21: pending items out of the schema; round 18: tblCustomerPermits out; round 16: +9 PENDING; round 15: +1 table PENDING approval; round 14: +5 tables PENDING approval; round 13: +12 tables PENDING approval; round 12: +tblPullDownTrackingReports, tblConcurrentOfficeStaff, tblShortcuts (approved by Ray 2026-12-09); round 11: +tblPullDownCellCarriers
     emp = req["tables"]["tblEmployee"]
     for col in ("SSNum", "EmDOB", "BankAccountNumber", "BankRoutingNumber", "USCitizen", "I9Complete"):
         assert col not in emp

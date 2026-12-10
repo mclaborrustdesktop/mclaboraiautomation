@@ -1,6 +1,6 @@
 # This Week rebuild - database access approval request
 
-Approved read set today (committed baseline): **41 tables / 416 columns**. Proposed after the This Week rebuild: **93 tables / 1060 columns** - **52 new tables and 645 new columns** in total.
+Approved read set today (committed baseline): **41 tables / 416 columns**. Proposed after the This Week rebuild: **85 tables / 958 columns** - **44 new tables and 543 new columns** in total.
 
 Nothing here is deployed and production access has not been expanded. Approving this list means the read-only SQL login
 is granted SELECT on these tables and columns (tools/prod-check/proposed-grants-production.sql is regenerated from the same file).
@@ -34,10 +34,6 @@ Write permissions are a separate decision: production write-back stays OFF.
 | tblCustomerContactEmailAddressKickbacks | S Admin Cust Contact Kickbacks (frmCustomerContactEmailAddressKickbacksProcess): the shared list of bounced customer contact e-mails - approved by Ray 2026-12-10 |
 | tblCustomerCustPaymentStatusNotes | Payment status history: New Assignment adds a row when a customer gets its first assignment |
 | tblCustomerForeman | Job Info / MLS report / Status Flag notification: the job's foreman and phone |
-| tblCustomerImport2CFields | S Admin Import Customers - 2 Contacts: the field catalogue (read only) - PENDING Ray's approval (round 16) |
-| tblCustomerImport3CFields | S Admin Import Customers - 3 Contacts: the field catalogue (read only) - PENDING Ray's approval (round 16) |
-| tblCustomerImport3CNewFields | S Admin Import Customers - 3 Contacts [NR]: the field catalogue (read only) - PENDING Ray's approval (round 16) |
-| tblCustomerImportFields | S Admin Import Customers: the field catalogue (read only) - PENDING Ray's approval (round 16) |
 | tblCustomerImportUpdateFields | Import to Update Hunter (frmCustomerImportUpdateProcess): the field catalogue - default Excel headers, the holding column, required fields (Missing <field>;) and hidden columns (read only) - approved by Ray 2026-12-10 |
 | tblCustomerInvoicePayments | Invoice tab Email Invoice: payments per customer week for CalcOpenBalance / Paid (read only) - approved by Ray 2026-12-10 |
 | tblCustomerWeeks | The customer's week: invoice number, lock, salesman, ready/sent stamps, verify/schedule stamps |
@@ -46,8 +42,6 @@ Write permissions are a separate decision: production write-back stays OFF.
 | tblEmployeeContactEmailAddressKickbacks | S Admin Employee Email Kickbacks: the shared list of bounced employee contact e-mails - approved by Ray 2026-12-10 |
 | tblEmployeeContactTextMsgAddressKickbacks | S Admin Employee Text Kickbacks: bounced employee text addresses with the corrected cell / carrier (Remove/Fix) - approved by Ray 2026-12-10 |
 | tblEmployeeImportCarriersFields | S Admin Import Employee Carriers (frmEmployeeImportCarriersProcess): the field catalogue - default Excel headers, the holding column, required fields and hidden columns (read only) - approved by Ray 2026-12-10 |
-| tblEmployeeImportFields | S Admin Import Employees: the field catalogue (read only) - PENDING Ray's approval (round 16) |
-| tblEmployeeImportNewAddressesFields | S Admin Import Employee New Addresses: the field catalogue (read only) - PENDING Ray's approval (round 16) |
 | tblEmployeeS2Notes | S2 history (frmEmployeeS2NotesEdit) |
 | tblHelpTopics | Help button on every This Week window (frmHelpTopics, OpenHelpTopics): the office help topics; read, and written when staff edit topics - approved by Ray 2026-12-10 |
 | tblOfficeStaffNotes | Office Staff Notes (frmOfficeStaffNotes): notes between office staff, from / to / completed - approved by Ray 2026-12-10 |
@@ -67,14 +61,12 @@ Write permissions are a separate decision: production write-back stays OFF.
 | tblPullDownGeneralContractors | Job Info: general contractor names |
 | tblPullDownGrades | Grade / placeholder grades (New Assignment, Grade Change) |
 | tblPullDownHealthInsurancePolicies | Office Staff Notes Health Insurance Calculator (frmHealthInsuranceCalculator): the company's health-plan price list - plan names and monthly costs only, no employee data (read only) - approved by Ray 2026-12-10 |
-| tblPullDownHowReferred | S Admin Import Employees: How Referred by name (read only) - PENDING Ray's approval (round 16) |
 | tblPullDownOSHA10Status | OSHA 10 status column |
 | tblPullDownResearch | S Admin Wcc Rates RE-SEARCH list: research links per screen (read only) - approved by Ray 2026-12-10 |
 | tblPullDownSalesmanSeeOtherSalesmen | This Week Assigned Cust / Customer Menu (FillOfficeStaffSalesman): the other salesmen whose customers a salesman also sees (read only) - approved by Ray 2026-12-10 |
 | tblPullDownTimeTexts | Hours/Timesheet text templates (Send as Text, HL auto text) |
 | tblPullDownTimes | Due time list (Verify / Invoice due date dialog) |
 | tblPullDownTrackingReports | This Week menus (cboSearch / cboReports / cboJobApplication / cboAdmin / cboReports2 item lists) - approved by Ray 2026-12-09 |
-| tblPullDownWhereCustomerFound | S Admin customer imports: the required Where Found list (read only) - PENDING Ray's approval (round 16) |
 | tblReferralAgencyWeeks | Referral Agencies tab Invoice Report (frmReferralAgencyInvoicesSent / ReferralAgencyWeeks_Refresh): per agency per week, invoice e-mail / name / position / note and who sent it - approved by Ray 2026-12-10 |
 | tblShortcuts | This Week Shortcuts button (frmShortcuts) - approved by Ray 2026-12-09 |
 | tblWccRates | WCC rates: refresh, history update, per diem rate, the New Assignment WCC check |
@@ -103,8 +95,6 @@ Access source = the This Week forms, queries, reports and modules whose exported
 | tblConcurrentOfficeStaff | Initials | text | frmAssignedEmployeeSearch, frmCustomerImport3CNewProcess, frmCustomerSearch, frmEmployeesOnSitePerWeekSearch (+16 more) | business data |
 | tblConcurrentOfficeStaff | OfficeStaffID | int | frmTrackingEdit, frmContractReportSearchHolding, frmCustomerDataEntry, frmCustomerSearch (+20 more) | business data |
 | tblConcurrentOfficeStaff | WeekEndingDate | datetime | frmTrackingEdit, frmAssignedEmployeeSearch, frmAssignedEmployeeSearchHolding, frmContractReportSearchHolding (+101 more) | business data |
-| tblCustomer | Address | text | frmTrackingEdit, frmAllContactsSearch, frmAssignedEmployeeSearch, frmContractReportSearch (+59 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomer | AllowContractWith_PayrollCoID | int | frmCustomerDataEntry, frmCustomerSearch, _queries, basSegments (+1 more) | business data |
 | tblCustomer | ContractLocation | text | frmContractReportSearchHolding, qryContractReportSearchHolding_Append, _queries | business data |
 | tblCustomer | ContractReportNote | text | frmContractReportSearchHolding, qryContractReportSearchHolding_Append, _queries | personal contact data (already in the approved set for other columns) |
 | tblCustomer | ContractSalesmanID | int | frmTrackingEdit, qryContractReportSearchHolding_Append, qryContractReportSearchHolding_UpdateContractSalesman, qryEditSalesmanReportHolding_Append (+6 more) | business data |
@@ -112,14 +102,8 @@ Access source = the This Week forms, queries, reports and modules whose exported
 | tblCustomer | CustPaymentStatusID | int | frmTrackingEdit, frmCustomerDataEntry, frmNewAssignment, frmNoticeOfIdentificationSearch (+3 more) | customer credit standing - needs explicit approval |
 | tblCustomer | CustomerFolder | text | frmTrackingEdit, frmContractReportSearchHolding, frmCustomerDataEntry, frmProjectDataEntry (+7 more) | business data |
 | tblCustomer | CustomerIsSetUp | bool | frmCustomerSearch, _queries, aaa  Module1, basCustomerMenu (+2 more) | business data |
-| tblCustomer | CustomerLicenseExpDate | datetime | frmCustomerDataEntry, frmCustomerImport3CNew, _queries, r16-queries (+1 more) | business data |
-| tblCustomer | CustomerLicenseIssueDate | datetime | frmCustomerDataEntry, frmCustomerImport3CNew, _queries, r16-queries (+1 more) | business data |
-| tblCustomer | CustomerLinkedInProfile | text | frmCustomerImport3CNew, _queries, r16-queries, r16-tables | business data |
-| tblCustomer | CustomerNoCommunication | bool | frmCustomerDataEntry, frmCustomerSearch, _queries, aaa  Module1 (+4 more) | business data |
 | tblCustomer | CustomerProfileTypeID | int | frmAllContactsSearch, frmCustomerDataEntry, frmCustomerImport2CProcess, frmCustomerImport3CProcess (+7 more) | business data |
 | tblCustomer | CustomerShowInTracking | bool | _queries, basMcLabor, basSegments | business data |
-| tblCustomer | CustomerUserFlag1 | text | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+4 more) | business data |
-| tblCustomer | CustomerUserFlag8 | text | frmCustomerImport3CNewProcess, frmCustomerSearch, _queries, r16-queries | business data |
 | tblCustomer | FlagshipCustomerID | int | frmTrackingEdit, frmCustomerDataEntry, frmCustomerSearch, frmIAndTSearch (+6 more) | business data |
 | tblCustomer | HLinkGLxDate | text | frmTrackingEdit, frmContractReportSearchHolding, qryContractReportSearchHolding_Append, qryContractReportSearchHolding_UpdateGSAlarm (+2 more) | business data |
 | tblCustomer | HLinkGLxDateAMP | text | frmContractReportSearchHolding, qryContractReportSearchHolding_Append, qryContractReportSearchHolding_UpdateAMPAlarm, _queries | business data |
@@ -154,17 +138,7 @@ Access source = the This Week forms, queries, reports and modules whose exported
 | tblCustomer | HLinkWCxDateMLS | text | frmContractReportSearchHolding, qryContractReportSearchHolding_Append, qryContractReportSearchHolding_UpdateMLSAlarm, _queries | business data |
 | tblCustomer | HLinkWCxDateT_R | text | frmContractReportSearchHolding, qryContractReportSearchHolding_Append, qryContractReportSearchHolding_UpdateT_RAlarm, _queries | business data |
 | tblCustomer | HunterID | int | frmContractReportSearchHolding, frmCustomerDataEntry, qryContractReportSearchHolding_Append, qryCustomer_UpdateCustomerImportUpdate (+4 more) | business data |
-| tblCustomer | ImportNote | text | frmCustomerDataEntry, frmCustomerImport, frmCustomerImport2C, frmCustomerImport3C (+5 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomer | InternetSalesReadyID | int | frmCustomerContactEmailAddressKickbacksProcess, frmCustomerDataEntry, frmCustomerSearch, _queries (+3 more) | business data |
-| tblCustomer | InternetSalesReadyTimestamp | datetime | frmCustomerContactEmailAddressKickbacksProcess, frmCustomerDataEntry, frmCustomerSearch, _queries (+2 more) | business data |
-| tblCustomer | InternetSalesReadyUserName | text | frmCustomerDataEntry, frmCustomerSearch, _queries, aaa  Module1 (+1 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomer | LegalStatusID | int | frmCustomerDataEntry, frmNoticeOfIdentificationSearch, _queries, aaa  Module1 (+3 more) | business data |
 | tblCustomer | MailAddress | text | frmCustomerImport, frmCustomerImport2C, frmCustomerImport2CProcess, frmCustomerImport3C (+17 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomer | MailCity | text | frmCustomerImport, frmCustomerImport2C, frmCustomerImport2CProcess, frmCustomerImport3C (+9 more) | business data |
-| tblCustomer | MailState | text | frmCustomerImport, frmCustomerImport2C, frmCustomerImport2CProcess, frmCustomerImport3C (+8 more) | business data |
-| tblCustomer | MailStateCityID | int | frmCustomerImport, frmCustomerImport2C, frmCustomerImport2CProcess, frmCustomerImport3C (+10 more) | business data |
-| tblCustomer | MailStreet | text | frmCustomerImport, frmCustomerImport2C, frmCustomerImport2CProcess, frmCustomerImport3C (+9 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomer | MailZip | text | frmCustomerImport, frmCustomerImport2C, frmCustomerImport2CProcess, frmCustomerImport3C (+9 more) | personal contact data (already in the approved set for other columns) |
 | tblCustomer | PayRateToBillRateMultiplierX1 | number | _queries, basMcLabor, basSegments | business data |
 | tblCustomer | PayRateToBillRateMultiplierX2 | number | _queries, basMcLabor, basSegments | business data |
 | tblCustomer | PayRateToBillRateMultiplierX3 | number | _queries, basMcLabor, basSegments | business data |
@@ -173,7 +147,6 @@ Access source = the This Week forms, queries, reports and modules whose exported
 | tblCustomer | SendTimesheetsWithVerify | bool | frmVerifySent, qryVerifySent_Append, _queries, basSegments | business data |
 | tblCustomer | TotalByJobInvoice | bool | frmTrackingEdit, frmInvoicesSent, basSegments | business data |
 | tblCustomer | UseTextA | bool | frmTrackingEdit, frmAssignedEmployeeSearch, frmAssignedEmployeeSearchHolding, frmCustomerDataEntry (+2 more) | business data |
-| tblCustomer | WhereCustomerFoundID | int | frmCustomerDataEntry, _queries, basSegments, r16-queries | business data |
 | tblCustomerBillRates | BillRate | number | frmTrackingEdit, frmTrackingEditBillRates, frmTrackingEditCustomerWeeks, frmTrackingEditHolding (+28 more) | business data |
 | tblCustomerBillRates | BillRateActive | bool | frmTrackingEditBillRates, basSegments | business data |
 | tblCustomerBillRates | BillRateGrade | text | frmTrackingEditBillRates, frmTrackingEditHolding, frmHistoryUpdate, _queries (+2 more) | business data |
@@ -190,7 +163,6 @@ Access source = the This Week forms, queries, reports and modules whose exported
 | tblCustomerContactEmailAddressKickbacks | RemovalStatus | text | frmCustomerContactEmailAddressKickbacks, frmCustomerContactEmailAddressKickbacksProcess, frmEmployeeContactEmailAddressKickbacks, frmEmployeeContactEmailAddressKickbacksProcess (+2 more) | business data |
 | tblCustomerContacts | CustomerContactKickback | bool | frmCustomerContactEmailAddressKickbacksProcess, frmCustomerSearch, _queries, basCustomerRestore (+1 more) | business data |
 | tblCustomerContacts | CustomerContactKickbackTimes | int | frmCustomerContactEmailAddressKickbacksProcess, frmCustomerSearch, _queries, basCustomerRestore (+1 more) | business data |
-| tblCustomerContacts | CustomerContactSort | int | frmTrackingEditCoContacts, frmCustomerDataEntry, frmCustomerSearch, frmProjectDataEntry (+6 more) | business data |
 | tblCustomerCustPaymentStatusNotes | CustomerCustPaymentStatusID | int | basMcLabor | customer credit standing - needs explicit approval |
 | tblCustomerCustPaymentStatusNotes | CustomerCustPaymentStatusNote | text | basMcLabor | customer credit standing - needs explicit approval |
 | tblCustomerCustPaymentStatusNotes | CustomerCustPaymentStatusNoteID | int | key / sort / display column of the table - needed to mirror the table and order or label its rows | business data |
@@ -202,50 +174,6 @@ Access source = the This Week forms, queries, reports and modules whose exported
 | tblCustomerForeman | CustomerForemanID | int | frmTrackingEdit, frmTrackingEditHolding, frmAssignedEmployeeSearchHolding, frmProjectDataEntry (+11 more) | business data |
 | tblCustomerForeman | CustomerForemanPhone | text | frmTrackingEdit, frmTrackingEditHolding, frmAssignedEmployeeSearchHolding, frmEmployeeSearch3 (+13 more) | personal contact data (already in the approved set for other columns) |
 | tblCustomerForeman | CustomerID | int | frmTrackingEdit, frmTrackingEditCustomerNote, frmTrackingEditHolding, frmTrackingEditInvoiceNote (+170 more) | business data |
-| tblCustomerImport2CFields | ControlHidden | bool | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblCustomerImport2CFields | ControlName | text | frmTrackingEdit, frmAllContactsSearch, frmCustomerImport2CProcess, frmCustomerImport3CNewProcess (+13 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomerImport2CFields | ControlRequired | bool | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblCustomerImport2CFields | CustomerImport2CFieldID | int | frmCustomerImport2CMatchFields, frmCustomerImport2CProcess, r16-tables | business data |
-| tblCustomerImport2CFields | DatabaseFieldDescription | text | frmCustomerImport2CMatchFields, frmCustomerImport2CProcess, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields (+14 more) | business data |
-| tblCustomerImport2CFields | DatabaseFieldSort | int | frmCustomerImport3CNewMatchFields, frmCustomerImportMatchFields, frmCustomerImportUpdateMatchFields, frmEmployeeImportCarriersMatchFields (+3 more) | business data |
-| tblCustomerImport2CFields | DefaultImportField | text | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblCustomerImport2CFields | FieldName | text | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+25 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomerImport2CFields | ImportField | bool | frmCustomerImport2CMatchFields, frmCustomerImport2CProcess, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields (+14 more) | business data |
-| tblCustomerImport2CFields | MatchField | bool | frmCustomerImport2CMatchFields, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields, frmCustomerImportMatchFields (+5 more) | business data |
-| tblCustomerImport2CFields | TableName | text | basAccountsReceivable, basAlterTableFields, basAssignedEmployeeResponse, basAudit (+21 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomerImport3CFields | ControlHidden | bool | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblCustomerImport3CFields | ControlName | text | frmTrackingEdit, frmAllContactsSearch, frmCustomerImport2CProcess, frmCustomerImport3CNewProcess (+13 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomerImport3CFields | ControlRequired | bool | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblCustomerImport3CFields | CustomerImport3CFieldID | int | frmCustomerImport3CMatchFields, frmCustomerImport3CProcess, r16-tables | business data |
-| tblCustomerImport3CFields | DatabaseFieldDescription | text | frmCustomerImport2CMatchFields, frmCustomerImport2CProcess, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields (+14 more) | business data |
-| tblCustomerImport3CFields | DatabaseFieldSort | int | frmCustomerImport3CNewMatchFields, frmCustomerImportMatchFields, frmCustomerImportUpdateMatchFields, frmEmployeeImportCarriersMatchFields (+3 more) | business data |
-| tblCustomerImport3CFields | DefaultImportField | text | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblCustomerImport3CFields | FieldName | text | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+25 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomerImport3CFields | ImportField | bool | frmCustomerImport2CMatchFields, frmCustomerImport2CProcess, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields (+14 more) | business data |
-| tblCustomerImport3CFields | MatchField | bool | frmCustomerImport2CMatchFields, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields, frmCustomerImportMatchFields (+5 more) | business data |
-| tblCustomerImport3CFields | TableName | text | basAccountsReceivable, basAlterTableFields, basAssignedEmployeeResponse, basAudit (+21 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomerImport3CNewFields | ControlHidden | bool | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblCustomerImport3CNewFields | ControlName | text | frmTrackingEdit, frmAllContactsSearch, frmCustomerImport2CProcess, frmCustomerImport3CNewProcess (+13 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomerImport3CNewFields | ControlRequired | bool | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblCustomerImport3CNewFields | CustomerImport3CNewFieldID | int | frmCustomerImport3CNewMatchFields, frmCustomerImport3CNewProcess, r16-tables | business data |
-| tblCustomerImport3CNewFields | DatabaseFieldDescription | text | frmCustomerImport2CMatchFields, frmCustomerImport2CProcess, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields (+14 more) | business data |
-| tblCustomerImport3CNewFields | DatabaseFieldSort | int | frmCustomerImport3CNewMatchFields, frmCustomerImportMatchFields, frmCustomerImportUpdateMatchFields, frmEmployeeImportCarriersMatchFields (+3 more) | business data |
-| tblCustomerImport3CNewFields | DefaultImportField | text | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblCustomerImport3CNewFields | FieldName | text | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+25 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomerImport3CNewFields | ImportField | bool | frmCustomerImport2CMatchFields, frmCustomerImport2CProcess, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields (+14 more) | business data |
-| tblCustomerImport3CNewFields | MatchField | bool | frmCustomerImport2CMatchFields, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields, frmCustomerImportMatchFields (+5 more) | business data |
-| tblCustomerImport3CNewFields | TableName | text | basAccountsReceivable, basAlterTableFields, basAssignedEmployeeResponse, basAudit (+21 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomerImportFields | ControlHidden | bool | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblCustomerImportFields | ControlName | text | frmTrackingEdit, frmAllContactsSearch, frmCustomerImport2CProcess, frmCustomerImport3CNewProcess (+13 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomerImportFields | ControlRequired | bool | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblCustomerImportFields | CustomerImportFieldID | int | frmCustomerImportMatchFields, frmCustomerImportProcess, r16-queries, r16-tables | business data |
-| tblCustomerImportFields | DatabaseFieldDescription | text | frmCustomerImport2CMatchFields, frmCustomerImport2CProcess, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields (+15 more) | business data |
-| tblCustomerImportFields | DatabaseFieldSort | int | frmCustomerImport3CNewMatchFields, frmCustomerImportMatchFields, frmCustomerImportUpdateMatchFields, frmEmployeeImportCarriersMatchFields (+4 more) | business data |
-| tblCustomerImportFields | DefaultImportField | text | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblCustomerImportFields | FieldName | text | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+25 more) | personal contact data (already in the approved set for other columns) |
-| tblCustomerImportFields | ImportField | bool | frmCustomerImport2CMatchFields, frmCustomerImport2CProcess, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields (+14 more) | business data |
-| tblCustomerImportFields | MatchField | bool | frmCustomerImport2CMatchFields, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields, frmCustomerImportMatchFields (+6 more) | business data |
-| tblCustomerImportFields | TableName | text | basAccountsReceivable, basAlterTableFields, basAssignedEmployeeResponse, basAudit (+21 more) | personal contact data (already in the approved set for other columns) |
 | tblCustomerImportUpdateFields | ControlHidden | bool | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
 | tblCustomerImportUpdateFields | ControlName | text | frmTrackingEdit, frmAllContactsSearch, frmCustomerImport2CProcess, frmCustomerImport3CNewProcess (+13 more) | personal contact data (already in the approved set for other columns) |
 | tblCustomerImportUpdateFields | ControlRequired | bool | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
@@ -360,8 +288,6 @@ Access source = the This Week forms, queries, reports and modules whose exported
 | tblEmployee | EmCellCarrierID | int | frmEmployeeContactTextMsgAddressKickbacksProcess, frmEmployeeImportCarriers, frmEmployeeImportCarriersProcess, frmEmployeeImportProcess (+8 more) | personal contact data (already in the approved set for other columns) |
 | tblEmployee | EmGradeID | int | frmEmployeeAssignmentSearch, frmEmployeeDataEntry, frmEmployeeImportProcess, frmEmployeeQuickSearchHolding (+10 more) | business data |
 | tblEmployee | EmMailAddress | text | frmEmployeeAssignmentSearch, frmEmployeeAssignmentSearchHolding, frmEmployeeDataEntry, frmEmployeeImport (+11 more) | personal contact data (already in the approved set for other columns) |
-| tblEmployee | EmMobilePhoneTimestamp | datetime | frmEmployeeImportProcess, frmEmployeeSearch3, _queries, basEmptyDatabase (+3 more) | personal contact data (already in the approved set for other columns) |
-| tblEmployee | EmMobilePhoneUserName | text | frmEmployeeImportProcess, frmEmployeeSearch3, _queries, basEmptyDatabase (+3 more) | personal contact data (already in the approved set for other columns) |
 | tblEmployee | EmNote5 | text | frmAssignedEmployeeSearchHolding, qryAssignedEmployeeSearchHolding_AppendJobAppProblems, _queries, r16-tables | personal contact data (already in the approved set for other columns) |
 | tblEmployee | EmSmartPhone | text | frmEmployeeTimesheethistory, frmJobApplication, qryTracking_UpdateEmployee_TransferEmployee_1, _queries (+1 more) | personal contact data (already in the approved set for other columns) |
 | tblEmployee | EmployeeFolder | text | frmTrackingEditHolding, frmAssignedEmployeeSearchHolding, frmEmployeeAssignmentSearchHolding, frmEmployeeQuickSearchHolding (+8 more) | business data |
@@ -377,8 +303,6 @@ Access source = the This Week forms, queries, reports and modules whose exported
 | tblEmployee | SubTrade3ID | int | frmEmployeeAssignmentSearch, frmEmployeeSearch3, qryEmployeeAssignmentSearchHolding_Data, _queries (+3 more) | business data |
 | tblEmployee | SubTrade4ID | int | frmEmployeeAssignmentSearch, frmEmployeeSearch3, qryEmployeeAssignmentSearchHolding_Data, _queries (+3 more) | business data |
 | tblEmployee | TextVerifiedUserName | text | qryTracking_UpdateEmployee_TransferEmployee_1, _queries, r16-tables | personal contact data (already in the approved set for other columns) |
-| tblEmployeeB | EmployeeBCreate | bool | frmEmployeeImportProcess, frmJobApplication, basSUBEmployee, r16-tables | business data |
-| tblEmployeeB | EmployeeBID | int | r16-tables | business data |
 | tblEmployeeB | EmployeeUserFlag1 | text | frmEmployeeSearch3, frmEmployeesOnSitePerWeekSearchHolding, qryEmployeesOnSitePerWeekSearchHolding_Append, _queries (+1 more) | business data |
 | tblEmployeeB | EmployeeUserFlag2 | text | frmEmployeeSearch3, frmEmployeesOnSitePerWeekSearchHolding, qryEmployeesOnSitePerWeekSearchHolding_Append, _queries (+1 more) | business data |
 | tblEmployeeB | EmployeeUserFlag3 | text | frmEmployeeSearch3, frmEmployeesOnSitePerWeekSearchHolding, qryEmployeesOnSitePerWeekSearchHolding_Append, _queries (+1 more) | business data |
@@ -420,28 +344,6 @@ Access source = the This Week forms, queries, reports and modules whose exported
 | tblEmployeeImportCarriersFields | ImportField | bool | frmCustomerImport2CMatchFields, frmCustomerImport2CProcess, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields (+14 more) | business data |
 | tblEmployeeImportCarriersFields | MatchField | bool | frmCustomerImport2CMatchFields, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields, frmCustomerImportMatchFields (+6 more) | business data |
 | tblEmployeeImportCarriersFields | TableName | text | basAccountsReceivable, basAlterTableFields, basAssignedEmployeeResponse, basAudit (+21 more) | personal contact data (already in the approved set for other columns) |
-| tblEmployeeImportFields | ControlHidden | bool | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblEmployeeImportFields | ControlName | text | frmTrackingEdit, frmAllContactsSearch, frmCustomerImport2CProcess, frmCustomerImport3CNewProcess (+13 more) | personal contact data (already in the approved set for other columns) |
-| tblEmployeeImportFields | ControlRequired | bool | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblEmployeeImportFields | DatabaseFieldDescription | text | frmCustomerImport2CMatchFields, frmCustomerImport2CProcess, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields (+15 more) | business data |
-| tblEmployeeImportFields | DatabaseFieldSort | int | frmCustomerImport3CNewMatchFields, frmCustomerImportMatchFields, frmCustomerImportUpdateMatchFields, frmEmployeeImportCarriersMatchFields (+4 more) | business data |
-| tblEmployeeImportFields | DefaultImportField | text | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblEmployeeImportFields | EmployeeImportFieldID | int | frmEmployeeImportMatchFields, frmEmployeeImportProcess, r16-queries, r16-tables | business data |
-| tblEmployeeImportFields | FieldName | text | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+25 more) | personal contact data (already in the approved set for other columns) |
-| tblEmployeeImportFields | ImportField | bool | frmCustomerImport2CMatchFields, frmCustomerImport2CProcess, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields (+14 more) | business data |
-| tblEmployeeImportFields | MatchField | bool | frmCustomerImport2CMatchFields, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields, frmCustomerImportMatchFields (+6 more) | business data |
-| tblEmployeeImportFields | TableName | text | basAccountsReceivable, basAlterTableFields, basAssignedEmployeeResponse, basAudit (+21 more) | personal contact data (already in the approved set for other columns) |
-| tblEmployeeImportNewAddressesFields | ControlHidden | bool | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblEmployeeImportNewAddressesFields | ControlName | text | frmTrackingEdit, frmAllContactsSearch, frmCustomerImport2CProcess, frmCustomerImport3CNewProcess (+13 more) | personal contact data (already in the approved set for other columns) |
-| tblEmployeeImportNewAddressesFields | ControlRequired | bool | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblEmployeeImportNewAddressesFields | DatabaseFieldDescription | text | frmCustomerImport2CMatchFields, frmCustomerImport2CProcess, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields (+14 more) | business data |
-| tblEmployeeImportNewAddressesFields | DatabaseFieldSort | int | frmCustomerImport3CNewMatchFields, frmCustomerImportMatchFields, frmCustomerImportUpdateMatchFields, frmEmployeeImportCarriersMatchFields (+3 more) | business data |
-| tblEmployeeImportNewAddressesFields | DefaultImportField | text | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+6 more) | business data |
-| tblEmployeeImportNewAddressesFields | EmployeeImportNewAddressesFieldID | int | frmEmployeeImportNewAddressesMatchFields, frmEmployeeImportNewAddressesProcess, r16-tables | personal contact data (already in the approved set for other columns) |
-| tblEmployeeImportNewAddressesFields | FieldName | text | frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess, frmCustomerImportExistingProcess (+25 more) | personal contact data (already in the approved set for other columns) |
-| tblEmployeeImportNewAddressesFields | ImportField | bool | frmCustomerImport2CMatchFields, frmCustomerImport2CProcess, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields (+14 more) | business data |
-| tblEmployeeImportNewAddressesFields | MatchField | bool | frmCustomerImport2CMatchFields, frmCustomerImport3CMatchFields, frmCustomerImport3CNewMatchFields, frmCustomerImportMatchFields (+5 more) | business data |
-| tblEmployeeImportNewAddressesFields | TableName | text | basAccountsReceivable, basAlterTableFields, basAssignedEmployeeResponse, basAudit (+21 more) | personal contact data (already in the approved set for other columns) |
 | tblEmployeeNotes | EmployeeNoteAssignmentDate | datetime | frmEmployeeNotes, basMcLabor | business data |
 | tblEmployeeNotes | EmployeeNoteReviewCompleteDate | datetime | frmEmployeeNotes, frmEmployeeNotesEdit, basMcLabor | business data |
 | tblEmployeeNotes | EmployeeNoteReviewRequestDate | datetime | frmEmployeeNotes, basMcLabor | business data |
@@ -541,7 +443,6 @@ Access source = the This Week forms, queries, reports and modules whose exported
 | tblPullDownCustPaymentStatus | PullDownCustPaymentStatus | text | frmTrackingEdit, frmCustomerDataEntry, frmNoticeOfIdentificationSearch | business data |
 | tblPullDownCustPaymentStatus | PullDownCustPaymentStatusID | int | frmTrackingEdit, frmCustomerDataEntry, frmNoticeOfIdentificationSearch | business data |
 | tblPullDownCustPaymentStatus | PullDownCustPaymentStatusSort | int | frmNoticeOfIdentificationSearch | business data |
-| tblPullDownCustomerTypes | PullDownCustomerTypeContractWith_PayrollCoID | int | r16-queries, r16-tables | business data |
 | tblPullDownEmailUsers | OfficeStaffID | int | frmTrackingEdit, frmContractReportSearchHolding, frmCustomerDataEntry, frmCustomerSearch (+20 more) | business data |
 | tblPullDownEmailUsers | PullDownEmailUserActive | bool | basEmailUsers | personal contact data (already in the approved set for other columns) |
 | tblPullDownEmailUsers | PullDownEmailUserEmail | text | basEmailUsers | personal contact data (already in the approved set for other columns) |
@@ -576,10 +477,6 @@ Access source = the This Week forms, queries, reports and modules whose exported
 | tblPullDownHealthInsurancePolicies | PullDownHealthInsurancePolicyDesc | text | frmHealthInsuranceCalculator, frmPullDownHealthInsurancePolicies | business data |
 | tblPullDownHealthInsurancePolicies | PullDownHealthInsurancePolicyID | int | frmHealthInsuranceCalculator, frmPullDownHealthInsurancePolicies | business data |
 | tblPullDownHealthInsurancePolicies | PullDownHealthInsurancePolicyLegalName | text | frmHealthInsuranceCalculator, frmPullDownHealthInsurancePolicies | personal contact data (already in the approved set for other columns) |
-| tblPullDownHowReferred | PullDownHowReferred | text | frmEmployeeImport, frmEmployeeImportProcess, frmEmployeeSearch3, frmJobApplication (+4 more) | business data |
-| tblPullDownHowReferred | PullDownHowReferredActive | bool | frmEmployeeImport, frmEmployeeImportProcess, frmEmployeeSearch3, r16-queries (+1 more) | business data |
-| tblPullDownHowReferred | PullDownHowReferredID | int | frmEmployeeImport, frmEmployeeImportProcess, frmEmployeeSearch3, frmJobApplication (+5 more) | business data |
-| tblPullDownHowReferred | PullDownHowReferredSort | int | frmEmployeeImport, frmEmployeeImportProcess, frmEmployeeSearch3, r16-queries (+1 more) | business data |
 | tblPullDownOSHA10Status | PullDownOSHA10Status | text | key / sort / display column of the table - needed to mirror the table and order or label its rows | business data |
 | tblPullDownOSHA10Status | PullDownOSHA10StatusDesc | text | qryTracking_UpdateEmployee_TransferEmployee_1, _queries | business data |
 | tblPullDownOSHA10Status | PullDownOSHA10StatusID | int | qryTracking_UpdateEmployee_TransferEmployee_1, _queries | business data |
@@ -609,10 +506,7 @@ Access source = the This Week forms, queries, reports and modules whose exported
 | tblPullDownSalesmanSeeOtherSalesmen | PullDownSalesmanSeeOtherSalesmenActive | bool | basOfficeStaff | business data |
 | tblPullDownSalesmanSeeOtherSalesmen | PullDownSalesmanSeeOtherSalesmenID | int | _queries | business data |
 | tblPullDownSalesmanSeeOtherSalesmen | PullDownSalesmanSeeOtherSalesmenSort | int | key / sort / display column of the table - needed to mirror the table and order or label its rows | business data |
-| tblPullDownStateCities | PullDownStateCityNotes | text | frmCityAndState, r16-tables | personal contact data (already in the approved set for other columns) |
-| tblPullDownStateCities | PullDownStateCityValidated | bool | frmCityAndState, basStateCitiesMasterList, r16-tables, r16b-queries | business data |
 | tblPullDownStates | PullDownStateSalesTaxPercent | number | qrySalesTaxByProject, basInvoices, rptInvoice, rptInvoice.rpt (+2 more) | business data |
-| tblPullDownStates | PullDownStateValidated | bool | frmCityAndState, frmCriteria, r16-queries, r16b-queries | business data |
 | tblPullDownStates | PullDownStateWorkHoursFor1SickTimeHour | int | frmTrackingEditHolding, frmOfficeStaffNotes, basMcLabor, teh | business data |
 | tblPullDownStatusFlag | PullDownStatusFlagNotifyText | bool | frmTrackingEditHolding, frmAssignedEmployeeSearchHolding, teh | business data |
 | tblPullDownTimeTexts | PullDownTimeText | text | frmTrackingEdit, frmTrackingEditHolding, frmAssignedEmployeeSearch, teh | business data |
@@ -629,10 +523,6 @@ Access source = the This Week forms, queries, reports and modules whose exported
 | tblPullDownTrackingReports | PullDownTrackingReportID | int | key / sort / display column of the table - needed to mirror the table and order or label its rows | business data |
 | tblPullDownTrackingReports | PullDownTrackingReportMenuID | int | frmTrackingEdit, frmCustomerSearch | business data |
 | tblPullDownTrackingReports | PullDownTrackingReportSort | int | frmTrackingEdit, frmCriteria, frmCustomerSearch | business data |
-| tblPullDownWhereCustomerFound | PullDownWhereCustomerFound | text | frmCustomerDataEntry, frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess (+3 more) | business data |
-| tblPullDownWhereCustomerFound | PullDownWhereCustomerFoundActive | bool | frmCustomerDataEntry, frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess (+3 more) | business data |
-| tblPullDownWhereCustomerFound | PullDownWhereCustomerFoundID | int | frmCustomerDataEntry, frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess (+3 more) | business data |
-| tblPullDownWhereCustomerFound | PullDownWhereCustomerFoundSort | int | frmCustomerDataEntry, frmCustomerImport2CProcess, frmCustomerImport3CNewProcess, frmCustomerImport3CProcess (+3 more) | business data |
 | tblReferralAgencyWeeks | ReferralAgencyID | int | frmTrackingEditHolding, frmAssignedEmployeeSearchHolding, frmEmployeeMenuSearch, frmReferralAgencyInvoicesSent (+6 more) | business data |
 | tblReferralAgencyWeeks | ReferralAgencyInvoiceEmail | text | frmReferralAgencyInvoicesSent | personal contact data (already in the approved set for other columns) |
 | tblReferralAgencyWeeks | ReferralAgencyInvoiceNote | text | frmReferralAgencyInvoicesSent | personal contact data (already in the approved set for other columns) |

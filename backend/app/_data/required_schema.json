@@ -26,8 +26,6 @@
    "WeekEndingDate": "datetime"
   },
   "tblCustomer": {
-   "Address": "text",
-   "AllowContractWith_PayrollCoID": "int",
    "BillRateOTMultiplier": "number",
    "City": "text",
    "CollectionsNote": "text",
@@ -51,17 +49,11 @@
    "CustomerFolder": "text",
    "CustomerID": "int",
    "CustomerIsSetUp": "bool",
-   "CustomerLicenseExpDate": "datetime",
-   "CustomerLicenseIssueDate": "datetime",
    "CustomerLicenseNumber": "text",
-   "CustomerLinkedInProfile": "text",
-   "CustomerNoCommunication": "bool",
    "CustomerNote": "text",
    "CustomerProfileTypeID": "int",
    "CustomerShowInTracking": "bool",
    "CustomerTypeID": "int",
-   "CustomerUserFlag1": "text",
-   "CustomerUserFlag8": "text",
    "EmployeeSize": "text",
    "FlagshipCustomerID": "int",
    "FutureCall": "date",
@@ -107,23 +99,13 @@
    "HLinkWCxDateMLS": "text",
    "HLinkWCxDateT_R": "text",
    "HunterID": "int",
-   "ImportNote": "text",
    "Industry": "text",
-   "InternetSalesReadyID": "int",
-   "InternetSalesReadyTimestamp": "datetime",
-   "InternetSalesReadyUserName": "text",
    "InvoiceNote": "text",
    "LaborRateAFrom": "number",
    "LaborRateATo": "number",
    "LaborRateBFrom": "number",
    "LaborRateBTo": "number",
-   "LegalStatusID": "int",
    "MailAddress": "text",
-   "MailCity": "text",
-   "MailState": "text",
-   "MailStateCityID": "int",
-   "MailStreet": "text",
-   "MailZip": "text",
    "OnHold": "bool",
    "PayRateToBillRateMultiplierX1": "number",
    "PayRateToBillRateMultiplierX2": "number",
@@ -148,7 +130,6 @@
    "WCxDateISG": "date",
    "WCxDateMLS": "date",
    "WCxDateT_R": "date",
-   "WhereCustomerFoundID": "int",
    "Zip": "text"
   },
   "tblCustomerBillRates": {
@@ -180,7 +161,6 @@
    "CustomerContactNotes": "text",
    "CustomerContactOfficePhone": "text",
    "CustomerContactPriority": "int",
-   "CustomerContactSort": "int",
    "CustomerContactTimestamp": "datetime",
    "CustomerContactTitleID": "int",
    "CustomerContactUserName": "text",
@@ -200,58 +180,6 @@
    "CustomerForemanID": "int",
    "CustomerForemanPhone": "text",
    "CustomerID": "int"
-  },
-  "tblCustomerImport2CFields": {
-   "ControlHidden": "bool",
-   "ControlName": "text",
-   "ControlRequired": "bool",
-   "CustomerImport2CFieldID": "int",
-   "DatabaseFieldDescription": "text",
-   "DatabaseFieldSort": "int",
-   "DefaultImportField": "text",
-   "FieldName": "text",
-   "ImportField": "bool",
-   "MatchField": "bool",
-   "TableName": "text"
-  },
-  "tblCustomerImport3CFields": {
-   "ControlHidden": "bool",
-   "ControlName": "text",
-   "ControlRequired": "bool",
-   "CustomerImport3CFieldID": "int",
-   "DatabaseFieldDescription": "text",
-   "DatabaseFieldSort": "int",
-   "DefaultImportField": "text",
-   "FieldName": "text",
-   "ImportField": "bool",
-   "MatchField": "bool",
-   "TableName": "text"
-  },
-  "tblCustomerImport3CNewFields": {
-   "ControlHidden": "bool",
-   "ControlName": "text",
-   "ControlRequired": "bool",
-   "CustomerImport3CNewFieldID": "int",
-   "DatabaseFieldDescription": "text",
-   "DatabaseFieldSort": "int",
-   "DefaultImportField": "text",
-   "FieldName": "text",
-   "ImportField": "bool",
-   "MatchField": "bool",
-   "TableName": "text"
-  },
-  "tblCustomerImportFields": {
-   "ControlHidden": "bool",
-   "ControlName": "text",
-   "ControlRequired": "bool",
-   "CustomerImportFieldID": "int",
-   "DatabaseFieldDescription": "text",
-   "DatabaseFieldSort": "int",
-   "DefaultImportField": "text",
-   "FieldName": "text",
-   "ImportField": "bool",
-   "MatchField": "bool",
-   "TableName": "text"
   },
   "tblCustomerImportUpdateFields": {
    "ControlHidden": "bool",
@@ -406,8 +334,6 @@
    "EmMailAddress": "text",
    "EmMiddle": "text",
    "EmMobilePhone": "text",
-   "EmMobilePhoneTimestamp": "datetime",
-   "EmMobilePhoneUserName": "text",
    "EmNote5": "text",
    "EmQualificationID": "int",
    "EmReferredBy": "text",
@@ -451,8 +377,6 @@
    "EmMobilePhone2": "text",
    "EmMobilePhone3": "text",
    "EmMobilePhone4": "text",
-   "EmployeeBCreate": "bool",
-   "EmployeeBID": "int",
    "EmployeeID": "int",
    "EmployeeUserFlag1": "text",
    "EmployeeUserFlag2": "text",
@@ -523,32 +447,6 @@
    "DatabaseFieldSort": "int",
    "DefaultImportField": "text",
    "EmployeeImportCarriersFieldID": "int",
-   "FieldName": "text",
-   "ImportField": "bool",
-   "MatchField": "bool",
-   "TableName": "text"
-  },
-  "tblEmployeeImportFields": {
-   "ControlHidden": "bool",
-   "ControlName": "text",
-   "ControlRequired": "bool",
-   "DatabaseFieldDescription": "text",
-   "DatabaseFieldSort": "int",
-   "DefaultImportField": "text",
-   "EmployeeImportFieldID": "int",
-   "FieldName": "text",
-   "ImportField": "bool",
-   "MatchField": "bool",
-   "TableName": "text"
-  },
-  "tblEmployeeImportNewAddressesFields": {
-   "ControlHidden": "bool",
-   "ControlName": "text",
-   "ControlRequired": "bool",
-   "DatabaseFieldDescription": "text",
-   "DatabaseFieldSort": "int",
-   "DefaultImportField": "text",
-   "EmployeeImportNewAddressesFieldID": "int",
    "FieldName": "text",
    "ImportField": "bool",
    "MatchField": "bool",
@@ -795,7 +693,6 @@
   },
   "tblPullDownCustomerTypes": {
    "PullDownCustomerType": "text",
-   "PullDownCustomerTypeContractWith_PayrollCoID": "int",
    "PullDownCustomerTypeDivisionID": "int",
    "PullDownCustomerTypeID": "int",
    "PullDownCustomerTypeSort": "int"
@@ -870,12 +767,6 @@
    "PullDownHealthInsurancePolicyDesc": "text",
    "PullDownHealthInsurancePolicyID": "int",
    "PullDownHealthInsurancePolicyLegalName": "text"
-  },
-  "tblPullDownHowReferred": {
-   "PullDownHowReferred": "text",
-   "PullDownHowReferredActive": "bool",
-   "PullDownHowReferredID": "int",
-   "PullDownHowReferredSort": "int"
   },
   "tblPullDownInterviewNumbers": {
    "PullDownInterviewNumber": "text",
@@ -980,9 +871,7 @@
    "City": "text",
    "PullDownStateCityActive": "bool",
    "PullDownStateCityID": "int",
-   "PullDownStateCityNotes": "text",
    "PullDownStateCitySort": "int",
-   "PullDownStateCityValidated": "bool",
    "StateID": "int"
   },
   "tblPullDownStates": {
@@ -991,7 +880,6 @@
    "PullDownStateName": "text",
    "PullDownStateSalesTaxPercent": "number",
    "PullDownStateSort": "int",
-   "PullDownStateValidated": "bool",
    "PullDownStateWorkHoursFor1SickTimeHour": "int"
   },
   "tblPullDownStatusFlag": {
@@ -1035,12 +923,6 @@
    "PullDownWCCDivisionID": "int",
    "PullDownWCCID": "int",
    "PullDownWCCSort": "int"
-  },
-  "tblPullDownWhereCustomerFound": {
-   "PullDownWhereCustomerFound": "text",
-   "PullDownWhereCustomerFoundActive": "bool",
-   "PullDownWhereCustomerFoundID": "int",
-   "PullDownWhereCustomerFoundSort": "int"
   },
   "tblPullDownYearsInTrade": {
    "PullDownYearsInTrade": "text",

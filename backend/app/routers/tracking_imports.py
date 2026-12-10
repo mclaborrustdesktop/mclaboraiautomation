@@ -119,6 +119,8 @@ KINDS: dict[str, Kind] = {k.key: k for k in [
 def _kind(kind: str) -> Kind:
     if kind not in KINDS:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown import.")
+    if KINDS[kind].model is None:   # real data: the import's field-list table is not approved yet (config.PENDING_TABLES), so it is not mapped
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This import is not available on this site yet: its database items are waiting for approval.")
     return KINDS[kind]
 
 
@@ -1064,12 +1066,16 @@ def state_city(body: StateCityBody, db: Session = Depends(get_db), user: m.Offic
 def city_state_lists(db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmCityAndState: cboStateID (ID, State, Name, Valid) and every city by state (ID, City, Valid, Active / Inactive) in
     its sort order."""
+    from sqlalchemy import null
+
     ST, SC = m.PullDownState, m.PullDownStateCity
+    sv = ST.PullDownStateValidated if ST.PullDownStateValidated is not None else null()            # pending columns: not mapped on real data
+    cv = SC.PullDownStateCityValidated if SC.PullDownStateCityValidated is not None else null()
     states = [{"id": i, "state": s, "name": n, "valid": "Valid" if v else ""}
-              for i, s, n, v in db.execute(select(ST.PullDownStateID, ST.PullDownState, ST.PullDownStateName, ST.PullDownStateValidated)
+              for i, s, n, v in db.execute(select(ST.PullDownStateID, ST.PullDownState, ST.PullDownStateName, sv)
                                            .order_by(ST.PullDownStateSort, ST.PullDownState))]
     cities = [{"id": i, "state_id": sid, "city": c, "valid": "Valid" if v else "", "active": "Active" if a else "Inactive"}
-              for i, sid, c, v, a in db.execute(select(SC.PullDownStateCityID, SC.StateID, SC.City, SC.PullDownStateCityValidated, SC.PullDownStateCityActive)
+              for i, sid, c, v, a in db.execute(select(SC.PullDownStateCityID, SC.StateID, SC.City, cv, SC.PullDownStateCityActive)
                                                 .order_by(SC.PullDownStateCitySort, SC.City))]
     return {"states": states, "cities": cities}
 
@@ -1082,6 +1088,8 @@ class ValidationBody(BaseModel):
 def request_city_validation(body: ValidationBody, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     """frmCityAndState.RequestCityValidation: PullDownStateCityNotes = IIf(Notes Is Null, note, Notes & '; ' & note) with
     note = 'Request validation <initials> <short date>'."""
+    if m.PullDownStateCity.PullDownStateCityNotes is None:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "City validation requests are not available on this site yet: the columns are waiting for approval.")
     sc = db.get(m.PullDownStateCity, body.state_city_id)
     if sc is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "City not found.")

@@ -23,6 +23,9 @@ refuses to run). They work only on the local demo database, with made-up data, s
 
 Schema now requested: 93 tables / 1060 columns (Tier 2 excluded).
 
+Round 21: on real data none of the items below is mapped or requested any more (tier 1 included). The schema actually requested is 85 tables /
+958 columns, the set approved before round 16.
+
 ## H. New tables
 
 | # | Table | Columns requested | Purpose | Access source | Use | Sensitivity |

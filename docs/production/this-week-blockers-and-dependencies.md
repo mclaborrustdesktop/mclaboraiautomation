@@ -490,3 +490,15 @@ Verification: backend 419 passed, 0 failed; browser pass 20 9/9 and all 23 earli
 - Partial (10): cmdRefreshHL, cmdImportEmployees, cmdImportEmployeeCarriers, cmdImportEmployeeNewAddresses, cmdImportCustomers3CNew, cmdImportCustomers, cmdImportCustomers2C, cmdImportCustomers3C, cmdEmailTemplates, cmdHLinkTimesheetBrowse.
 - Blocked (7): cmdOpenContract, cmdOpenW9, cmdOpenWC, cmdOpenGL, lblHealthIns, cmdWCCPayrollSalesReportByCustomer, txtEmLastName.
 - What each needs is unchanged from the round-19 table above, without the Email Invoice row.
+
+## Round 21 status (2026-12-10) - the pending-column deployment blocker
+
+Matrix unchanged: IV 228, PA 10, BX 7, HO 91. Detail: docs/production/this-week-deployment-blocker-fix.md.
+
+- Fixed: the unapproved round-16 / 17 items (H1-H8, I2-I6, I8, I9, I11, J1, J2) are no longer mapped on real data and are out of the required schema and the
+  sync spec, which is back to 85 tables / 958 columns - the same spec hash as before round 16. They remain fully available on the local demo database.
+- Verification: production build succeeded; backend 419 passed, 0 failed (includes the production-mode start-up probe, the production and staging
+  'only approved columns' verifiers and the sync tests); browser: all 24 suites, the column check and the database audit (38/38) passed in one run.
+- Not pushed. Nothing deployed. No SQL permission changed. Production write-back OFF.
+- Remaining deployment blockers: SQL grants for the items approved in rounds 11-15 not verified; the mirror upgrade not rehearsed on a copy of the live mirror;
+  mail account and PDF renderer on the server; office documents and templates not on the server; write-back OFF; client acceptance; shared password.

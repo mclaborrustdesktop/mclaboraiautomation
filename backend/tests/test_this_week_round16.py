@@ -478,8 +478,10 @@ def test_round17_templates_validation_and_quirks(client, admin_headers, engine, 
 
 
 def test_round18_restricted_items_are_not_mapped_on_real_data(tmp_path):
-    """Groups I1, I7, I10 and table H9 need separate authorization: in production shape the columns are not mapped (no SQL can
-    name them), they are not in the required schema, and the imports leave them out."""
+    """Everything in the round-16 list is unavailable on real data until Ray approves it: the items that need separate
+    authorization (I1, I7, I10, H9) AND the pending low-sensitivity ones (H1-H8, I2-I6, I8, I9, I11, J1, J2). In production
+    shape none of them is mapped (no SQL can name them), none is in the required schema / sync spec, the imports that need
+    them are refused, and the application still starts and builds its normal queries."""
     import json
     import os
     import subprocess
@@ -490,13 +492,28 @@ import json
 from sqlalchemy import select
 from sqlalchemy.dialects import mssql
 from app import models as m
-from app.config import UNAUTHORIZED_FIELDS, UNAUTHORIZED_TABLES
+from app.config import PENDING_FIELDS, PENDING_TABLES, UNAUTHORIZED_FIELDS, UNAUTHORIZED_TABLES
+from app.database import Base
 from app.routers import tracking_imports as ti
-sql = "".join(str(select(c).compile(dialect=mssql.dialect())) for c in (m.Employee, m.Customer, m.CustomerContact))
-cols = [c for cs in UNAUTHORIZED_FIELDS.values() for c in cs]
-print(json.dumps({"in_sql": [c for c in cols if c in sql], "mapped": [c for t, cs in (("Employee", UNAUTHORIZED_FIELDS["tblEmployee"]),
-    ("Customer", UNAUTHORIZED_FIELDS["tblCustomer"]), ("CustomerContact", UNAUTHORIZED_FIELDS["tblCustomerContacts"])) for c in cs if getattr(getattr(m, t), c) is not None],
-    "restricted_ok": ti.restricted_ok(), "tables": list(UNAUTHORIZED_TABLES)}))
+import app.main  # the application starts with every pending item unavailable
+names = {"tblEmployee": m.Employee, "tblCustomer": m.Customer, "tblCustomerContacts": m.CustomerContact, "tblPullDownCustomerTypes": m.PullDownCustomerType,
+         "tblPullDownStateCities": m.PullDownStateCity, "tblPullDownStates": m.PullDownState}
+sql = "".join(str(select(c).compile(dialect=mssql.dialect())) for c in names.values())
+both = {t: set(UNAUTHORIZED_FIELDS.get(t, ())) | set(PENDING_FIELDS.get(t, {})) for t in set(UNAUTHORIZED_FIELDS) | set(PENDING_FIELDS)}
+mapped_tables = {t.name for t in Base.metadata.sorted_tables}
+kinds = {}
+for k, K in ti.KINDS.items():
+    try:
+        ti._kind(k); kinds[k] = "available"
+    except Exception as e:
+        kinds[k] = getattr(e, "status_code", str(e))
+print(json.dumps({
+    "in_sql": sorted(c for t, cs in both.items() if t in names for c in cs if f"[{c}]" in sql),
+    "mapped_cols": sorted(c for t, cs in both.items() if t in names for c in cs if getattr(names[t], c, None) is not None),
+    "mapped_tables": sorted((set(PENDING_TABLES) | set(UNAUTHORIZED_TABLES)) & mapped_tables),
+    "employee_b_row": m.EmployeeBRow is None, "restricted_ok": ti.restricted_ok(), "kinds": kinds,
+    "approved_still_mapped": all(getattr(m.Customer, c) is not None for c in ("CustBusName", "MailAddress", "HunterID", "CustomerIsSetUp", "CustomerProfileTypeID"))
+        and m.EmployeeContact.EmployeeContactCellCarrierID is not None and m.EmployeeImportCarriersField is not None and m.CustomerImportUpdateField is not None}))
 """
     backend = Path(__file__).resolve().parents[1]
     env = {**os.environ, "DATA_SOURCE": "production", "PRODUCTION_DB_SERVER": "nonexistent-host.invalid", "PRODUCTION_DB_USER": "readonly_probe",
@@ -506,13 +523,23 @@ print(json.dumps({"in_sql": [c for c in cols if c in sql], "mapped": [c for t, c
     env["PYTHONPATH"] = str(backend)
     script = tmp_path / "probe.py"
     script.write_text(code)
-    p = subprocess.run([sys.executable, str(script)], cwd=backend, env=env, capture_output=True, text=True, timeout=120)
-    assert p.returncode == 0, p.stderr[-1500:]
+    p = subprocess.run([sys.executable, str(script)], cwd=backend, env=env, capture_output=True, text=True, timeout=180)
+    assert p.returncode == 0, p.stderr[-2000:]
     out = json.loads(p.stdout.strip().splitlines()[-1])
-    assert out == {"in_sql": [], "mapped": [], "restricted_ok": False, "tables": ["tblCustomerPermits"]}
+    assert out["in_sql"] == [] and out["mapped_cols"] == [] and out["mapped_tables"] == [] and out["employee_b_row"] and out["restricted_ok"] is False
+    assert out["kinds"] == {k: 403 for k in ("employees", "new-addresses", "customers", "customers-2c", "customers-3c", "customers-3cnew")}
+    assert out["approved_still_mapped"]                                   # everything approved earlier keeps working
+    from app.config import PENDING_FIELDS, PENDING_TABLES, UNAUTHORIZED_FIELDS
     req = json.loads((backend / "app" / "_data" / "required_schema.json").read_text(encoding="utf-8"))["tables"]
-    assert "tblCustomerPermits" not in req and "EmAddress" not in req["tblEmployee"] and "PPELoanAmount" not in req["tblCustomer"]
-    assert "CustomerContactTextMsgAddress" not in req["tblCustomerContacts"] and "EmMobilePhoneUserName" in req["tblEmployee"]   # the low-sensitivity ones stay
+    spec_text = (backend.parent / "tools" / "access-export" / "approved-columns.json").read_text(encoding="utf-8")
+    assert "tblCustomerPermits" not in req and not set(PENDING_TABLES) & set(req)
+    for src in (PENDING_FIELDS, UNAUTHORIZED_FIELDS):
+        for t, cols in src.items():
+            assert not set(cols) & set(req.get(t, {})), (t, set(cols) & set(req.get(t, {})))
+    for t in PENDING_TABLES:
+        assert f'"{t}"' not in spec_text, t                                 # the office sync never asks for them
+    assert "EmployeeBCreate" not in spec_text and "MailStateCityID" not in spec_text and "CustomerContactSort" not in spec_text
+    assert "tblEmployeeImportCarriersFields" in req and "CustomerIsSetUp" in req["tblCustomer"] and "EmployeeContactCellCarrierID" in req["tblEmployeeContacts"]
 
 
 def test_round19_import_safety_check_is_a_hard_stop(client, admin_headers, engine):

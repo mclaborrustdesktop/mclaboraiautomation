@@ -170,126 +170,6 @@
    }
   },
   {
-   "name": "tblCustomerImport2CFields",
-   "key": "CustomerImport2CFieldID",
-   "columns": [
-    "ControlHidden",
-    "ControlName",
-    "ControlRequired",
-    "CustomerImport2CFieldID",
-    "DatabaseFieldDescription",
-    "DatabaseFieldSort",
-    "DefaultImportField",
-    "FieldName",
-    "ImportField",
-    "MatchField",
-    "TableName"
-   ],
-   "types": {
-    "ControlHidden": "bool",
-    "ControlName": "text",
-    "ControlRequired": "bool",
-    "CustomerImport2CFieldID": "int",
-    "DatabaseFieldDescription": "text",
-    "DatabaseFieldSort": "int",
-    "DefaultImportField": "text",
-    "FieldName": "text",
-    "ImportField": "bool",
-    "MatchField": "bool",
-    "TableName": "text"
-   }
-  },
-  {
-   "name": "tblCustomerImport3CFields",
-   "key": "CustomerImport3CFieldID",
-   "columns": [
-    "ControlHidden",
-    "ControlName",
-    "ControlRequired",
-    "CustomerImport3CFieldID",
-    "DatabaseFieldDescription",
-    "DatabaseFieldSort",
-    "DefaultImportField",
-    "FieldName",
-    "ImportField",
-    "MatchField",
-    "TableName"
-   ],
-   "types": {
-    "ControlHidden": "bool",
-    "ControlName": "text",
-    "ControlRequired": "bool",
-    "CustomerImport3CFieldID": "int",
-    "DatabaseFieldDescription": "text",
-    "DatabaseFieldSort": "int",
-    "DefaultImportField": "text",
-    "FieldName": "text",
-    "ImportField": "bool",
-    "MatchField": "bool",
-    "TableName": "text"
-   }
-  },
-  {
-   "name": "tblCustomerImport3CNewFields",
-   "key": "CustomerImport3CNewFieldID",
-   "columns": [
-    "ControlHidden",
-    "ControlName",
-    "ControlRequired",
-    "CustomerImport3CNewFieldID",
-    "DatabaseFieldDescription",
-    "DatabaseFieldSort",
-    "DefaultImportField",
-    "FieldName",
-    "ImportField",
-    "MatchField",
-    "TableName"
-   ],
-   "types": {
-    "ControlHidden": "bool",
-    "ControlName": "text",
-    "ControlRequired": "bool",
-    "CustomerImport3CNewFieldID": "int",
-    "DatabaseFieldDescription": "text",
-    "DatabaseFieldSort": "int",
-    "DefaultImportField": "text",
-    "FieldName": "text",
-    "ImportField": "bool",
-    "MatchField": "bool",
-    "TableName": "text"
-   }
-  },
-  {
-   "name": "tblCustomerImportFields",
-   "key": "CustomerImportFieldID",
-   "columns": [
-    "ControlHidden",
-    "ControlName",
-    "ControlRequired",
-    "CustomerImportFieldID",
-    "DatabaseFieldDescription",
-    "DatabaseFieldSort",
-    "DefaultImportField",
-    "FieldName",
-    "ImportField",
-    "MatchField",
-    "TableName"
-   ],
-   "types": {
-    "ControlHidden": "bool",
-    "ControlName": "text",
-    "ControlRequired": "bool",
-    "CustomerImportFieldID": "int",
-    "DatabaseFieldDescription": "text",
-    "DatabaseFieldSort": "int",
-    "DefaultImportField": "text",
-    "FieldName": "text",
-    "ImportField": "bool",
-    "MatchField": "bool",
-    "TableName": "text"
-   }
-  },
-  {
    "name": "tblCustomerImportUpdateFields",
    "key": "CustomerImportUpdateFieldID",
    "columns": [
@@ -528,8 +408,6 @@
     "EmMobilePhone2",
     "EmMobilePhone3",
     "EmMobilePhone4",
-    "EmployeeBCreate",
-    "EmployeeBID",
     "EmployeeID",
     "EmployeeUserFlag1",
     "EmployeeUserFlag2",
@@ -548,8 +426,6 @@
     "EmMobilePhone2": "text",
     "EmMobilePhone3": "text",
     "EmMobilePhone4": "text",
-    "EmployeeBCreate": "bool",
-    "EmployeeBID": "int",
     "EmployeeID": "int",
     "EmployeeUserFlag1": "text",
     "EmployeeUserFlag2": "text",
@@ -637,66 +513,6 @@
     "DatabaseFieldSort": "int",
     "DefaultImportField": "text",
     "EmployeeImportCarriersFieldID": "int",
-    "FieldName": "text",
-    "ImportField": "bool",
-    "MatchField": "bool",
-    "TableName": "text"
-   }
-  },
-  {
-   "name": "tblEmployeeImportFields",
-   "key": "EmployeeImportFieldID",
-   "columns": [
-    "ControlHidden",
-    "ControlName",
-    "ControlRequired",
-    "DatabaseFieldDescription",
-    "DatabaseFieldSort",
-    "DefaultImportField",
-    "EmployeeImportFieldID",
-    "FieldName",
-    "ImportField",
-    "MatchField",
-    "TableName"
-   ],
-   "types": {
-    "ControlHidden": "bool",
-    "ControlName": "text",
-    "ControlRequired": "bool",
-    "DatabaseFieldDescription": "text",
-    "DatabaseFieldSort": "int",
-    "DefaultImportField": "text",
-    "EmployeeImportFieldID": "int",
-    "FieldName": "text",
-    "ImportField": "bool",
-    "MatchField": "bool",
-    "TableName": "text"
-   }
-  },
-  {
-   "name": "tblEmployeeImportNewAddressesFields",
-   "key": "EmployeeImportNewAddressesFieldID",
-   "columns": [
-    "ControlHidden",
-    "ControlName",
-    "ControlRequired",
-    "DatabaseFieldDescription",
-    "DatabaseFieldSort",
-    "DefaultImportField",
-    "EmployeeImportNewAddressesFieldID",
-    "FieldName",
-    "ImportField",
-    "MatchField",
-    "TableName"
-   ],
-   "types": {
-    "ControlHidden": "bool",
-    "ControlName": "text",
-    "ControlRequired": "bool",
-    "DatabaseFieldDescription": "text",
-    "DatabaseFieldSort": "int",
-    "DefaultImportField": "text",
-    "EmployeeImportNewAddressesFieldID": "int",
     "FieldName": "text",
     "ImportField": "bool",
     "MatchField": "bool",
@@ -1274,22 +1090,6 @@
    }
   },
   {
-   "name": "tblPullDownHowReferred",
-   "key": "PullDownHowReferredID",
-   "columns": [
-    "PullDownHowReferred",
-    "PullDownHowReferredActive",
-    "PullDownHowReferredID",
-    "PullDownHowReferredSort"
-   ],
-   "types": {
-    "PullDownHowReferred": "text",
-    "PullDownHowReferredActive": "bool",
-    "PullDownHowReferredID": "int",
-    "PullDownHowReferredSort": "int"
-   }
-  },
-  {
    "name": "tblPullDownInterviewNumbers",
    "key": "PullDownInterviewNumberID",
    "columns": [
@@ -1502,7 +1302,6 @@
     "PullDownStateName",
     "PullDownStateSalesTaxPercent",
     "PullDownStateSort",
-    "PullDownStateValidated",
     "PullDownStateWorkHoursFor1SickTimeHour"
    ],
    "types": {
@@ -1511,7 +1310,6 @@
     "PullDownStateName": "text",
     "PullDownStateSalesTaxPercent": "number",
     "PullDownStateSort": "int",
-    "PullDownStateValidated": "bool",
     "PullDownStateWorkHoursFor1SickTimeHour": "int"
    }
   },
@@ -1583,22 +1381,6 @@
     "PullDownTrackingReportID": "int",
     "PullDownTrackingReportMenuID": "int",
     "PullDownTrackingReportSort": "int"
-   }
-  },
-  {
-   "name": "tblPullDownWhereCustomerFound",
-   "key": "PullDownWhereCustomerFoundID",
-   "columns": [
-    "PullDownWhereCustomerFound",
-    "PullDownWhereCustomerFoundActive",
-    "PullDownWhereCustomerFoundID",
-    "PullDownWhereCustomerFoundSort"
-   ],
-   "types": {
-    "PullDownWhereCustomerFound": "text",
-    "PullDownWhereCustomerFoundActive": "bool",
-    "PullDownWhereCustomerFoundID": "int",
-    "PullDownWhereCustomerFoundSort": "int"
    }
   },
   {
@@ -1846,14 +1628,12 @@
    "key": "PullDownCustomerTypeID",
    "columns": [
     "PullDownCustomerType",
-    "PullDownCustomerTypeContractWith_PayrollCoID",
     "PullDownCustomerTypeDivisionID",
     "PullDownCustomerTypeID",
     "PullDownCustomerTypeSort"
    ],
    "types": {
     "PullDownCustomerType": "text",
-    "PullDownCustomerTypeContractWith_PayrollCoID": "int",
     "PullDownCustomerTypeDivisionID": "int",
     "PullDownCustomerTypeID": "int",
     "PullDownCustomerTypeSort": "int"
@@ -1912,18 +1692,14 @@
     "City",
     "PullDownStateCityActive",
     "PullDownStateCityID",
-    "PullDownStateCityNotes",
     "PullDownStateCitySort",
-    "PullDownStateCityValidated",
     "StateID"
    ],
    "types": {
     "City": "text",
     "PullDownStateCityActive": "bool",
     "PullDownStateCityID": "int",
-    "PullDownStateCityNotes": "text",
     "PullDownStateCitySort": "int",
-    "PullDownStateCityValidated": "bool",
     "StateID": "int"
    }
   },
@@ -1969,8 +1745,6 @@
    "name": "tblCustomer",
    "key": "CustomerID",
    "columns": [
-    "Address",
-    "AllowContractWith_PayrollCoID",
     "BillRateOTMultiplier",
     "City",
     "CollectionsNote",
@@ -1994,17 +1768,11 @@
     "CustomerFolder",
     "CustomerID",
     "CustomerIsSetUp",
-    "CustomerLicenseExpDate",
-    "CustomerLicenseIssueDate",
     "CustomerLicenseNumber",
-    "CustomerLinkedInProfile",
-    "CustomerNoCommunication",
     "CustomerNote",
     "CustomerProfileTypeID",
     "CustomerShowInTracking",
     "CustomerTypeID",
-    "CustomerUserFlag1",
-    "CustomerUserFlag8",
     "EmployeeSize",
     "FlagshipCustomerID",
     "FutureCall",
@@ -2050,23 +1818,13 @@
     "HLinkWCxDateMLS",
     "HLinkWCxDateT_R",
     "HunterID",
-    "ImportNote",
     "Industry",
-    "InternetSalesReadyID",
-    "InternetSalesReadyTimestamp",
-    "InternetSalesReadyUserName",
     "InvoiceNote",
     "LaborRateAFrom",
     "LaborRateATo",
     "LaborRateBFrom",
     "LaborRateBTo",
-    "LegalStatusID",
     "MailAddress",
-    "MailCity",
-    "MailState",
-    "MailStateCityID",
-    "MailStreet",
-    "MailZip",
     "OnHold",
     "PayRateToBillRateMultiplierX1",
     "PayRateToBillRateMultiplierX2",
@@ -2091,12 +1849,9 @@
     "WCxDateISG",
     "WCxDateMLS",
     "WCxDateT_R",
-    "WhereCustomerFoundID",
     "Zip"
    ],
    "types": {
-    "Address": "text",
-    "AllowContractWith_PayrollCoID": "int",
     "BillRateOTMultiplier": "number",
     "City": "text",
     "CollectionsNote": "text",
@@ -2120,17 +1875,11 @@
     "CustomerFolder": "text",
     "CustomerID": "int",
     "CustomerIsSetUp": "bool",
-    "CustomerLicenseExpDate": "datetime",
-    "CustomerLicenseIssueDate": "datetime",
     "CustomerLicenseNumber": "text",
-    "CustomerLinkedInProfile": "text",
-    "CustomerNoCommunication": "bool",
     "CustomerNote": "text",
     "CustomerProfileTypeID": "int",
     "CustomerShowInTracking": "bool",
     "CustomerTypeID": "int",
-    "CustomerUserFlag1": "text",
-    "CustomerUserFlag8": "text",
     "EmployeeSize": "text",
     "FlagshipCustomerID": "int",
     "FutureCall": "date",
@@ -2176,23 +1925,13 @@
     "HLinkWCxDateMLS": "text",
     "HLinkWCxDateT_R": "text",
     "HunterID": "int",
-    "ImportNote": "text",
     "Industry": "text",
-    "InternetSalesReadyID": "int",
-    "InternetSalesReadyTimestamp": "datetime",
-    "InternetSalesReadyUserName": "text",
     "InvoiceNote": "text",
     "LaborRateAFrom": "number",
     "LaborRateATo": "number",
     "LaborRateBFrom": "number",
     "LaborRateBTo": "number",
-    "LegalStatusID": "int",
     "MailAddress": "text",
-    "MailCity": "text",
-    "MailState": "text",
-    "MailStateCityID": "int",
-    "MailStreet": "text",
-    "MailZip": "text",
     "OnHold": "bool",
     "PayRateToBillRateMultiplierX1": "number",
     "PayRateToBillRateMultiplierX2": "number",
@@ -2217,7 +1956,6 @@
     "WCxDateISG": "date",
     "WCxDateMLS": "date",
     "WCxDateT_R": "date",
-    "WhereCustomerFoundID": "int",
     "Zip": "text"
    }
   },
@@ -2263,8 +2001,6 @@
     "EmMailAddress",
     "EmMiddle",
     "EmMobilePhone",
-    "EmMobilePhoneTimestamp",
-    "EmMobilePhoneUserName",
     "EmNote5",
     "EmQualificationID",
     "EmReferredBy",
@@ -2343,8 +2079,6 @@
     "EmMailAddress": "text",
     "EmMiddle": "text",
     "EmMobilePhone": "text",
-    "EmMobilePhoneTimestamp": "datetime",
-    "EmMobilePhoneUserName": "text",
     "EmNote5": "text",
     "EmQualificationID": "int",
     "EmReferredBy": "text",
@@ -2399,7 +2133,6 @@
     "CustomerContactNotes",
     "CustomerContactOfficePhone",
     "CustomerContactPriority",
-    "CustomerContactSort",
     "CustomerContactTimestamp",
     "CustomerContactTitleID",
     "CustomerContactUserName",
@@ -2416,7 +2149,6 @@
     "CustomerContactNotes": "text",
     "CustomerContactOfficePhone": "text",
     "CustomerContactPriority": "int",
-    "CustomerContactSort": "int",
     "CustomerContactTimestamp": "datetime",
     "CustomerContactTitleID": "int",
     "CustomerContactUserName": "text",
@@ -2894,5 +2626,5 @@
    }
   }
  ],
- "spec_hash": "e3f36746c4de5515"
+ "spec_hash": "1f58086d9b55a186"
 }
