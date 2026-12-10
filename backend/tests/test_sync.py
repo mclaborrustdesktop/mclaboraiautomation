@@ -39,7 +39,7 @@ def _exec(url: str, sql: str, **params) -> None:
 
 def test_spec_is_the_approved_list_without_sensitive_columns():
     approved = syncspec.approved_tables()
-    assert len(approved) == 41 and {"tblEmployee", "tblEmployeeB", "tblCustomer", "tblProject", "tblTracking", "tblOfficeStaff"} <= set(approved)
+    assert len(approved) == 93 and {"tblEmployee", "tblEmployeeB", "tblCustomer", "tblProject", "tblTracking", "tblOfficeStaff"} <= set(approved)
     for bad in ("SSNum", "EmDOB", "BankAccountNumber", "BankRoutingNumber", "USCitizen", "I9Complete", "EmSex", "EmRaceID", "Citizenship"):
         assert bad not in approved["tblEmployee"]
     assert "OfficeStaffPassword" not in approved["tblOfficeStaff"] and "EmMobilePhone" in approved["tblEmployee"]
@@ -48,7 +48,7 @@ def test_spec_is_the_approved_list_without_sensitive_columns():
     with pytest.raises(ValueError, match="not approved"):
         syncspec.check_columns("tblEmployee", ["EmFirstName", "EmDOB"])
     with pytest.raises(ValueError, match="not an approved table"):
-        syncspec.check_columns("tblPayrollAdjustments", ["PayrollAdjustmentID"])
+        syncspec.check_columns("tblPayrollCrosschecks", ["PayrollCrosscheckID"])
     md = syncspec.mirror_metadata()
     assert set(md.tables) == set(approved)
     assert not any(c.foreign_keys for t in md.tables.values() for c in t.columns)                       # a mirror accepts dangling ids
@@ -63,12 +63,12 @@ def test_initial_sync_then_incremental_updates_inserts_deletes_duplicates(source
     mirror_url = f"sqlite:///{(tmp_path / 'mirror.db').as_posix()}"
     state = syncagent.State(tmp_path / "state.db")
     target = syncagent.DirectTarget(mirror_url)
-    assert len(target.bootstrap()) == 41
+    assert len(target.bootstrap()) == 93
     source = syncagent.Source(source_url)
 
     # 1. initial run: everything copied, nothing deleted, every source row remembered
     rep = syncagent.run(source, target, state)
-    assert rep["mode"] == "full" and rep["tables"] == 41 and rep["deleted"] == 0 and rep["unchanged"] == 0
+    assert rep["mode"] == "full" and rep["tables"] == 93 and rep["deleted"] == 0 and rep["unchanged"] == 0
     n_emp = _count(source_url, "tblEmployee")
     assert rep["per_table"]["tblEmployee"]["source_rows"] == n_emp == _count(mirror_url, "tblEmployee") >= 1789
     assert _count(mirror_url, "tblTracking") == _count(source_url, "tblTracking") and _count(mirror_url, "tblEmployeeB") == n_emp
@@ -138,7 +138,7 @@ def test_mirror_refuses_unapproved_columns_and_keeps_one_row_per_key(tmp_path):
     with pytest.raises(ValueError, match="not approved"):
         syncmirror.upsert_rows(e, "tblEmployee", [{"EmployeeID": 1, "EmFirstName": "A", "EmDOB": "1990-01-01"}])
     with pytest.raises(ValueError, match="not an approved table"):
-        syncmirror.upsert_rows(e, "tblPayrollAdjustments", [{"PayrollAdjustmentID": 1}])
+        syncmirror.upsert_rows(e, "tblPayrollCrosschecks", [{"PayrollCrosscheckID": 1}])
     with pytest.raises(ValueError, match="without EmployeeID"):
         syncmirror.upsert_rows(e, "tblEmployee", [{"EmFirstName": "A"}])
     # the same key twice in one batch, then again in a later batch: one row, the last values

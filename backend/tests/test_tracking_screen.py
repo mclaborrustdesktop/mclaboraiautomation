@@ -31,7 +31,7 @@ def test_edit_screen_shape_filters_and_mon_flag(client, admin_headers):
     assert data["totals"]["total_hours"] >= 0
 
     # Assigned Cust filter narrows the sheet like the Access combo
-    cid = data["customers"][0]["CustomerID"]
+    cid = data["assigned_customers"][0]["CustomerID"]   # round 12: the drop-down lists every ProfileType-1 customer (Access)
     f = client.get(f"/api/tracking/edit-screen?week={w}&customer_id={cid}", headers=admin_headers).json()
     assert f["rows"] and all(r["customer_id"] == cid for r in f["rows"])
     assert f["customer_info"] and f["customer_info"]["name"]

@@ -1,0 +1,185 @@
+{
+ "name": "rptHelpTopics",
+ "record_source": "tblHelpTopics",
+ "width": 720,
+ "groups": [
+  {
+   "source": "HelpTopicObjectName",
+   "header": false,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  },
+  {
+   "source": "HelpTopicSort",
+   "header": false,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  },
+  {
+   "source": "HelpTopicTitle",
+   "header": false,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  }
+ ],
+ "sections": [
+  {
+   "kind": "PageHeader",
+   "name": "PageHeaderSection",
+   "h": 0,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": []
+  },
+  {
+   "kind": "Section",
+   "name": "Detail",
+   "h": 104,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 76,
+     "y": 16,
+     "w": 640,
+     "h": 24,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "HelpTopicObjectName",
+     "ControlSource": "HelpTopicObjectName",
+     "CanGrow": "NotDefault"
+    },
+    {
+     "t": "Label",
+     "x": 4,
+     "y": 16,
+     "w": 68,
+     "h": 24,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "Label0",
+     "Caption": "Screen",
+     "OldBorderStyle": "1",
+     "parent": "HelpTopicObjectName"
+    },
+    {
+     "t": "TextBox",
+     "x": 76,
+     "y": 44,
+     "w": 640,
+     "h": 24,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "HelpTopicTitle",
+     "ControlSource": "HelpTopicTitle",
+     "CanGrow": "NotDefault"
+    },
+    {
+     "t": "Label",
+     "x": 4,
+     "y": 44,
+     "w": 68,
+     "h": 24,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "Label1",
+     "Caption": "Topic Title",
+     "OldBorderStyle": "1",
+     "parent": "HelpTopicTitle"
+    },
+    {
+     "t": "TextBox",
+     "x": 76,
+     "y": 72,
+     "w": 640,
+     "h": 24,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "HelpTopicText",
+     "ControlSource": "HelpTopicText",
+     "CanGrow": "NotDefault"
+    },
+    {
+     "t": "Label",
+     "x": 4,
+     "y": 72,
+     "w": 68,
+     "h": 24,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "Label2",
+     "Caption": "Topic Text",
+     "OldBorderStyle": "1",
+     "parent": "HelpTopicText"
+    },
+    {
+     "t": "Rectangle",
+     "x": 0,
+     "y": 0,
+     "w": 720,
+     "h": 8,
+     "back": "#bfbfbf",
+     "Name": "Box4",
+     "OldBorderStyle": "0"
+    }
+   ]
+  },
+  {
+   "kind": "PageFooter",
+   "name": "PageFooterSection",
+   "h": 36,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 480,
+     "y": 12,
+     "w": 240,
+     "h": 24,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "Text5",
+     "ControlSource": "=\"Page \" & [Page] & \" of \" & [Pages]",
+     "BackStyle": "0",
+     "OldBorderStyle": "0"
+    }
+   ]
+  }
+ ],
+ "defaults": {
+  "Label": {
+   "FontSize": "11",
+   "FontName": "Calibri",
+   "BackStyle": "0",
+   "fore": "#7f7f7f",
+   "border": "#7f7f7f"
+  },
+  "Rectangle": {
+   "border": "#a6a6a6"
+  },
+  "Line": {},
+  "TextBox": {
+   "FontSize": "11",
+   "FontName": "Calibri",
+   "fore": "#404040",
+   "border": "#a6a6a6"
+  }
+ }
+}

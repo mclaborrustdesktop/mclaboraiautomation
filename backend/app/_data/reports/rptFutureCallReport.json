@@ -1,0 +1,192 @@
+{
+ "name": "rptFutureCallReport",
+ "record_source": "qryFutureCallReport",
+ "width": 432,
+ "groups": [
+  {
+   "source": "Salesman",
+   "header": true,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  },
+  {
+   "source": "FutureCall",
+   "header": false,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  },
+  {
+   "source": "CustBusName",
+   "header": false,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  }
+ ],
+ "sections": [
+  {
+   "kind": "FormHeader",
+   "name": "ReportHeader",
+   "h": 40,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "Label",
+     "x": 3,
+     "y": 4,
+     "w": 425,
+     "h": 32,
+     "fore": "#000000",
+     "back": "#d8d8d8",
+     "border": "#000000",
+     "Name": "Label3",
+     "Caption": "Future Call Report",
+     "FontSize": "14",
+     "FontWeight": "700",
+     "TextAlign": "2",
+     "BackStyle": "1",
+     "BorderWidth": "2",
+     "OldBorderStyle": "1"
+    }
+   ]
+  },
+  {
+   "kind": "BreakHeader",
+   "name": "GroupHeader0",
+   "h": 65,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 4,
+     "y": 16,
+     "w": 424,
+     "h": 28,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "Salesman",
+     "ControlSource": "Salesman",
+     "FontSize": "14",
+     "TextAlign": "1",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "Label",
+     "x": 4,
+     "y": 44,
+     "w": 328,
+     "h": 21,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "Label1",
+     "Caption": "Customer",
+     "FontWeight": "700",
+     "TextAlign": "1",
+     "BackStyle": "1"
+    },
+    {
+     "t": "Label",
+     "x": 332,
+     "y": 44,
+     "w": 96,
+     "h": 21,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "Label2",
+     "Caption": "Future Call",
+     "FontWeight": "700",
+     "TextAlign": "2",
+     "BackStyle": "1"
+    },
+    {
+     "t": "Label",
+     "x": 4,
+     "y": 0,
+     "w": 424,
+     "h": 16,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "Label93",
+     "Caption": " "
+    }
+   ]
+  },
+  {
+   "kind": "Section",
+   "name": "Detail",
+   "h": 24,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 4,
+     "y": 0,
+     "w": 328,
+     "h": 24,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "CustBusName",
+     "ControlSource": "CustBusName",
+     "TextAlign": "1",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 332,
+     "y": 0,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "FutureCall",
+     "ControlSource": "FutureCall",
+     "TextAlign": "2",
+     "OldBorderStyle": "0"
+    }
+   ]
+  },
+  {
+   "kind": "FormFooter",
+   "name": "ReportFooter",
+   "h": 0,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": []
+  }
+ ],
+ "defaults": {
+  "Label": {
+   "FontSize": "11",
+   "FontName": "Calibri",
+   "BackStyle": "0",
+   "fore": "#7f7f7f",
+   "border": "#7f7f7f"
+  },
+  "TextBox": {
+   "FontSize": "11",
+   "FontName": "Calibri",
+   "fore": "#404040",
+   "border": "#a6a6a6"
+  }
+ }
+}

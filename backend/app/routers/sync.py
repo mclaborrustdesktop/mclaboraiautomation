@@ -257,7 +257,7 @@ async def upload_document(entity: str, entity_id: int, kind: str, request: Reque
                           filename: str = "document.pdf", ip: str = Depends(require_uploader)):
     from .. import webstore
 
-    if entity not in ("customer", "tracking") or kind not in webstore.DOC_KINDS:
+    if entity not in ("customer", "tracking") or not webstore.doc_kind_ok(kind):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Unknown entity or document kind")
     data = await request.body()
     if not data:

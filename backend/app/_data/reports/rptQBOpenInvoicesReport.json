@@ -1,0 +1,504 @@
+{
+ "name": "rptQBOpenInvoicesReport",
+ "record_source": "SELECT tblQBOpenInvoicesReport.* FROM tblQBOpenInvoicesReport;",
+ "width": 720,
+ "groups": [
+  {
+   "source": "Customer",
+   "header": true,
+   "footer": true,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  },
+  {
+   "source": "QBOpenInvoicesReportID",
+   "header": false,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  }
+ ],
+ "sections": [
+  {
+   "kind": "FormHeader",
+   "name": "ReportHeader",
+   "h": 64,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "Label",
+     "x": 0,
+     "y": 0,
+     "w": 384,
+     "h": 40,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "Label0",
+     "Caption": "Open Invoices Report",
+     "FontSize": "20",
+     "TextAlign": "1"
+    },
+    {
+     "t": "TextBox",
+     "x": 496,
+     "y": 0,
+     "w": 220,
+     "h": 20,
+     "fore": "#ff0000",
+     "Name": "txtQBOpenInvoicesTimestamp",
+     "ControlSource": "=GetQBOpenInvoicesTimestamp()",
+     "Format": "dddd\", \"m/d/yyyy h:nn AM/PM",
+     "FontWeight": "700",
+     "TextAlign": "1",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "Label",
+     "x": 408,
+     "y": 0,
+     "w": 84,
+     "h": 20,
+     "fore": "#ff0000",
+     "Name": "Label4",
+     "Caption": "Last Refresh:",
+     "FontWeight": "700",
+     "parent": "txtQBOpenInvoicesTimestamp"
+    },
+    {
+     "t": "TextBox",
+     "x": 0,
+     "y": 40,
+     "w": 716,
+     "h": 21,
+     "fore": "#000000",
+     "Name": "txtFilter",
+     "ControlSource": "=\"Contract With: \" & IIf([Forms]![frmQBOpenInvoices]![cboContractWithIDFilter]=0,\"ALL\",[Forms]![frmQBOpenInvoices]![cboContractWithIDFilter].[Column](1)) & \", Salesman: \" & IIf([Forms]![frmQBOpenInvoices]![cboSalesmanFilter]=\"<Salesman>\",\"ALL\",[Forms]![frmQBOpenInvoices]![cboSalesmanFilter]) & \", Aging: \" & IIf([Forms]![frmQBOpenInvoices]![cboAgingFilter]=\"<Aging>\",\"ALL\",[Forms]![frmQBOpenInvoices]![cboAgingFilter]) & IIf([Forms]![frmQBOpenInvoices]![fraIncludeTerminated]=0,\"\",\", Includes Terminated\")",
+     "FontWeight": "700",
+     "BackStyle": "0",
+     "OldBorderStyle": "0"
+    }
+   ]
+  },
+  {
+   "kind": "PageHeader",
+   "name": "PageHeaderSection",
+   "h": 24,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "Label",
+     "x": 272,
+     "y": 0,
+     "w": 108,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label261",
+     "Caption": "Open Balance",
+     "FontWeight": "700",
+     "TextAlign": "2"
+    },
+    {
+     "t": "Label",
+     "x": 384,
+     "y": 0,
+     "w": 332,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label262",
+     "Caption": "Invoice Note",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 220,
+     "y": 0,
+     "w": 48,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label260",
+     "Caption": "Aging",
+     "FontWeight": "700",
+     "TextAlign": "2"
+    },
+    {
+     "t": "Label",
+     "x": 128,
+     "y": 0,
+     "w": 88,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label258",
+     "Caption": "Invoice Num",
+     "FontWeight": "700",
+     "TextAlign": "2"
+    },
+    {
+     "t": "Label",
+     "x": 36,
+     "y": 0,
+     "w": 88,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label257",
+     "Caption": "Invoice Date",
+     "FontWeight": "700",
+     "TextAlign": "2"
+    },
+    {
+     "t": "Label",
+     "x": 0,
+     "y": 0,
+     "w": 32,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label17",
+     "Caption": "C w/",
+     "FontWeight": "700",
+     "TextAlign": "2"
+    }
+   ]
+  },
+  {
+   "kind": "BreakHeader",
+   "name": "GroupHeader0",
+   "h": 52,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 0,
+     "y": 4,
+     "w": 516,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "txtCustomer",
+     "ControlSource": "=[Customer] & \",   AR Report \" & Format([txtQBOpenInvoicesTimestamp],\"dddd\"\", \"\"m/d/yyyy h:nn AM/PM\")",
+     "BackStyle": "0",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 524,
+     "y": 4,
+     "w": 192,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "txtCustomerSince",
+     "ControlSource": "=\"Customer Since: \" & [CustomerSinceText]",
+     "TextAlign": "3",
+     "BackStyle": "0",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 0,
+     "y": 28,
+     "w": 516,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "txtSalesman",
+     "ControlSource": "=\"Salesman: \" & [Salesman]",
+     "BackStyle": "0",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "Line",
+     "x": 0,
+     "y": 0,
+     "w": 720,
+     "h": 0,
+     "Name": "Line10"
+    }
+   ]
+  },
+  {
+   "kind": "Section",
+   "name": "Detail",
+   "h": 24,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 36,
+     "y": 0,
+     "w": 88,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "txtInvoiceDate",
+     "ControlSource": "InvoiceDate",
+     "Format": "Short Date",
+     "CanGrow": "NotDefault",
+     "CanShrink": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 128,
+     "y": 0,
+     "w": 88,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "txtRefNumber",
+     "ControlSource": "RefNumber",
+     "TextAlign": "3",
+     "CanGrow": "NotDefault",
+     "CanShrink": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 220,
+     "y": 0,
+     "w": 48,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "txtAging",
+     "ControlSource": "Aging",
+     "CanGrow": "NotDefault",
+     "CanShrink": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 272,
+     "y": 0,
+     "w": 108,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "txtOpenBalance",
+     "ControlSource": "OpenBalance",
+     "Format": "$#,##0.00;($#,##0.00)",
+     "CanGrow": "NotDefault",
+     "CanShrink": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 384,
+     "y": 0,
+     "w": 332,
+     "h": 24,
+     "fore": "#ff0000",
+     "Name": "txtInvoiceNote",
+     "ControlSource": "InvoiceNote",
+     "CanGrow": "NotDefault",
+     "CanShrink": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "CheckBox",
+     "x": 668,
+     "y": 0,
+     "w": 16,
+     "h": 24,
+     "Name": "chkNoQBMatch",
+     "ControlSource": "NoQBMatch",
+     "Visible": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 100,
+     "y": 0,
+     "w": 44,
+     "h": 24,
+     "back": "#fff200",
+     "Name": "txtCustomerID",
+     "ControlSource": "CustomerID",
+     "CanGrow": "NotDefault",
+     "CanShrink": "NotDefault",
+     "Visible": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 0,
+     "y": 0,
+     "w": 32,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "txtContractWith_PayrollCoInitials",
+     "ControlSource": "ContractWith_PayrollCoInitials",
+     "TextAlign": "3",
+     "CanGrow": "NotDefault",
+     "CanShrink": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 536,
+     "y": 0,
+     "w": 32,
+     "h": 24,
+     "back": "#fff200",
+     "Name": "txtContractWith_PayrollCoColorID",
+     "ControlSource": "ContractWith_PayrollCoColorID",
+     "CanGrow": "NotDefault",
+     "CanShrink": "NotDefault",
+     "Visible": "NotDefault",
+     "OldBorderStyle": "0"
+    }
+   ]
+  },
+  {
+   "kind": "BreakFooter",
+   "name": "GroupFooter0",
+   "h": 48,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 272,
+     "y": 0,
+     "w": 108,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Text6",
+     "ControlSource": "=Sum([OpenBalance])",
+     "Format": "$#,##0.00;($#,##0.00)",
+     "FontWeight": "700",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 384,
+     "y": 0,
+     "w": 180,
+     "h": 24,
+     "fore": "#ff0000",
+     "Name": "txtTermLimit",
+     "ControlSource": "=IIf([CreditTermLimit]=30,Null,\"TERM LIMIT \" & [CreditTermLimit] & \" DAYS\")",
+     "FontWeight": "700",
+     "TextAlign": "1",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    }
+   ]
+  },
+  {
+   "kind": "PageFooter",
+   "name": "PageFooterSection",
+   "h": 28,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 476,
+     "y": 8,
+     "w": 240,
+     "h": 20,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "Text49",
+     "ControlSource": "=\"Page \" & [Page] & \" of \" & [Pages]",
+     "TextAlign": "3",
+     "BackStyle": "0",
+     "OldBorderStyle": "0"
+    }
+   ]
+  },
+  {
+   "kind": "FormFooter",
+   "name": "ReportFooter",
+   "h": 168,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 240,
+     "y": 8,
+     "w": 140,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Text11",
+     "ControlSource": "=Sum([OpenBalance])",
+     "Format": "$#,##0.00;($#,##0.00)",
+     "FontWeight": "700",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "Label",
+     "x": 152,
+     "y": 8,
+     "w": 80,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label12",
+     "Caption": "Report Total",
+     "FontWeight": "700",
+     "TextAlign": "2",
+     "parent": "Text11"
+    },
+    {
+     "t": "Label",
+     "x": 152,
+     "y": 44,
+     "w": 80,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label14",
+     "Caption": "Summary",
+     "FontWeight": "700",
+     "TextAlign": "1"
+    }
+   ]
+  }
+ ],
+ "defaults": {
+  "Label": {
+   "FontSize": "11",
+   "FontName": "Calibri",
+   "BackStyle": "0",
+   "fore": "#7f7f7f",
+   "border": "#7f7f7f"
+  },
+  "Rectangle": {
+   "border": "#a6a6a6"
+  },
+  "Line": {},
+  "CheckBox": {
+   "border": "#a6a6a6"
+  },
+  "TextBox": {
+   "FontSize": "11",
+   "FontName": "Calibri",
+   "fore": "#404040",
+   "border": "#a6a6a6"
+  }
+ }
+}

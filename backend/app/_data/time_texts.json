@@ -1,0 +1,59 @@
+{
+ "source": "office front end tblPullDownTimeTextsLocal (local copy of SERVER tblPullDownTimeTexts), read 2026-12-08 from a private copy",
+ "rows": [
+  {
+   "PullDownTimeTextID": 1,
+   "PullDownTimeText": "Hi [Employee First Name]. You are with [Customer] at [Job Name]. If this is correct PLEASE TEXT ME YOUR HOURS BROKEN DOWN BY DAY and your First and Last Name. If the above info is not correct please call me at  1-800-439-3360.",
+   "PullDownTimeTextDisplay": "1) Hi [Employee First Name]. You are with [Customer] at [Job Name]. If this is correct PLEASE TEXT ME YOUR HOURS BROKEN DOWN BY DAY and your First and Last Name. If the above info is not correct please call me at  1-800-439-3360.",
+   "PullDownTimeTextSort": 1
+  },
+  {
+   "PullDownTimeTextID": 2,
+   "PullDownTimeText": "PLEASE TEXT ME YOUR HOURS. 2nd request.",
+   "PullDownTimeTextDisplay": "2) PLEASE TEXT ME YOUR HOURS. 2nd request.",
+   "PullDownTimeTextSort": 2
+  },
+  {
+   "PullDownTimeTextID": 3,
+   "PullDownTimeText": "PLEASE TEXT ME YOUR HOURS. 3rd request.",
+   "PullDownTimeTextDisplay": "3) PLEASE TEXT ME YOUR HOURS. 3rd request.",
+   "PullDownTimeTextSort": 3
+  },
+  {
+   "PullDownTimeTextID": 5,
+   "PullDownTimeText": "Please send in your time sheet to info@mclabor.com. 2nd request.",
+   "PullDownTimeTextDisplay": "5) Please send in your time sheet. 2nd request.",
+   "PullDownTimeTextSort": 5
+  },
+  {
+   "PullDownTimeTextID": 6,
+   "PullDownTimeText": "Please send in your time sheet info@mclabor.com. 3rd request.",
+   "PullDownTimeTextDisplay": "6) Please send in your time sheet. 3rd request.",
+   "PullDownTimeTextSort": 6
+  },
+  {
+   "PullDownTimeTextID": 7,
+   "PullDownTimeText": "[Employee First Name], if we do not receive your time sheet in the next 15 minutes, your check will not be available on Thursday.",
+   "PullDownTimeTextDisplay": "7) [Employee First Name], if we do not receive your time sheet in the next 15 minutes, your check will not be available on Thursday.",
+   "PullDownTimeTextSort": 7
+  },
+  {
+   "PullDownTimeTextID": 8,
+   "PullDownTimeText": "[Employee First Name], we have received your hours. Our records show that you worked [Regular Hours] regular and [Overtime Hours] O/T for [Customer] on the [Job Name] job. Please send your Time Sheet as soon as possible. Thank you.",
+   "PullDownTimeTextDisplay": "4) [Employee First Name], we have received your hours. Our records show that you worked [Regular Hours] regular and [Overtime Hours] O/T for [Customer] on the [Job Name] job. Please send your Time Sheet as soon as possible. Thank you.",
+   "PullDownTimeTextSort": 4
+  },
+  {
+   "PullDownTimeTextID": 9,
+   "PullDownTimeText": "[Employee First Name], we have received your Time Sheet.  Our records show that you worked [Regular Hours] regular and [Overtime Hours] O/T for [Customer] on the [Job Name] job. Thank you.",
+   "PullDownTimeTextDisplay": "8) [Employee First Name], we have received your Time Sheet.  Our records show that you worked [Regular Hours] regular and [Overtime Hours] O/T for [Customer] on the [Job Name] job. Thank you.",
+   "PullDownTimeTextSort": 8
+  },
+  {
+   "PullDownTimeTextID": 10,
+   "PullDownTimeText": "Hi [Employee First Name]. REMINDER: Text in your hours as early as possible tomorrow morning.  Please note that all time sheets must be in our office by 5 PM on Friday to ensure that you will receive your check on time.  If you cannot get your timesheet signed, call the office before 5 PM.",
+   "PullDownTimeTextDisplay": "9) Hi [Employee First Name]. REMINDER: Text in your hours as early as possible tomorrow morning.  Please note that all time sheets must be in our office by 5 PM on Friday to ensure that you will receive your check on time.  If you cannot get your timesheet signed, call the office before 5 PM.",
+   "PullDownTimeTextSort": 9
+  }
+ ]
+}

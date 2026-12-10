@@ -1,0 +1,444 @@
+{
+ "name": "rptJobAppProblemsMLS",
+ "record_source": "SELECT tblAssignedEmployeeSearchHolding.CustomerBusName, tblAssignedEmployeeSearchHolding.Salesman, tblAssignedEmployeeSearchHolding.SiteName, tblAssignedEmployeeSearchHolding.SiteStreet, tblAssignedEmployeeSearchHolding.SiteCity, tblAssignedEmployeeSearchHolding.SiteState, tblAssignedEmployeeSearchHolding.SiteForemanName, tblAssignedEmployeeSearchHolding.SiteForemanPhone, tblAssignedEmployeeSearchHolding.EmFirstName, tblAssignedEmployeeSearchHolding.EmMiddle, tblAssignedEmployeeSearchHolding.EmLastName, tblAssignedEmployeeSearchHolding.EmMobilePhone, tblAssignedEmployeeSearchHolding.WeekEndingDate, tblAssignedEmployeeSearchHolding.FilterID, tblAssignedEmployeeSearchHolding.FilterText FROM tblAssignedEmployeeSearchHolding;",
+ "width": 720,
+ "groups": [
+  {
+   "source": "SiteName",
+   "header": false,
+   "footer": true,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  },
+  {
+   "source": "EmFirstName",
+   "header": false,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  },
+  {
+   "source": "EmFirstName",
+   "header": false,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  },
+  {
+   "source": "EmMiddle",
+   "header": false,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  }
+ ],
+ "sections": [
+  {
+   "kind": "FormHeader",
+   "name": "ReportHeader",
+   "h": 44,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "Label",
+     "x": 0,
+     "y": 0,
+     "w": 384,
+     "h": 40,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "Label0",
+     "Caption": "MLS Job App Problems",
+     "FontSize": "20",
+     "TextAlign": "1"
+    }
+   ]
+  },
+  {
+   "kind": "PageHeader",
+   "name": "PageHeaderSection",
+   "h": 64,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "Label",
+     "x": 0,
+     "y": 8,
+     "w": 144,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label1",
+     "Caption": "Customer",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 148,
+     "y": 8,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label2",
+     "Caption": "Salesman",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 248,
+     "y": 8,
+     "w": 144,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label3",
+     "Caption": "Job",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 128,
+     "y": 36,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label4",
+     "Caption": "Em Last Name",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 0,
+     "y": 36,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label5",
+     "Caption": "Em First Name",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 228,
+     "y": 36,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label6",
+     "Caption": "Cell",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 396,
+     "y": 8,
+     "w": 144,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label14",
+     "Caption": "Job Street",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 544,
+     "y": 8,
+     "w": 120,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label15",
+     "Caption": "Job City",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 668,
+     "y": 8,
+     "w": 28,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label16",
+     "Caption": "ST",
+     "FontWeight": "700",
+     "TextAlign": "2"
+    },
+    {
+     "t": "Label",
+     "x": 100,
+     "y": 36,
+     "w": 24,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label17",
+     "Caption": "M",
+     "FontWeight": "700",
+     "TextAlign": "2"
+    },
+    {
+     "t": "Label",
+     "x": 328,
+     "y": 36,
+     "w": 120,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label18",
+     "Caption": "Foreman",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 452,
+     "y": 36,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label19",
+     "Caption": "Foreman Cell",
+     "FontWeight": "700"
+    }
+   ]
+  },
+  {
+   "kind": "Section",
+   "name": "Detail",
+   "h": 56,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 0,
+     "y": 0,
+     "w": 144,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "CustomerBusName",
+     "ControlSource": "CustomerBusName",
+     "FontWeight": "700",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 148,
+     "y": 0,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Salesman",
+     "ControlSource": "Salesman",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 248,
+     "y": 0,
+     "w": 144,
+     "h": 24,
+     "fore": "#ff0000",
+     "Name": "SiteName",
+     "ControlSource": "SiteName",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 128,
+     "y": 28,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "EmLastName",
+     "ControlSource": "EmLastName",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 0,
+     "y": 28,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "EmFirstName",
+     "ControlSource": "EmFirstName",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 228,
+     "y": 28,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "EmMobilePhone",
+     "ControlSource": "EmMobilePhone",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 396,
+     "y": 0,
+     "w": 144,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "SiteStreet",
+     "ControlSource": "SiteStreet",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 544,
+     "y": 0,
+     "w": 120,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "SiteCity",
+     "ControlSource": "SiteCity",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 668,
+     "y": 0,
+     "w": 28,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "SiteState",
+     "ControlSource": "SiteState",
+     "TextAlign": "2",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 100,
+     "y": 28,
+     "w": 24,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "EmMiddle",
+     "ControlSource": "EmMiddle",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 328,
+     "y": 28,
+     "w": 120,
+     "h": 24,
+     "fore": "#000000",
+     "back": "#fff200",
+     "Name": "SiteForemanName",
+     "ControlSource": "SiteForemanName",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 452,
+     "y": 28,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "back": "#fff200",
+     "Name": "SiteForemanPhone",
+     "ControlSource": "SiteForemanPhone",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "Line",
+     "x": 0,
+     "y": 52,
+     "w": 720,
+     "h": 0,
+     "Name": "Line20"
+    }
+   ]
+  },
+  {
+   "kind": "BreakFooter",
+   "name": "GroupFooter1",
+   "h": 16,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": []
+  },
+  {
+   "kind": "PageFooter",
+   "name": "PageFooterSection",
+   "h": 28,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 476,
+     "y": 8,
+     "w": 240,
+     "h": 20,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "Text49",
+     "ControlSource": "=\"Page \" & [Page] & \" of \" & [Pages]",
+     "TextAlign": "3",
+     "BackStyle": "0",
+     "OldBorderStyle": "0"
+    }
+   ]
+  },
+  {
+   "kind": "FormFooter",
+   "name": "ReportFooter",
+   "h": 0,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": []
+  }
+ ],
+ "defaults": {
+  "Label": {
+   "FontSize": "11",
+   "FontName": "Calibri",
+   "BackStyle": "0",
+   "fore": "#7f7f7f",
+   "border": "#7f7f7f"
+  },
+  "Line": {},
+  "TextBox": {
+   "FontSize": "11",
+   "FontName": "Calibri",
+   "fore": "#404040",
+   "border": "#a6a6a6"
+  }
+ }
+}

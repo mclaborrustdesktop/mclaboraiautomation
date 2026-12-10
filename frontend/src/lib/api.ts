@@ -107,11 +107,12 @@ export async function downloadTrackingReport(week?: string): Promise<{ blob: Blo
 }
 
 /** Fetch any authenticated file (document store, report exports) as a blob + server filename. */
-export async function downloadFile(path: string): Promise<{ blob: Blob; filename: string }> {
+export async function downloadFile(path: string, postBody?: unknown): Promise<{ blob: Blob; filename: string }> {
   const headers: Record<string, string> = {};
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await fetch(`${API_URL}${path}`, { headers });
+  if (postBody !== undefined) headers["Content-Type"] = "application/json";
+  const res = await fetch(`${API_URL}${path}`, postBody === undefined ? { headers } : { method: "POST", headers, body: JSON.stringify(postBody) });
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;
     try {
@@ -120,9 +121,21 @@ export async function downloadFile(path: string): Promise<{ blob: Blob; filename
     } catch { /* keep the generic message */ }
     throw new ApiError(res.status, detail);
   }
-  const m = (res.headers.get("content-disposition") ?? "").match(/filename="([^"]+)"/);
-  return { blob: await res.blob(), filename: m?.[1] ?? "file" };
+  const dispo = res.headers.get("content-disposition") ?? "";
+  const star = dispo.match(/filename\*=UTF-8''([^;]+)/i);   // RFC 5987 (names with spaces / non-ASCII)
+  const m = dispo.match(/filename="([^"]+)"/);
+  return { blob: await res.blob(), filename: star ? decodeURIComponent(star[1]) : m?.[1] ?? "file" };
 }
+
+type RefInvRow = { ReferralAgencyWeekID: number; ReferralAgencyID: number | null; WeekEndingDate: string | null; PullDownReferralAgency: string | null;
+  ReferralAgencyInvoiceSentUserName: string | null; ReferralAgencyInvoiceSentTimestamp: string | null; ReferralAgencyInvoiceNote: string | null;
+  ReferralAgencyInvoiceEmail: string | null; ReferralAgencyInvoicePrintName: string | null; ReferralAgencyInvoicePositionAtCompany: string | null };
+type KickRow = Record<string, unknown> & { key: number };
+type HelpBody = { HelpTopicObjectName: string | null; HelpTopicTitle: string | null; HelpTopicText: string | null;
+  HelpTopicStepByStepPath: string | null; HelpTopicAdmin: boolean };
+type HelpSaved = { ok: boolean; title?: string; message?: string; focus?: string; saved?: "Insert" | "Update";
+  topic?: { HelpTopicID: number; HelpTopicObjectName: string | null; HelpTopicTitle: string | null; HelpTopicText: string | null;
+    HelpTopicSort: number | null; HelpTopicStepByStepPath: string | null; HelpTopicAdmin: boolean } };
 
 export const api = {
   // auth
@@ -181,15 +194,27 @@ export const api = {
   trackingOne: (id: number) => request<Tracking>(`/api/tracking/${id}`),
   createTracking: (body: unknown) => request<Tracking>("/api/tracking", { method: "POST", body: json(body) }),
   updateTracking: (id: number, body: unknown) => request<Tracking>(`/api/tracking/${id}`, { method: "PUT", body: json(body) }),
+  thisWeekSendAsText: (body: { tracking_ids: number[]; text: string }) =>
+    request<{ title: string; message: string; sent: number }>("/api/tracking/send-as-text", { method: "POST", body: json(body) }),
+  thisWeekHrsAutoText: (body: { customer_id: number; tracking_ids: number[]; confirm?: boolean }) =>
+    request<{ title: string; message?: string; sent?: number; keep?: number[]; needs_confirm?: boolean; prompt?: string }>("/api/tracking/hrs-autotext", { method: "POST", body: json(body) }),
+  thisWeekTimeText: (body: { customer_id: number; tracking_ids: number[]; time_text_id: number | null; confirm?: boolean }) =>
+    request<{ title: string; message?: string; sent?: number; needs_confirm?: boolean; prompt?: string }>("/api/tracking/time-text", { method: "POST", body: json(body) }),
+  semusReset: (body: { week: string; customer_id: number; project_id?: number }) =>
+    request<{ cleared: number }>("/api/tracking/semus-reset", { method: "POST", body: json(body) }),
   trackingEditScreen: (params: { week?: string; customer_id?: number; project_id?: number }) => request<{
-    week_ending: string; locked: boolean;
-    customers: { CustomerID: number; name: string; contract_on_file: boolean; contract_date: string | null; wcx_date?: string | null; glx_date?: string | null }[];
+    week_ending: string; locked: boolean; latest_week_ending?: string | null; contract_problems?: { missing_wc: boolean; expired_wc: boolean; missing_gl: boolean; expired_gl: boolean }; time_texts?: { id: number; display: string | null; sort: number | null }[];
+    customers: { CustomerID: number; name: string; payroll_co?: string | null; status?: string | null; contract_on_file: boolean; contract_date: string | null; wcx_date?: string | null; glx_date?: string | null }[];
+    assigned_customers?: { CustomerID: number; name: string; contract_on_file: boolean; contract_date: string | null; wcx_date?: string | null; glx_date?: string | null }[];
+    see_customer?: boolean | null; customer_refusal?: { title: string; message: string } | null;
     projects: { ProjectID: number; SiteName: string }[];
     payroll_cos: { id: number; initials: string; name: string }[];
     jobapp_problem_employee_ids: number[];
-    customer_info: { name: string; salesman: string | null; salesman_email?: string | null; contract_with: string | null; contract_date: string | null;
+    customer_info: { name: string; salesman: string | null; salesman_email?: string | null; contract_with: string | null; contract_date: string | null; payment_status?: string | null; flagship_customer_id?: number | null; invoice_note?: string | null; customer_note?: string | null; hl_sales_contract?: string | null; hl_w9?: string | null; hl_wcx?: string | null; hl_glx?: string | null; use_text_a?: boolean;
       wcx_date?: string | null; glx_date?: string | null; qb_available?: boolean;
-      oldest_invoice_aging?: number | null; total_owed?: number | null } | null;
+      oldest_invoice_aging?: number | null; total_owed?: number | null;
+      band_color?: string | null; band_fore?: string | null;
+      total_by_job_invoice?: boolean; send_timesheets_with_invoice?: boolean } | null;
     status_flags: { id: number; flag: string; desc: string }[];
     rows: {
       tracking_id: number; version: string; customer_id: number; project_id: number; employee_id: number;
@@ -199,12 +224,386 @@ export const api = {
       day_flags: { sat: number | null; sun: number | null; mon: number | null; tue: number | null; wed: number | null; thu: number | null; fri: number | null };
       notes_count: number;
       hours: { sat: number; sun: number; mon: number; tue: number; wed: number; thu: number; fri: number };
-      pay_rate: number; bill_rate: number; bill_rate_ot: number; total_hours: number; invoice_amount: number;
+      pay_rate: number | null; bill_rate: number | null; bill_rate_ot: number | null; total_hours: number; invoice_amount: number;
       assignment_user: string | null; assignment_ts: string | null; hours_note: string | null;
       extra: Record<string, string | number | null>;
+      row_color?: string | null;
     }[];
-    totals: { total_hours: number; total_invoice: number; total_payroll: number };
+    totals: { total_hours: number; total_invoice: number; total_payroll: number;
+      total_wcc_tracking_profit?: number; cpm?: number | null };
+    margin_history?: { week_ending: string; total: number; margin: number | null }[];
+    bill_rates?: { grade: string | null; rate: number | null; note: string | null; user: string | null; timestamp: string | null }[];
+    customer_week?: { cust_color_flag: string | null; all_hours_in: boolean; invoice_num: string | null;
+      invoice_sent: boolean; invoice_note: string | null; schedule_sent: string | null; ready_to_invoice?: boolean;
+      ready_user?: string | null; ready_ts?: string | null; sent_user?: string | null; sent_ts?: string | null } | null;
   }>(`/api/tracking/edit-screen${buildQuery(params as Record<string, string | number | undefined>)}`),
+  // the Access This Week workflows ported from the VBA
+  endTracking: (id: number, last_day: string) =>
+    request<{ tracking_id: number; last_day: string; employee_freed: boolean; notices: string[] }>(`/api/tracking/${id}/end`, { method: "POST", body: json({ last_day }) }),
+  deleteSelected: (ids: number[], week: string) =>
+    request<{ deleted: number; employees_freed: number[]; project_weeks_removed: number; customer_weeks_removed: number;
+      customers_set_status_9: number[];
+      future: { tracking_id: number; employee_id: number; employee: string; week_ending: string; customer: string; job: string; total_hours: number }[] }>(
+      "/api/tracking/delete-selected", { method: "POST", body: json({ ids, week }) }),
+  deleteFuture: (ids: number[]) => request<{ deleted: number }>("/api/tracking/delete-future", { method: "POST", body: json({ ids }) }),
+  onsitePerWeek: (week: string, payroll_co_id?: number) =>
+    request<{ week_ending: string; payroll_cos: { id: number; initials: string; name: string }[];
+      rows: { week_ending: string; payroll: string | null; first: string | null; last: string | null; mi: string | null;
+        customer: string | null; salesman: string | null; thw: number; fwa: string | null; cell: string | null; job: string | null }[] }>(
+      `/api/tracking/onsite-per-week${buildQuery({ week, payroll_co_id })}`),
+  gradeChange: (id: number, grade: string | null) =>
+    request<{ tracking_id: number; grade: string | null; bill_rate: number | null; bill_rate_ot: number | null; notice: string | null }>(
+      `/api/tracking/${id}/grade-change`, { method: "POST", body: json({ grade }) }),
+  setCustomerWeek: (body: { customer_id: number; week: string; cust_color_flag?: string | null; all_hours_in?: boolean; set_color?: boolean }) =>
+    request<{ cust_color_flag: string | null; all_hours_in: boolean }>("/api/tracking/customer-week", { method: "POST", body: json(body) }),
+  // pass 3: the secondary forms and reports
+  historyUpdate: (id: number) => request<Record<string, unknown> & { version: string; wccs: { wcc: string; desc: string }[];
+    multipliers: Record<string, number | null>; bill_rates: Record<string, number | null> }>(`/api/tracking/${id}/history-update`),
+  wccRates: (wcc: string, state_id?: number | null, payroll_co_id?: number | null) =>
+    request<{ desc: string | null; tracking: number | null; code: number | null }>(`/api/tracking/wcc-rates${buildQuery({ wcc, state_id: state_id ?? undefined, payroll_co_id: payroll_co_id ?? undefined })}`),
+  jobInfo: (project_id: number) => request<{ text: string }>(`/api/tracking/job-info/${project_id}`),
+  employeesOnJob: (project_id: number, week: string) => request<{ site_name: string | null; names: string[] }>(`/api/tracking/employees-on-job${buildQuery({ project_id, week })}`),
+  unassignedPreview: () => request<{ count: number }>("/api/tracking/unassigned-to-available"),
+  unassignedApply: () => request<{ updated: number }>("/api/tracking/unassigned-to-available", { method: "POST" }),
+  dateTime: (kind: "verify" | "invoice", week: string) => request<{ title: string; times: { id: number; time: string }[]; default_date: string;
+    default_time_id: number; last_date: string | null; last_time_id: number | null }>(`/api/tracking/date-time${buildQuery({ kind, week })}`),
+  saveDateTime: (kind: "verify" | "invoice", date: string, time_id: number) =>
+    request<{ ok: boolean }>("/api/tracking/date-time", { method: "POST", body: json({ kind, date, time_id }) }),
+  refreshTracking: (body: { scope: "all" | "job" | "employee"; week: string; customer_id: number; project_id?: number; tracking_id?: number; pass_code?: string }) =>
+    request<{ refreshed: number }>("/api/tracking/refresh", { method: "POST", body: json(body) }),
+  /** ConcurrentOfficeStaff_Tracking (tblConcurrentOfficeStaff) - customer_id undefined = only remove this user's rows */
+  screenPresence: (customer_id: number | undefined, week: string) =>
+    request<{ visible: boolean; others: string[]; value: string | null }>(`/api/tracking/presence${buildQuery({ customer_id, week })}`, { method: "POST" }),
+  screenPresenceLeave: () => request<{ ok: boolean }>("/api/tracking/presence/leave", { method: "POST" }),
+  newAssignmentCheck: (customer_id: number) => request<{ ok: boolean; isg: boolean; isg_message: string | null }>(`/api/tracking/new-assignment/check${buildQuery({ customer_id })}`),
+  assignmentCandidates: (week: string, q?: string) => request<{ employee_id: number; name: string; payroll_co_on_site_id: number | null; payroll: string | null;
+    city: string | null; cell: string | null }[]>(`/api/tracking/assignment-candidates${buildQuery({ week, q: q || undefined })}`),
+  newAssignment: (body: { week: string; customer_id: number; project_id: number | null; start_day: number | null;
+    employees: { employee_id: number; payroll_co_on_site_id: number | null }[]; confirm_no_wcc: boolean; isg_override: boolean }) =>
+    request<{ created: number[]; message: string } | { needs_confirm: true; title: string; prompt: string }>("/api/tracking/new-assignment", { method: "POST", body: json(body) }),
+  datasheetViews: (form: string) => request<{ view: string; note: string | null }[]>(`/api/tracking/views/${encodeURIComponent(form)}`),
+  datasheetView: (form: string, view: string) =>
+    request<{ column: string; order: number; width: number; hidden: boolean; label: string | null }[]>(`/api/tracking/views/${encodeURIComponent(form)}/${encodeURIComponent(view)}`),
+  saveDatasheetView: (form: string, view: string, columns: { column: string; order: number; width: number; hidden: boolean; label: string | null }[], note: string | null) =>
+    request<{ view: string; new: boolean }>(`/api/tracking/views/${encodeURIComponent(form)}/${encodeURIComponent(view)}`, { method: "PUT", body: json({ columns, note }) }),
+  deleteDatasheetView: (form: string, view: string) =>
+    request<{ deleted: number }>(`/api/tracking/views/${encodeURIComponent(form)}/${encodeURIComponent(view)}`, { method: "DELETE" }),
+  assignedSearch: (mode: "job_app" | "mls" | "tsheets", start?: string, end?: string) =>
+    request<{ rows: Record<string, unknown>[]; this_week: string; salesmen: { id: number; name: string | null; email: string | null }[];
+      payroll_cos: { id: number; initials: string | null; active: string; name: string | null }[];
+      time_texts: { id: number; display: string | null; sort: number | null }[]; flags: { id: number; flag: string; desc: string | null }[] }>(
+      `/api/tracking/assigned-search?mode=${mode}${start ? `&start=${start}` : ""}${end ? `&end=${end}` : ""}`),
+  employeeNotes: (employeeId: number, showCompleted: boolean) =>
+    request<{ full_name: string; notes: Record<string, unknown>[]; types: { id: number; name: string }[]; review_types: { id: number; name: string; active: boolean | null }[];
+      customers: { id: number; name: string }[]; open_review: string | null }>(`/api/tracking/employee-notes/${employeeId}?show_completed=${showCompleted}`),
+  addTrackingEmployeeNote: (employeeId: number, body: Record<string, unknown>) =>
+    request<{ EmployeeNoteID: number }>(`/api/tracking/employee-notes/${employeeId}`, { method: "POST", body: json(body) }),
+  updateEmployeeNote: (noteId: number, body: Record<string, unknown>) =>
+    request<{ EmployeeNoteID?: number; needs_confirm?: boolean; title?: string; prompt?: string }>(`/api/tracking/employee-notes/note/${noteId}`, { method: "PUT", body: json(body) }),
+  deleteEmployeeNotes: (employeeId: number, ids: number[]) =>
+    request<{ deleted: number }>(`/api/tracking/employee-notes/${employeeId}/delete`, { method: "POST", body: json({ ids }) }),
+  employeeNoteReview: (employeeId: number, action: "request" | "schedule" | "complete", body: { date?: string | null; review_type_id?: number | null }) =>
+    request<{ EmployeeNoteID?: number; cancelled?: boolean }>(`/api/tracking/employee-notes/${employeeId}/review`, { method: "POST", body: json({ action, ...body }) }),
+  assignedEmNote5: (employeeId: number, note: string | null) =>
+    request<{ EmNote5: string | null }>(`/api/tracking/assigned-search/emnote5/${employeeId}`, { method: "PUT", body: json({ note }) }),
+  assignedHealthNotes: (employeeId: number, payrollCoOnSiteId: number, note: string | null) =>
+    request<{ HealthInsuranceNotes: string | null }>(`/api/tracking/assigned-search/health-notes/${employeeId}`, { method: "PUT", body: json({ payroll_co_on_site_id: payrollCoOnSiteId, note }) }),
+  referralAgencyName: (trackingId: number, name: string | null) =>
+    request<{ PullDownReferralAgency: string; PullDownReferralAgencyID: number }>(`/api/tracking/${trackingId}/referral-agency-name`, { method: "PUT", body: json({ name }) }),
+  employeeAssignmentSearch: (statusMode: number, fill: string[]) =>
+    request<{ rows: Record<string, unknown>[] }>(`/api/tracking/employee-assignment-search?status_mode=${statusMode}&fill=${encodeURIComponent(fill.join(","))}`),
+  employeeAssignmentCheck: (body: { customer_id: number; project_id: number | null; keys: string[]; status_mode: number; fill: string }) =>
+    request<{ title?: string; message?: string; issues?: string; confirm?: string; count?: number; caption: string;
+      selected: { employee_id: number; payroll_co_on_site_id: number | null }[] }>("/api/tracking/employee-assignment-search/check", { method: "POST", body: json(body) }),
+  futureAssignments: (week: string, ids: number[]) =>
+    request<{ rows: Record<string, unknown>[] }>(`/api/tracking/future-assignments?week=${week}&ids=${ids.join(",")}`),
+  addFutureAssignments: (picks: { tracking_id: number; week_ending: string }[], new_assignment_ids: number[] = []) =>
+    request<{ message: string; created: number[] }>("/api/tracking/future-assignments", { method: "POST", body: json({ picks, new_assignment_ids }) }),
+  transferJobs: (customerId: number) => request<{ ProjectID: number; SiteName: string }[]>(`/api/tracking/transfer/jobs?customer_id=${customerId}`),
+  transferCustomers: () => request<{ CustomerID: number; name: string; active: boolean }[]>("/api/tracking/transfer/customers"),
+  transferCandidates: (week: string, customerId: number, projectId: number) =>
+    request<{ EmployeeID: number; PayrollCoOnSiteID: number | null; EmFirstName: string | null; EmLastName: string | null; EmMiddle: string | null;
+      PayrollCoOnSiteInitials: string | null }[]>(`/api/tracking/transfer/candidates?week=${week}&customer_id=${customerId}&project_id=${projectId}`),
+  transfer: (body: { week: string; from_customer_id: number; from_project_id: number | null; end_day: number | null; to_customer_id: number | null;
+    to_project_id: number | null; start_day: number | null; employees: { employee_id: number; payroll_co_on_site_id: number | null }[] }) =>
+    request<{ message: string; created: number[]; ended: number[]; per_diem: string | null }>("/api/tracking/transfer", { method: "POST", body: json(body) }),
+  onsiteSearch: (start: string, end: string) =>
+    request<{ rows: Record<string, unknown>[]; counts: Record<string, unknown>[]; years: { year: number; min: string; max: string }[];
+      payroll_cos: { id: number; initials: string | null; name: string | null; active: string }[] }>(`/api/tracking/onsite-search?start=${start}&end=${end}`),
+  sentRows: (kind: "schedules" | "verify" | "invoices", week: string) =>
+    request<{ rows: Record<string, unknown>[]; assign_week: number; assign_year: number }>(`/api/tracking/sent/${kind}?week=${week}`),
+  sentEmail: (kind: "schedules" | "verify" | "invoices", body: { week: string; customer_ids?: number[]; notes?: string | null; show_rates?: boolean;
+    show_cell?: boolean; due_date?: string | null; due_time?: string | null; confirm_missing_contacts?: boolean; confirm_missing_files?: boolean }) =>
+    request<{ title: string; message?: string; needs_confirm?: "contacts" | "files"; needs_date_time?: boolean; prompt?: string; sent?: number }>(
+      `/api/tracking/sent/${kind}/email`, { method: "POST", body: json(body) }),
+  sentInvoiceReady: (week: string, customerId: number, ready: boolean) =>
+    request<{ ReadyToInvoice: boolean }>("/api/tracking/sent/invoices/ready", { method: "POST", body: json({ week, customer_id: customerId, ready }) }),
+  sentInvoicesSetAllReady: (week: string) =>
+    request<{ updated: number }>("/api/tracking/sent/invoices/set-all-ready", { method: "POST", body: json({ week }) }),
+  contractReport: (week: string) => request<{ rows: Record<string, unknown>[] }>(`/api/tracking/contract-report?week=${week}`),
+  contractReportOpen: (week: string, customerIds: number[]) =>
+    request<{ results: { customer: string; link: string | null; message: string | null }[] }>("/api/tracking/contract-report/open", { method: "POST", body: json({ week, customer_ids: customerIds }) }),
+  contractReportNote: (customerId: number, note: string | null) =>
+    request<{ ContractReportNote: string | null }>(`/api/tracking/contract-report/${customerId}/note`, { method: "PUT", body: json({ note }) }),
+  assignedLiveCheck: (trackingIds: number[], send: boolean) =>
+    request<{ count: number; title: string; message: string }>(`/api/tracking/assigned-search/live-check?send=${send}`, { method: "POST", body: json({ tracking_ids: trackingIds }) }),
+  assignedHLColor: (trackingId: number, field: "HLinkTimesheet" | "HLinkTimesheetCV", color: string | null) =>
+    request<{ auto_text: boolean }>("/api/tracking/assigned-search/hl-color", { method: "POST", body: json({ tracking_id: trackingId, field, color }) }),
+  assignedClearHL: (trackingId: number, field: "HLinkTimesheet" | "HLinkTimesheetCV") =>
+    request<{ ok: boolean }>("/api/tracking/assigned-search/clear-hl", { method: "POST", body: json({ tracking_id: trackingId, field, color: null }) }),
+  assignedAutoText: (trackingId: number, confirm: boolean) =>
+    request<{ title: string; message?: string; needs_confirm?: boolean; prompt?: string }>("/api/tracking/assigned-search/auto-text", { method: "POST", body: json({ tracking_id: trackingId, confirm }) }),
+  assignedSendText: (freehand: boolean, body: { tracking_ids: number[]; freehand?: string | null; time_text_id?: number | null; confirm?: boolean }) =>
+    request<{ title: string; message?: string; needs_confirm?: boolean; prompt?: string }>(`/api/tracking/assigned-search/send-text?freehand=${freehand}`, { method: "POST", body: json(body) }),
+  assignedEmailSalesman: (body: { report: "hours" | "tsheets"; salesman_id: number | null; start: string; end: string }) =>
+    request<{ message: string }>("/api/tracking/assigned-search/email-salesman", { method: "POST", body: json(body) }),
+  s2List: () => request<{ id: number; s2: string; active: string }[]>("/api/tracking/s2-list"),
+  setS2: (id: number, s2_id: number | null, expected_version: string) =>
+    request<{ note_id: number; employee_id: number }>(`/api/tracking/${id}/s2`, { method: "POST", body: json({ s2_id, expected_version }) }),
+  s2Notes: (employee_id: number) => request<Record<string, unknown>[]>(`/api/tracking/s2-notes/${employee_id}`),
+  s2NoteUpdate: (note_id: number, note: string) => request<{ ok: boolean }>(`/api/tracking/s2-notes/note/${note_id}`, { method: "PUT", body: json({ note }) }),
+  s2NotesDelete: (ids: number[]) => request<{ deleted: number }>("/api/tracking/s2-notes/delete", { method: "POST", body: json({ ids }) }),
+  trackingSalesmen: () => request<{ id: number; first: string; name: string; email: string | null }[]>("/api/tracking/salesmen"),
+  emailReport: (body: { kind: "schedule" | "timesheet"; week: string; customer_id: number; contacts: { email: string; first_name?: string | null }[];
+    tracking_ids: number[]; salesman_ids?: number[] | null; show_rates: boolean; show_cell: boolean; show_hours: boolean; notes: string }) =>
+    request<{ sent: number; recipients: string[]; message: string }>("/api/tracking/email-report", { method: "POST", body: json(body) }),
+  /** cmdEmailVHours_Click: one rptVerifyWorkHours e-mail per selected contact (PDF + HTML body), salesman CC with notes */
+  emailVHours: (body: { week: string; customer_id: number; tracking_ids: number[]; contacts: { email: string; first_name?: string | null }[];
+    notes: string | null; due_date: string | null; due_time: string | null }) =>
+    request<{ sent: number; recipients: string[]; cc: string[]; stamped: number; title: string; message: string }>("/api/tracking/email-vhours", { method: "POST", body: json(body) }),
+  /** cmdEmailFutureCalls_Click: rptFutureCallReport per selected salesman (HTML body) */
+  emailFutureCalls: (salesman_ids: number[]) =>
+    request<{ sent: number; title: string; message: string }>("/api/tracking/email-future-calls", { method: "POST", body: json({ salesman_ids }) }),
+  /** frmTrackingEditCustomerWeeks.chkReadyToInvoice (Missing Bill Rate check when checking; stamps on both) */
+  customerWeekReady: (body: { week: string; customer_id: number; ready: boolean; project_id: number | null }) =>
+    request<{ ok: boolean; title?: string; message?: string; ready_user?: string; ready_ts?: string }>("/api/tracking/customer-week/ready", { method: "POST", body: json(body) }),
+  /** frmEmployeeMenuSearch ("Employee Menu"): the week's tracking employees (tblEmployeeMenuSearchHolding) */
+  employeeMenu: (week: string) =>
+    request<{ week_ending: string; rows: (Record<string, unknown> & { key: string; CustomerID: number; EmployeeID: number; WeekEndingDate: string })[] }>(`/api/tracking/employee-menu?week=${week}`),
+  /** basMcLabor.PassCode (the office pass code; 403 "The pass code entered was not correct.") */
+  checkPassCode: (code: string) => request<{ ok: boolean }>("/api/tracking/pass-code", { method: "POST", body: json({ code }) }),
+  /** FillCustomerMenu + frmCustomerMenu (six customers per row) */
+  customerMenu: (week: string) => request<{ ok?: boolean; title?: string; message?: string; week_ending: string; all_placeholders: string;
+    setup?: { CustomerID: number; CustBusName: string | null; SalesmanID: number | null; Salesman?: string | null;
+      AccountsReceivable?: string | null; Invoices?: string | null; VerifyHours?: string | null }[];
+    show_setup?: boolean; show_job_app?: boolean;
+    customers: { CustomerID: number; CustBusName: string | null; CustColorFlag: string | null; CompanyProfitMargin: number | null; AllHoursIn: boolean;
+      PayrollCoInitials: string | null; PayrollCoColor: string | null; PayrollCoFore: string | null; Placeholders: string | null }[];
+    counts: { initials: string; back: string | null; fore: string | null; count: number }[] }>(`/api/tracking/customer-menu?week=${week}`),
+  customerSetupFirstDay: (ids: number[]) => request<Record<number, string | null>>(`/api/tracking/customer-menu/first-day?ids=${ids.join(",")}`),
+  jobAppStatus: (week: string) => request<{ EmFirstName: string | null; EmLastName: string | null; EmMiddle: string | null; JobApplicationStatusDesc: string | null;
+    CustomerBusName: string | null; SiteName: string | null; AssignmentUserName: string | null; AssignmentDate: string | null }[]>(`/api/tracking/job-app-status?week=${week}`),
+  customerMenuResetColors: (week: string, pass_code: string) =>
+    request<{ cleared: number }>("/api/tracking/customer-menu/reset-colors", { method: "POST", body: json({ week, pass_code }) }),
+  /** cmdSendAsTextSalesmen_Click */
+  salesmanSendText: (body: { salesman_ids: number[]; text: string | null; customer_id: number | null }) =>
+    request<{ ok: boolean; title: string; message: string }>("/api/tracking/salesman-send-text", { method: "POST", body: json(body) }),
+  /** cmdTextVerifyOnJob_Click */
+  textVerifyOnJob: (body: { customer_id: number | null; project_id: number | null; tracking_ids: number[] }) =>
+    request<{ ok: boolean; title: string; message: string }>("/api/tracking/text-verify-on-job", { method: "POST", body: json(body) }),
+  /** cmdTextDirectionsSalesmen_Click */
+  textDirectionsSalesmen: (body: { customer_id: number | null; project_id: number | null; salesman_ids: number[]; tracking_ids: number[] }) =>
+    request<{ ok: boolean; title: string; message: string }>("/api/tracking/text-directions-salesmen", { method: "POST", body: json(body) }),
+  /** cmdEmailDirectionsSalesmen: rptJobDirections (first sheet employee) to each X salesman with an e-mail */
+  emailDirectionsSalesmen: (body: { week: string; customer_id: number | null; project_id: number | null; salesman_ids: number[]; tracking_ids: number[] }) =>
+    request<{ ok: boolean; title: string; message: string }>("/api/tracking/email-directions-salesmen", { method: "POST", body: json(body) }),
+  /** cmdSendDirections: the checks + frmTrackingDirectionsRates rows, then the send */
+  sendDirectionsRates: (body: { week: string; customer_id: number | null; project_id: number | null; tracking_ids: number[] }) =>
+    request<{ ok: boolean; title?: string; message?: string; ok_enabled?: boolean; rows?: Record<string, unknown>[] }>(
+      "/api/tracking/send-directions/rates", { method: "POST", body: json(body) }),
+  sendDirections: (body: { week: string; customer_id: number | null; project_id: number | null; tracking_ids: number[] }) =>
+    request<{ ok: boolean; title: string; message: string }>("/api/tracking/send-directions", { method: "POST", body: json(body) }),
+  /** cmdTrackingExportImportHours: the uploaded "Tracking Hours Import.xlsx" */
+  importHours: (body: { week: string; filename: string; file_time: string | null; data_b64: string; confirm: boolean }) =>
+    request<{ ok: boolean; title: string; message: string; ask?: boolean; problems?: Record<string, unknown>[]; columns?: string[] }>(
+      "/api/tracking/import-hours", { method: "POST", body: json(body) }),
+  /** frmCustomerImportUpdateProcess (Import to Update Hunter) */
+  importHunterMeta: () => request<{ hunters: { id: number; name: string }[];
+    fields: { id: number; desc: string | null; field: string | null; default: string | null; sort: number | null; match: boolean; control: string | null;
+      required: boolean; hidden: boolean }[] }>("/api/tracking/import-hunter/meta"),
+  importHunterRead: (body: { filename: string; data_b64: string }) =>
+    request<{ fields: string[]; rows: Record<string, unknown>[]; match: { ImportField: string; FieldID: number | null }[] }>(
+      "/api/tracking/import-hunter/read", { method: "POST", body: json(body) }),
+  importHunterCheck: (body: { rows: { CustomerImportUpdateID: number; CustomerID: number | null; CustBusName: string | null }[] }) =>
+    request<{ ok: boolean; title: string; message: string; status?: Record<string, string> }>("/api/tracking/import-hunter/check", { method: "POST", body: json(body) }),
+  importHunterImport: (body: { customer_ids: number[]; hunter_id: number | null }) =>
+    request<{ ok: boolean; title: string; message: string; updated: number }>("/api/tracking/import-hunter/import", { method: "POST", body: json(body) }),
+  /** frmEmployeeImportCarriersProcess (Employee Import Carriers) */
+  importCarriersMeta: () => request<{ carriers: { id: number; carrier: string | null; match: string | null; address: string | null; prefix_one: boolean }[];
+    fields: { id: number; desc: string | null; field: string | null; default: string | null; sort: number | null; match: boolean; control: string | null;
+      required: boolean; hidden: boolean }[] }>("/api/tracking/import-carriers/meta"),
+  importCarriersRead: (body: { filename: string; data_b64: string }) =>
+    request<{ fields: string[]; rows: Record<string, unknown>[]; match: { ImportField: string; FieldID: number | null }[] }>(
+      "/api/tracking/import-carriers/read", { method: "POST", body: json(body) }),
+  importCarriersAnalyze: (body: { rows: Record<string, unknown>[]; match: { ImportField: string; FieldID: number | null }[]; next_id: number }) =>
+    request<{ ok: boolean; title: string; message: string; next_id?: number; hide_problem?: boolean; columns?: Record<string, boolean>;
+      rows: { EmployeeImportCarriersID: number; Row: number | null; EmFirstName: string | null; EmLastName: string | null; EmMobilePhone: string | null;
+        ImportCarrier: string | null; EmCellCarrierID: number | null; ImportTextMsgAddress: string | null; TextMsgAddress: string | null;
+        ImportStatus: string | null; EmployeeID: number | null }[] }>("/api/tracking/import-carriers/analyze", { method: "POST", body: json(body) }),
+  importCarriersCheck: (body: { rows: Record<string, unknown>[]; carrier_text: string | null }) =>
+    request<{ ok: boolean; title: string; message: string; status?: Record<string, string> }>("/api/tracking/import-carriers/check", { method: "POST", body: json(body) }),
+  importCarriersImport: (body: { rows: { EmployeeImportCarriersID?: number; EmployeeID: number | null; EmCellCarrierID: number | null; TextMsgAddress: string | null }[] }) =>
+    request<{ ok: boolean; title: string; message: string; updated?: number; contacts?: number; guard?: boolean; rows?: Record<string, string[]> }>("/api/tracking/import-carriers/import", { method: "POST", body: json(body) }),
+  /** cmdHLinkTimesheetBrowse: the chosen file goes to the website's document store; cmdRefreshHL: the links follow the stored documents */
+  timesheetFile: (body: { tracking_id: number; field: string; filename: string; data_b64: string }) =>
+    request<{ ok: boolean; value: string; size: number }>("/api/tracking/timesheet-file", { method: "POST", body: json(body) }),
+  customerHyperlinks: (customerId: number) =>
+    request<{ ok: boolean; title: string; message: string }>(`/api/tracking/customer-hyperlinks/${customerId}`, { method: "POST" }),
+  /** the six import wizards (frm<X>ImportProcess): app/routers/tracking_imports.py */
+  importMeta: (kind: string) => request<{ caption: string; initials: string; lists: Record<string, (string | number | null)[][]>;
+    fields: { id: number; desc: string | null; field: string | null; default: string | null; sort: number | null; match: boolean; control: string | null;
+      required: boolean; hidden: boolean }[] }>(`/api/tracking/imports/${kind}/meta`),
+  importRead: (kind: string, body: { filename: string; data_b64: string }) =>
+    request<{ fields: string[]; rows: Record<string, unknown>[]; match: { ImportField: string; FieldID: number | null }[] }>(
+      `/api/tracking/imports/${kind}/read`, { method: "POST", body: json(body) }),
+  importAnalyze: (kind: string, body: { rows: Record<string, unknown>[]; match: { ImportField: string; FieldID: number | null }[]; hold: Record<string, unknown>[]; next_id: number }) =>
+    request<{ ok: boolean; title: string; message: string; next_id?: number; hide_problem?: boolean; columns?: Record<string, boolean>; rows?: Record<string, unknown>[] }>(
+      `/api/tracking/imports/${kind}/analyze`, { method: "POST", body: json(body) }),
+  importCheck: (kind: string, body: { hold: Record<string, unknown>[]; params: Record<string, string> }) =>
+    request<{ ok: boolean; title: string; message: string; status?: Record<string, string> }>(`/api/tracking/imports/${kind}/check`, { method: "POST", body: json(body) }),
+  importRun: (kind: string, body: { hold: Record<string, unknown>[]; params: Record<string, string> }) =>
+    request<{ ok: boolean; title: string; message: string; guard?: boolean; findings?: string[]; rows?: Record<string, string[]> }>(`/api/tracking/imports/${kind}/import`, { method: "POST", body: json(body) }),
+  importStateCity: (body: { state_id: number; city: string; create: boolean }) =>
+    request<{ id: number | null }>("/api/tracking/imports/state-city", { method: "POST", body: json(body) }),
+  importCityStateLists: () => request<{ states: { id: number; state: string; name: string; valid: string }[];
+    cities: { id: number; state_id: number; city: string; valid: string; active: string }[] }>("/api/tracking/imports/city-state/lists"),
+  importRequestCityValidation: (state_city_id: number) =>
+    request<{ ok: boolean; notes: string }>("/api/tracking/imports/city-state/request-validation", { method: "POST", body: json({ state_city_id }) }),
+  /** basOfficeStaff.ShowControls: control name -> visible for this office staff member */
+  showControls: (form: string) => request<Record<string, boolean>>(`/api/tracking/show-controls?form=${encodeURIComponent(form)}`),
+  /** frmHelpTopics (tblHelpTopics) */
+  helpTopics: () => request<{ HelpTopicID: number; HelpTopicObjectName: string | null; HelpTopicTitle: string | null; HelpTopicText: string | null;
+    HelpTopicSort: number | null; HelpTopicStepByStepPath: string | null; HelpTopicAdmin: boolean }[]>("/api/tracking/help-topics"),
+  helpTopicInsert: (body: HelpBody) => request<HelpSaved>("/api/tracking/help-topics", { method: "POST", body: json(body) }),
+  helpTopicUpdate: (id: number, body: HelpBody) => request<HelpSaved>(`/api/tracking/help-topics/${id}`, { method: "PUT", body: json(body) }),
+  helpTopicDelete: (body: { ids: number[]; sel_top: number; sel_height: number }) =>
+    request<{ ok: boolean }>("/api/tracking/help-topics/delete", { method: "POST", body: json(body) }),
+  helpTopicMove: (dir: "up" | "down", body: { ids: number[]; sel_top: number; sel_height: number }) =>
+    request<{ ok: boolean; title?: string; message?: string; sel_sort?: number; sel_height?: number }>(`/api/tracking/help-topics/move?direction=${dir}`, { method: "POST", body: json(body) }),
+  /** frmReferralAgencyInvoicesSent (tblReferralAgencyWeeks) */
+  referralInvoicesOpen: (week: string | null) => request<{ ok: boolean; title?: string; message?: string; week_ending?: string; rows: RefInvRow[] }>(
+    `/api/tracking/referral-invoices/open${week ? `?week=${week}` : ""}`, { method: "POST" }),
+  referralInvoicesEmail: (body: { week: string; confirm: boolean }) =>
+    request<{ ok: boolean; ask?: boolean; title: string; message?: string; rows?: RefInvRow[] }>("/api/tracking/referral-invoices/email", { method: "POST", body: json(body) }),
+  /** The S Admin kickback processes (customer-email / employee-email / employee-text) */
+  kickbacks: (kind: string) => request<{ rows: KickRow[]; carriers: { id: number; carrier: string | null }[] }>(`/api/tracking/kickbacks/${kind}`),
+  kickbackBrowse: (kind: string, body: { filename: string; data_b64: string }) =>
+    request<{ ok: boolean; title: string; message: string; rows?: KickRow[] }>(`/api/tracking/kickbacks/${kind}/browse`, { method: "POST", body: json(body) }),
+  kickbackAdd: (kind: string, address: string) => request<{ rows: KickRow[] }>(`/api/tracking/kickbacks/${kind}/rows`, { method: "POST", body: json({ address }) }),
+  kickbackEdit: (kind: string, id: number, body: Record<string, unknown>) =>
+    request<{ rows: KickRow[] }>(`/api/tracking/kickbacks/${kind}/rows/${id}`, { method: "PUT", body: json(body) }),
+  kickbackDeleteRow: (kind: string, id: number) => request<{ rows: KickRow[] }>(`/api/tracking/kickbacks/${kind}/rows/${id}`, { method: "DELETE" }),
+  kickbackReset: (kind: string) => request<{ rows: KickRow[] }>(`/api/tracking/kickbacks/${kind}/reset`, { method: "POST" }),
+  kickbackCheck: (kind: string) => request<{ ok: boolean; title: string; message: string; rows: KickRow[] }>(`/api/tracking/kickbacks/${kind}/check`, { method: "POST" }),
+  kickbackApply: (kind: string, body: { confirm?: boolean; skip_carrier_fix?: boolean }) =>
+    request<{ ok: boolean; title: string; message?: string; ask?: boolean; ask_fix?: boolean; show_status?: boolean; rows?: KickRow[] }>(
+      `/api/tracking/kickbacks/${kind}/apply`, { method: "POST", body: json(body) }),
+  /** cmdEmailInvoice */
+  emailInvoice: (body: { week: string; customer_id: number | null; contacts: string[]; confirm_files?: boolean; due_date?: string; due_time?: string;
+    comments?: string | null; comments_ok?: boolean }) =>
+    request<{ ok: boolean; title: string; message?: string; files?: string[]; needs_date_time?: boolean; needs_comments?: boolean; subject?: string;
+      drafts?: { id: string; to: string; cc: string; subject: string; html: string; from: string | null; attachment: string | null; attachments?: string[] }[] }>(
+      "/api/tracking/email-invoice", { method: "POST", body: json(body) }),
+  /** the Outlook messages opened for review (SendOutlookMessage DisplayMessage:=True) */
+  emailDraftSend: (id: string, body: { to: string; cc: string | null; subject: string; html: string }) =>
+    request<{ ok: boolean }>(`/api/tracking/email-drafts/${id}/send`, { method: "POST", body: json(body) }),
+  emailDraftClose: (id: string) => request<{ ok: boolean }>(`/api/tracking/email-drafts/${id}`, { method: "DELETE" }),
+  /** frmEmployeeQuickSearch (cmdRefresh / Fill Last Customer), its payroll-company subform and the face sheet check */
+  emplQuickSearch: (fill: boolean) => request<({ key: number; EmployeeID: number; EmFirstName: string | null; EmLastName: string | null; EmMiddle: string | null;
+    EmMobilePhone: string | null; FullName: string; WeekEndingDate: string | null; CustomerID: number | null; CustomerBusName: string | null;
+    MaxTrackingID: number | null } & Record<string, unknown>)[]>(`/api/tracking/empl-quick-search${fill ? "?fill_last_customer=true" : ""}`),
+  emplQuickSearchPcos: (employeeId: number) => request<(Record<string, unknown> & { key: number })[]>(`/api/tracking/empl-quick-search/pcos/${employeeId}`),
+  emplQuickSearchFolder: (employeeId: number) => request<{ ok: boolean; title: string; message: string }>(`/api/tracking/empl-quick-search/folder/${employeeId}`),
+  /** basOfficeStaff.FeaturePermission(me, object, control) */
+  featurePermission: (objectName: string, controlName: string) =>
+    request<{ ok: boolean }>(`/api/tracking/feature-permission${buildQuery({ object_name: objectName, control_name: controlName })}`),
+  /** frmOfficeStaffNotes (tblOfficeStaffNotes) and its Margin Calculators */
+  officeStaffNotes: (show: number) => request<{ rows: ({ key: number; OfficeStaffNote: string | null; OfficeStaffNoteUserName: string | null;
+    OfficeStaffNoteTimestamp: string | null; OfficeStaffNoteTo: string | null; OfficeStaffNoteCompleted: boolean; OfficeStaffNoteCompletedUserName: string | null;
+    OfficeStaffNoteCompletedTimestamp: string | null })[]; to: { initials: string | null; name: string | null }[] }>(`/api/tracking/office-staff-notes?show=${show}`),
+  officeStaffNoteAdd: (body: { OfficeStaffNote: string | null; OfficeStaffNoteTo: string | null }) =>
+    request<{ ok: boolean; title?: string; message?: string }>("/api/tracking/office-staff-notes", { method: "POST", body: json(body) }),
+  officeStaffNoteEdit: (id: number, body: Record<string, unknown>) =>
+    request<{ ok: boolean; title?: string; message?: string }>(`/api/tracking/office-staff-notes/${id}`, { method: "PUT", body: json(body) }),
+  marginLists: (stateId?: number, contractWithId?: number) => request<{ states: { id: number; state: string | null; work_hours: number | null }[];
+    contract_with: { id: number; initials: string | null }[]; wcc: { desc: string; rate: number | null; fixed: string | null; wcc_id: number }[] }>(
+      `/api/tracking/margin-calc/lists${buildQuery({ state_id: stateId, contract_with_id: contractWithId })}`),
+  marginPerDiem: (wccId?: number, stateId?: number, contractWithId?: number) => request<{ ok: boolean; title?: string; message?: string; per_hr?: number }>(
+    `/api/tracking/margin-calc/per-diem${buildQuery({ wcc_id: wccId, state_id: stateId, contract_with_id: contractWithId })}`),
+  /** frmEmailTemplates / frmEmailTemplatesPreview */
+  emailTemplates: (type: string, sendType: string, search: string) => request<{
+    rows: { EmailTemplateID: number; EmailTemplateType: string | null; EmailTemplateSendType: string | null; EmailTemplate: string | null; EmailTemplateSort: number | null }[];
+    reports: { id: number; name: string | null; form: string | null }[]; queries: string[] }>(
+    `/api/tracking/email-templates${buildQuery({ type: type || undefined, send_type: sendType || undefined, search: search || undefined })}`),
+  emailTemplate: (id: number) => request<{ ok: boolean; title?: string; message?: string; fields?: string[]; template?: {
+    EmailTemplateID?: number; EmailTemplate?: string | null; EmailTemplateType?: string | null; EmailTemplateSendType?: string | null;
+    EmailTemplateSort?: number | null; EmailTemplateQuery?: string | null; EmailTemplateViewEmail?: boolean | null; EmailTemplateFutureCallDays?: number | null;
+    EmailTemplateAddresses?: string | null; EmailTemplateAddressesCc?: string | null; EmailTemplateAddressesBcc?: string | null;
+    EmailTemplateSubject?: string | null; EmailTemplateBody?: string | null; EmailTemplateReportID?: number | null;
+    EmailTemplateSignaturePath?: string | null; EmailTemplateLogoPath?: string | null } }>(`/api/tracking/email-templates/${id}`),
+  emailTemplateSave: (body: Record<string, unknown>) => request<{ ok: boolean; title?: string; message?: string;
+    template?: Awaited<ReturnType<typeof api.emailTemplate>>["template"] }>("/api/tracking/email-templates", { method: "POST", body: json(body) }),
+  emailTemplateNameCheck: (name: string) => request<{ exists: boolean }>(`/api/tracking/email-templates/meta/name-check${buildQuery({ name })}`),
+  emailTemplateNextSort: (type: string) => request<{ sort: number }>(`/api/tracking/email-templates/meta/next-sort${buildQuery({ type })}`),
+  emailTemplateQueryFields: (query: string) => request<string[]>(`/api/tracking/email-templates/meta/query-fields${buildQuery({ query })}`),
+  emailTemplateAddresses: () => request<{ name: string; address: string | null; modified: string | null }[]>("/api/tracking/email-templates/meta/company-addresses"),
+  emailTemplateMove: (dir: "up" | "down", body: Record<string, unknown>) => request<{ ok: boolean; title?: string; message?: string; sel_top?: number }>(
+    `/api/tracking/email-templates/move?direction=${dir}`, { method: "POST", body: json(body) }),
+  emailTemplateDelete: (body: Record<string, unknown>) => request<{ ok: boolean; title?: string; message?: string; deleted?: number; blocked?: string[] }>(
+    "/api/tracking/email-templates/delete", { method: "POST", body: json(body) }),
+  emailTemplateImage: (kind: "Signature" | "Logo", filename: string, data: string) => request<{ path: string }>(
+    "/api/tracking/email-templates/images", { method: "POST", body: json({ kind, filename, data }) }),
+  emailTemplatePreview: (id: number) => request<{ ok: boolean; caption: string; label: string; subject_visible: boolean; subject?: string; body?: string;
+    msg_title?: string; message?: string; blocked?: string }>(`/api/tracking/email-templates/${id}/preview`),
+  /** frmHealthInsuranceCalculator: the company's health-plan price list and CalculateQuote */
+  healthPolicies: () => request<{ id: number; initials: string | null; contract_with: number | null; desc: string | null; legal_name: string | null;
+    cost_Family: number | null; cost_Individual: number | null; cost_IndividualAndSpouse: number | null; cost_IndividualAndChild: number | null }[]>(
+    "/api/tracking/margin-calc/health-policies"),
+  healthQuote: (body: { pay_rate: number | null; wcc_tracking: number | null; policy_id: number | null }) => request<{ overhead: number | null;
+    policy: { contract_with: number | null; desc: string | null; legal_name: string | null } | null;
+    types: Record<string, { cost: number | null; cost_per_hr: number | null; deduction: number | null; before: number | null; after: number | null }> }>(
+    "/api/tracking/margin-calc/health-quote", { method: "POST", body: json(body) }),
+  marginCalc: (body: Record<string, number | null>) => request<{ ok: boolean; message?: string; values: Record<string, number | null> }>(
+    "/api/tracking/margin-calc/calculate", { method: "POST", body: json(body) }),
+  /** frmWccRatesEdit / frmWccRatesHolding */
+  wccRatesEdit: (cw: number | null, wcc: number | null, state: number | null, hidden: boolean) => request<{ rows: (Record<string, unknown> & { key: number })[];
+    notes: string | null; file_path: string | null; research: { desc: string | null; research: string | null; address: string | null }[];
+    filters: { states: [number, string | null][]; wccs: [number, string | null][]; contract_with: [number, string | null, string | null][];
+      all_wcc: [number, string | null, string | null][]; all_states: [number, string | null][] } }>(
+      `/api/tracking/wcc-rates-edit${buildQuery({ contract_with_id: cw ?? undefined, wcc_id: wcc ?? undefined, state_id: state ?? undefined, incl_hidden: hidden ? "true" : undefined })}`),
+  wccRateSave: (body: Record<string, unknown>) => request<{ ok: boolean; title?: string; message?: string }>("/api/tracking/wcc-rates-edit/row", { method: "PUT", body: json(body) }),
+  wccAutoFill: (body: Record<string, unknown>) => request<{ ok: boolean; nothing?: boolean; ask?: boolean; title?: string; message?: string; done?: number }>(
+    "/api/tracking/wcc-rates-edit/autofill", { method: "POST", body: json(body) }),
+  wccDelete: (body: { rows: Record<string, unknown>[]; confirm: boolean }) => request<{ ok: boolean; ask?: boolean; title?: string; message?: string }>(
+    "/api/tracking/wcc-rates-edit/delete", { method: "POST", body: json(body) }),
+  wccNotes: (notes: string, passCode: string) => request<{ ok: boolean; title?: string; message?: string; notes?: string | null }>(
+    "/api/tracking/wcc-rates-edit/notes", { method: "PUT", body: json({ notes, pass_code: passCode }) }),
+  /** frmShortcuts (tblShortcuts for this screen) */
+  shortcuts: (objectName = "frmTrackingEdit") => request<{ ShortcutID: number; ShortcutObjectName: string | null; ShortcutObjectTitle: string | null;
+    ShortcutType: string | null; ShortcutViewType: number | null }[]>(`/api/tracking/shortcuts?object_name=${encodeURIComponent(objectName)}`),
+  /** frmEditSalesmanReport */
+  editSalesmanReport: () => request<{ rows: (Record<string, unknown> & { key: string; CustomerID: number; SalesmanID: number | null })[];
+    salesmen: { id: number; name: string }[] }>("/api/tracking/edit-salesman-report"),
+  setCustomerSalesman: (customerId: number, salesman_id: number | null) =>
+    request<{ ok: boolean }>(`/api/tracking/edit-salesman-report/${customerId}`, { method: "PUT", body: json({ salesman_id }) }),
+  /** Referral Agencies tab (tblTrackingEditReferralAgencies) */
+  referralAgencies: () => request<{ id: number; name: string }[]>("/api/tracking/referral-agencies"),
+  referralSendText: (body: { agency_ids: number[]; text: string | null; customer_id: number | null }) =>
+    request<{ ok: boolean; title: string; message: string }>("/api/tracking/referral-send-text", { method: "POST", body: json(body) }),
+  referralTextDirections: (body: { agency_ids: number[]; customer_id: number | null; project_id: number | null; tracking_ids: number[] }) =>
+    request<{ ok: boolean; title: string; message: string }>("/api/tracking/referral-text-directions", { method: "POST", body: json(body) }),
+  /** The five This Week menu combos (tblPullDownTrackingReports): item text + PullDownTrackingReportFunction */
+  trackingMenus: () => request<Record<"cboAdmin" | "cboJobApplication" | "cboReports" | "cboSearch" | "cboReports2",
+    { item: string; function: string | null }[]>>("/api/tracking/menus"),
+  /** cmdTSHistory -> frmEmployeeTimesheethistory */
+  tsHistory: (employeeId: number, allWeeks: boolean) => request<{
+    employee: { EmployeeID: number; FullName: string; TextMsgAddress: string | null; EmMobilePhone: string | null; EmSmartPhone: string | null; EmCellCarrierID: number | null };
+    carriers: { id: number; carrier: string | null; address: string | null }[];
+    rows: (Record<string, unknown> & { key: string; TrackingID: number })[] }>(`/api/tracking/ts-history/${employeeId}?all_weeks=${allWeeks}`),
+  tsHistoryEmployee: (employeeId: number, body: { EmMobilePhone?: string | null; EmSmartPhone?: string | null; EmCellCarrierID?: number | null }) =>
+    request<{ TextMsgAddress: string | null }>(`/api/tracking/ts-history/${employeeId}`, { method: "PUT", body: json(body) }),
+  tsHistoryHoursNote: (trackingId: number, note: string | null) =>
+    request<{ HoursNote: string | null }>(`/api/tracking/ts-history/hours-note/${trackingId}`, { method: "PUT", body: json({ note }) }),
   deleteTracking: (id: number) => request<void>(`/api/tracking/${id}`, { method: "DELETE" }),
 
   // accounts receivable (read-only report)

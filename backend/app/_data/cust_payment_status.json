@@ -1,0 +1,6 @@
+{"source": "front-end LOCAL table tblPullDownCustPaymentStatusLocal (office file 2026 12-05 MLS 5-46-4.accdb, read from a private copy 2026-12-08)",
+ "rows": [
+  {"id": 3, "name": "New", "sort": 5}, {"id": 10, "name": "Do Not Do Business", "sort": 2}, {"id": 11, "name": "Good", "sort": 6},
+  {"id": 13, "name": "Bad", "sort": 3}, {"id": 14, "name": "Be Careful", "sort": 4}, {"id": 15, "name": "NOI", "sort": 1},
+  {"id": 16, "name": "A Plus", "sort": 7}, {"id": 17, "name": "NOI After 30", "sort": 8}, {"id": 18, "name": "Terminated", "sort": 9},
+  {"id": 19, "name": "Red Zone", "sort": 10}]}

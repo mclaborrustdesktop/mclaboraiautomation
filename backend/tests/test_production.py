@@ -60,7 +60,10 @@ def test_schema_matches_client_export():
             # the extra cell numbers + text gateways live in tblEmployeeB (the Access Text All #)
             "tblEmployee.EmMobilePhone2", "tblEmployee.TextMsgAddress2",
             "tblEmployee.EmMobilePhone3", "tblEmployee.TextMsgAddress3",
-            "tblEmployee.EmMobilePhone4", "tblEmployee.TextMsgAddress4"} == {
+            "tblEmployee.EmMobilePhone4", "tblEmployee.TextMsgAddress4",
+            # the employee's S2 lives in tblEmployeeB (cboS2ID_AfterUpdate)
+            "tblEmployee.EmS2ID", "tblEmployee.EmS2IDUserName", "tblEmployee.EmS2IDTimestamp",
+            "tblEmployee.EmPlaceholder", "tblEmployee.EmUserFlag1", "tblEmployee.EmUserFlag2", "tblEmployee.EmUserFlag3", "tblEmployee.EmUserFlag4"} == {
         m.split(" ")[0] for m in rep.mapped_columns
     }
 
@@ -181,7 +184,7 @@ def test_production_queries_use_only_approved_columns(tmp_path):
     assert r["sensitive_requested"] == [] and r["not_approved"] == [] and r["not_in_schema_export"] == []
     assert r["restricted_still_mapped"] == [] and r["writes_attempted"] == []
     assert r["tsql_problems"] == [], r["tsql_problems"]  # e.g. "IS 1", which SQLite accepts and SQL Server rejects
-    assert r["tables_referenced"] == 41 and r["columns_referenced"] == 416  # the This Week completion set approved 2026-12
+    assert r["tables_referenced"] == 93 and r["columns_referenced"] == 1060  # round 18 (restricted items out); round 17 (+3 PENDING); round 16: +9 tables, +35 columns PENDING; round 15 (+1 table PENDING); round 14 (+5 tables, 4 columns, PENDING approval); round 13 (+12 tables, PENDING approval); round 12 (+3 tables, 3 columns, approved by Ray 2026-12-09); round 11 (+carriers table, 3 columns, approved by Ray 2026-12-09); round 10: +MailAddress, +CustomerForemanEmail (TrackingExport, approved by Ray 2026-12-09); the This Week parity set (pass 3) approved 2026-12
     assert all(isinstance(v, int) and v > 0 for v in r["areas"].values()), r["areas"]
     assert r["forms"]["Employee"]["restricted"] == ["EmDOB", "USCitizen", "I9Complete"]
 

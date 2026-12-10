@@ -119,7 +119,15 @@ class WebDocument(AuthBase):
     uploaded_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
-DOC_KINDS = ("w9", "wc", "gl", "contract", "timesheet")
+DOC_KINDS = ("w9", "wc", "gl", "contract", "timesheet", "timesheetcv")
+# tblCustomer.HLink<doc><suffix>: one document per payroll-company suffix (GS = no suffix, '&' -> '_')
+DOC_SUFFIXES = ("AMP", "HDE", "HSG", "IPG", "ISG", "MLS", "T_R")
+
+
+def doc_kind_ok(kind: str) -> bool:
+    """'w9' (GS) or a suffixed customer kind such as 'w9-IPG' / 'contract-T_R'."""
+    base, _, sfx = kind.partition("-")
+    return base in DOC_KINDS and (not sfx or (sfx in DOC_SUFFIXES and not base.startswith("timesheet")))
 
 
 def save_document(entity: str, entity_id: int, kind: str, filename: str, content_type: str, data: bytes) -> int:
@@ -379,3 +387,143 @@ def delete_map(map_id: int) -> bool:
         s.delete(row)
         s.commit()
         return True
+
+
+class WebScreenPresence(AuthBase):
+    """The web form of tblConcurrentOfficeStaff (ConcurrentOfficeStaff_Tracking): who else has the
+    same customer/week open on This Week. Rows expire after a few minutes without a heartbeat."""
+
+    __tablename__ = "web_screen_presence"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    who: Mapped[str] = mapped_column(String(30))
+    customer_id: Mapped[int] = mapped_column(Integer)
+    week_ending: Mapped[date] = mapped_column(Date)
+    seen_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+def presence_touch(who: str, customer_id: int, week_ending: date) -> list[str]:
+    """Records `who` on this customer/week (removing their other entries, like
+    ConcurrentOfficeStaffDelete_Tracking) and returns the OTHER staff seen there recently."""
+    from datetime import timedelta as _td
+
+    cutoff = datetime.utcnow() - _td(minutes=5)
+    with _session() as s:
+        for r in s.execute(select(WebScreenPresence).where(WebScreenPresence.who == who)).scalars():
+            s.delete(r)
+        s.add(WebScreenPresence(who=who, customer_id=customer_id, week_ending=week_ending))
+        others = sorted(r.who for r in s.execute(select(WebScreenPresence).where(   # ORDER BY Initials (no DISTINCT)
+            WebScreenPresence.customer_id == customer_id, WebScreenPresence.week_ending == week_ending,
+            WebScreenPresence.seen_at >= cutoff, WebScreenPresence.who != who)).scalars())
+        s.commit()
+        return others
+
+
+class WebDatasheetColumnInfo(AuthBase):
+    """The website's tblDatasheetColumnInfo (basDatasheetColumnInfo: SaveDatasheetColumnInfo /
+    RestoreDatasheetColumnInfo). In the office it is a front-end LOCAL table; here it lives in the web
+    store, seeded per form from the office's saved views (app/_data/datasheet_views.json)."""
+
+    __tablename__ = "web_datasheet_column_info"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    FormName: Mapped[str] = mapped_column(String(80), index=True)
+    ViewName: Mapped[str] = mapped_column(String(80))
+    ColumnName: Mapped[str] = mapped_column(String(80))
+    COrder: Mapped[int] = mapped_column(Integer, default=0)
+    CWidth: Mapped[int] = mapped_column(Integer, default=0)
+    CHidden: Mapped[bool] = mapped_column(Boolean, default=False)
+    ColumnLabel: Mapped[str | None] = mapped_column(String(120))
+    ViewNote: Mapped[str | None] = mapped_column(String(255))
+
+
+import threading as _threading
+
+_SEED_LOCK = _threading.Lock()
+
+
+def _seed_views(s, form: str) -> None:
+    """Seed a form's office views once (the page asks for the list and a view at the same moment)."""
+    import json as _json
+    from pathlib import Path as _Path
+
+    with _SEED_LOCK:
+        if not s.execute(select(WebDatasheetColumnInfo.id).where(WebDatasheetColumnInfo.FormName == form).limit(1)).first():
+            src = _Path(__file__).resolve().parent / "_data" / "datasheet_views.json"
+            for r in _json.loads(src.read_text(encoding="utf-8")):
+                if r["FormName"] == form:
+                    s.add(WebDatasheetColumnInfo(**r))
+            s.commit()
+        _dedupe_views(s, form)
+
+
+def _dedupe_views(s, form: str) -> None:
+    """A view holds each column once (office tblDatasheetColumnInfo never repeats a ColumnName in a view, and Save View
+    updates a column in place). Two processes seeding at the same moment could each insert the office rows; keep the
+    first row of every (form, view, column) and drop later copies. Writes only when a duplicate exists."""
+    from sqlalchemy import func as _func
+
+    W = WebDatasheetColumnInfo
+    groups = s.execute(select(W.ViewName, W.ColumnName, _func.min(W.id)).where(W.FormName == form)
+                       .group_by(W.ViewName, W.ColumnName).having(_func.count(W.id) > 1)).all()
+    for view, column, keep in groups:
+        for r in s.execute(select(W).where(W.FormName == form, W.ViewName == view, W.ColumnName == column, W.id != keep)).scalars():
+            s.delete(r)
+    if groups:
+        s.commit()
+
+
+def datasheet_views(form: str) -> list[dict]:
+    """The cboViewName list for a datasheet: each view with its note."""
+    with _session() as s:
+        _seed_views(s, form)
+        seen: dict[str, str | None] = {}   # one entry per view
+        for r in s.execute(select(WebDatasheetColumnInfo).where(WebDatasheetColumnInfo.FormName == form)
+                           .order_by(WebDatasheetColumnInfo.ViewName)).scalars():
+            seen.setdefault(r.ViewName, r.ViewNote)
+        return [{"view": k, "note": v} for k, v in seen.items()]
+
+
+def datasheet_view(form: str, view: str) -> list[dict]:
+    """RestoreDatasheetColumnInfo: the view's columns (order, width in twips, hidden, label)."""
+    with _session() as s:
+        _seed_views(s, form)
+        out: dict[str, dict] = {}   # one entry per column (any duplicate rows collapse to the latest)
+        for r in s.execute(select(WebDatasheetColumnInfo).where(WebDatasheetColumnInfo.FormName == form,
+                                                                WebDatasheetColumnInfo.ViewName == view)
+                           .order_by(WebDatasheetColumnInfo.id)).scalars():
+            out[r.ColumnName] = {"column": r.ColumnName, "order": r.COrder, "width": r.CWidth, "hidden": r.CHidden, "label": r.ColumnLabel}
+        return sorted(out.values(), key=lambda c: c["order"])
+
+
+def save_datasheet_view(form: str, view: str, columns: list[dict], note: str | None) -> dict:
+    """SaveDatasheetColumnInfo: UPDATE each column's order/width/hidden/label (INSERT when new); a new
+    view takes the note typed at 'Enter Note:', an existing view keeps its note."""
+    with _session() as s:
+        _seed_views(s, form)
+        existing: dict[str, list] = {}
+        for r in s.execute(select(WebDatasheetColumnInfo).where(
+                WebDatasheetColumnInfo.FormName == form, WebDatasheetColumnInfo.ViewName == view)).scalars():
+            existing.setdefault(r.ColumnName, []).append(r)
+        is_new = not existing
+        keep_note = None if is_new else next(iter(existing.values()))[0].ViewNote
+        use_note = (note or None) if is_new else keep_note
+        for c in columns:
+            rows_ = existing.get(c["column"])
+            if not rows_:
+                rows_ = [WebDatasheetColumnInfo(FormName=form, ViewName=view, ColumnName=c["column"])]
+                s.add(rows_[0])
+            for r in rows_:   # UPDATE ... WHERE FormName/ViewName/ColumnName (every matching row)
+                r.COrder, r.CWidth, r.CHidden = int(c["order"]), int(c["width"]), bool(c["hidden"])
+                r.ColumnLabel, r.ViewNote = c.get("label"), use_note
+        s.commit()
+        return {"view": view, "new": is_new, "columns": len(columns)}
+
+
+def delete_datasheet_view(form: str, view: str) -> int:
+    """cmdDeleteView: DELETE FROM tblDatasheetColumnInfo WHERE FormName/ViewName."""
+    with _session() as s:
+        rows = s.execute(select(WebDatasheetColumnInfo).where(WebDatasheetColumnInfo.FormName == form,
+                                                              WebDatasheetColumnInfo.ViewName == view)).scalars().all()
+        for r in rows:
+            s.delete(r)
+        s.commit()
+        return len(rows)

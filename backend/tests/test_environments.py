@@ -112,7 +112,7 @@ def test_staging_queries_use_only_approved_columns(tmp_path):
     assert p.returncode == 0, p.stderr[-1500:]
     r = json.loads(p.stdout.strip().splitlines()[-1])
     assert r["sensitive_requested"] == [] and r["not_approved"] == [] and r["tsql_problems"] == [] and r["writes_attempted"] == []
-    assert r["tables_referenced"] == 41 and r["columns_referenced"] == 416  # the This Week completion set approved 2026-12
+    assert r["tables_referenced"] == 93 and r["columns_referenced"] == 1060  # round 18 (restricted items out); round 17 (+3 PENDING); round 16: +9 tables, +35 columns PENDING; round 15 (+1 table PENDING); round 14 (+5 tables, 4 columns, PENDING approval); round 13 (+12 tables, PENDING approval); round 12 (+3 tables, 3 columns, approved by Ray 2026-12-09); round 11 (+carriers table, 3 columns, approved by Ray 2026-12-09); round 10: +MailAddress, +CustomerForemanEmail (TrackingExport, approved by Ray 2026-12-09); the This Week parity set (pass 3) approved 2026-12
 
 
 def test_lookups_and_health_report_the_environment(client, admin_headers):

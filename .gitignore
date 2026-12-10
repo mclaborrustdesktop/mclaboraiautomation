@@ -49,3 +49,10 @@ tools/repo-check/local-names.txt
 .idea/
 Thumbs.db
 .DS_Store
+
+# Email Templates signature / logo uploads (office images)
+backend/email_template_images/
+backend/import_templates/
+
+# Generated This Week preview snapshots (large, rebuilt from the running preview)
+preview/

@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}img{max-width:100%}</style>
+<title>This Week Handoff</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Zilla+Slab:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (max 62rem) of ruled sections; status ledger up top; tables scroll inside their own frame. */
+:root {
+  --bg: #f6f8f5; --surface: #ffffff; --ink: #18241c; --muted: #55645a; --line: #d5ddd6;
+  --accent: #1f6b3f; --accent-soft: #e4f0e7;
+  --ok: #1f6b3f; --ok-bg: #e4f0e7; --warn: #8a5a00; --warn-bg: #fbf0d6; --stop: #9b2c2c; --stop-bg: #f8e3e0; --idle: #55645a; --idle-bg: #e9eeea;
+  --display: "Zilla Slab", Georgia, "Times New Roman", serif;
+  --body: "Public Sans", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111813; --surface: #18211b; --ink: #e6ede7; --muted: #a3b3a8; --line: #2c3a30;
+  --accent: #7cc796; --accent-soft: #1d3325;
+  --ok: #7cc796; --ok-bg: #1d3325; --warn: #e6b450; --warn-bg: #3a2f12; --stop: #f09a90; --stop-bg: #40201d; --idle: #a3b3a8; --idle-bg: #232e27;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111813; --surface: #18211b; --ink: #e6ede7; --muted: #a3b3a8; --line: #2c3a30;
+  --accent: #7cc796; --accent-soft: #1d3325;
+  --ok: #7cc796; --ok-bg: #1d3325; --warn: #e6b450; --warn-bg: #3a2f12; --stop: #f09a90; --stop-bg: #40201d; --idle: #a3b3a8; --idle-bg: #232e27;
+  color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 62rem; margin: 0 auto; padding-block: 2.25rem 4rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 2.5rem; }
+header .eyebrow { font-size: .78rem; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-family: var(--display); font-weight: 600; font-size: clamp(1.9rem, 4.6vw, 2.7rem); line-height: 1.12; margin: .35rem 0 .6rem; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.45rem; margin: 0 0 .25rem; text-wrap: balance; }
+h3 { font-size: 1rem; font-weight: 700; margin: 1.4rem 0 .4rem; }
+p { margin: .5rem 0; max-width: 68ch; }
+.lede { font-size: 1.08rem; color: var(--muted); max-width: 64ch; }
+section { border-top: 2px solid var(--ink); padding-top: 1rem; min-width: 0; }
+.note { background: var(--warn-bg); color: var(--ink); border-left: 4px solid var(--warn); padding: .7rem .9rem; max-width: 68ch; }
+.note strong { color: var(--warn); }
+.ledger { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); background: var(--surface); }
+.ledger > div { padding: .9rem 1rem; border-right: 1px solid var(--line); min-width: 0; }
+.ledger > div:last-child { border-right: 0; }
+.ledger .n { font-family: var(--display); font-size: 2.3rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.ledger .l { font-size: .82rem; color: var(--muted); margin-top: .3rem; }
+.ledger .ok .n { color: var(--ok); } .ledger .warn .n { color: var(--warn); } .ledger .stop .n { color: var(--stop); } .ledger .idle .n { color: var(--idle); }
+.bar { display: flex; height: 10px; margin-top: .6rem; border: 1px solid var(--line); background: var(--surface); }
+.bar span { display: block; height: 100%; }
+.meta { font-size: .86rem; color: var(--muted); margin-top: .5rem; }
+@media (max-width: 640px) { .ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ledger > div:nth-child(2) { border-right: 0; } .ledger > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
+ul { margin: .4rem 0; padding-left: 1.2rem; max-width: 68ch; }
+li { margin: .25rem 0; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0 2rem; }
+.cols > div { min-width: 0; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); margin-top: .6rem; }
+table { border-collapse: collapse; width: 100%; min-width: 38rem; font-size: .9rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .7rem; border-bottom: 1px solid var(--line); }
+th { font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.id { font-family: var(--mono); font-weight: 500; white-space: nowrap; color: var(--accent); }
+td.code, .code { font-family: var(--mono); font-size: .82rem; overflow-wrap: anywhere; }
+.pill { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: .12rem .45rem; white-space: nowrap; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); } .pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.stop { background: var(--stop-bg); color: var(--stop); } .pill.idle { background: var(--idle-bg); color: var(--idle); }
+.check { list-style: none; padding-left: 0; }
+.check li { display: grid; grid-template-columns: 1.15rem 1fr; gap: .6rem; align-items: start; padding: .35rem 0; border-bottom: 1px dotted var(--line); }
+.check li::before { content: ""; width: .95rem; height: .95rem; border: 1.5px solid var(--ink); margin-top: .28rem; background: var(--surface); }
+ol.steps { padding-left: 1.3rem; max-width: 68ch; }
+ol.steps li { margin: .45rem 0; }
+footer { border-top: 1px solid var(--line); padding-top: 1rem; font-size: .84rem; color: var(--muted); }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">MC Labor &middot; Microsoft Access migration &middot; 10 December 2026</div>
+  <h1>This Week: approval and implementation handoff</h1>
+  <p class="lede">Where the rebuild of the Access This Week screen stands, what is finished, and the decisions and office materials that the remaining controls are waiting on.</p>
+</header>
+
+<section id="summary">
+  <h2>Executive summary</h2>
+  <p>The This Week screen has 336 controls. 228 behave as they do in Access and are verified by automated tests. 91 are hidden in Access and are not reachable. That leaves 17: 10 are built but not complete, and 7 are blocked.</p>
+  <p>Verified here means checked by automated tests against the original Access design and code. It does not mean accepted. No one at the office has yet reviewed the screen and signed it off; that client acceptance is a separate step that is still to come.</p>
+  <p>None of the 17 is waiting on more development alone. Each one waits on a database approval, an authorization for sensitive information, files that only the office has, or a decision to allow the website to write to the office database.</p>
+  <p class="note"><strong>Not production-ready.</strong> Everything described here runs on a local preview with test data. Nothing has been deployed. The website still cannot change the office database, and no database permission has been changed.</p>
+</section>
+
+<section id="status">
+  <h2>Completion status</h2>
+  <div class="ledger" role="group" aria-label="Control status">
+    <div class="ok"><div class="n">228</div><div class="l">Match Access, verified by automated tests</div></div>
+    <div class="warn"><div class="n">10</div><div class="l">Partial: built, waiting on a dependency</div></div>
+    <div class="stop"><div class="n">7</div><div class="l">Blocked</div></div>
+    <div class="idle"><div class="n">91</div><div class="l">Hidden in Access, not reachable</div></div>
+  </div>
+  <div class="bar" aria-hidden="true">
+    <span style="width:67.9%;background:var(--ok)"></span><span style="width:3%;background:var(--warn)"></span><span style="width:2.1%;background:var(--stop)"></span><span style="width:27%;background:var(--idle)"></span>
+  </div>
+  <p class="meta">336 controls in total. Automated verification on 10 December 2026: 419 backend tests passed with none failing; 24 browser test suites pass (one older suite shows a single timing failure in the long combined run and passes when run alone); the database audit passed 38 of 38 checks. All of it ran on test data. Client acceptance by the office has not been done.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Status</th><th>Controls</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill warn">Partial</span></td><td>Seven imports: Employees, Employee Carriers, Employee New Addresses, Customers, Customers 2 Contacts, Customers 3 Contacts, Customers 3 Contacts [NR]. Also Email Templates, Browse for Timesheet File, and Hyperlinks.</td></tr>
+      <tr><td><span class="pill stop">Blocked</span></td><td>Open Contract, Open W-9, Open WC, Open GL, the employee face sheet, the WCC Payroll / Sales Report, and the health insurance label.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="completed">
+  <h2>Completed functionality</h2>
+  <p>The screen keeps the original Access layout. Every button, tab and window below was rebuilt from the Access design and code, then tested against it.</p>
+  <div class="cols">
+    <div>
+      <h3>The screen itself</h3>
+      <ul>
+        <li>The weekly assignment grid, its views, columns and editing rules.</li>
+        <li>Customer and job selection, including each user's customer rules and read-only customers.</li>
+        <li>New Assignment, End Assignment, Transfer, Delete, Add and Delete Future Assignments.</li>
+        <li>The tab pages: Job Info, Contacts, Employees, Salesmen, Bill Rates, Schedule/Timesheet, Verify Hours, Invoice, Referral Agencies, Admin and S Admin.</li>
+      </ul>
+      <h3>Windows opened from it</h3>
+      <ul>
+        <li>Customer Menu, with the Customer Setup and Job App Status windows.</li>
+        <li>Office Staff Notes, with the margin and health-plan calculators.</li>
+        <li>Wcc Rates, History Update, TS History, Employee Menu and the search and report windows.</li>
+        <li>Help and Shortcuts.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Sending</h3>
+      <ul>
+        <li><strong>Email Invoice</strong>: each message opens for review with the invoice PDF and the timesheet files attached. Nothing is sent until Send is pressed; closing sends nothing. A missing timesheet gets the same prompt Access shows.</li>
+        <li>Schedules, directions, verify-hours and referral-agency messages.</li>
+        <li>The Email Templates editor and preview.</li>
+      </ul>
+      <h3>Imports and safety</h3>
+      <ul>
+        <li>Import to Update Hunter is verified.</li>
+        <li>The other seven import wizards are built with their full Access workflow.</li>
+        <li>An Import Safety Check stops any import that would store a wrong address, a city without its ID, or a duplicate record. Access has no such check; this is an intentional difference.</li>
+        <li>On every site where writing is not enabled, every import step is refused.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="differences">
+  <h2>Intentional differences from Access</h2>
+  <p>The layout, buttons and wording follow Access. These are the places where the website deliberately behaves differently. Each one should be accepted or rejected as part of client acceptance.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Area</th><th>In Access</th><th>On the website</th></tr></thead>
+    <tbody>
+      <tr><td>Import safety</td><td>Imports rows with a wrong address, a city without its ID, or duplicates, without warning.</td><td>The Import Safety Check stops the import, marks the affected rows and imports nothing until they are corrected. There is no way past it.</td></tr>
+      <tr><td>Import as one unit</td><td>An import that fails part-way leaves the rows it already wrote.</td><td>An import either completes or writes nothing.</td></tr>
+      <tr><td>Documents</td><td>Contract, W-9, WC, GL and timesheet links point to files on the office share. Hyperlinks re-reads the customer's folder.</td><td>The website cannot read the office share. It serves copies kept in its own document store, and Hyperlinks reads that store.</td></tr>
+      <tr><td>Browse for Timesheet File</td><td>Stores the path of a file on the office share.</td><td>Uploads the chosen file to the document store and stores its name.</td></tr>
+      <tr><td>Email</td><td>Opens each message in Outlook, attaching files from the office share.</td><td>Opens each message in a review window of its own and attaches the stored copies. Sending needs a mail account set up for the website.</td></tr>
+      <tr><td>Import templates</td><td>Create copies the office template workbook and opens it in Excel.</td><td>Create downloads a workbook. Until the office templates are supplied it is a generated substitute, named as such.</td></tr>
+      <tr><td>Progress display</td><td>The status bar counts row by row.</td><td>The status bar shows the start and the final count.</td></tr>
+      <tr><td>Per-PC settings</td><td>Some settings, such as showing alerts, are kept per PC.</td><td>They are kept per browser.</td></tr>
+      <tr><td>Restricted data</td><td>Imports write every column.</td><td>On real data the imports leave out the personal and financial items listed below until they are separately authorized.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="access">
+  <h2>Sign-in and what the logs can show</h2>
+  <p>The website is protected by one shared password. Anyone who has it can open the site. The password does not, by itself, identify which staff member is using it.</p>
+  <ul>
+    <li>Where this page says signed-in staff, it means anyone who has entered the shared password.</li>
+    <li>The website records what was done and when. With only a shared password it cannot prove which person did it.</li>
+    <li>Rules that depend on the person, such as administrators only, who opened a document, or who changed a record, need each staff member to be identified individually. That is not in place today, and no new login is proposed in this handoff.</li>
+  </ul>
+  <p>This matters most for the sensitive items and for write-back, and it is listed as a decision in both places below.</p>
+</section>
+
+<section id="dependencies">
+  <h2>Remaining dependencies</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Control</th><th>Now</th><th>What it is waiting on</th></tr></thead>
+    <tbody>
+      <tr><td>Import Employees</td><td><span class="pill warn">Partial</span></td><td>Approval of H1, H7, I2, I3. Address columns need I1.</td></tr>
+      <tr><td>Import Employee Carriers</td><td><span class="pill warn">Partial</span></td><td>No approval outstanding. Needs the office field-list rows and template.</td></tr>
+      <tr><td>Import Employee New Addresses</td><td><span class="pill warn">Partial</span></td><td>Approval of H2 and authorization of I1. Without I1 it cannot run, because it only handles addresses.</td></tr>
+      <tr><td>Import Customers</td><td><span class="pill warn">Partial</span></td><td>Approval of H3, H8, I4, I5, I6, I9, I11.</td></tr>
+      <tr><td>Import Customers &ndash; 2 Contacts</td><td><span class="pill warn">Partial</span></td><td>Approval of H4, H8, I4, I5, I6, I9, I11.</td></tr>
+      <tr><td>Import Customers &ndash; 3 Contacts</td><td><span class="pill warn">Partial</span></td><td>Approval of H5, H8, I4, I5, I6, I9, I11. I7 only if the loan figures are wanted.</td></tr>
+      <tr><td>Import Customers &ndash; 3 Contacts [NR]</td><td><span class="pill warn">Partial</span></td><td>Approval of H6, H8, I4, I5, I6, I8, I9, I11. H9, I10 and I7 are optional additions.</td></tr>
+      <tr><td>Email Templates</td><td><span class="pill warn">Partial</span></td><td>Office picture and newsletter files; approval of the Employee Bio tables; a decision on Accident templates.</td></tr>
+      <tr><td>Browse for Timesheet File</td><td><span class="pill warn">Partial</span></td><td>Approval to keep uploaded timesheets on the website; write-back.</td></tr>
+      <tr><td>Hyperlinks</td><td><span class="pill warn">Partial</span></td><td>Customer documents uploaded by the office; write-back.</td></tr>
+      <tr><td>Open Contract, W-9, WC, GL</td><td><span class="pill stop">Blocked</span></td><td>Approval to store customer documents on the website, then the office upload. The buttons are built.</td></tr>
+      <tr><td>Employee face sheet</td><td><span class="pill stop">Blocked</span></td><td>Authorization; one settings row; the face-sheet files.</td></tr>
+      <tr><td>WCC Payroll / Sales Report</td><td><span class="pill stop">Blocked</span></td><td>Authorization for a payroll report; then a design export of its Access form.</td></tr>
+      <tr><td>Health insurance label</td><td><span class="pill stop">Blocked</span></td><td>Nothing. Excluded under the health-data rule.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Every import also needs three things that are not approvals: the office's own rows for its field-list table, which arrive with the data sync once the table is approved; its template workbook; and write-back, before it can run on the live site. Until the real field-list rows have been seen, the field mappings and required-field rules are verified with test rows only.</p>
+
+  <h3>Email Templates in detail</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Missing</th><th>Exact items</th><th>Needs</th></tr></thead>
+    <tbody>
+      <tr><td>Office files</td><td>The signature, logo and newsletter pictures each template refers to; the newsletter HTML layout files</td><td>Office upload</td></tr>
+      <tr><td>[Employee Bio]</td><td class="code">tblEmployeeBios, tblEmployeeBioTemplates</td><td>Approval of both tables</td></tr>
+      <tr><td>Employee template preview</td><td class="code">tblPullDownEmployeeContactTitles</td><td>Approval</td></tr>
+      <tr><td>Newsletter preview and Newsletter Search</td><td class="code">tblNewsletterContacts</td><td>Separate authorization (personal contact data) and a sending account to replace Outlook</td></tr>
+      <tr><td>Accident templates</td><td>Accident report, insurance company and claims adjuster tables</td><td>Excluded under the health and injury rule unless decided otherwise</td></tr>
+      <tr><td>Customer preview details</td><td>Customer type alternate names; contact LinkedIn (item I10)</td><td>Approval</td></tr>
+    </tbody>
+  </table></div>
+  <p>Sending a template to one employee or one customer happens from the contact-history screens of the Employee and Customer modules. Those screens are not opened from This Week, so they are outside this scope and are not requested here.</p>
+
+  <h3>Sensitive items, kept separate</h3>
+  <ul>
+    <li><strong>Employee face sheet.</strong> A personal record that may contain information on the excluded list. It has not been opened, so its contents are unknown. If authorized, it should be view only. Limiting it to administrators and recording who opened it both depend on identifying individual staff, which the shared password does not do.</li>
+    <li><strong>WCC Payroll / Sales Report.</strong> Built in Access from assignment pay figures and payroll adjustments. Needs authorization and a decision on who may open it.</li>
+    <li><strong>Health insurance label.</strong> Stays excluded. Nothing is requested.</li>
+  </ul>
+</section>
+
+<section id="round16">
+  <h2>Round 16 approval decisions</h2>
+  <p class="note"><strong>Not approved.</strong> Every item in this section is pending. Listing an item here does not approve it, and none has been treated as approved.</p>
+  <p>Approving an item lets the website's read-only database login read those columns. Items marked written are only ever written if write-back is enabled later. Every pending item is switched off in the prepared permission scripts, so running a script cannot grant it.</p>
+
+  <h3>Low sensitivity: configuration, lookup lists and company data <span class="pill warn">Pending</span></h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Item</th><th>Table</th><th>Columns</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td class="id">H1&ndash;H6</td><td class="code">tblEmployeeImportFields, tblEmployeeImportNewAddressesFields, tblCustomerImportFields, tblCustomerImport2CFields, tblCustomerImport3CFields, tblCustomerImport3CNewFields</td><td>The table's ID plus ten field-list columns each</td><td>The field list of each import: which spreadsheet column fills which field, and which are required</td></tr>
+      <tr><td class="id">H7</td><td class="code">tblPullDownHowReferred</td><td>ID, name, sort, active</td><td>How Referred list</td></tr>
+      <tr><td class="id">H8</td><td class="code">tblPullDownWhereCustomerFound</td><td>ID, name, sort, active</td><td>Where Found list</td></tr>
+      <tr><td class="id">I2</td><td class="code">tblEmployee</td><td class="code">EmMobilePhoneUserName, EmMobilePhoneTimestamp</td><td>Who entered a cell number, and when (written)</td></tr>
+      <tr><td class="id">I3</td><td class="code">tblEmployeeB</td><td class="code">EmployeeBCreate</td><td>Flag on a new employee's companion row (written)</td></tr>
+      <tr><td class="id">I4</td><td class="code">tblCustomer</td><td class="code">MailStreet, MailStateCityID, MailCity, MailState, MailZip, Address</td><td>Company mailing and street address (written)</td></tr>
+      <tr><td class="id">I5</td><td class="code">tblCustomer</td><td class="code">AllowContractWith_PayrollCoID, CustomerUserFlag1, WhereCustomerFoundID, ImportNote, LegalStatusID</td><td>The import's selections and note (written)</td></tr>
+      <tr><td class="id">I6</td><td class="code">tblCustomer</td><td class="code">InternetSalesReadyID, InternetSalesReadyUserName, InternetSalesReadyTimestamp, CustomerNoCommunication</td><td>Internal sales status</td></tr>
+      <tr><td class="id">I8</td><td class="code">tblCustomer</td><td class="code">CustomerLinkedInProfile, CustomerUserFlag8, CustomerLicenseIssueDate, CustomerLicenseExpDate</td><td>Company profile and license dates (written)</td></tr>
+      <tr><td class="id">I9</td><td class="code">tblCustomerContacts</td><td class="code">CustomerContactSort</td><td>A new contact's position in the list</td></tr>
+      <tr><td class="id">I11</td><td class="code">tblPullDownCustomerTypes</td><td class="code">PullDownCustomerTypeContractWith_PayrollCoID</td><td>Lets a Customer Type fill in Allow Contract With</td></tr>
+      <tr><td class="id">J1</td><td class="code">tblPullDownStateCities</td><td class="code">PullDownStateCityValidated, PullDownStateCityNotes</td><td>City picker: the Valid column and validation requests</td></tr>
+      <tr><td class="id">J2</td><td class="code">tblPullDownStates</td><td class="code">PullDownStateValidated</td><td>City picker: the State list's Valid column</td></tr>
+    </tbody>
+  </table></div>
+  <p class="meta">The ten field-list columns are the same in each of H1&ndash;H6: field description, sort order, default spreadsheet heading, match flag, table name, field name, import flag, control name, required flag and hidden flag.</p>
+
+  <h3>Personal and financial data: separate authorization <span class="pill stop">Pending</span></h3>
+  <p>These have not been accessed. On real data the website does not read these columns or this table at all, they are in no permission script, and the imports leave them out.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Item</th><th>Table</th><th>Columns</th><th>Kind of data</th></tr></thead>
+    <tbody>
+      <tr><td class="id">I1</td><td class="code">tblEmployee</td><td class="code">EmAddress, EmMailStreet, EmMailStateCityID, EmMailCity, EmMailState, EmMailZip</td><td><span class="pill stop">Personal</span> Employee home and mailing address</td></tr>
+      <tr><td class="id">I10</td><td class="code">tblCustomerContacts</td><td class="code">CustomerContactCellCarrierID, CustomerContactTextMsgAddress, CustomerContactLinkedInProfile</td><td><span class="pill stop">Personal</span> A customer contact's carrier, text address and LinkedIn page</td></tr>
+      <tr><td class="id">I7</td><td class="code">tblCustomer</td><td class="code">PPELoanAmount, JobsSaved</td><td><span class="pill stop">Financial</span> A company's PPP loan amount and jobs saved</td></tr>
+      <tr><td class="id">H9</td><td class="code">tblCustomerPermits</td><td>The whole table: permit address, date, fee, value, entered-by stamps</td><td><span class="pill stop">Financial</span> Permit fee and value (written only)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Two columns were approved earlier and are written by the imports. They are pay and revenue figures, so they are flagged here for a conscious decision: the employee's Pay and the customer's Revenue per Year.</p>
+</section>
+
+<section id="files">
+  <h2>Required office files</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Files</th><th>Used by</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Eight import template workbooks from the office Templates folder</td><td>The Create button of each import</td><td>Until they arrive, the website generates a workbook with the same column headings and names it clearly as a website substitute.</td></tr>
+      <tr><td>Email template pictures: signatures, logos, newsletter images</td><td>Email Templates editor and preview</td><td>Each template stores the name of the picture it uses.</td></tr>
+      <tr><td>Newsletter HTML layout files</td><td>Email Templates Build; Newsletter Search</td><td>One per newsletter layout.</td></tr>
+      <tr><td>Each customer's contract, W-9, Workers' Comp and General Liability certificates</td><td>Open Contract / W-9 / WC / GL; Hyperlinks</td><td>Only after the storage decision below.</td></tr>
+      <tr><td>Timesheet files</td><td>The timesheet links; Email Invoice attachments</td><td>Only after the storage decision below.</td></tr>
+      <tr><td>Employee face sheets</td><td>Last-name double-click</td><td>Only if authorized.</td></tr>
+      <tr><td>Design export of the WCC Payroll report form</td><td>WCC Payroll / Sales Report</td><td>Design only, no data. Only if the report is authorized.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Document storage plan</h3>
+  <div class="cols">
+    <div>
+      <p><strong>Built and tested with test files only.</strong> No office document has been uploaded.</p>
+      <ul>
+        <li><strong>Where files live:</strong> in the website's own document store, separate from the office database.</li>
+        <li><strong>Who can read:</strong> anyone who has entered the shared site password, through the website. There is no public link to any file. The password does not single out which staff member is reading.</li>
+        <li><strong>Who can add:</strong> the office upload tool, which must present the staff upload key, and anyone signed in with the shared password who chooses a timesheet. Repeated wrong keys lock the sender out.</li>
+        <li><strong>Limits:</strong> 10 MB per file. Timesheets must be PDF, image, Word or Excel. Each upload is recorded with its time and file, but not reliably with the person.</li>
+        <li><strong>How the office uploads:</strong> a tool run on the office PC next to the files. It first lists what it would send and uploads only when told to.</li>
+      </ul>
+    </div>
+    <div>
+      <p><strong>To add before real documents go in.</strong> These are small and need no approval to build.</p>
+      <ul>
+        <li>A content check, so a file's contents must match its type.</li>
+        <li>A log of which document was opened and when. Naming the person needs individual sign-in.</li>
+        <li>A replace history, so a wrong upload can be undone.</li>
+        <li>Confirmation that the document store's backups are encrypted, because these are customer tax and insurance documents.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="readiness">
+  <h2>Production readiness checklist</h2>
+  <p>Today the website never changes the office database; on the live site every change is refused. Before write-back can be authorized safely, these have to be in place, in this order.</p>
+  <ol class="steps">
+    <li><strong>Scope.</strong> Decide which This Week functions may write. Each is switched on separately, lowest risk first. Imports go last.</li>
+    <li><strong>A limited write login.</strong> A second database login that can add and change only approved columns, cannot delete master records, and cannot touch any restricted column. It exists as a proposal and has not been run.</li>
+    <li><strong>How changes travel.</strong> Recommended start: the website queues a change, a tool on the office PC applies it and backs up each row first, and the next sync brings it back. The alternative is direct writing with the limited login.</li>
+    <li><strong>Conflict handling.</strong> Access and the website edit the same records. A save must be refused when the record changed after the user opened it, with a message saying when it changed.</li>
+    <li><strong>Identifying staff.</strong> Decide how individual staff will be identified. With only the shared password, a change cannot be attributed to a person, and neither the audit log nor the conflict message can name who made it.</li>
+    <li><strong>Audit log.</strong> Every write records when, which record, and the old and new values, in a log the office can read, and names the person only once staff are identified individually. Restricted columns are never logged.</li>
+    <li><strong>Rollback.</strong> A restore-tested backup from the same day, the per-row backups, a one-line switch that turns writing off again, and a rehearsed way to reverse a batch.</li>
+    <li><strong>Rehearsal on the restored copy.</strong> Every writing function exercised, the results compared in Access, conflicts and refusals tried, record counts compared before and after. Never first on the live database.</li>
+    <li><strong>Go live one function at a time,</strong> with written approval naming the scope and date, and a daily review of the change log for the first two weeks.</li>
+  </ol>
+  <p>For imports specifically: the Import Safety Check stays a hard stop, and each import should be enabled only after its real field-list rows have been verified.</p>
+</section>
+
+<section id="next">
+  <h2>Next steps for Ray</h2>
+  <p>Each line is one decision or one thing to provide. Nothing here is assumed.</p>
+  <div class="cols">
+    <div>
+      <h3>Approve or refuse: database</h3>
+      <ul class="check">
+        <li>H1&ndash;H6, the six import field lists</li>
+        <li>H7 How Referred and H8 Where Found lists</li>
+        <li>I2 and I3, employee import stamps</li>
+        <li>I4, I5, I6, I8, I9, I11, customer import columns</li>
+        <li>J1 and J2, city validation</li>
+        <li>I1 employee addresses (personal)</li>
+        <li>I10 customer contact details (personal)</li>
+        <li>I7 PPP loan amount and jobs saved (financial)</li>
+        <li>H9 customer permits (financial)</li>
+        <li>Keep Pay and Revenue per Year in the imports?</li>
+        <li>Email Templates: the Employee Bio tables and employee contact titles</li>
+        <li>Email Templates: newsletter contacts and a sending account</li>
+        <li>Accident templates: stay excluded?</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Authorize or refuse: sensitive</h3>
+      <ul class="check">
+        <li>Employee face sheets on the website, and on what conditions</li>
+        <li>The WCC Payroll / Sales Report on the website</li>
+      </ul>
+      <h3>Decide: documents</h3>
+      <ul class="check">
+        <li>May customer contracts, W-9s and insurance certificates be stored on the website?</li>
+        <li>May timesheets be stored on the website?</li>
+        <li>Who in the office runs the upload?</li>
+      </ul>
+      <h3>Provide: office</h3>
+      <ul class="check">
+        <li>The eight import template workbooks</li>
+        <li>The email template pictures and newsletter layout files</li>
+        <li>Customer documents and timesheets, once approved</li>
+      </ul>
+      <h3>Decide: write-back and acceptance</h3>
+      <ul class="check">
+        <li>Start the write-back preparation, and with which functions first?</li>
+        <li>How will individual staff be identified, if changes and document access must be attributed to a person?</li>
+        <li>Accept or reject each intentional difference from Access</li>
+        <li>Who at the office reviews the screen for client acceptance, and when?</li>
+      </ul>
+    </div>
+  </div>
+  <p class="meta">Already decided and recorded: all earlier approvals stand, the Import Safety Check is a hard stop, and the health insurance label stays excluded.</p>
+</section>
+
+<footer>
+  Scope: the original Access This Week screen and the windows a user can open from it. The Access interface is unchanged. This page is a status and decision document; it is not the application and gives no access to it.
+</footer>
+</div>
+</body>
+</html>

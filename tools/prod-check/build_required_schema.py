@@ -20,6 +20,7 @@ from sqlalchemy import Boolean, Date, DateTime, Float, Integer, Numeric  # noqa:
 
 from app import models  # noqa: E402,F401
 from app.database import Base  # noqa: E402
+from app.config import UNAUTHORIZED_FIELDS, UNAUTHORIZED_TABLES  # noqa: E402
 from app.production import PRODUCTION_MAPPED  # noqa: E402
 
 # Columns a restricted web login must NOT be able to read. The first group is used by the
@@ -27,18 +28,61 @@ from app.production import PRODUCTION_MAPPED  # noqa: E402
 WITHHELD_FROM_APP = {
     "tblEmployee": ["EmDOB", "USCitizen", "I9Complete"],
     "tblOfficeStaff": ["OfficeStaffPassword"],
+    "tblEmployeePayrollCoOnSite": ["EmployeePayrollCoOnSiteHealthInsuranceID", "EmployeePayrollCoOnSiteHealthInsuranceNotes"],   # health
 }
 NEVER_NEEDED = {
     "tblEmployee": ["SSNum", "BankName", "BankRoutingNumber", "BankAccountNumber", "BankAccountTypeID", "BankAccountActionID",
                     "Dependents", "Citizenship", "EmCountryOfBirth", "EmSex", "EmRaceID", "EmW4Notes", "EmI9Notes"],
 }
+# Items that are prepared but NOT approved (docs/production/this-week-approval-list-round16.md, tier 1). They stay in
+# required_schema.json (the app is built for them) but every grant script writes them as COMMENTS, one per item, so nothing
+# pending can be executed by running a script. Remove an entry here only after Ray's explicit approval of that item.
+PENDING_TABLES = {"tblEmployeeImportFields": "H1", "tblEmployeeImportNewAddressesFields": "H2", "tblCustomerImportFields": "H3",
+                  "tblCustomerImport2CFields": "H4", "tblCustomerImport3CFields": "H5", "tblCustomerImport3CNewFields": "H6",
+                  "tblPullDownHowReferred": "H7", "tblPullDownWhereCustomerFound": "H8"}
+PENDING_COLUMNS = {
+    "tblEmployee": {"EmMobilePhoneUserName": "I2", "EmMobilePhoneTimestamp": "I2"},
+    "tblEmployeeB": {"EmployeeBCreate": "I3"},
+    "tblCustomer": {**dict.fromkeys(("MailStreet", "MailStateCityID", "MailCity", "MailState", "MailZip", "Address"), "I4"),
+                    **dict.fromkeys(("AllowContractWith_PayrollCoID", "CustomerUserFlag1", "WhereCustomerFoundID", "ImportNote", "LegalStatusID"), "I5"),
+                    **dict.fromkeys(("InternetSalesReadyID", "InternetSalesReadyUserName", "InternetSalesReadyTimestamp", "CustomerNoCommunication"), "I6"),
+                    **dict.fromkeys(("CustomerLinkedInProfile", "CustomerUserFlag8", "CustomerLicenseIssueDate", "CustomerLicenseExpDate"), "I8")},
+    "tblCustomerContacts": {"CustomerContactSort": "I9"},
+    "tblPullDownCustomerTypes": {"PullDownCustomerTypeContractWith_PayrollCoID": "I11"},
+    "tblPullDownStateCities": {"PullDownStateCityValidated": "J1", "PullDownStateCityNotes": "J1"},
+    "tblPullDownStates": {"PullDownStateValidated": "J2"},
+}
+
+
+def approved_only(tables: dict) -> dict:
+    """The tables / columns that are actually approved: what a grant script may contain as executable statements."""
+    return {t: {c: f for c, f in cols.items() if c not in PENDING_COLUMNS.get(t, {})} for t, cols in tables.items() if t not in PENDING_TABLES}
+
+
+def pending_grant_comments(tables: dict) -> list[str]:
+    out = ["-- PENDING ITEMS - NOT AUTHORIZED. These lines are comments on purpose: nothing below can run. An item becomes a real statement",
+           "-- only after the owner's explicit approval of THAT item (docs/production/this-week-approval-list-round16.md)."]
+    for t, item in PENDING_TABLES.items():
+        if t in tables:
+            out.append(f"-- [{item}] GRANT SELECT ON dbo.[{t}] ({', '.join(f'[{c}]' for c in tables[t])}) TO [mclabor_web_readonly];")
+    for t, cols in PENDING_COLUMNS.items():
+        for item in sorted(set(cols.values()), key=lambda s: (s[0], int(s[1:]))):
+            mine = [c for c in tables.get(t, {}) if cols.get(c) == item]
+            if mine:
+                out.append(f"-- [{item}] GRANT SELECT ON dbo.[{t}] ({', '.join(f'[{c}]' for c in mine)}) TO [mclabor_web_readonly];")
+    return out
+
+
 # Production-only tables/columns the app reads instead of the demo-only columns.
 PRODUCTION_EXTRA = {
     "tblEmployee": {"YearsInTradeID": "int"},
     "tblEmployeeB": {"EmployeeID": "int", "WillTravel": "text",
                      "EmMobilePhone2": "text", "TextMsgAddress2": "text",
                      "EmMobilePhone3": "text", "TextMsgAddress3": "text",
-                     "EmMobilePhone4": "text", "TextMsgAddress4": "text"},
+                     "EmMobilePhone4": "text", "TextMsgAddress4": "text",
+                     "S2ID": "int", "S2IDUserName": "text", "S2IDTimestamp": "datetime",
+                     "Placeholder": "bool", "EmployeeUserFlag1": "text", "EmployeeUserFlag2": "text",
+                     "EmployeeUserFlag3": "text", "EmployeeUserFlag4": "text"},
     "tblPullDownYearsInTrade": {"PullDownYearsInTradeID": "int", "PullDownYearsInTrade": "text"},
 }
 
@@ -60,23 +104,30 @@ def family(sa_type) -> str:
 def main() -> None:
     tables: dict[str, dict[str, str]] = {}
     for t in Base.metadata.sorted_tables:
-        skip = set(PRODUCTION_MAPPED.get(t.name, {})) | set(WITHHELD_FROM_APP.get(t.name, []))
+        if t.name in UNAUTHORIZED_TABLES:   # needs separate authorization: not requested
+            continue
+        skip = set(PRODUCTION_MAPPED.get(t.name, {})) | set(WITHHELD_FROM_APP.get(t.name, [])) | set(UNAUTHORIZED_FIELDS.get(t.name, ()))
         tables[t.name] = {c.name: family(c.type) for c in t.columns if c.name not in skip}
     for t, cols in PRODUCTION_EXTRA.items():
         tables.setdefault(t, {}).update(cols)
     tables = {t: dict(sorted(c.items())) for t, c in sorted(tables.items())}
 
     sensitive = {t: sorted(set(WITHHELD_FROM_APP.get(t, []) + NEVER_NEEDED.get(t, []))) for t in sorted(set(WITHHELD_FROM_APP) | set(NEVER_NEEDED))}
-    out = {"database": "McLabor", "schema": "dbo", "tables": tables, "sensitive_columns": sensitive, "withheld_but_used_by_demo": WITHHELD_FROM_APP}
+    out = {"database": "McLabor", "schema": "dbo", "tables": tables, "sensitive_columns": sensitive, "withheld_but_used_by_demo": WITHHELD_FROM_APP,
+           "pending_approval": {"tables": PENDING_TABLES, "columns": PENDING_COLUMNS}}
     (HERE / "required_schema.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 
     n_cols = sum(len(c) for c in tables.values())
+    ok = approved_only(tables)                      # the grant scripts hold executable statements for approved items only
+    ok_cols = sum(len(c) for c in ok.values())
     n_sensitive = sum(len(c) for c in sensitive.values())
     for variant in ("staging", "production"):
         (HERE / ("proposed-grants.sql" if variant == "staging" else "proposed-grants-production.sql")).write_text(
-            "\n".join(grant_script(variant, tables, sensitive, n_cols, n_sensitive)), encoding="utf-8")
-    (HERE / "verify-readonly-login.sql").write_text("\n".join(verify_script(tables, sensitive, n_cols)), encoding="utf-8")
+            "\n".join(grant_script(variant, ok, sensitive, ok_cols, n_sensitive, pending_grant_comments(tables))), encoding="utf-8")
+    (HERE / "verify-readonly-login.sql").write_text("\n".join(verify_script(ok, sensitive, ok_cols)), encoding="utf-8")
     print(f"required_schema.json: {len(tables)} tables, {n_cols} columns; sensitive columns listed: {n_sensitive}")
+    print(f"grant scripts: {len(ok)} approved tables / {ok_cols} columns executable; "
+          f"{len(tables) - len(ok)} tables / {n_cols - ok_cols} columns pending (comments only)")
     print("proposed-grants.sql, proposed-grants-production.sql, verify-readonly-login.sql regenerated")
 
 
@@ -89,7 +140,7 @@ DENIED_ON_DATABASE = ("INSERT", "UPDATE", "DELETE", "EXECUTE", "ALTER", "REFEREN
 SERVER_ROLES = ("sysadmin", "securityadmin", "serveradmin", "setupadmin", "processadmin", "diskadmin", "dbcreator", "bulkadmin")
 
 
-def grant_script(variant: str, tables: dict, sensitive: dict, n_cols: int, n_sensitive: int) -> list[str]:
+def grant_script(variant: str, tables: dict, sensitive: dict, n_cols: int, n_sensitive: int, pending: list[str] | None = None) -> list[str]:
     """The T-SQL that creates the strictly read-only login: for the restored copy (staging) or the live server (production)."""
     if variant == "production":
         server, what = "LIVE-HOST\\SQLEXPRESS", "the live database"
@@ -158,6 +209,7 @@ def grant_script(variant: str, tables: dict, sensitive: dict, n_cols: int, n_sen
     ]
     for t, cols in tables.items():
         lines.append(f"GRANT SELECT ON dbo.[{t}] ({', '.join(f'[{c}]' for c in cols)}) TO [mclabor_web_readonly];")
+    lines += pending or []
     lines += [
         "GO",
         "",

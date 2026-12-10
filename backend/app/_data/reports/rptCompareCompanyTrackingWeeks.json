@@ -1,0 +1,316 @@
+{
+ "name": "rptCompareCompanyTrackingWeeks",
+ "record_source": "SELECT tblCompareCompanyTrackingWeeks.*, tblCustomer.CustBusName, [PullDownSalesmanFName] & \" \" & [PullDownSalesmanLName] AS Salesman FROM (tblCompareCompanyTrackingWeeks INNER JOIN tblCustomer ON tblCompareCompanyTrackingWeeks.CustomerID = tblCustomer.CustomerID) LEFT JOIN tblPullDownSalesman ON tblCustomer.SalesmanID = tblPullDownSalesman.PullDownSalesmanID;",
+ "width": 720,
+ "groups": [
+  {
+   "source": "CustBusName",
+   "header": false,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  }
+ ],
+ "sections": [
+  {
+   "kind": "FormHeader",
+   "name": "ReportHeader",
+   "h": 40,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "Label",
+     "x": 0,
+     "y": 0,
+     "w": 392,
+     "h": 36,
+     "fore": "#000000",
+     "Name": "Label0",
+     "Caption": "Compare Company Tracking Weeks",
+     "FontSize": "20"
+    }
+   ]
+  },
+  {
+   "kind": "PageHeader",
+   "name": "PageHeaderSection",
+   "h": 36,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "Label",
+     "x": 0,
+     "y": 4,
+     "w": 240,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label1",
+     "Caption": "Last Week",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 280,
+     "y": 4,
+     "w": 240,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label2",
+     "Caption": "This Week",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 560,
+     "y": 4,
+     "w": 156,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label3",
+     "Caption": "Salesman",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 240,
+     "y": 4,
+     "w": 32,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label23",
+     "Caption": "Inv#",
+     "FontWeight": "700",
+     "TextAlign": "2"
+    },
+    {
+     "t": "Label",
+     "x": 520,
+     "y": 4,
+     "w": 32,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label24",
+     "Caption": "Inv#",
+     "FontWeight": "700",
+     "TextAlign": "2"
+    },
+    {
+     "t": "Line",
+     "x": 0,
+     "y": 28,
+     "w": 268,
+     "h": 0,
+     "Name": "Line27"
+    },
+    {
+     "t": "Line",
+     "x": 280,
+     "y": 28,
+     "w": 268,
+     "h": 0,
+     "Name": "Line28"
+    },
+    {
+     "t": "Line",
+     "x": 560,
+     "y": 28,
+     "w": 156,
+     "h": 0,
+     "Name": "Line29"
+    }
+   ]
+  },
+  {
+   "kind": "Section",
+   "name": "Detail",
+   "h": 28,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 560,
+     "y": 0,
+     "w": 156,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Salesman",
+     "ControlSource": "Salesman",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 280,
+     "y": 0,
+     "w": 240,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "CustomerBusNameThisWeek",
+     "ControlSource": "CustomerBusNameThisWeek",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 0,
+     "y": 0,
+     "w": 240,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "CustomerBusNameLastWeek",
+     "ControlSource": "CustomerBusNameLastWeek",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "Line",
+     "x": 0,
+     "y": 24,
+     "w": 720,
+     "h": 0,
+     "Name": "Line22"
+    },
+    {
+     "t": "TextBox",
+     "x": 244,
+     "y": 0,
+     "w": 24,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "InvoiceNumLastWeek",
+     "ControlSource": "InvoiceNumLastWeek",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 524,
+     "y": 0,
+     "w": 24,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "InvoiceNumThisWeek",
+     "ControlSource": "InvoiceNumThisWeek",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    }
+   ]
+  },
+  {
+   "kind": "PageFooter",
+   "name": "PageFooterSection",
+   "h": 37,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 288,
+     "y": 16,
+     "w": 144,
+     "h": 21,
+     "fore": "#000000",
+     "Name": "Text21",
+     "ControlSource": "=\"Page \" & [Page] & \" of \" & [Pages]",
+     "TextAlign": "2",
+     "BackStyle": "0",
+     "OldBorderStyle": "0"
+    }
+   ]
+  },
+  {
+   "kind": "FormFooter",
+   "name": "ReportFooter",
+   "h": 44,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 116,
+     "y": 12,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Text16",
+     "ControlSource": "=Count([CustomerIDLastWeek])",
+     "FontWeight": "700",
+     "TextAlign": "1",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "Label",
+     "x": 0,
+     "y": 12,
+     "w": 112,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label17",
+     "Caption": "Last Week Count:",
+     "FontWeight": "700",
+     "parent": "Text16"
+    },
+    {
+     "t": "TextBox",
+     "x": 364,
+     "y": 12,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Text18",
+     "ControlSource": "=Count([CustomerIDThisWeek])",
+     "FontWeight": "700",
+     "TextAlign": "1",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "Label",
+     "x": 248,
+     "y": 12,
+     "w": 112,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label19",
+     "Caption": "This Week Count:",
+     "FontWeight": "700",
+     "parent": "Text18"
+    }
+   ]
+  }
+ ],
+ "defaults": {
+  "Label": {
+   "FontSize": "11",
+   "FontName": "Calibri",
+   "BackStyle": "0",
+   "fore": "#7f7f7f",
+   "border": "#7f7f7f"
+  },
+  "Line": {},
+  "TextBox": {
+   "FontSize": "11",
+   "FontName": "Calibri",
+   "fore": "#404040",
+   "border": "#a6a6a6"
+  }
+ }
+}

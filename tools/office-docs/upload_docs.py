@@ -11,7 +11,8 @@ Run it ON THE OFFICE PC next to the files. Dry-run by default; nothing is sent w
 Input: a CSV mapping with the columns  entity,entity_id,kind,path
     entity    customer | tracking
     entity_id the CustomerID or TrackingID the document belongs to
-    kind      w9 | wc | gl | contract | timesheet
+    kind      w9 | wc | gl | contract | timesheet; a customer kind may carry the payroll-company suffix
+              of the office HLink column (w9-IPG, contract-T_R, ...); GS = no suffix
     path      the file on the office drive
 
 Example:
@@ -31,6 +32,7 @@ import urllib.request
 from pathlib import Path
 
 KINDS = ("w9", "wc", "gl", "contract", "timesheet")
+SUFFIXES = ("AMP", "HDE", "HSG", "IPG", "ISG", "MLS", "T_R")
 
 
 def load_rows(csv_path: Path) -> list[dict]:
@@ -38,13 +40,15 @@ def load_rows(csv_path: Path) -> list[dict]:
     with csv_path.open(newline="", encoding="utf-8-sig") as fh:
         for i, row in enumerate(csv.DictReader(fh), start=2):
             entity = (row.get("entity") or "").strip().lower()
-            kind = (row.get("kind") or "").strip().lower()
+            kind = (row.get("kind") or "").strip()
+            kind = kind.split("-")[0].lower() + ("-" + kind.split("-", 1)[1].upper() if "-" in kind else "")
             path = Path((row.get("path") or "").strip())
             try:
                 entity_id = int((row.get("entity_id") or "").strip())
             except ValueError:
                 print(f"  line {i}: entity_id is not a number - skipped"); continue
-            if entity not in ("customer", "tracking") or kind not in KINDS:
+            base, _, sfx = kind.partition("-")   # customer documents per payroll-company suffix: w9-IPG, contract-T_R ...
+            if entity not in ("customer", "tracking") or base not in KINDS or (sfx and sfx.upper() not in SUFFIXES):
                 print(f"  line {i}: unknown entity/kind {entity}/{kind} - skipped"); continue
             rows.append({"entity": entity, "entity_id": entity_id, "kind": kind, "path": path, "line": i})
     return rows

@@ -38,6 +38,7 @@ ALLOWED_FIELDS = {
     "WedStatusFlagID", "ThuStatusFlagID", "FriStatusFlagID",
     "WCC", "Grade", "HoursNote", "DirectionsSentEmail", "DirectionsSentText",
     "DirVerified", "PayrollInfoSent", "Placeholder",
+    "RegularHours", "PayrollChangeColor", "HLinkTimesheetColor", "HLinkTimesheetColorCV", "HLinkTimesheet", "HLinkTimesheetCV", "WCCDesc", "GradeChange", "WccCode", "WccTracking", "CoExpHealthInsPerHr", "CoExpTravelPerHr", "CoExpSchoolingPerHr", "CoExpToolsPerHr", "CoExpSpare1PerHr", "CoExpSpare2PerHr", "CoExpParkingPerHr", "AgencyReferralRatePerHr", "EmployeeReferralRatePerHr"
 }
 
 

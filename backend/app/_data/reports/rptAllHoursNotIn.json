@@ -1,0 +1,598 @@
+{
+ "name": "rptAllHoursNotIn",
+ "record_source": "SELECT tblAssignedEmployeeSearchHolding.CustomerID, tblAssignedEmployeeSearchHolding.EmployeeID, tblAssignedEmployeeSearchHolding.SalesmanID, tblAssignedEmployeeSearchHolding.Salesman, tblAssignedEmployeeSearchHolding.CustomerBusName, tblTracking.CustPhone, tblAssignedEmployeeSearchHolding.SiteName, tblAssignedEmployeeSearchHolding.SiteCity, tblAssignedEmployeeSearchHolding.SiteState, tblAssignedEmployeeSearchHolding.WeekEndingDate, Trim(IIf([OCIPJob]=True,\"OCIP\",\"\") & \" \" & IIf([RateJob]=True,\"Rate\",\"\") & \" \" & IIf([ShiftDifferential]=True,\"Shift Differential\",\"\")) AS JobType, tblAssignedEmployeeSearchHolding.EmLastName, tblAssignedEmployeeSearchHolding.EmFirstName, tblAssignedEmployeeSearchHolding.EmMiddle, tblAssignedEmployeeSearchHolding.EmMobilePhone, tblAssignedEmployeeSearchHolding.Grade, tblAssignedEmployeeSearchHolding.SatHours, tblAssignedEmployeeSearchHolding.SunHours, tblAssignedEmployeeSearchHolding.MonHours, tblAssignedEmployeeSearchHolding.TueHours, tblAssignedEmployeeSearchHolding.WedHours, tblAssignedEmployeeSearchHolding.ThuHours, tblAssignedEmployeeSearchHolding.FriHours, tblAssignedEmployeeSearchHolding.SatStatusFlagID, tblAssignedEmployeeSearchHolding.SunStatusFlagID, tblAssignedEmployeeSearchHolding.MonStatusFlagID, tblAssignedEmployeeSearchHolding.TueStatusFlagID, tblAssignedEmployeeSearchHolding.WedStatusFlagID, tblAssignedEmployeeSearchHolding.ThuStatusFlagID, tblAssignedEmployeeSearchHolding.FriStatusFlagID, tblAssignedEmployeeSearchHolding.HoursNote, tblAssignedEmployeeSearchHolding.TimeTextSummary, tblEmployeeNotes.EmployeeNote FROM (tblAssignedEmployeeSearchHolding INNER JOIN tblTracking ON tblAssignedEmployeeSearchHolding.TrackingID = tblTracking.TrackingID) LEFT JOIN tblEmployeeNotes ON (tblTracking.EmployeeID = tblEmployeeNotes.EmployeeID) AND (tblTracking.CustomerID = tblEmployeeNotes.EmployeeNoteCustomerID) AND (tblTracking.WeekEndingDate = tblEmployeeNotes.EmployeeNoteWeekEndingDate) WHERE (((tblAssignedEmployeeSearchHolding.SatHours) Is Null) AND ((tblAssignedEmployeeSearchHolding.SunHours) Is Null) AND ((tblAssignedEmployeeSearchHolding.MonHours) Is Null) AND ((tblAssignedEmployeeSearchHolding.TueHours) Is Null) AND ((tblAssignedEmployeeSearchHolding.WedHours) Is Null) AND ((tblAssignedEmployeeSearchHolding.ThuHours) Is Null) AND ((tblAssignedEmployeeSearchHolding.FriHours) Is Null));",
+ "width": 768,
+ "groups": [
+  {
+   "source": "WeekEndingDate",
+   "header": true,
+   "footer": true,
+   "desc": false,
+   "group_on": "3",
+   "interval": null
+  },
+  {
+   "source": "Salesman",
+   "header": true,
+   "footer": true,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  },
+  {
+   "source": "CustomerBusName",
+   "header": true,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  },
+  {
+   "source": "SiteName",
+   "header": true,
+   "footer": true,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  },
+  {
+   "source": "EmFirstName",
+   "header": false,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  },
+  {
+   "source": "EmLastName",
+   "header": false,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  },
+  {
+   "source": "EmMiddle",
+   "header": false,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  }
+ ],
+ "sections": [
+  {
+   "kind": "PageHeader",
+   "name": "PageHeaderSection",
+   "h": 0,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": []
+  },
+  {
+   "kind": "BreakHeader",
+   "name": "GroupHeader2",
+   "h": 20,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 0,
+     "y": 0,
+     "w": 768,
+     "h": 20,
+     "fore": "#ffffff",
+     "back": "#000000",
+     "Name": "txtTitle",
+     "ControlSource": "=\"All Hours Not In for week ending \" & Format([WeekEndingDate],\"dddd\"\", \"\"mmmm d\"\", \"\"yyyy\")",
+     "FontSize": "12",
+     "FontWeight": "700",
+     "TextAlign": "2"
+    }
+   ]
+  },
+  {
+   "kind": "BreakHeader",
+   "name": "GroupHeader3",
+   "h": 40,
+   "visible": true,
+   "level": 1,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": [
+    {
+     "t": "Label",
+     "x": 0,
+     "y": 20,
+     "w": 212,
+     "h": 20,
+     "fore": "#ffffff",
+     "back": "#000000",
+     "Name": "Label42",
+     "Caption": "  Job / Employee Name / Cell",
+     "BackStyle": "1"
+    },
+    {
+     "t": "Label",
+     "x": 216,
+     "y": 20,
+     "w": 32,
+     "h": 20,
+     "fore": "#ffffff",
+     "back": "#000000",
+     "Name": "Label44",
+     "Caption": "S",
+     "TextAlign": "2",
+     "BackStyle": "1"
+    },
+    {
+     "t": "Label",
+     "x": 252,
+     "y": 20,
+     "w": 32,
+     "h": 20,
+     "fore": "#ffffff",
+     "back": "#000000",
+     "Name": "Label45",
+     "Caption": "S",
+     "TextAlign": "2",
+     "BackStyle": "1"
+    },
+    {
+     "t": "Label",
+     "x": 288,
+     "y": 20,
+     "w": 32,
+     "h": 20,
+     "fore": "#ffffff",
+     "back": "#000000",
+     "Name": "Label46",
+     "Caption": "M",
+     "TextAlign": "2",
+     "BackStyle": "1"
+    },
+    {
+     "t": "Label",
+     "x": 324,
+     "y": 20,
+     "w": 32,
+     "h": 20,
+     "fore": "#ffffff",
+     "back": "#000000",
+     "Name": "Label47",
+     "Caption": "T",
+     "TextAlign": "2",
+     "BackStyle": "1"
+    },
+    {
+     "t": "Label",
+     "x": 360,
+     "y": 20,
+     "w": 32,
+     "h": 20,
+     "fore": "#ffffff",
+     "back": "#000000",
+     "Name": "Label48",
+     "Caption": "W",
+     "TextAlign": "2",
+     "BackStyle": "1"
+    },
+    {
+     "t": "Label",
+     "x": 396,
+     "y": 20,
+     "w": 32,
+     "h": 20,
+     "fore": "#ffffff",
+     "back": "#000000",
+     "Name": "Label49",
+     "Caption": "T",
+     "TextAlign": "2",
+     "BackStyle": "1"
+    },
+    {
+     "t": "Label",
+     "x": 432,
+     "y": 20,
+     "w": 32,
+     "h": 20,
+     "fore": "#ffffff",
+     "back": "#000000",
+     "Name": "Label50",
+     "Caption": "F",
+     "TextAlign": "2",
+     "BackStyle": "1"
+    },
+    {
+     "t": "Label",
+     "x": 468,
+     "y": 20,
+     "w": 92,
+     "h": 20,
+     "fore": "#ffffff",
+     "back": "#000000",
+     "Name": "lblBillRate",
+     "Caption": "Hours Note",
+     "TextAlign": "2",
+     "BackStyle": "1"
+    },
+    {
+     "t": "TextBox",
+     "x": 0,
+     "y": 0,
+     "w": 768,
+     "h": 20,
+     "Name": "txtSalesman",
+     "ControlSource": "=\"Salesperson: \" & [Salesman]",
+     "FontSize": "12",
+     "FontWeight": "700",
+     "TextAlign": "1"
+    },
+    {
+     "t": "Label",
+     "x": 660,
+     "y": 20,
+     "w": 108,
+     "h": 20,
+     "fore": "#ffffff",
+     "back": "#000000",
+     "Name": "Label106",
+     "Caption": "Employee Note",
+     "TextAlign": "2",
+     "BackStyle": "1"
+    },
+    {
+     "t": "Label",
+     "x": 564,
+     "y": 20,
+     "w": 92,
+     "h": 20,
+     "fore": "#ffffff",
+     "back": "#000000",
+     "Name": "Label107",
+     "Caption": "Time Text",
+     "TextAlign": "2",
+     "BackStyle": "1"
+    }
+   ]
+  },
+  {
+   "kind": "BreakHeader",
+   "name": "GroupHeader0",
+   "h": 40,
+   "visible": true,
+   "level": 2,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 0,
+     "y": 20,
+     "w": 528,
+     "h": 20,
+     "Name": "CustomerBusName",
+     "ControlSource": "CustomerBusName",
+     "FontSize": "12",
+     "FontWeight": "700",
+     "TextAlign": "1"
+    },
+    {
+     "t": "TextBox",
+     "x": 528,
+     "y": 20,
+     "w": 240,
+     "h": 20,
+     "Name": "txtCustPhone",
+     "ControlSource": "=\"Phone: \" & [CustPhone]",
+     "FontSize": "12",
+     "FontWeight": "700",
+     "TextAlign": "3"
+    },
+    {
+     "t": "Label",
+     "x": 0,
+     "y": 0,
+     "w": 768,
+     "h": 20,
+     "Name": "Label102",
+     "Caption": " "
+    }
+   ]
+  },
+  {
+   "kind": "BreakHeader",
+   "name": "GroupHeader1",
+   "h": 32,
+   "visible": true,
+   "level": 3,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 0,
+     "y": 4,
+     "w": 768,
+     "h": 21,
+     "Name": "txtJob",
+     "ControlSource": "=[SiteName] & \" (\" & [SiteCity] & \", \" & [SiteState] & \") \" & [JobType]",
+     "FontUnderline": "NotDefault"
+    }
+   ]
+  },
+  {
+   "kind": "Section",
+   "name": "Detail",
+   "h": 20,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 0,
+     "y": 0,
+     "w": 116,
+     "h": 20,
+     "Name": "txtEmFullName",
+     "ControlSource": "=[EmFirstName] & \" \" & LTrim(Nz([EmMiddle],\"\") & \" \" & [EmLastName])",
+     "FontSize": "10",
+     "TextAlign": "1",
+     "CanGrow": "NotDefault"
+    },
+    {
+     "t": "TextBox",
+     "x": 52,
+     "y": 0,
+     "w": 28,
+     "h": 20,
+     "Name": "Grade",
+     "ControlSource": "Grade",
+     "FontSize": "10",
+     "TextAlign": "2",
+     "CanGrow": "NotDefault",
+     "Visible": "NotDefault"
+    },
+    {
+     "t": "TextBox",
+     "x": 212,
+     "y": 0,
+     "w": 36,
+     "h": 20,
+     "Name": "SatHours",
+     "ControlSource": "SatHours",
+     "Format": "General Number",
+     "FontSize": "10",
+     "TextAlign": "2",
+     "BorderWidth": "1",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "1"
+    },
+    {
+     "t": "TextBox",
+     "x": 248,
+     "y": 0,
+     "w": 36,
+     "h": 20,
+     "back": "#fff200",
+     "Name": "SunHours",
+     "ControlSource": "SunHours",
+     "Format": "General Number",
+     "FontSize": "10",
+     "TextAlign": "2",
+     "BorderWidth": "1",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "1"
+    },
+    {
+     "t": "TextBox",
+     "x": 284,
+     "y": 0,
+     "w": 36,
+     "h": 20,
+     "Name": "MonHours",
+     "ControlSource": "MonHours",
+     "Format": "General Number",
+     "FontSize": "10",
+     "TextAlign": "2",
+     "BorderWidth": "1",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "1"
+    },
+    {
+     "t": "TextBox",
+     "x": 320,
+     "y": 0,
+     "w": 36,
+     "h": 20,
+     "Name": "TueHours",
+     "ControlSource": "TueHours",
+     "Format": "General Number",
+     "FontSize": "10",
+     "TextAlign": "2",
+     "BorderWidth": "1",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "1"
+    },
+    {
+     "t": "TextBox",
+     "x": 356,
+     "y": 0,
+     "w": 36,
+     "h": 20,
+     "Name": "WedHours",
+     "ControlSource": "WedHours",
+     "Format": "General Number",
+     "FontSize": "10",
+     "TextAlign": "2",
+     "BorderWidth": "1",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "1"
+    },
+    {
+     "t": "TextBox",
+     "x": 392,
+     "y": 0,
+     "w": 36,
+     "h": 20,
+     "Name": "ThuHours",
+     "ControlSource": "ThuHours",
+     "Format": "General Number",
+     "FontSize": "10",
+     "TextAlign": "2",
+     "BorderWidth": "1",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "1"
+    },
+    {
+     "t": "TextBox",
+     "x": 428,
+     "y": 0,
+     "w": 36,
+     "h": 20,
+     "Name": "FriHours",
+     "ControlSource": "FriHours",
+     "Format": "General Number",
+     "FontSize": "10",
+     "TextAlign": "2",
+     "BorderWidth": "1",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "1"
+    },
+    {
+     "t": "TextBox",
+     "x": 116,
+     "y": 0,
+     "w": 92,
+     "h": 20,
+     "Name": "EmMobilePhone",
+     "ControlSource": "EmMobilePhone",
+     "FontSize": "10",
+     "TextAlign": "1",
+     "CanGrow": "NotDefault"
+    },
+    {
+     "t": "TextBox",
+     "x": 468,
+     "y": 0,
+     "w": 92,
+     "h": 20,
+     "Name": "HoursNote",
+     "ControlSource": "HoursNote",
+     "FontSize": "10",
+     "TextAlign": "1",
+     "CanGrow": "NotDefault"
+    },
+    {
+     "t": "TextBox",
+     "x": 564,
+     "y": 0,
+     "w": 92,
+     "h": 20,
+     "Name": "TimeTextSummary",
+     "ControlSource": "TimeTextSummary",
+     "FontSize": "10",
+     "TextAlign": "1",
+     "CanGrow": "NotDefault"
+    },
+    {
+     "t": "TextBox",
+     "x": 660,
+     "y": 0,
+     "w": 108,
+     "h": 20,
+     "Name": "EmployeeNote",
+     "ControlSource": "EmployeeNote",
+     "FontSize": "10",
+     "TextAlign": "1",
+     "CanGrow": "NotDefault"
+    }
+   ]
+  },
+  {
+   "kind": "BreakFooter",
+   "name": "GroupFooter4",
+   "h": 12,
+   "visible": true,
+   "level": 3,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": []
+  },
+  {
+   "kind": "BreakFooter",
+   "name": "GroupFooter5",
+   "h": 12,
+   "visible": true,
+   "level": 1,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": []
+  },
+  {
+   "kind": "BreakFooter",
+   "name": "GroupFooter3",
+   "h": 12,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 2,
+   "can_grow": true,
+   "back": null,
+   "controls": []
+  },
+  {
+   "kind": "PageFooter",
+   "name": "PageFooterSection",
+   "h": 33,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 264,
+     "y": 12,
+     "w": 240,
+     "h": 21,
+     "Name": "txtPage",
+     "ControlSource": "=\"Page \" & [Page] & \" of \" & [Pages]",
+     "TextAlign": "2",
+     "BackStyle": "0"
+    }
+   ]
+  }
+ ],
+ "defaults": {
+  "Label": {
+   "FontSize": "11",
+   "FontName": "Calibri",
+   "BackStyle": "0"
+  },
+  "Rectangle": {},
+  "Image": {
+   "OldBorderStyle": "0"
+  },
+  "TextBox": {
+   "FontSize": "11",
+   "FontName": "Calibri",
+   "OldBorderStyle": "0"
+  }
+ }
+}

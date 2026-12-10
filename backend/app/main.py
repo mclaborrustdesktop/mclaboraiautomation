@@ -21,6 +21,7 @@ from .production import ProductionWriteBlocked
 from .routers import audit as audit_router
 from .routers import accounts_receivable, auth, customers, dashboard, employees, lookups, menu, projects, search, system, tracking, users
 from .routers import sync as sync_router
+from .routers import tracking_email_templates, tracking_imports, tracking_kickbacks, tracking_wcc
 from .seed import seed
 
 configure_logging()
@@ -94,7 +95,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.add_middleware(RequestContextMiddleware)
-for r in (auth, users, lookups, employees, customers, projects, tracking, accounts_receivable, search, dashboard, system, audit_router, sync_router, menu):
+for r in (auth, users, lookups, employees, customers, projects, tracking_kickbacks, tracking_wcc, tracking_email_templates, tracking_imports, tracking, accounts_receivable, search, dashboard, system, audit_router,
+          sync_router, menu):
     app.include_router(r.router)
 
 
@@ -112,7 +114,10 @@ _WEBSTORE_MENU_WRITES = ("/api/menu/locks/", "/api/menu/content/", "/api/menu/ma
                          "/api/menu/send-schedule", "/api/menu/send-verify-hours",
                          "/api/menu/send-hours-autotext",
                          "/api/menu/send-employee-message",
-                         "/api/menu/call-log")           # the web call log lives in the web store
+                         "/api/menu/call-log",            # the web call log lives in the web store
+                         "/api/tracking/presence",       # who-else-is-viewing (web store only)
+                         "/api/tracking/date-time",      # the last Verify/Invoice due date+time (web store only)
+                         "/api/tracking/views/")         # saved datasheet views (tblDatasheetColumnInfo, web store only)
 
 
 def _is_business_write(request: Request) -> bool:
@@ -229,7 +234,8 @@ def health():
         schema_tables = -1
     return {"status": "ok", "app": settings.app_name, "ai_mode": ai_mode(), "demo": settings.is_demo, "environment": settings.environment, "access_mode": settings.access,
             "database": settings.db_backend, "writes": settings.writes_allowed, "site_mode": "search-only" if settings.search_only else "full",
-            "build": APP_BUILD, "schema_tables": schema_tables}
+            "build": APP_BUILD, "schema_tables": schema_tables,
+            "web_store": "shared" if settings.web_store_shared else "isolated"}   # browser test suites require "isolated"
 
 
 @app.get("/api/ready", tags=["system"])

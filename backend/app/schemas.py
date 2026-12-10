@@ -724,13 +724,13 @@ class TrackingBase(BaseModel):
     OTPayRate: float | None = None
     BillRate: float = 0
     BillRateOT: float | None = None
-    SatHours: float = 0
-    SunHours: float = 0
-    MonHours: float = 0
-    TueHours: float = 0
-    WedHours: float = 0
-    ThuHours: float = 0
-    FriHours: float = 0
+    SatHours: float | None = None   # Null until the hours are in, as in Access
+    SunHours: float | None = None   # Null until the hours are in, as in Access
+    MonHours: float | None = None   # Null until the hours are in, as in Access
+    TueHours: float | None = None   # Null until the hours are in, as in Access
+    WedHours: float | None = None   # Null until the hours are in, as in Access
+    ThuHours: float | None = None   # Null until the hours are in, as in Access
+    FriHours: float | None = None   # Null until the hours are in, as in Access
     WCC: str | None = None
     Grade: str | None = None
     HoursNote: str | None = None
@@ -782,6 +782,28 @@ class TrackingUpdate(BaseModel):
     DirVerified: bool | None = None
     PayrollInfoSent: bool | None = None
     Placeholder: bool | None = None
+    # the Access double-click Regular Hours override (RequestValue + DoCalculations from
+    # StartRegularHours) and the row color setters (SetPayrollChangeColor / SetHLinkTimesheetColor)
+    RegularHours: float | None = Field(None, ge=0, le=168)
+    PayrollChangeColor: str | None = Field(None, max_length=20)
+    HLinkTimesheetColor: str | None = Field(None, max_length=20)
+    HLinkTimesheetColorCV: str | None = Field(None, max_length=20)
+    HLinkTimesheet: str | None = Field(None, max_length=255)     # Clear HL sets these to Null
+    HLinkTimesheetCV: str | None = Field(None, max_length=255)
+    # frmHistoryUpdate (History Update): WCC / overhead / benefit / referral rates of the row
+    WCCDesc: str | None = Field(None, max_length=100)
+    GradeChange: str | None = Field(None, max_length=10)
+    WccCode: float | None = Field(None, ge=0, le=10)
+    WccTracking: float | None = Field(None, ge=0, le=10)
+    CoExpHealthInsPerHr: float | None = Field(None, ge=-1000, le=1000)
+    CoExpTravelPerHr: float | None = Field(None, ge=-1000, le=1000)
+    CoExpSchoolingPerHr: float | None = Field(None, ge=-1000, le=1000)
+    CoExpToolsPerHr: float | None = Field(None, ge=-1000, le=1000)
+    CoExpSpare1PerHr: float | None = Field(None, ge=-1000, le=1000)
+    CoExpSpare2PerHr: float | None = Field(None, ge=-1000, le=1000)
+    CoExpParkingPerHr: float | None = Field(None, ge=-1000, le=1000)
+    AgencyReferralRatePerHr: float | None = Field(None, ge=-1000, le=1000)
+    EmployeeReferralRatePerHr: float | None = Field(None, ge=-1000, le=1000)
 
 
 class TrackingSummary(ORM):
@@ -811,6 +833,9 @@ class TrackingSummary(ORM):
 
 class TrackingOut(TrackingBase, ORM):
     TrackingID: int
+    PayRate: float | None = None      # the office Refresh queries can leave rates Null
+    BillRate: float | None = None
+    PayrollInfoSent: bool | None = None
     AssignWeek: int
     AssignYear: int
     employee_name: str | None = None

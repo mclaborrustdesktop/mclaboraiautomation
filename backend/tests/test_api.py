@@ -68,6 +68,16 @@ def test_health(client):
     r = client.get("/api/health")
     assert r.status_code == 200
     assert r.json()["ai_mode"] == "heuristic"
+    assert r.json()["web_store"] == "isolated"   # the tests use test_web_auth.db, never the shared web_auth.db
+
+
+def test_web_store_shared_rule():
+    from app.config import Settings
+
+    assert Settings(_env_file=None, web_auth_database_url=None, data_source="demo").web_store_shared is True        # default web_auth.db
+    assert Settings(_env_file=None, web_auth_database_url="sqlite:///./web_auth.db").web_store_shared is True
+    assert Settings(_env_file=None, web_auth_database_url="sqlite:///./web_auth_audit7.db").web_store_shared is False
+    assert Settings(_env_file=None, web_auth_database_url="postgresql://x/y").web_store_shared is True             # a server store is shared
 
 
 def test_login_bad_password(client):
@@ -93,7 +103,8 @@ def test_lookups(client, admin_headers):
     body = r.json()
     assert len(body["trades"]) >= 10
     assert any(s["label"] == "MA" for s in body["states"])
-    assert len(body["features"]) == 12
+    assert len(body["features"]) == 21   # 12 website features + the office control feature below + round 13: the 3 "Payroll Company On Site" features (one per payroll company on site) + round 14: the 3 "Contract With" features (frmLogin -> tblContractWithPermissions) and the Customer Setup / Job App Status "Show Screen" features
+    assert any(f["extra"]["object"] == "frmTrackingEdit" and f["label"] == "Concurrent Office Staff" for f in body["features"])
 
 
 def test_dashboard(client, admin_headers):

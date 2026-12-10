@@ -1,0 +1,3 @@
+# The PDF renderer for report e-mails (app/pdf.py): headless Chromium through Playwright. Installed only by the
+# proposed deploy/railway/backend-pdf.Dockerfile; the version matches the one the local preview and tests use.
+playwright==1.65.2

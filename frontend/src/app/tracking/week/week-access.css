@@ -80,7 +80,9 @@ select.axs-combo:not(:disabled) { cursor: pointer; }
 /* the empty area below the rows keeps the Access gridline pattern */
 .wk-sheetwrap { overflow: auto; border-top: 1px solid #a6a6a6; flex: 1; min-height: 240px; max-height: none;
   background: repeating-linear-gradient(to bottom, #fff 0 20px, #d0d7e5 20px 21px); }
-table.wk-sheet { border-collapse: separate; border-spacing: 0; font: 11pt Calibri, Arial, sans-serif; white-space: nowrap; color: #000; }
+table.wk-sheet { border-collapse: separate; border-spacing: 0; font: 11pt Calibri, Arial, sans-serif; white-space: nowrap; color: #000;
+  table-layout: fixed; width: 1px; }   /* Access datasheet: every column keeps its ColumnWidth, text is clipped */
+table.wk-sheet th, table.wk-sheet td { overflow: hidden; text-overflow: clip; }
 table.wk-sheet th {
   position: sticky; top: 0; z-index: 2; background: #dfe3e8;
   border-right: 1px solid #c4cbd6; border-bottom: 1px solid #a6a6a6;
@@ -144,3 +146,55 @@ table.wk-sheet td.wk-dirty { outline: 2px solid #e5b800; }
   .axs-dialog { position: absolute; inset: 0; box-shadow: none; border: none; max-width: none; }
   .axs-dialogactions { display: none; }
 }
+
+/* ---- frmTrackingEdit FormHeader at the original Access geometry (AccessHeader.tsx) ---- */
+.axh-scroll { overflow-x: auto; overflow-y: hidden; flex: none; }
+.axh-canvas { position: relative; flex: none; }
+.axh-btn {
+  margin: 0; padding: 0 2px; cursor: pointer; overflow: hidden;
+  background: linear-gradient(#ffffff, #f3f3f3); border: 1px solid #adadad; border-radius: 2px;
+}
+.axh-btn:hover:not(:disabled) { background: #e5f1fb; border-color: #0078d7; }
+.axh-btn:active:not(:disabled) { background: #cce4f7; }
+.axh-btn:disabled { cursor: default; opacity: .6; }
+.axh-tabs { position: absolute; left: 0; top: 0; right: 0; height: 32px; display: flex; align-items: flex-end;
+  white-space: nowrap; overflow: hidden; }
+.axh-tab { font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif; font-size: 11pt; font-weight: 700; color: #404040;
+  background: #ecebe8; border: 1px solid #848484; border-bottom: none; margin-right: -1px; padding: 3px 6px 4px; cursor: pointer;
+  line-height: 1.1; }
+.axh-tab:hover { background: #ffffff; }
+.axh-tabon { background: #ffffff; color: #000; padding-bottom: 6px; position: relative; z-index: 1; }
+.axh-tabbody { position: absolute; left: 0; top: 32px; right: 0; bottom: 0; border: 1px solid #848484; }
+.axh-mini { width: 100%; height: 100%; border-collapse: collapse; font: 10pt Calibri, Carlito, "Segoe UI", Arial, sans-serif;
+  table-layout: fixed; background: #fff; }
+.axh-mini th { background: #f0f0f0; border: 1px solid #d0d0d0; font-weight: 400; text-align: left; padding: 0 3px; height: 20px; }
+.axh-mini td { border: 1px solid #e4e4e4; padding: 0 3px; height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.axh-subform { width: 100%; height: 100%; overflow: auto; background: #fff; border: 1px solid #c0c0c0; box-sizing: border-box; }
+.axh-calc { width: 100%; height: 100%; font: 11pt Calibri, Carlito, "Segoe UI", Arial, sans-serif; position: relative; }
+.axh-calc span { position: absolute; }
+
+/* ---- Access pop-up windows / datasheets (AccessForm.tsx) ---- */
+.axf-window { background: #fff; border: 1px solid #7a7a7a; box-shadow: 0 6px 24px #0007; max-width: 98vw; max-height: 94vh; display: flex; flex-direction: column; }
+.axf-titlebar { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 0 0 10px;
+  background: #ffffff; border-bottom: 1px solid #d0d0d0; font: 10pt "Segoe UI", Arial, sans-serif; color: #222; flex: none; }
+.axf-x { border: 0; background: transparent; width: 44px; height: 30px; cursor: pointer; font-size: 12px; }
+.axf-x:hover { background: #e81123; color: #fff; }
+.axf-scroll { overflow: auto; }
+.axf-ds { overflow: auto; background: #fff; border: 1px solid #c0c0c0; display: flex; flex-direction: column; box-sizing: border-box; }
+.axf-dstable { border-collapse: collapse; table-layout: fixed; font: 11pt Calibri, Carlito, "Segoe UI", Arial, sans-serif; }
+.axf-dstable th { background: #f3f3f3; border: 1px solid #d4d4d4; font-weight: 400; text-align: left; padding: 1px 4px; white-space: nowrap; overflow: hidden; position: sticky; top: 0; }
+.axf-dstable td { border: 1px solid #e3e3e3; padding: 1px 4px; height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.axf-dstable tr.axf-cur td { background: #cde4f7; }
+.axf-dstable tbody tr { cursor: default; }
+.axf-sel { width: 18px; min-width: 18px; background: #f3f3f3; text-align: center; font-size: 9px; }
+.axf-recnav { margin-top: auto; font: 9pt "Segoe UI", Arial; color: #555; padding: 2px 6px; border-top: 1px solid #d4d4d4; background: #f7f7f7; position: sticky; bottom: 0; }
+
+/* ---- datasheet column layout (Save View): resize handle, header shortcut menu, view combo ---- */
+.wk-colsize { position: absolute; top: 0; right: -3px; width: 7px; height: 100%; cursor: col-resize; z-index: 2; }
+.wk-ctxmenu { position: fixed; background: #fff; border: 1px solid #a0a0a0; box-shadow: 2px 2px 6px #0004; display: flex; flex-direction: column; min-width: 160px; }
+.wk-ctxmenu button { text-align: left; background: #fff; border: 0; padding: 4px 18px; font: 9pt "Segoe UI", Arial; cursor: pointer; }
+.wk-ctxmenu button:hover { background: #cce4f7; }
+.axh-viewcombo { width: 100%; height: 100%; box-sizing: border-box; font: 11pt Calibri, Carlito, sans-serif; border: 1px solid #c0c0c0; padding: 0 3px; }
+
+/* the Notes column (txtEmployeeNotesHistory): a link-styled button that opens frmEmployeeNotesEdit */
+.wk-linkbtn { background: none; border: 0; padding: 0; font: inherit; color: #0563c1; text-decoration: underline; cursor: pointer; }

@@ -20,11 +20,507 @@
    "SSNum",
    "USCitizen"
   ],
+  "tblEmployeePayrollCoOnSite": [
+   "EmployeePayrollCoOnSiteHealthInsuranceID",
+   "EmployeePayrollCoOnSiteHealthInsuranceNotes"
+  ],
   "tblOfficeStaff": [
    "OfficeStaffPassword"
   ]
  },
  "tables": [
+  {
+   "name": "SettingsBE",
+   "key": "SettingsBEID",
+   "columns": [
+    "BCCEmail",
+    "SettingsBEID",
+    "WCCRatesFilePath",
+    "WccRatesNotes"
+   ],
+   "types": {
+    "BCCEmail": "text",
+    "SettingsBEID": "int",
+    "WCCRatesFilePath": "text",
+    "WccRatesNotes": "text"
+   }
+  },
+  {
+   "name": "tblAlerts",
+   "key": "AlertID",
+   "columns": [
+    "Alert",
+    "AlertCompletedTimestamp",
+    "AlertCompletedUserName",
+    "AlertID",
+    "AlertTimestamp",
+    "AlertTypeID",
+    "AlertUserName"
+   ],
+   "types": {
+    "Alert": "text",
+    "AlertCompletedTimestamp": "datetime",
+    "AlertCompletedUserName": "text",
+    "AlertID": "int",
+    "AlertTimestamp": "datetime",
+    "AlertTypeID": "int",
+    "AlertUserName": "text"
+   }
+  },
+  {
+   "name": "tblConcurrentOfficeStaff",
+   "key": "ConcurrentOfficeStaffID",
+   "columns": [
+    "ConcurrentOfficeStaffFormName",
+    "ConcurrentOfficeStaffID",
+    "CustomerID",
+    "Initials",
+    "OfficeStaffID",
+    "WeekEndingDate"
+   ],
+   "types": {
+    "ConcurrentOfficeStaffFormName": "text",
+    "ConcurrentOfficeStaffID": "int",
+    "CustomerID": "int",
+    "Initials": "text",
+    "OfficeStaffID": "int",
+    "WeekEndingDate": "datetime"
+   }
+  },
+  {
+   "name": "tblCustomerBillRates",
+   "key": "CustomerBillRateID",
+   "columns": [
+    "BillRate",
+    "BillRateActive",
+    "BillRateGrade",
+    "BillRateNote",
+    "BillRateSort",
+    "BillRateTimestamp",
+    "BillRateUserName",
+    "CustomerBillRateID",
+    "CustomerID"
+   ],
+   "types": {
+    "BillRate": "number",
+    "BillRateActive": "bool",
+    "BillRateGrade": "text",
+    "BillRateNote": "text",
+    "BillRateSort": "int",
+    "BillRateTimestamp": "datetime",
+    "BillRateUserName": "text",
+    "CustomerBillRateID": "int",
+    "CustomerID": "int"
+   }
+  },
+  {
+   "name": "tblCustomerContactEmailAddressKickbacks",
+   "key": "CustomerContactEmailAddressKickbackID",
+   "columns": [
+    "CustomerContactEmail",
+    "CustomerContactEmailAddressKickbackID",
+    "CustomerContactID",
+    "CustomerID",
+    "RemovalStatus"
+   ],
+   "types": {
+    "CustomerContactEmail": "text",
+    "CustomerContactEmailAddressKickbackID": "int",
+    "CustomerContactID": "int",
+    "CustomerID": "int",
+    "RemovalStatus": "text"
+   }
+  },
+  {
+   "name": "tblCustomerCustPaymentStatusNotes",
+   "key": "CustomerCustPaymentStatusNoteID",
+   "columns": [
+    "CustomerCustPaymentStatusID",
+    "CustomerCustPaymentStatusNote",
+    "CustomerCustPaymentStatusNoteID",
+    "CustomerCustPaymentStatusNoteTimestamp",
+    "CustomerCustPaymentStatusNoteUserName",
+    "CustomerID"
+   ],
+   "types": {
+    "CustomerCustPaymentStatusID": "int",
+    "CustomerCustPaymentStatusNote": "text",
+    "CustomerCustPaymentStatusNoteID": "int",
+    "CustomerCustPaymentStatusNoteTimestamp": "datetime",
+    "CustomerCustPaymentStatusNoteUserName": "text",
+    "CustomerID": "int"
+   }
+  },
+  {
+   "name": "tblCustomerForeman",
+   "key": "CustomerForemanID",
+   "columns": [
+    "CustomerForeman",
+    "CustomerForemanEmail",
+    "CustomerForemanID",
+    "CustomerForemanPhone",
+    "CustomerID"
+   ],
+   "types": {
+    "CustomerForeman": "text",
+    "CustomerForemanEmail": "text",
+    "CustomerForemanID": "int",
+    "CustomerForemanPhone": "text",
+    "CustomerID": "int"
+   }
+  },
+  {
+   "name": "tblCustomerImport2CFields",
+   "key": "CustomerImport2CFieldID",
+   "columns": [
+    "ControlHidden",
+    "ControlName",
+    "ControlRequired",
+    "CustomerImport2CFieldID",
+    "DatabaseFieldDescription",
+    "DatabaseFieldSort",
+    "DefaultImportField",
+    "FieldName",
+    "ImportField",
+    "MatchField",
+    "TableName"
+   ],
+   "types": {
+    "ControlHidden": "bool",
+    "ControlName": "text",
+    "ControlRequired": "bool",
+    "CustomerImport2CFieldID": "int",
+    "DatabaseFieldDescription": "text",
+    "DatabaseFieldSort": "int",
+    "DefaultImportField": "text",
+    "FieldName": "text",
+    "ImportField": "bool",
+    "MatchField": "bool",
+    "TableName": "text"
+   }
+  },
+  {
+   "name": "tblCustomerImport3CFields",
+   "key": "CustomerImport3CFieldID",
+   "columns": [
+    "ControlHidden",
+    "ControlName",
+    "ControlRequired",
+    "CustomerImport3CFieldID",
+    "DatabaseFieldDescription",
+    "DatabaseFieldSort",
+    "DefaultImportField",
+    "FieldName",
+    "ImportField",
+    "MatchField",
+    "TableName"
+   ],
+   "types": {
+    "ControlHidden": "bool",
+    "ControlName": "text",
+    "ControlRequired": "bool",
+    "CustomerImport3CFieldID": "int",
+    "DatabaseFieldDescription": "text",
+    "DatabaseFieldSort": "int",
+    "DefaultImportField": "text",
+    "FieldName": "text",
+    "ImportField": "bool",
+    "MatchField": "bool",
+    "TableName": "text"
+   }
+  },
+  {
+   "name": "tblCustomerImport3CNewFields",
+   "key": "CustomerImport3CNewFieldID",
+   "columns": [
+    "ControlHidden",
+    "ControlName",
+    "ControlRequired",
+    "CustomerImport3CNewFieldID",
+    "DatabaseFieldDescription",
+    "DatabaseFieldSort",
+    "DefaultImportField",
+    "FieldName",
+    "ImportField",
+    "MatchField",
+    "TableName"
+   ],
+   "types": {
+    "ControlHidden": "bool",
+    "ControlName": "text",
+    "ControlRequired": "bool",
+    "CustomerImport3CNewFieldID": "int",
+    "DatabaseFieldDescription": "text",
+    "DatabaseFieldSort": "int",
+    "DefaultImportField": "text",
+    "FieldName": "text",
+    "ImportField": "bool",
+    "MatchField": "bool",
+    "TableName": "text"
+   }
+  },
+  {
+   "name": "tblCustomerImportFields",
+   "key": "CustomerImportFieldID",
+   "columns": [
+    "ControlHidden",
+    "ControlName",
+    "ControlRequired",
+    "CustomerImportFieldID",
+    "DatabaseFieldDescription",
+    "DatabaseFieldSort",
+    "DefaultImportField",
+    "FieldName",
+    "ImportField",
+    "MatchField",
+    "TableName"
+   ],
+   "types": {
+    "ControlHidden": "bool",
+    "ControlName": "text",
+    "ControlRequired": "bool",
+    "CustomerImportFieldID": "int",
+    "DatabaseFieldDescription": "text",
+    "DatabaseFieldSort": "int",
+    "DefaultImportField": "text",
+    "FieldName": "text",
+    "ImportField": "bool",
+    "MatchField": "bool",
+    "TableName": "text"
+   }
+  },
+  {
+   "name": "tblCustomerImportUpdateFields",
+   "key": "CustomerImportUpdateFieldID",
+   "columns": [
+    "ControlHidden",
+    "ControlName",
+    "ControlRequired",
+    "CustomerImportUpdateFieldID",
+    "DatabaseFieldDescription",
+    "DatabaseFieldSort",
+    "DefaultImportField",
+    "FieldName",
+    "ImportField",
+    "MatchField",
+    "TableName"
+   ],
+   "types": {
+    "ControlHidden": "bool",
+    "ControlName": "text",
+    "ControlRequired": "bool",
+    "CustomerImportUpdateFieldID": "int",
+    "DatabaseFieldDescription": "text",
+    "DatabaseFieldSort": "int",
+    "DefaultImportField": "text",
+    "FieldName": "text",
+    "ImportField": "bool",
+    "MatchField": "bool",
+    "TableName": "text"
+   }
+  },
+  {
+   "name": "tblCustomerInvoicePayments",
+   "key": "CustomerInvoicePaymentID",
+   "columns": [
+    "CustomerInvoicePayment",
+    "CustomerInvoicePaymentID",
+    "CustomerWeekID"
+   ],
+   "types": {
+    "CustomerInvoicePayment": "number",
+    "CustomerInvoicePaymentID": "int",
+    "CustomerWeekID": "int"
+   }
+  },
+  {
+   "name": "tblCustomerWeeks",
+   "key": "CustomerWeekID",
+   "columns": [
+    "AllHoursIn",
+    "AssignWeek",
+    "AssignYear",
+    "CustColorFlag",
+    "CustomerID",
+    "CustomerWeekBillRateOTMultiplier",
+    "CustomerWeekContractWith_PayrollCoID",
+    "CustomerWeekID",
+    "CustomerWeekPayRateToBillRateMultiplierX1",
+    "CustomerWeekPayRateToBillRateMultiplierX2",
+    "CustomerWeekPayRateToBillRateMultiplierX3",
+    "CustomerWeekSalesmanID",
+    "InvoiceAdjustment",
+    "InvoiceAdjustmentNote",
+    "InvoiceNote",
+    "InvoiceNum",
+    "InvoiceSent",
+    "InvoiceSentTake",
+    "InvoiceSentTimestamp",
+    "InvoiceSentUserName",
+    "InvoiceTotal",
+    "InvoiceYear",
+    "OpenBalance",
+    "Paid",
+    "ReadyToInvoice",
+    "ReadyToInvoiceTimestamp",
+    "ReadyToInvoiceUserName",
+    "ScheduleSentTimestamp",
+    "VerifySentTimestamp1",
+    "VerifySentTimestamp2",
+    "VerifySentTimestamp3",
+    "VerifySentUserName1",
+    "VerifySentUserName2",
+    "VerifySentUserName3",
+    "WeekEndingDate",
+    "WeekLocked"
+   ],
+   "types": {
+    "AllHoursIn": "bool",
+    "AssignWeek": "int",
+    "AssignYear": "int",
+    "CustColorFlag": "text",
+    "CustomerID": "int",
+    "CustomerWeekBillRateOTMultiplier": "number",
+    "CustomerWeekContractWith_PayrollCoID": "int",
+    "CustomerWeekID": "int",
+    "CustomerWeekPayRateToBillRateMultiplierX1": "number",
+    "CustomerWeekPayRateToBillRateMultiplierX2": "number",
+    "CustomerWeekPayRateToBillRateMultiplierX3": "number",
+    "CustomerWeekSalesmanID": "int",
+    "InvoiceAdjustment": "number",
+    "InvoiceAdjustmentNote": "text",
+    "InvoiceNote": "text",
+    "InvoiceNum": "text",
+    "InvoiceSent": "bool",
+    "InvoiceSentTake": "int",
+    "InvoiceSentTimestamp": "datetime",
+    "InvoiceSentUserName": "text",
+    "InvoiceTotal": "number",
+    "InvoiceYear": "int",
+    "OpenBalance": "number",
+    "Paid": "bool",
+    "ReadyToInvoice": "bool",
+    "ReadyToInvoiceTimestamp": "datetime",
+    "ReadyToInvoiceUserName": "text",
+    "ScheduleSentTimestamp": "datetime",
+    "VerifySentTimestamp1": "datetime",
+    "VerifySentTimestamp2": "datetime",
+    "VerifySentTimestamp3": "datetime",
+    "VerifySentUserName1": "text",
+    "VerifySentUserName2": "text",
+    "VerifySentUserName3": "text",
+    "WeekEndingDate": "datetime",
+    "WeekLocked": "bool"
+   }
+  },
+  {
+   "name": "tblEmailTemplateReports",
+   "key": "EmailTemplateReportID",
+   "columns": [
+    "EmailTemplateReport",
+    "EmailTemplateReportForm",
+    "EmailTemplateReportHTML",
+    "EmailTemplateReportID",
+    "EmailTemplateReportImageHeight1",
+    "EmailTemplateReportImageHeight2",
+    "EmailTemplateReportImageHeight3",
+    "EmailTemplateReportImageHeight4",
+    "EmailTemplateReportImageWidth1",
+    "EmailTemplateReportImageWidth2",
+    "EmailTemplateReportImageWidth3",
+    "EmailTemplateReportImageWidth4"
+   ],
+   "types": {
+    "EmailTemplateReport": "text",
+    "EmailTemplateReportForm": "text",
+    "EmailTemplateReportHTML": "text",
+    "EmailTemplateReportID": "int",
+    "EmailTemplateReportImageHeight1": "number",
+    "EmailTemplateReportImageHeight2": "number",
+    "EmailTemplateReportImageHeight3": "number",
+    "EmailTemplateReportImageHeight4": "number",
+    "EmailTemplateReportImageWidth1": "number",
+    "EmailTemplateReportImageWidth2": "number",
+    "EmailTemplateReportImageWidth3": "number",
+    "EmailTemplateReportImageWidth4": "number"
+   }
+  },
+  {
+   "name": "tblEmailTemplates",
+   "key": "EmailTemplateID",
+   "columns": [
+    "EmailTemplate",
+    "EmailTemplateAddresses",
+    "EmailTemplateAddressesBcc",
+    "EmailTemplateAddressesCc",
+    "EmailTemplateBody",
+    "EmailTemplateCompanyAddress",
+    "EmailTemplateFutureCallDays",
+    "EmailTemplateID",
+    "EmailTemplateImageCaption1",
+    "EmailTemplateImageCaption2",
+    "EmailTemplateImageCaption3",
+    "EmailTemplateImageCaption4",
+    "EmailTemplateImageCaptionLink1",
+    "EmailTemplateImageCaptionLink2",
+    "EmailTemplateImageCaptionLink3",
+    "EmailTemplateImageCaptionLink4",
+    "EmailTemplateImagePath1",
+    "EmailTemplateImagePath2",
+    "EmailTemplateImagePath3",
+    "EmailTemplateImagePath4",
+    "EmailTemplateLogoPath",
+    "EmailTemplateMonthYear",
+    "EmailTemplateQuery",
+    "EmailTemplateReportID",
+    "EmailTemplateSendType",
+    "EmailTemplateSignaturePath",
+    "EmailTemplateSort",
+    "EmailTemplateSubject",
+    "EmailTemplateText1",
+    "EmailTemplateText2",
+    "EmailTemplateText3",
+    "EmailTemplateText4",
+    "EmailTemplateType",
+    "EmailTemplateViewEmail"
+   ],
+   "types": {
+    "EmailTemplate": "text",
+    "EmailTemplateAddresses": "text",
+    "EmailTemplateAddressesBcc": "text",
+    "EmailTemplateAddressesCc": "text",
+    "EmailTemplateBody": "text",
+    "EmailTemplateCompanyAddress": "text",
+    "EmailTemplateFutureCallDays": "int",
+    "EmailTemplateID": "int",
+    "EmailTemplateImageCaption1": "text",
+    "EmailTemplateImageCaption2": "text",
+    "EmailTemplateImageCaption3": "text",
+    "EmailTemplateImageCaption4": "text",
+    "EmailTemplateImageCaptionLink1": "text",
+    "EmailTemplateImageCaptionLink2": "text",
+    "EmailTemplateImageCaptionLink3": "text",
+    "EmailTemplateImageCaptionLink4": "text",
+    "EmailTemplateImagePath1": "text",
+    "EmailTemplateImagePath2": "text",
+    "EmailTemplateImagePath3": "text",
+    "EmailTemplateImagePath4": "text",
+    "EmailTemplateLogoPath": "text",
+    "EmailTemplateMonthYear": "text",
+    "EmailTemplateQuery": "text",
+    "EmailTemplateReportID": "int",
+    "EmailTemplateSendType": "text",
+    "EmailTemplateSignaturePath": "text",
+    "EmailTemplateSort": "int",
+    "EmailTemplateSubject": "text",
+    "EmailTemplateText1": "text",
+    "EmailTemplateText2": "text",
+    "EmailTemplateText3": "text",
+    "EmailTemplateText4": "text",
+    "EmailTemplateType": "text",
+    "EmailTemplateViewEmail": "bool"
+   }
+  },
   {
    "name": "tblEmployeeB",
    "key": "EmployeeID",
@@ -32,7 +528,17 @@
     "EmMobilePhone2",
     "EmMobilePhone3",
     "EmMobilePhone4",
+    "EmployeeBCreate",
+    "EmployeeBID",
     "EmployeeID",
+    "EmployeeUserFlag1",
+    "EmployeeUserFlag2",
+    "EmployeeUserFlag3",
+    "EmployeeUserFlag4",
+    "Placeholder",
+    "S2ID",
+    "S2IDTimestamp",
+    "S2IDUserName",
     "TextMsgAddress2",
     "TextMsgAddress3",
     "TextMsgAddress4",
@@ -42,7 +548,17 @@
     "EmMobilePhone2": "text",
     "EmMobilePhone3": "text",
     "EmMobilePhone4": "text",
+    "EmployeeBCreate": "bool",
+    "EmployeeBID": "int",
     "EmployeeID": "int",
+    "EmployeeUserFlag1": "text",
+    "EmployeeUserFlag2": "text",
+    "EmployeeUserFlag3": "text",
+    "EmployeeUserFlag4": "text",
+    "Placeholder": "bool",
+    "S2ID": "int",
+    "S2IDTimestamp": "datetime",
+    "S2IDUserName": "text",
     "TextMsgAddress2": "text",
     "TextMsgAddress3": "text",
     "TextMsgAddress4": "text",
@@ -50,21 +566,195 @@
    }
   },
   {
+   "name": "tblEmployeeContactEmailAddressKickbacks",
+   "key": "EmployeeContactEmailAddressKickbackID",
+   "columns": [
+    "EmployeeContactEmail",
+    "EmployeeContactEmailAddressKickbackID",
+    "EmployeeContactID",
+    "EmployeeID",
+    "RemovalStatus"
+   ],
+   "types": {
+    "EmployeeContactEmail": "text",
+    "EmployeeContactEmailAddressKickbackID": "int",
+    "EmployeeContactID": "int",
+    "EmployeeID": "int",
+    "RemovalStatus": "text"
+   }
+  },
+  {
+   "name": "tblEmployeeContactTextMsgAddressKickbacks",
+   "key": "EmployeeContactTextMsgAddressKickbackID",
+   "columns": [
+    "EmployeeContactCell",
+    "EmployeeContactCellCarrierID",
+    "EmployeeContactCellCarrierIDCorrected",
+    "EmployeeContactCellCorrected",
+    "EmployeeContactID",
+    "EmployeeContactTextMsgAddress",
+    "EmployeeContactTextMsgAddressCorrected",
+    "EmployeeContactTextMsgAddressKickbackID",
+    "EmployeeID",
+    "ImportCellCarrierCorrected",
+    "RemovalStatus"
+   ],
+   "types": {
+    "EmployeeContactCell": "text",
+    "EmployeeContactCellCarrierID": "int",
+    "EmployeeContactCellCarrierIDCorrected": "int",
+    "EmployeeContactCellCorrected": "text",
+    "EmployeeContactID": "int",
+    "EmployeeContactTextMsgAddress": "text",
+    "EmployeeContactTextMsgAddressCorrected": "text",
+    "EmployeeContactTextMsgAddressKickbackID": "int",
+    "EmployeeID": "int",
+    "ImportCellCarrierCorrected": "text",
+    "RemovalStatus": "text"
+   }
+  },
+  {
+   "name": "tblEmployeeImportCarriersFields",
+   "key": "EmployeeImportCarriersFieldID",
+   "columns": [
+    "ControlHidden",
+    "ControlName",
+    "ControlRequired",
+    "DatabaseFieldDescription",
+    "DatabaseFieldSort",
+    "DefaultImportField",
+    "EmployeeImportCarriersFieldID",
+    "FieldName",
+    "ImportField",
+    "MatchField",
+    "TableName"
+   ],
+   "types": {
+    "ControlHidden": "bool",
+    "ControlName": "text",
+    "ControlRequired": "bool",
+    "DatabaseFieldDescription": "text",
+    "DatabaseFieldSort": "int",
+    "DefaultImportField": "text",
+    "EmployeeImportCarriersFieldID": "int",
+    "FieldName": "text",
+    "ImportField": "bool",
+    "MatchField": "bool",
+    "TableName": "text"
+   }
+  },
+  {
+   "name": "tblEmployeeImportFields",
+   "key": "EmployeeImportFieldID",
+   "columns": [
+    "ControlHidden",
+    "ControlName",
+    "ControlRequired",
+    "DatabaseFieldDescription",
+    "DatabaseFieldSort",
+    "DefaultImportField",
+    "EmployeeImportFieldID",
+    "FieldName",
+    "ImportField",
+    "MatchField",
+    "TableName"
+   ],
+   "types": {
+    "ControlHidden": "bool",
+    "ControlName": "text",
+    "ControlRequired": "bool",
+    "DatabaseFieldDescription": "text",
+    "DatabaseFieldSort": "int",
+    "DefaultImportField": "text",
+    "EmployeeImportFieldID": "int",
+    "FieldName": "text",
+    "ImportField": "bool",
+    "MatchField": "bool",
+    "TableName": "text"
+   }
+  },
+  {
+   "name": "tblEmployeeImportNewAddressesFields",
+   "key": "EmployeeImportNewAddressesFieldID",
+   "columns": [
+    "ControlHidden",
+    "ControlName",
+    "ControlRequired",
+    "DatabaseFieldDescription",
+    "DatabaseFieldSort",
+    "DefaultImportField",
+    "EmployeeImportNewAddressesFieldID",
+    "FieldName",
+    "ImportField",
+    "MatchField",
+    "TableName"
+   ],
+   "types": {
+    "ControlHidden": "bool",
+    "ControlName": "text",
+    "ControlRequired": "bool",
+    "DatabaseFieldDescription": "text",
+    "DatabaseFieldSort": "int",
+    "DefaultImportField": "text",
+    "EmployeeImportNewAddressesFieldID": "int",
+    "FieldName": "text",
+    "ImportField": "bool",
+    "MatchField": "bool",
+    "TableName": "text"
+   }
+  },
+  {
    "name": "tblEmployeePayrollCoOnSite",
    "key": "EmployeePayrollCoOnSiteID",
    "columns": [
     "EmployeeID",
-    "EmployeePayrollCoOnSiteHealthInsuranceID",
+    "EmployeePayrollCoOnSiteDefault",
     "EmployeePayrollCoOnSiteID",
+    "EmployeePayrollCoOnSiteJobApplicationDate",
     "EmployeePayrollCoOnSiteJobApplicationStatusID",
+    "EmployeePayrollCoOnSiteMaxTrackingID",
+    "EmployeePayrollCoOnSiteMaxWeekEndingDate",
+    "EmployeePayrollCoOnSitePayrollInfoSent",
+    "EmployeePayrollCoOnSitePayrollInfoSentNotes",
+    "EmployeePayrollCoOnSitePayrollInfoSentTimestamp",
+    "EmployeePayrollCoOnSitePayrollInfoSentUserName",
+    "EmployeePayrollCoOnSiteUserFlag1",
     "PayrollCoOnSiteID"
    ],
    "types": {
     "EmployeeID": "int",
-    "EmployeePayrollCoOnSiteHealthInsuranceID": "int",
+    "EmployeePayrollCoOnSiteDefault": "bool",
     "EmployeePayrollCoOnSiteID": "int",
+    "EmployeePayrollCoOnSiteJobApplicationDate": "datetime",
     "EmployeePayrollCoOnSiteJobApplicationStatusID": "int",
+    "EmployeePayrollCoOnSiteMaxTrackingID": "int",
+    "EmployeePayrollCoOnSiteMaxWeekEndingDate": "datetime",
+    "EmployeePayrollCoOnSitePayrollInfoSent": "bool",
+    "EmployeePayrollCoOnSitePayrollInfoSentNotes": "text",
+    "EmployeePayrollCoOnSitePayrollInfoSentTimestamp": "datetime",
+    "EmployeePayrollCoOnSitePayrollInfoSentUserName": "text",
+    "EmployeePayrollCoOnSiteUserFlag1": "text",
     "PayrollCoOnSiteID": "int"
+   }
+  },
+  {
+   "name": "tblEmployeeS2Notes",
+   "key": "EmployeeS2NoteID",
+   "columns": [
+    "EmployeeID",
+    "EmployeeS2ID",
+    "EmployeeS2Note",
+    "EmployeeS2NoteID",
+    "EmployeeS2NoteTimestamp",
+    "EmployeeS2NoteUserName"
+   ],
+   "types": {
+    "EmployeeID": "int",
+    "EmployeeS2ID": "int",
+    "EmployeeS2Note": "text",
+    "EmployeeS2NoteID": "int",
+    "EmployeeS2NoteTimestamp": "datetime",
+    "EmployeeS2NoteUserName": "text"
    }
   },
   {
@@ -87,6 +777,28 @@
     "FeatureSort": "int",
     "FeatureTitle": "text",
     "ObjectName": "text"
+   }
+  },
+  {
+   "name": "tblHelpTopics",
+   "key": "HelpTopicID",
+   "columns": [
+    "HelpTopicAdmin",
+    "HelpTopicID",
+    "HelpTopicObjectName",
+    "HelpTopicSort",
+    "HelpTopicStepByStepPath",
+    "HelpTopicText",
+    "HelpTopicTitle"
+   ],
+   "types": {
+    "HelpTopicAdmin": "bool",
+    "HelpTopicID": "int",
+    "HelpTopicObjectName": "text",
+    "HelpTopicSort": "int",
+    "HelpTopicStepByStepPath": "text",
+    "HelpTopicText": "text",
+    "HelpTopicTitle": "text"
    }
   },
   {
@@ -124,6 +836,108 @@
    }
   },
   {
+   "name": "tblOfficeStaffNotes",
+   "key": "OfficeStaffNotesID",
+   "columns": [
+    "OfficeStaffNote",
+    "OfficeStaffNoteCompleted",
+    "OfficeStaffNoteCompletedTimestamp",
+    "OfficeStaffNoteCompletedUserName",
+    "OfficeStaffNoteTimestamp",
+    "OfficeStaffNoteTo",
+    "OfficeStaffNoteUserName",
+    "OfficeStaffNotesID"
+   ],
+   "types": {
+    "OfficeStaffNote": "text",
+    "OfficeStaffNoteCompleted": "bool",
+    "OfficeStaffNoteCompletedTimestamp": "datetime",
+    "OfficeStaffNoteCompletedUserName": "text",
+    "OfficeStaffNoteTimestamp": "datetime",
+    "OfficeStaffNoteTo": "text",
+    "OfficeStaffNoteUserName": "text",
+    "OfficeStaffNotesID": "int"
+   }
+  },
+  {
+   "name": "tblPayrollAdjustments",
+   "key": "PayrollAdjustmentID",
+   "columns": [
+    "AssignWeek",
+    "AssignYear",
+    "EmployeeID",
+    "EmployeeSickHoursID",
+    "PayrollAdjustmentAmount",
+    "PayrollAdjustmentID",
+    "PayrollAdjustmentNote",
+    "PayrollAdjustmentOfficeNote",
+    "PayrollAdjustmentPayrollCoOnSiteID",
+    "PayrollAdjustmentTimestamp",
+    "PayrollAdjustmentUserName",
+    "WeekEndingDate"
+   ],
+   "types": {
+    "AssignWeek": "int",
+    "AssignYear": "int",
+    "EmployeeID": "int",
+    "EmployeeSickHoursID": "int",
+    "PayrollAdjustmentAmount": "number",
+    "PayrollAdjustmentID": "int",
+    "PayrollAdjustmentNote": "text",
+    "PayrollAdjustmentOfficeNote": "text",
+    "PayrollAdjustmentPayrollCoOnSiteID": "int",
+    "PayrollAdjustmentTimestamp": "datetime",
+    "PayrollAdjustmentUserName": "text",
+    "WeekEndingDate": "date"
+   }
+  },
+  {
+   "name": "tblPayrollCoOnSitePermissions",
+   "key": "PayrollCoOnSitePermissionID",
+   "columns": [
+    "OfficeStaffID",
+    "PayrollCoOnSiteID",
+    "PayrollCoOnSitePermissionID"
+   ],
+   "types": {
+    "OfficeStaffID": "int",
+    "PayrollCoOnSiteID": "int",
+    "PayrollCoOnSitePermissionID": "int"
+   }
+  },
+  {
+   "name": "tblProjectGeneralContractors",
+   "key": "ProjectGeneralContractorID",
+   "columns": [
+    "GeneralContractorID",
+    "ProjectGeneralContractorID",
+    "ProjectID"
+   ],
+   "types": {
+    "GeneralContractorID": "int",
+    "ProjectGeneralContractorID": "int",
+    "ProjectID": "int"
+   }
+  },
+  {
+   "name": "tblProjectWeeks",
+   "key": "ProjectWeekID",
+   "columns": [
+    "AssignWeek",
+    "AssignYear",
+    "ProjectID",
+    "ProjectWeekID",
+    "WeekEndingDate"
+   ],
+   "types": {
+    "AssignWeek": "int",
+    "AssignYear": "int",
+    "ProjectID": "int",
+    "ProjectWeekID": "int",
+    "WeekEndingDate": "datetime"
+   }
+  },
+  {
    "name": "tblPullDownCallNumbers",
    "key": "PullDownCallNumberID",
    "columns": [
@@ -140,19 +954,105 @@
    }
   },
   {
+   "name": "tblPullDownCellCarriers",
+   "key": "PullDownCellCarrierID",
+   "columns": [
+    "PullDownCellCarrier",
+    "PullDownCellCarrierAddress",
+    "PullDownCellCarrierID",
+    "PullDownCellCarrierMatch",
+    "PullDownCellCarrierNotes",
+    "PullDownCellCarrierSort",
+    "PullDownCellCarrierUsePrefixOne"
+   ],
+   "types": {
+    "PullDownCellCarrier": "text",
+    "PullDownCellCarrierAddress": "text",
+    "PullDownCellCarrierID": "int",
+    "PullDownCellCarrierMatch": "text",
+    "PullDownCellCarrierNotes": "text",
+    "PullDownCellCarrierSort": "int",
+    "PullDownCellCarrierUsePrefixOne": "bool"
+   }
+  },
+  {
+   "name": "tblPullDownColors",
+   "key": "PullDownColorID",
+   "columns": [
+    "PullDownColorForeColor",
+    "PullDownColorHex",
+    "PullDownColorID",
+    "PullDownColorName",
+    "PullDownColorSort"
+   ],
+   "types": {
+    "PullDownColorForeColor": "int",
+    "PullDownColorHex": "text",
+    "PullDownColorID": "int",
+    "PullDownColorName": "text",
+    "PullDownColorSort": "int"
+   }
+  },
+  {
    "name": "tblPullDownContractWith_PayrollCo",
    "key": "PullDownContractWith_PayrollCoID",
    "columns": [
+    "PullDownContractWith_PayrollCoCheckPaidTo",
+    "PullDownContractWith_PayrollCoCity",
+    "PullDownContractWith_PayrollCoColorID",
+    "PullDownContractWith_PayrollCoEmail",
+    "PullDownContractWith_PayrollCoFaxNum",
     "PullDownContractWith_PayrollCoID",
     "PullDownContractWith_PayrollCoInitials",
     "PullDownContractWith_PayrollCoName",
-    "PullDownContractWith_PayrollCoSort"
+    "PullDownContractWith_PayrollCoPhone",
+    "PullDownContractWith_PayrollCoSort",
+    "PullDownContractWith_PayrollCoStateID",
+    "PullDownContractWith_PayrollCoStreet",
+    "PullDownContractWith_PayrollCoZip"
    ],
    "types": {
+    "PullDownContractWith_PayrollCoCheckPaidTo": "text",
+    "PullDownContractWith_PayrollCoCity": "text",
+    "PullDownContractWith_PayrollCoColorID": "int",
+    "PullDownContractWith_PayrollCoEmail": "text",
+    "PullDownContractWith_PayrollCoFaxNum": "text",
     "PullDownContractWith_PayrollCoID": "int",
     "PullDownContractWith_PayrollCoInitials": "text",
     "PullDownContractWith_PayrollCoName": "text",
-    "PullDownContractWith_PayrollCoSort": "int"
+    "PullDownContractWith_PayrollCoPhone": "text",
+    "PullDownContractWith_PayrollCoSort": "int",
+    "PullDownContractWith_PayrollCoStateID": "int",
+    "PullDownContractWith_PayrollCoStreet": "text",
+    "PullDownContractWith_PayrollCoZip": "text"
+   }
+  },
+  {
+   "name": "tblPullDownContractWith_PayrollCoOnSite",
+   "key": "PullDownContractWith_PayrollCoOnSiteID",
+   "columns": [
+    "PullDownContractWith_PayrollCoID",
+    "PullDownContractWith_PayrollCoOnSiteID",
+    "PullDownPayrollCoOnSiteID"
+   ],
+   "types": {
+    "PullDownContractWith_PayrollCoID": "int",
+    "PullDownContractWith_PayrollCoOnSiteID": "int",
+    "PullDownPayrollCoOnSiteID": "int"
+   }
+  },
+  {
+   "name": "tblPullDownCustPaymentStatus",
+   "key": "PullDownCustPaymentStatusID",
+   "columns": [
+    "PullDownCustPaymentStatus",
+    "PullDownCustPaymentStatusID",
+    "PullDownCustPaymentStatusSort"
+   ],
+   "types": {
+    "PullDownCustPaymentStatus": "text",
+    "PullDownCustPaymentStatusID": "int",
+    "PullDownCustPaymentStatusSort": "int"
    }
   },
   {
@@ -200,6 +1100,26 @@
    }
   },
   {
+   "name": "tblPullDownEmailUsers",
+   "key": "PullDownEmailUserID",
+   "columns": [
+    "OfficeStaffID",
+    "PullDownEmailUserActive",
+    "PullDownEmailUserEmail",
+    "PullDownEmailUserID",
+    "PullDownEmailUserSort",
+    "PullDownEmailUserType"
+   ],
+   "types": {
+    "OfficeStaffID": "int",
+    "PullDownEmailUserActive": "bool",
+    "PullDownEmailUserEmail": "text",
+    "PullDownEmailUserID": "int",
+    "PullDownEmailUserSort": "int",
+    "PullDownEmailUserType": "text"
+   }
+  },
+  {
    "name": "tblPullDownEmployeeNoteTypes",
    "key": "PullDownEmployeeNoteTypeID",
    "columns": [
@@ -211,6 +1131,38 @@
     "PullDownEmployeeNoteType": "text",
     "PullDownEmployeeNoteTypeID": "int",
     "PullDownEmployeeNoteTypeSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownEmployeeProfileTypes",
+   "key": "PullDownEmployeeProfileTypeID",
+   "columns": [
+    "PullDownEmployeeProfileType",
+    "PullDownEmployeeProfileTypeActive",
+    "PullDownEmployeeProfileTypeID",
+    "PullDownEmployeeProfileTypeSort"
+   ],
+   "types": {
+    "PullDownEmployeeProfileType": "text",
+    "PullDownEmployeeProfileTypeActive": "bool",
+    "PullDownEmployeeProfileTypeID": "int",
+    "PullDownEmployeeProfileTypeSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownEmployeeReviewTypes",
+   "key": "PullDownEmployeeReviewTypeID",
+   "columns": [
+    "PullDownEmployeeReviewType",
+    "PullDownEmployeeReviewTypeActive",
+    "PullDownEmployeeReviewTypeID",
+    "PullDownEmployeeReviewTypeSort"
+   ],
+   "types": {
+    "PullDownEmployeeReviewType": "text",
+    "PullDownEmployeeReviewTypeActive": "bool",
+    "PullDownEmployeeReviewTypeID": "int",
+    "PullDownEmployeeReviewTypeSort": "int"
    }
   },
   {
@@ -228,6 +1180,22 @@
    }
   },
   {
+   "name": "tblPullDownExpenseTypes",
+   "key": "PullDownExpenseTypeID",
+   "columns": [
+    "PullDownExpenseType",
+    "PullDownExpenseTypeActive",
+    "PullDownExpenseTypeID",
+    "PullDownExpenseTypeSort"
+   ],
+   "types": {
+    "PullDownExpenseType": "text",
+    "PullDownExpenseTypeActive": "bool",
+    "PullDownExpenseTypeID": "int",
+    "PullDownExpenseTypeSort": "int"
+   }
+  },
+  {
    "name": "tblPullDownExperience",
    "key": "PullDownExperienceID",
    "columns": [
@@ -239,6 +1207,86 @@
     "PullDownExperience": "text",
     "PullDownExperienceID": "int",
     "PullDownExperienceSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownGCVerifyMethods",
+   "key": "PullDownGCVerifyMethodID",
+   "columns": [
+    "PullDownGCVerifyMethod",
+    "PullDownGCVerifyMethodID",
+    "PullDownGCVerifyMethodSort"
+   ],
+   "types": {
+    "PullDownGCVerifyMethod": "text",
+    "PullDownGCVerifyMethodID": "int",
+    "PullDownGCVerifyMethodSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownGeneralContractors",
+   "key": "PullDownGeneralContractorID",
+   "columns": [
+    "PullDownGeneralContractorID",
+    "PullDownGeneralContractorName"
+   ],
+   "types": {
+    "PullDownGeneralContractorID": "int",
+    "PullDownGeneralContractorName": "text"
+   }
+  },
+  {
+   "name": "tblPullDownGrades",
+   "key": "PullDownGradeID",
+   "columns": [
+    "PullDownGrade",
+    "PullDownGradeID",
+    "PullDownGradeSort"
+   ],
+   "types": {
+    "PullDownGrade": "text",
+    "PullDownGradeID": "int",
+    "PullDownGradeSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownHealthInsurancePolicies",
+   "key": "PullDownHealthInsurancePolicyID",
+   "columns": [
+    "PullDownHealthInsurancePolicyContractWith_PayrollCoID",
+    "PullDownHealthInsurancePolicyCostFamily",
+    "PullDownHealthInsurancePolicyCostIndividual",
+    "PullDownHealthInsurancePolicyCostIndividualAndChild",
+    "PullDownHealthInsurancePolicyCostIndividualAndSpouse",
+    "PullDownHealthInsurancePolicyDesc",
+    "PullDownHealthInsurancePolicyID",
+    "PullDownHealthInsurancePolicyLegalName"
+   ],
+   "types": {
+    "PullDownHealthInsurancePolicyContractWith_PayrollCoID": "int",
+    "PullDownHealthInsurancePolicyCostFamily": "number",
+    "PullDownHealthInsurancePolicyCostIndividual": "number",
+    "PullDownHealthInsurancePolicyCostIndividualAndChild": "number",
+    "PullDownHealthInsurancePolicyCostIndividualAndSpouse": "number",
+    "PullDownHealthInsurancePolicyDesc": "text",
+    "PullDownHealthInsurancePolicyID": "int",
+    "PullDownHealthInsurancePolicyLegalName": "text"
+   }
+  },
+  {
+   "name": "tblPullDownHowReferred",
+   "key": "PullDownHowReferredID",
+   "columns": [
+    "PullDownHowReferred",
+    "PullDownHowReferredActive",
+    "PullDownHowReferredID",
+    "PullDownHowReferredSort"
+   ],
+   "types": {
+    "PullDownHowReferred": "text",
+    "PullDownHowReferredActive": "bool",
+    "PullDownHowReferredID": "int",
+    "PullDownHowReferredSort": "int"
    }
   },
   {
@@ -290,10 +1338,27 @@
    }
   },
   {
+   "name": "tblPullDownOSHA10Status",
+   "key": "PullDownOSHA10StatusID",
+   "columns": [
+    "PullDownOSHA10Status",
+    "PullDownOSHA10StatusDesc",
+    "PullDownOSHA10StatusID",
+    "PullDownOSHA10StatusSort"
+   ],
+   "types": {
+    "PullDownOSHA10Status": "text",
+    "PullDownOSHA10StatusDesc": "text",
+    "PullDownOSHA10StatusID": "int",
+    "PullDownOSHA10StatusSort": "int"
+   }
+  },
+  {
    "name": "tblPullDownPayrollCoOnSite",
    "key": "PullDownPayrollCoOnSiteID",
    "columns": [
     "PullDownPayrollCoOnSiteActive",
+    "PullDownPayrollCoOnSiteColorID",
     "PullDownPayrollCoOnSiteID",
     "PullDownPayrollCoOnSiteInitials",
     "PullDownPayrollCoOnSiteName",
@@ -301,6 +1366,7 @@
    ],
    "types": {
     "PullDownPayrollCoOnSiteActive": "bool",
+    "PullDownPayrollCoOnSiteColorID": "int",
     "PullDownPayrollCoOnSiteID": "int",
     "PullDownPayrollCoOnSiteInitials": "text",
     "PullDownPayrollCoOnSiteName": "text",
@@ -327,14 +1393,56 @@
    "columns": [
     "PullDownReferralAgency",
     "PullDownReferralAgencyActive",
+    "PullDownReferralAgencyCity",
+    "PullDownReferralAgencyEmail",
     "PullDownReferralAgencyID",
-    "PullDownReferralAgencySort"
+    "PullDownReferralAgencyInvoiceNote",
+    "PullDownReferralAgencyPhone",
+    "PullDownReferralAgencyPositionAtCompany",
+    "PullDownReferralAgencyPrintName",
+    "PullDownReferralAgencySort",
+    "PullDownReferralAgencyStateID",
+    "PullDownReferralAgencyStreet",
+    "PullDownReferralAgencyTextMsgAddress",
+    "PullDownReferralAgencyZip"
    ],
    "types": {
     "PullDownReferralAgency": "text",
     "PullDownReferralAgencyActive": "bool",
+    "PullDownReferralAgencyCity": "text",
+    "PullDownReferralAgencyEmail": "text",
     "PullDownReferralAgencyID": "int",
-    "PullDownReferralAgencySort": "int"
+    "PullDownReferralAgencyInvoiceNote": "text",
+    "PullDownReferralAgencyPhone": "text",
+    "PullDownReferralAgencyPositionAtCompany": "text",
+    "PullDownReferralAgencyPrintName": "text",
+    "PullDownReferralAgencySort": "int",
+    "PullDownReferralAgencyStateID": "int",
+    "PullDownReferralAgencyStreet": "text",
+    "PullDownReferralAgencyTextMsgAddress": "text",
+    "PullDownReferralAgencyZip": "text"
+   }
+  },
+  {
+   "name": "tblPullDownResearch",
+   "key": "PullDownResearchID",
+   "columns": [
+    "PullDownResearch",
+    "PullDownResearchActive",
+    "PullDownResearchAddress",
+    "PullDownResearchDescription",
+    "PullDownResearchID",
+    "PullDownResearchObjectName",
+    "PullDownResearchSort"
+   ],
+   "types": {
+    "PullDownResearch": "text",
+    "PullDownResearchActive": "bool",
+    "PullDownResearchAddress": "text",
+    "PullDownResearchDescription": "text",
+    "PullDownResearchID": "int",
+    "PullDownResearchObjectName": "text",
+    "PullDownResearchSort": "int"
    }
   },
   {
@@ -368,19 +1476,43 @@
    }
   },
   {
+   "name": "tblPullDownSalesmanSeeOtherSalesmen",
+   "key": "PullDownSalesmanSeeOtherSalesmenID",
+   "columns": [
+    "PullDownSalesmanID",
+    "PullDownSalesmanOtherID",
+    "PullDownSalesmanSeeOtherSalesmenActive",
+    "PullDownSalesmanSeeOtherSalesmenID",
+    "PullDownSalesmanSeeOtherSalesmenSort"
+   ],
+   "types": {
+    "PullDownSalesmanID": "int",
+    "PullDownSalesmanOtherID": "int",
+    "PullDownSalesmanSeeOtherSalesmenActive": "bool",
+    "PullDownSalesmanSeeOtherSalesmenID": "int",
+    "PullDownSalesmanSeeOtherSalesmenSort": "int"
+   }
+  },
+  {
    "name": "tblPullDownStates",
    "key": "PullDownStateID",
    "columns": [
     "PullDownState",
     "PullDownStateID",
     "PullDownStateName",
-    "PullDownStateSort"
+    "PullDownStateSalesTaxPercent",
+    "PullDownStateSort",
+    "PullDownStateValidated",
+    "PullDownStateWorkHoursFor1SickTimeHour"
    ],
    "types": {
     "PullDownState": "text",
     "PullDownStateID": "int",
     "PullDownStateName": "text",
-    "PullDownStateSort": "int"
+    "PullDownStateSalesTaxPercent": "number",
+    "PullDownStateSort": "int",
+    "PullDownStateValidated": "bool",
+    "PullDownStateWorkHoursFor1SickTimeHour": "int"
    }
   },
   {
@@ -390,13 +1522,83 @@
     "PullDownStatusFlag",
     "PullDownStatusFlagDesc",
     "PullDownStatusFlagID",
+    "PullDownStatusFlagNotifyText",
     "PullDownStatusFlagSort"
    ],
    "types": {
     "PullDownStatusFlag": "text",
     "PullDownStatusFlagDesc": "text",
     "PullDownStatusFlagID": "int",
+    "PullDownStatusFlagNotifyText": "bool",
     "PullDownStatusFlagSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownTimeTexts",
+   "key": "PullDownTimeTextID",
+   "columns": [
+    "PullDownTimeText",
+    "PullDownTimeTextDisplay",
+    "PullDownTimeTextID",
+    "PullDownTimeTextSort"
+   ],
+   "types": {
+    "PullDownTimeText": "text",
+    "PullDownTimeTextDisplay": "text",
+    "PullDownTimeTextID": "int",
+    "PullDownTimeTextSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownTimes",
+   "key": "PullDownTimeID",
+   "columns": [
+    "PullDownTime",
+    "PullDownTimeID",
+    "PullDownTimeSort"
+   ],
+   "types": {
+    "PullDownTime": "text",
+    "PullDownTimeID": "int",
+    "PullDownTimeSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownTrackingReports",
+   "key": "PullDownTrackingReportID",
+   "columns": [
+    "PullDownTrackingReport",
+    "PullDownTrackingReportActive",
+    "PullDownTrackingReportDesc",
+    "PullDownTrackingReportFunction",
+    "PullDownTrackingReportID",
+    "PullDownTrackingReportMenuID",
+    "PullDownTrackingReportSort"
+   ],
+   "types": {
+    "PullDownTrackingReport": "text",
+    "PullDownTrackingReportActive": "bool",
+    "PullDownTrackingReportDesc": "text",
+    "PullDownTrackingReportFunction": "text",
+    "PullDownTrackingReportID": "int",
+    "PullDownTrackingReportMenuID": "int",
+    "PullDownTrackingReportSort": "int"
+   }
+  },
+  {
+   "name": "tblPullDownWhereCustomerFound",
+   "key": "PullDownWhereCustomerFoundID",
+   "columns": [
+    "PullDownWhereCustomerFound",
+    "PullDownWhereCustomerFoundActive",
+    "PullDownWhereCustomerFoundID",
+    "PullDownWhereCustomerFoundSort"
+   ],
+   "types": {
+    "PullDownWhereCustomerFound": "text",
+    "PullDownWhereCustomerFoundActive": "bool",
+    "PullDownWhereCustomerFoundID": "int",
+    "PullDownWhereCustomerFoundSort": "int"
    }
   },
   {
@@ -409,6 +1611,202 @@
    "types": {
     "PullDownYearsInTrade": "text",
     "PullDownYearsInTradeID": "int"
+   }
+  },
+  {
+   "name": "tblReferralAgencyWeeks",
+   "key": "ReferralAgencyWeekID",
+   "columns": [
+    "ReferralAgencyID",
+    "ReferralAgencyInvoiceEmail",
+    "ReferralAgencyInvoiceNote",
+    "ReferralAgencyInvoicePositionAtCompany",
+    "ReferralAgencyInvoicePrintName",
+    "ReferralAgencyInvoiceSentTimestamp",
+    "ReferralAgencyInvoiceSentUserName",
+    "ReferralAgencyWeekID",
+    "WeekEndingDate"
+   ],
+   "types": {
+    "ReferralAgencyID": "int",
+    "ReferralAgencyInvoiceEmail": "text",
+    "ReferralAgencyInvoiceNote": "text",
+    "ReferralAgencyInvoicePositionAtCompany": "text",
+    "ReferralAgencyInvoicePrintName": "text",
+    "ReferralAgencyInvoiceSentTimestamp": "datetime",
+    "ReferralAgencyInvoiceSentUserName": "text",
+    "ReferralAgencyWeekID": "int",
+    "WeekEndingDate": "datetime"
+   }
+  },
+  {
+   "name": "tblShortcuts",
+   "key": "ShortcutID",
+   "columns": [
+    "ObjectName",
+    "ShortcutID",
+    "ShortcutObjectName",
+    "ShortcutObjectTitle",
+    "ShortcutSort",
+    "ShortcutType",
+    "ShortcutViewType"
+   ],
+   "types": {
+    "ObjectName": "text",
+    "ShortcutID": "int",
+    "ShortcutObjectName": "text",
+    "ShortcutObjectTitle": "text",
+    "ShortcutSort": "int",
+    "ShortcutType": "text",
+    "ShortcutViewType": "int"
+   }
+  },
+  {
+   "name": "tblWccRates",
+   "key": "WccRateID",
+   "columns": [
+    "WCCID",
+    "WccBaseNumber",
+    "WccCoExpPerDiemPerHr",
+    "WccContractWith_PayrollCoID",
+    "WccEMAC",
+    "WccFedUI",
+    "WccMLSCost",
+    "WccMLSMarkup",
+    "WccMed",
+    "WccNotes",
+    "WccPenalty",
+    "WccRate",
+    "WccRate2015",
+    "WccRate2016",
+    "WccRate2017",
+    "WccRate2018",
+    "WccRate2019",
+    "WccRate2020",
+    "WccRate2021",
+    "WccRate2022",
+    "WccRate2023",
+    "WccRate2024",
+    "WccRate2025",
+    "WccRateActive",
+    "WccRateHide",
+    "WccRateID",
+    "WccRateType",
+    "WccSS",
+    "WccStateID",
+    "WccStateRate",
+    "WccStateUI"
+   ],
+   "types": {
+    "WCCID": "int",
+    "WccBaseNumber": "number",
+    "WccCoExpPerDiemPerHr": "number",
+    "WccContractWith_PayrollCoID": "int",
+    "WccEMAC": "number",
+    "WccFedUI": "number",
+    "WccMLSCost": "number",
+    "WccMLSMarkup": "number",
+    "WccMed": "number",
+    "WccNotes": "text",
+    "WccPenalty": "number",
+    "WccRate": "number",
+    "WccRate2015": "number",
+    "WccRate2016": "number",
+    "WccRate2017": "number",
+    "WccRate2018": "number",
+    "WccRate2019": "number",
+    "WccRate2020": "number",
+    "WccRate2021": "number",
+    "WccRate2022": "number",
+    "WccRate2023": "number",
+    "WccRate2024": "number",
+    "WccRate2025": "number",
+    "WccRateActive": "bool",
+    "WccRateHide": "bool",
+    "WccRateID": "int",
+    "WccRateType": "text",
+    "WccSS": "number",
+    "WccStateID": "int",
+    "WccStateRate": "number",
+    "WccStateUI": "number"
+   }
+  },
+  {
+   "name": "tblWccRatesAudit",
+   "key": "WccRatesAuditID",
+   "columns": [
+    "AuditTimestamp",
+    "AuditType",
+    "AuditUserName",
+    "WCCID",
+    "WccBaseNumber",
+    "WccCoExpPerDiemPerHr",
+    "WccContractWith_PayrollCoID",
+    "WccEMAC",
+    "WccFedUI",
+    "WccMLSCost",
+    "WccMLSMarkup",
+    "WccMed",
+    "WccNotes",
+    "WccPenalty",
+    "WccRate",
+    "WccRate2015",
+    "WccRate2016",
+    "WccRate2017",
+    "WccRate2018",
+    "WccRate2019",
+    "WccRate2020",
+    "WccRate2021",
+    "WccRate2022",
+    "WccRate2023",
+    "WccRate2024",
+    "WccRate2025",
+    "WccRateActive",
+    "WccRateHide",
+    "WccRateID",
+    "WccRateType",
+    "WccRatesAuditID",
+    "WccSS",
+    "WccStateID",
+    "WccStateRate",
+    "WccStateUI"
+   ],
+   "types": {
+    "AuditTimestamp": "datetime",
+    "AuditType": "text",
+    "AuditUserName": "text",
+    "WCCID": "int",
+    "WccBaseNumber": "number",
+    "WccCoExpPerDiemPerHr": "number",
+    "WccContractWith_PayrollCoID": "int",
+    "WccEMAC": "number",
+    "WccFedUI": "number",
+    "WccMLSCost": "number",
+    "WccMLSMarkup": "int",
+    "WccMed": "number",
+    "WccNotes": "text",
+    "WccPenalty": "number",
+    "WccRate": "number",
+    "WccRate2015": "number",
+    "WccRate2016": "number",
+    "WccRate2017": "number",
+    "WccRate2018": "number",
+    "WccRate2019": "number",
+    "WccRate2020": "number",
+    "WccRate2021": "number",
+    "WccRate2022": "number",
+    "WccRate2023": "number",
+    "WccRate2024": "number",
+    "WccRate2025": "number",
+    "WccRateActive": "bool",
+    "WccRateHide": "bool",
+    "WccRateID": "int",
+    "WccRateType": "text",
+    "WccRatesAuditID": "int",
+    "WccSS": "number",
+    "WccStateID": "int",
+    "WccStateRate": "number",
+    "WccStateUI": "number"
    }
   },
   {
@@ -448,12 +1846,14 @@
    "key": "PullDownCustomerTypeID",
    "columns": [
     "PullDownCustomerType",
+    "PullDownCustomerTypeContractWith_PayrollCoID",
     "PullDownCustomerTypeDivisionID",
     "PullDownCustomerTypeID",
     "PullDownCustomerTypeSort"
    ],
    "types": {
     "PullDownCustomerType": "text",
+    "PullDownCustomerTypeContractWith_PayrollCoID": "int",
     "PullDownCustomerTypeDivisionID": "int",
     "PullDownCustomerTypeID": "int",
     "PullDownCustomerTypeSort": "int"
@@ -486,7 +1886,9 @@
     "PullDownSalesmanFName",
     "PullDownSalesmanID",
     "PullDownSalesmanLName",
+    "PullDownSalesmanSeeCustomersID",
     "PullDownSalesmanSort",
+    "PullDownSalesmanTextMsgAddress",
     "PullDownSalesmanTitle"
    ],
    "types": {
@@ -497,7 +1899,9 @@
     "PullDownSalesmanFName": "text",
     "PullDownSalesmanID": "int",
     "PullDownSalesmanLName": "text",
+    "PullDownSalesmanSeeCustomersID": "int",
     "PullDownSalesmanSort": "int",
+    "PullDownSalesmanTextMsgAddress": "text",
     "PullDownSalesmanTitle": "text"
    }
   },
@@ -508,14 +1912,18 @@
     "City",
     "PullDownStateCityActive",
     "PullDownStateCityID",
+    "PullDownStateCityNotes",
     "PullDownStateCitySort",
+    "PullDownStateCityValidated",
     "StateID"
    ],
    "types": {
     "City": "text",
     "PullDownStateCityActive": "bool",
     "PullDownStateCityID": "int",
+    "PullDownStateCityNotes": "text",
     "PullDownStateCitySort": "int",
+    "PullDownStateCityValidated": "bool",
     "StateID": "int"
    }
   },
@@ -561,11 +1969,16 @@
    "name": "tblCustomer",
    "key": "CustomerID",
    "columns": [
+    "Address",
+    "AllowContractWith_PayrollCoID",
     "BillRateOTMultiplier",
     "City",
     "CollectionsNote",
     "ContractDate",
+    "ContractLocation",
     "ContractOnFile",
+    "ContractReportNote",
+    "ContractSalesmanID",
     "CreditLimit",
     "CustBusName",
     "CustContractWith_PayrollCoID",
@@ -573,14 +1986,27 @@
     "CustEntryTimestamp",
     "CustEntryUserName",
     "CustFaxNum",
+    "CustInsuranceNote",
+    "CustPaymentStatusID",
     "CustStatusID",
     "CustWebSiteHLink",
     "CustomerDescription",
+    "CustomerFolder",
     "CustomerID",
+    "CustomerIsSetUp",
+    "CustomerLicenseExpDate",
+    "CustomerLicenseIssueDate",
     "CustomerLicenseNumber",
+    "CustomerLinkedInProfile",
+    "CustomerNoCommunication",
     "CustomerNote",
+    "CustomerProfileTypeID",
+    "CustomerShowInTracking",
     "CustomerTypeID",
+    "CustomerUserFlag1",
+    "CustomerUserFlag8",
     "EmployeeSize",
+    "FlagshipCustomerID",
     "FutureCall",
     "FutureSales",
     "GLxDate",
@@ -591,20 +2017,72 @@
     "GLxDateISG",
     "GLxDateMLS",
     "GLxDateT_R",
+    "HLinkGLxDate",
+    "HLinkGLxDateAMP",
+    "HLinkGLxDateHDE",
+    "HLinkGLxDateHSG",
+    "HLinkGLxDateIPG",
+    "HLinkGLxDateISG",
+    "HLinkGLxDateMLS",
+    "HLinkGLxDateT_R",
+    "HLinkSalesContract",
+    "HLinkSalesContractAMP",
+    "HLinkSalesContractHDE",
+    "HLinkSalesContractHSG",
+    "HLinkSalesContractIPG",
+    "HLinkSalesContractISG",
+    "HLinkSalesContractMLS",
+    "HLinkSalesContractT_R",
+    "HLinkW9",
+    "HLinkW9AMP",
+    "HLinkW9HDE",
+    "HLinkW9HSG",
+    "HLinkW9IPG",
+    "HLinkW9ISG",
+    "HLinkW9MLS",
+    "HLinkW9T_R",
+    "HLinkWCxDate",
+    "HLinkWCxDateAMP",
+    "HLinkWCxDateHDE",
+    "HLinkWCxDateHSG",
+    "HLinkWCxDateIPG",
+    "HLinkWCxDateISG",
+    "HLinkWCxDateMLS",
+    "HLinkWCxDateT_R",
+    "HunterID",
+    "ImportNote",
     "Industry",
+    "InternetSalesReadyID",
+    "InternetSalesReadyTimestamp",
+    "InternetSalesReadyUserName",
     "InvoiceNote",
     "LaborRateAFrom",
     "LaborRateATo",
     "LaborRateBFrom",
     "LaborRateBTo",
+    "LegalStatusID",
+    "MailAddress",
+    "MailCity",
+    "MailState",
+    "MailStateCityID",
+    "MailStreet",
+    "MailZip",
     "OnHold",
+    "PayRateToBillRateMultiplierX1",
+    "PayRateToBillRateMultiplierX2",
+    "PayRateToBillRateMultiplierX3",
     "Phone",
     "RevenuePerYear",
     "SalesStatusID",
     "SalesmanID",
+    "SegmentNumber",
+    "SendTimesheetsWithInvoice",
+    "SendTimesheetsWithVerify",
     "State",
     "StateCityID",
     "Street",
+    "TotalByJobInvoice",
+    "UseTextA",
     "WCxDate",
     "WCxDateAMP",
     "WCxDateHDE",
@@ -613,14 +2091,20 @@
     "WCxDateISG",
     "WCxDateMLS",
     "WCxDateT_R",
+    "WhereCustomerFoundID",
     "Zip"
    ],
    "types": {
+    "Address": "text",
+    "AllowContractWith_PayrollCoID": "int",
     "BillRateOTMultiplier": "number",
     "City": "text",
     "CollectionsNote": "text",
     "ContractDate": "date",
+    "ContractLocation": "text",
     "ContractOnFile": "bool",
+    "ContractReportNote": "text",
+    "ContractSalesmanID": "int",
     "CreditLimit": "number",
     "CustBusName": "text",
     "CustContractWith_PayrollCoID": "int",
@@ -628,14 +2112,27 @@
     "CustEntryTimestamp": "datetime",
     "CustEntryUserName": "text",
     "CustFaxNum": "text",
+    "CustInsuranceNote": "text",
+    "CustPaymentStatusID": "int",
     "CustStatusID": "int",
     "CustWebSiteHLink": "text",
     "CustomerDescription": "text",
+    "CustomerFolder": "text",
     "CustomerID": "int",
+    "CustomerIsSetUp": "bool",
+    "CustomerLicenseExpDate": "datetime",
+    "CustomerLicenseIssueDate": "datetime",
     "CustomerLicenseNumber": "text",
+    "CustomerLinkedInProfile": "text",
+    "CustomerNoCommunication": "bool",
     "CustomerNote": "text",
+    "CustomerProfileTypeID": "int",
+    "CustomerShowInTracking": "bool",
     "CustomerTypeID": "int",
+    "CustomerUserFlag1": "text",
+    "CustomerUserFlag8": "text",
     "EmployeeSize": "text",
+    "FlagshipCustomerID": "int",
     "FutureCall": "date",
     "FutureSales": "bool",
     "GLxDate": "date",
@@ -646,20 +2143,72 @@
     "GLxDateISG": "date",
     "GLxDateMLS": "date",
     "GLxDateT_R": "date",
+    "HLinkGLxDate": "text",
+    "HLinkGLxDateAMP": "text",
+    "HLinkGLxDateHDE": "text",
+    "HLinkGLxDateHSG": "text",
+    "HLinkGLxDateIPG": "text",
+    "HLinkGLxDateISG": "text",
+    "HLinkGLxDateMLS": "text",
+    "HLinkGLxDateT_R": "text",
+    "HLinkSalesContract": "text",
+    "HLinkSalesContractAMP": "text",
+    "HLinkSalesContractHDE": "text",
+    "HLinkSalesContractHSG": "text",
+    "HLinkSalesContractIPG": "text",
+    "HLinkSalesContractISG": "text",
+    "HLinkSalesContractMLS": "text",
+    "HLinkSalesContractT_R": "text",
+    "HLinkW9": "text",
+    "HLinkW9AMP": "text",
+    "HLinkW9HDE": "text",
+    "HLinkW9HSG": "text",
+    "HLinkW9IPG": "text",
+    "HLinkW9ISG": "text",
+    "HLinkW9MLS": "text",
+    "HLinkW9T_R": "text",
+    "HLinkWCxDate": "text",
+    "HLinkWCxDateAMP": "text",
+    "HLinkWCxDateHDE": "text",
+    "HLinkWCxDateHSG": "text",
+    "HLinkWCxDateIPG": "text",
+    "HLinkWCxDateISG": "text",
+    "HLinkWCxDateMLS": "text",
+    "HLinkWCxDateT_R": "text",
+    "HunterID": "int",
+    "ImportNote": "text",
     "Industry": "text",
+    "InternetSalesReadyID": "int",
+    "InternetSalesReadyTimestamp": "datetime",
+    "InternetSalesReadyUserName": "text",
     "InvoiceNote": "text",
     "LaborRateAFrom": "number",
     "LaborRateATo": "number",
     "LaborRateBFrom": "number",
     "LaborRateBTo": "number",
+    "LegalStatusID": "int",
+    "MailAddress": "text",
+    "MailCity": "text",
+    "MailState": "text",
+    "MailStateCityID": "int",
+    "MailStreet": "text",
+    "MailZip": "text",
     "OnHold": "bool",
+    "PayRateToBillRateMultiplierX1": "number",
+    "PayRateToBillRateMultiplierX2": "number",
+    "PayRateToBillRateMultiplierX3": "number",
     "Phone": "text",
     "RevenuePerYear": "number",
     "SalesStatusID": "int",
     "SalesmanID": "int",
+    "SegmentNumber": "int",
+    "SendTimesheetsWithInvoice": "bool",
+    "SendTimesheetsWithVerify": "bool",
     "State": "text",
     "StateCityID": "int",
     "Street": "text",
+    "TotalByJobInvoice": "bool",
+    "UseTextA": "bool",
     "WCxDate": "date",
     "WCxDateAMP": "date",
     "WCxDateHDE": "date",
@@ -668,6 +2217,7 @@
     "WCxDateISG": "date",
     "WCxDateMLS": "date",
     "WCxDateT_R": "date",
+    "WhereCustomerFoundID": "int",
     "Zip": "text"
    }
   },
@@ -675,10 +2225,26 @@
    "name": "tblEmployee",
    "key": "EmployeeID",
    "columns": [
+    "AccumulatedReferral",
+    "AccumulatedReferralEmployeeID",
+    "AccumulatedReferralStartDate",
+    "AgencyReferralRatePerHr",
     "BaseSalary",
     "CallNumberID",
+    "CoExpHealthInsPerHr",
+    "CoExpHolidaysPerHr",
+    "CoExpOther3PerHr",
+    "CoExpParkingPerHr",
+    "CoExpSchoolingPerHr",
+    "CoExpSpare1PerHr",
+    "CoExpSpare2PerHr",
+    "CoExpToolsPerHr",
+    "CoExpTravelPerHr",
+    "CoExpVacationPerHr",
+    "DoesNotTextUserName",
     "EmAdminNotes",
     "EmApplComplete",
+    "EmCellCarrierID",
     "EmCity",
     "EmContractWith_PayrollCoID",
     "EmEmail",
@@ -687,17 +2253,23 @@
     "EmEntryUserName",
     "EmExperienceID",
     "EmFirstName",
+    "EmGradeID",
     "EmHomePhone",
     "EmHowReferredID",
     "EmLastName",
     "EmLicenseDateExpires",
     "EmLicenseNum",
     "EmLicensedIn",
+    "EmMailAddress",
     "EmMiddle",
     "EmMobilePhone",
+    "EmMobilePhoneTimestamp",
+    "EmMobilePhoneUserName",
+    "EmNote5",
     "EmQualificationID",
     "EmReferredBy",
     "EmSalesNotes",
+    "EmSmartPhone",
     "EmState",
     "EmStateCityID",
     "EmStreet",
@@ -705,25 +2277,54 @@
     "EmUseTextA",
     "EmZip",
     "EmployeeDuplicate",
+    "EmployeeFolder",
     "EmployeeFutureCall",
     "EmployeeID",
     "EmployeeNoCommunication",
+    "EmployeeProfileTypeID",
+    "EmployeeReferralRatePerHr",
+    "ExcludeSickTime",
+    "ExcludeWorkersComp",
+    "FaceMeeting",
     "InterviewNumberID",
     "JobApplComplete",
+    "MaxTrackingID",
+    "MaxWeekEndingDate",
     "OSHA10",
+    "OSHA10StatusID",
     "PostEmployeeAsAvailable",
     "Recruiter",
+    "ReferralAgencyID",
     "ReferrerEmployeeID",
     "SubTrade1ID",
     "SubTrade2ID",
+    "SubTrade3ID",
+    "SubTrade4ID",
     "TextMsgAddress",
+    "TextVerifiedUserName",
     "YearsInTradeID"
    ],
    "types": {
+    "AccumulatedReferral": "number",
+    "AccumulatedReferralEmployeeID": "int",
+    "AccumulatedReferralStartDate": "datetime",
+    "AgencyReferralRatePerHr": "number",
     "BaseSalary": "number",
     "CallNumberID": "int",
+    "CoExpHealthInsPerHr": "number",
+    "CoExpHolidaysPerHr": "number",
+    "CoExpOther3PerHr": "number",
+    "CoExpParkingPerHr": "number",
+    "CoExpSchoolingPerHr": "number",
+    "CoExpSpare1PerHr": "number",
+    "CoExpSpare2PerHr": "number",
+    "CoExpToolsPerHr": "number",
+    "CoExpTravelPerHr": "number",
+    "CoExpVacationPerHr": "number",
+    "DoesNotTextUserName": "text",
     "EmAdminNotes": "text",
     "EmApplComplete": "bool",
+    "EmCellCarrierID": "int",
     "EmCity": "text",
     "EmContractWith_PayrollCoID": "int",
     "EmEmail": "text",
@@ -732,17 +2333,23 @@
     "EmEntryUserName": "text",
     "EmExperienceID": "int",
     "EmFirstName": "text",
+    "EmGradeID": "int",
     "EmHomePhone": "text",
     "EmHowReferredID": "int",
     "EmLastName": "text",
     "EmLicenseDateExpires": "date",
     "EmLicenseNum": "text",
     "EmLicensedIn": "text",
+    "EmMailAddress": "text",
     "EmMiddle": "text",
     "EmMobilePhone": "text",
+    "EmMobilePhoneTimestamp": "datetime",
+    "EmMobilePhoneUserName": "text",
+    "EmNote5": "text",
     "EmQualificationID": "int",
     "EmReferredBy": "text",
     "EmSalesNotes": "text",
+    "EmSmartPhone": "text",
     "EmState": "text",
     "EmStateCityID": "int",
     "EmStreet": "text",
@@ -750,18 +2357,31 @@
     "EmUseTextA": "bool",
     "EmZip": "text",
     "EmployeeDuplicate": "bool",
+    "EmployeeFolder": "text",
     "EmployeeFutureCall": "datetime",
     "EmployeeID": "int",
     "EmployeeNoCommunication": "bool",
+    "EmployeeProfileTypeID": "int",
+    "EmployeeReferralRatePerHr": "number",
+    "ExcludeSickTime": "bool",
+    "ExcludeWorkersComp": "bool",
+    "FaceMeeting": "bool",
     "InterviewNumberID": "int",
     "JobApplComplete": "bool",
+    "MaxTrackingID": "int",
+    "MaxWeekEndingDate": "datetime",
     "OSHA10": "text",
+    "OSHA10StatusID": "int",
     "PostEmployeeAsAvailable": "bool",
     "Recruiter": "bool",
+    "ReferralAgencyID": "int",
     "ReferrerEmployeeID": "int",
     "SubTrade1ID": "int",
     "SubTrade2ID": "int",
+    "SubTrade3ID": "int",
+    "SubTrade4ID": "int",
     "TextMsgAddress": "text",
+    "TextVerifiedUserName": "text",
     "YearsInTradeID": "int"
    }
   },
@@ -773,10 +2393,13 @@
     "CustomerContactEmail",
     "CustomerContactFName",
     "CustomerContactID",
+    "CustomerContactKickback",
+    "CustomerContactKickbackTimes",
     "CustomerContactLName",
     "CustomerContactNotes",
     "CustomerContactOfficePhone",
     "CustomerContactPriority",
+    "CustomerContactSort",
     "CustomerContactTimestamp",
     "CustomerContactTitleID",
     "CustomerContactUserName",
@@ -787,10 +2410,13 @@
     "CustomerContactEmail": "text",
     "CustomerContactFName": "text",
     "CustomerContactID": "int",
+    "CustomerContactKickback": "bool",
+    "CustomerContactKickbackTimes": "int",
     "CustomerContactLName": "text",
     "CustomerContactNotes": "text",
     "CustomerContactOfficePhone": "text",
     "CustomerContactPriority": "int",
+    "CustomerContactSort": "int",
     "CustomerContactTimestamp": "datetime",
     "CustomerContactTitleID": "int",
     "CustomerContactUserName": "text",
@@ -846,7 +2472,10 @@
    "key": "EmployeeContactID",
    "columns": [
     "EmployeeContactCell",
+    "EmployeeContactCellCarrierID",
     "EmployeeContactEmail",
+    "EmployeeContactEmailKickbackCount",
+    "EmployeeContactEmailKickbackNotes",
     "EmployeeContactEmergency",
     "EmployeeContactFName",
     "EmployeeContactID",
@@ -854,11 +2483,17 @@
     "EmployeeContactPhone",
     "EmployeeContactRelationship",
     "EmployeeContactTextMsgAddress",
+    "EmployeeContactTextMsgAddressKickbackCount",
+    "EmployeeContactTextMsgAddressKickbackNotes",
+    "EmployeeContactTitleID",
     "EmployeeID"
    ],
    "types": {
     "EmployeeContactCell": "text",
+    "EmployeeContactCellCarrierID": "int",
     "EmployeeContactEmail": "text",
+    "EmployeeContactEmailKickbackCount": "int",
+    "EmployeeContactEmailKickbackNotes": "text",
     "EmployeeContactEmergency": "bool",
     "EmployeeContactFName": "text",
     "EmployeeContactID": "int",
@@ -866,6 +2501,9 @@
     "EmployeeContactPhone": "text",
     "EmployeeContactRelationship": "text",
     "EmployeeContactTextMsgAddress": "text",
+    "EmployeeContactTextMsgAddressKickbackCount": "int",
+    "EmployeeContactTextMsgAddressKickbackNotes": "text",
+    "EmployeeContactTitleID": "int",
     "EmployeeID": "int"
    }
   },
@@ -901,20 +2539,32 @@
    "columns": [
     "EmployeeID",
     "EmployeeNote",
+    "EmployeeNoteAssignmentDate",
     "EmployeeNoteCustomerID",
     "EmployeeNoteID",
+    "EmployeeNoteReviewCompleteDate",
+    "EmployeeNoteReviewRequestDate",
+    "EmployeeNoteReviewScheduleDate",
+    "EmployeeNoteReviewTypeID",
     "EmployeeNoteTimestamp",
     "EmployeeNoteTypeID",
-    "EmployeeNoteUserName"
+    "EmployeeNoteUserName",
+    "EmployeeNoteWeekEndingDate"
    ],
    "types": {
     "EmployeeID": "int",
     "EmployeeNote": "text",
+    "EmployeeNoteAssignmentDate": "datetime",
     "EmployeeNoteCustomerID": "int",
     "EmployeeNoteID": "int",
+    "EmployeeNoteReviewCompleteDate": "datetime",
+    "EmployeeNoteReviewRequestDate": "datetime",
+    "EmployeeNoteReviewScheduleDate": "datetime",
+    "EmployeeNoteReviewTypeID": "int",
     "EmployeeNoteTimestamp": "datetime",
     "EmployeeNoteTypeID": "int",
-    "EmployeeNoteUserName": "text"
+    "EmployeeNoteUserName": "text",
+    "EmployeeNoteWeekEndingDate": "datetime"
    }
   },
   {
@@ -931,8 +2581,18 @@
     "CustomerEmail",
     "CustomerID",
     "CustomerPhone",
+    "DoNotShowInTracking",
+    "DoNotShowOnInvoice",
     "EndDate",
+    "ExcludeSalesTax",
+    "ExpenseBillRate",
+    "ExpensePayRate",
+    "ExpenseTypeID",
     "GCOnSite",
+    "GCVerifyMethodID",
+    "GCVerifyTimestamp",
+    "GCVerifyUserName",
+    "IgnoreAutoWCCPerDiemRate",
     "JobBeingManned",
     "JobNote",
     "NumberOfEmployees",
@@ -944,10 +2604,13 @@
     "ProjStatusID",
     "ProjectEntryTimestamp",
     "ProjectEntryUserName",
+    "ProjectGeneralContractorID",
     "ProjectID",
+    "ProjectSort",
     "ProjectWCCID",
     "RateJob",
     "ShiftDifferential",
+    "SiteForemanID",
     "SiteName",
     "SiteStateCityID",
     "SiteStreet",
@@ -965,8 +2628,18 @@
     "CustomerEmail": "text",
     "CustomerID": "int",
     "CustomerPhone": "text",
+    "DoNotShowInTracking": "bool",
+    "DoNotShowOnInvoice": "bool",
     "EndDate": "date",
+    "ExcludeSalesTax": "bool",
+    "ExpenseBillRate": "number",
+    "ExpensePayRate": "number",
+    "ExpenseTypeID": "int",
     "GCOnSite": "bool",
+    "GCVerifyMethodID": "int",
+    "GCVerifyTimestamp": "datetime",
+    "GCVerifyUserName": "text",
+    "IgnoreAutoWCCPerDiemRate": "bool",
     "JobBeingManned": "bool",
     "JobNote": "text",
     "NumberOfEmployees": "int",
@@ -978,10 +2651,13 @@
     "ProjStatusID": "int",
     "ProjectEntryTimestamp": "datetime",
     "ProjectEntryUserName": "text",
+    "ProjectGeneralContractorID": "int",
     "ProjectID": "int",
+    "ProjectSort": "int",
     "ProjectWCCID": "int",
     "RateJob": "bool",
     "ShiftDifferential": "bool",
+    "SiteForemanID": "int",
     "SiteName": "text",
     "SiteStateCityID": "int",
     "SiteStreet": "text",
@@ -1010,37 +2686,50 @@
     "CalcProfitMargin",
     "CoExpHealthInsPerHr",
     "CoExpHolidaysPerHr",
+    "CoExpOther3PerHr",
     "CoExpParkingPerHr",
     "CoExpSchoolingPerHr",
     "CoExpSpare1PerHr",
     "CoExpSpare2PerHr",
     "CoExpToolsPerHr",
     "CoExpTravelPerHr",
+    "CoExpTravelPerHrXworkHoursPaidToEmployeeNoTax",
     "CoExpVacationPerHr",
     "CostPerHrWithOhWccCode",
     "CostPerHrWithOhWccTracking",
+    "CustPhone",
     "CustomerID",
     "DirVerified",
     "DirectionsSentEmail",
     "DirectionsSentText",
     "EmGrossPayroll",
+    "EmReferralRatePerHrXWorkHoursPaidToReferrerEmployeeNoTax",
     "EmployeeID",
     "EmployeeReferralRatePerHr",
     "ExpenseType",
+    "ExpenseTypeID",
+    "FaceMeeting",
     "FriHours",
     "FriStatusFlagID",
     "Grade",
     "GradeChange",
+    "HLinkTimesheet",
+    "HLinkTimesheetCV",
+    "HLinkTimesheetColor",
+    "HLinkTimesheetColorCV",
     "HealthInsuranceDesc",
     "HoursNote",
     "InvoiceAmount",
     "JobApplicationStatusDesc",
+    "JobBeingManned",
     "MonHours",
     "MonStatusFlagID",
     "OSHA10StatusDesc",
     "OTPayRate",
     "OvertimeHours",
     "PayRate",
+    "PayrollChangeColor",
+    "PayrollCoOnSiteColorID",
     "PayrollCoOnSiteID",
     "PayrollInfoSent",
     "Placeholder",
@@ -1054,7 +2743,9 @@
     "SatHours",
     "SatStatusFlagID",
     "Semus",
+    "SendLiveCheckColor",
     "SickTime",
+    "SiteStateID",
     "SmartPhone",
     "SunHours",
     "SunStatusFlagID",
@@ -1082,6 +2773,7 @@
     "WCCDesc",
     "WccCode",
     "WccCodeProfit",
+    "WccCode_WccTracking",
     "WccTracking",
     "WccTrackingProfit",
     "WedHours",
@@ -1106,37 +2798,50 @@
     "CalcProfitMargin": "number",
     "CoExpHealthInsPerHr": "number",
     "CoExpHolidaysPerHr": "number",
+    "CoExpOther3PerHr": "number",
     "CoExpParkingPerHr": "number",
     "CoExpSchoolingPerHr": "number",
     "CoExpSpare1PerHr": "number",
     "CoExpSpare2PerHr": "number",
     "CoExpToolsPerHr": "number",
     "CoExpTravelPerHr": "number",
+    "CoExpTravelPerHrXworkHoursPaidToEmployeeNoTax": "number",
     "CoExpVacationPerHr": "number",
     "CostPerHrWithOhWccCode": "number",
     "CostPerHrWithOhWccTracking": "number",
+    "CustPhone": "text",
     "CustomerID": "int",
     "DirVerified": "bool",
     "DirectionsSentEmail": "bool",
     "DirectionsSentText": "bool",
     "EmGrossPayroll": "number",
+    "EmReferralRatePerHrXWorkHoursPaidToReferrerEmployeeNoTax": "number",
     "EmployeeID": "int",
     "EmployeeReferralRatePerHr": "number",
     "ExpenseType": "text",
+    "ExpenseTypeID": "int",
+    "FaceMeeting": "bool",
     "FriHours": "number",
     "FriStatusFlagID": "int",
     "Grade": "text",
     "GradeChange": "text",
+    "HLinkTimesheet": "text",
+    "HLinkTimesheetCV": "text",
+    "HLinkTimesheetColor": "text",
+    "HLinkTimesheetColorCV": "text",
     "HealthInsuranceDesc": "text",
     "HoursNote": "text",
     "InvoiceAmount": "number",
     "JobApplicationStatusDesc": "text",
+    "JobBeingManned": "bool",
     "MonHours": "number",
     "MonStatusFlagID": "int",
     "OSHA10StatusDesc": "text",
     "OTPayRate": "number",
     "OvertimeHours": "number",
     "PayRate": "number",
+    "PayrollChangeColor": "text",
+    "PayrollCoOnSiteColorID": "int",
     "PayrollCoOnSiteID": "int",
     "PayrollInfoSent": "bool",
     "Placeholder": "bool",
@@ -1150,7 +2855,9 @@
     "SatHours": "number",
     "SatStatusFlagID": "int",
     "Semus": "text",
+    "SendLiveCheckColor": "text",
     "SickTime": "number",
+    "SiteStateID": "int",
     "SmartPhone": "text",
     "SunHours": "number",
     "SunStatusFlagID": "int",
@@ -1178,6 +2885,7 @@
     "WCCDesc": "text",
     "WccCode": "number",
     "WccCodeProfit": "number",
+    "WccCode_WccTracking": "number",
     "WccTracking": "number",
     "WccTrackingProfit": "number",
     "WedHours": "number",
@@ -1186,5 +2894,5 @@
    }
   }
  ],
- "spec_hash": "6fe43c56946c2087"
+ "spec_hash": "e3f36746c4de5515"
 }

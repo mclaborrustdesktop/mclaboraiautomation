@@ -13,11 +13,23 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
+# Round-16 import items that need Ray's SEPARATE authorization (approval list groups I1, I7, I10 and table H9). On real data
+# (staging / production) these columns are not mapped at all, so no SQL statement can mention them, the required schema and
+# the proposed grants leave them out, and the imports skip them. The demo keeps them so the Access logic stays testable.
+UNAUTHORIZED_FIELDS: dict[str, tuple[str, ...]] = {
+    "tblEmployee": ("EmAddress", "EmMailStreet", "EmMailStateCityID", "EmMailCity", "EmMailState", "EmMailZip"),            # I1 employee addresses
+    "tblCustomer": ("PPELoanAmount", "JobsSaved"),                                                                           # I7 PPP loan amount
+    "tblCustomerContacts": ("CustomerContactCellCarrierID", "CustomerContactTextMsgAddress", "CustomerContactLinkedInProfile"),   # I10 personal contact
+}
+UNAUTHORIZED_TABLES: tuple[str, ...] = ("tblCustomerPermits",)                                                               # H9 permit fee / value
+
 # Columns the web app must never request from the production SQL Server.  In production
 # mode they are not mapped at all, so no SQL statement can mention them (models.py).
 RESTRICTED_FIELDS: dict[str, tuple[str, ...]] = {
     "tblEmployee": ("EmDOB", "USCitizen", "I9Complete"),
     "tblOfficeStaff": ("OfficeStaffPassword",),
+    # health information (Job App Problems / T Sheets HL grid): demo only, never requested from production
+    "tblEmployeePayrollCoOnSite": ("EmployeePayrollCoOnSiteHealthInsuranceID", "EmployeePayrollCoOnSiteHealthInsuranceNotes"),
 }
 
 
@@ -175,6 +187,15 @@ class Settings(BaseSettings):
     # Web sign-in passwords live in their own local database, never in tblOfficeStaff (see webauth.py).
     # Each environment uses a DIFFERENT file by default, so passwords never carry over between them.
     web_auth_database_url: str | None = None
+    # Next invoice number of a customer-year (basMcLabor.CreateCustomerWeek). 'access' = exactly like the office file: the text
+    # Max(InvoiceNum) of qryCustomerWeeks_LastInvoiceByYear, which repeats '100' for a segment-1 customer once past 99.
+    # 'numeric' = the safe correction: the numeric maximum (identical numbers except where Access would repeat one).
+    # Unset: 'access' on demo data (compatibility tests), 'numeric' on real data until Ray decides (see
+    # docs/production/this-week-invoice-number-defect.md).
+    invoice_number_mode: str | None = None
+    # cmdRefresh / cmdRefreshJob / cmdRefreshEmployee ask 'Enter the pass code:' (gstrcPassCode in the office VBA). The office
+    # code is not copied into this project: set REFRESH_PASS_CODE on real data. Demo data uses 'demo'.
+    refresh_pass_code: str | None = None
     # Website administrators while connected to real data (staging / production): initials or OfficeStaffID numbers,
     # separated by commas. In the real McLabor database nobody has the "Profile" flag and the permission table lists
     # Access forms, not website pages, so who may use the website is decided HERE, outside the business database.
@@ -286,6 +307,10 @@ class Settings(BaseSettings):
     @property
     def is_staging(self) -> bool:
         return self.environment == "staging"
+
+    # Import Safety Check: False (default) = a hard stop. True = the isolated parity tests may pass as_access to import
+    # exactly as Access does. Never honoured on real data.
+    import_access_parity: bool = False
 
     @property
     def is_production(self) -> bool:
@@ -463,6 +488,22 @@ class Settings(BaseSettings):
             return self.web_auth_database_url
         name = {"demo": "web_auth.db", "staging": "web_auth_staging.db", "production": "web_auth_production.db"}[self.environment]
         return f"sqlite:///{(BACKEND_DIR / name).as_posix()}"
+
+    @property
+    def invoice_numbering(self) -> str:
+        mode = (self.invoice_number_mode or "").strip().lower()
+        if mode in ("access", "numeric"):
+            return mode
+        return "access" if self.is_demo else "numeric"
+
+    @property
+    def web_store_shared(self) -> bool:
+        """True when this process uses a shared web store (the default web_auth*.db files, or any server database).
+        Automated browser tests refuse to run against a shared store (see /api/health "web_store")."""
+        url = self.web_auth_url
+        if not url.startswith("sqlite"):
+            return True
+        return url.replace("\\", "/").rsplit("/", 1)[-1] in ("web_auth.db", "web_auth_staging.db", "web_auth_production.db")
 
     @property
     def access(self) -> str:

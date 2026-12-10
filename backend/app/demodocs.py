@@ -33,8 +33,14 @@ def seed_demo_documents(customers) -> int:
         return 0
     made = 0
     for cust in customers:  # every demo customer, so any week's selection has its documents
-        for kind, label in (("w9", "W-9"), ("wc", "WC Certificate"), ("gl", "GL Certificate"), ("contract", "Contract")):
+        for kind, label, col in (("w9", "W-9", "HLinkW9"), ("wc", "WC Certificate", "HLinkWCxDate"),
+                                 ("gl", "GL Certificate", "HLinkGLxDate"), ("contract", "Contract", "HLinkSalesContract")):
             webstore.save_document("customer", cust.CustomerID, kind, f"{label} {cust.CustBusName}.pdf",
                                    "application/pdf", _pdf(f"{label} - {cust.CustBusName} - demo document"))
             made += 1
+            for sfx in webstore.DOC_SUFFIXES:   # the suffixed links the demo customer has (tblCustomer.HLink<doc><suffix>)
+                if getattr(cust, f"{col}{sfx}", None):
+                    webstore.save_document("customer", cust.CustomerID, f"{kind}-{sfx}", f"{label} {sfx} {cust.CustBusName}.pdf",
+                                           "application/pdf", _pdf(f"{label} ({sfx}) - {cust.CustBusName} - demo document"))
+                    made += 1
     return made

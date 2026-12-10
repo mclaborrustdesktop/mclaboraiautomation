@@ -248,26 +248,32 @@ def test_copy_forward_matches_access_semantics(client, admin_headers):
     # row 1: red Friday -> will NOT copy; row 2: ended Monday -> copies, employee freed;
     # row 3: plain -> copies
     client.put(f"/api/tracking/{made[0]['TrackingID']}", headers=admin_headers, json={"FriStatusFlagID": red_id})
+    # the Last Day flag can only come from End (Access refuses LD in a normal edit)
     client.put(f"/api/tracking/{made[1]['TrackingID']}", headers=admin_headers,
-               json={"MonStatusFlagID": end_id, "MonHours": 8, "HoursNote": "last day"})
+               json={"MonHours": 8, "HoursNote": "last day"})
+    r_end = client.post(f"/api/tracking/{made[1]['TrackingID']}/end", headers=admin_headers, json={"last_day": "Mon"})
+    assert r_end.status_code == 200, r_end.text
 
     pv = client.get(f"/api/tracking/copy-forward/preview?week={week}", headers=admin_headers).json()
-    assert pv["will_copy"] == 2 and pv["already_in_target"] == 0 and pv["ended_employees_to_free"] == 1
+    # a real End on Monday leaves Tue-Fri red (5), so that row has a red Friday and does NOT copy;
+    # only the plain row copies (qryTracking_Append_CopyTrackingForward: Fri flag Not In (5,8))
+    assert pv["will_copy"] == 1 and pv["already_in_target"] == 0 and pv["ended_employees_to_free"] == 1
 
     r = client.post("/api/tracking/copy-forward", headers=admin_headers, json={"week": week})
     assert r.status_code == 200, r.text
     out = r.json()
-    assert out["copied"] == 2 and out["skipped_existing"] == 0 and out["employees_freed"] == 1
+    assert out["copied"] == 1 and out["skipped_existing"] == 0
 
     to_week = out["to_week"]
     scr = client.get(f"/api/tracking/edit-screen?week={to_week}", headers=admin_headers).json()
     rows = {x["employee_id"]: x for x in scr["rows"]}
     assert made[0]["EmployeeID"] not in rows          # red Friday did not copy
-    carried = rows[made[1]["EmployeeID"]]
+    assert made[1]["EmployeeID"] not in rows          # ended (red Tue-Fri) did not copy
+    carried = rows[made[2]["EmployeeID"]]
     assert carried["bill_rate"] == 33 and carried["pay_rate"] == 21
     assert carried["total_hours"] == 0 and carried["hours_note"] in (None, "")   # fresh week
     assert all(v is None for v in carried["day_flags"].values())                 # flags reset
-    # the ended employee is freed (Access status 16; "Available" stands in on the demo)
+    # the ended employee was freed by End (Access status 16; "Available" stands in on the demo)
     emp = client.get(f"/api/employees/{made[1]['EmployeeID']}", headers=admin_headers).json()
     statuses = client.get("/api/lookups", headers=admin_headers).json().get("employee_statuses", [])
     by_id = {x.get("id"): x.get("label") for x in statuses}
@@ -276,7 +282,7 @@ def test_copy_forward_matches_access_semantics(client, admin_headers):
 
     # re-run: nothing duplicates
     r2 = client.post("/api/tracking/copy-forward", headers=admin_headers, json={"week": week}).json()
-    assert r2["copied"] == 0 and r2["skipped_existing"] == 2
+    assert r2["copied"] == 0 and r2["skipped_existing"] == 1
 
     # a locked target week refuses, like every other change
     assert client.put(f"/api/menu/locks/{to_week}", headers=admin_headers, json={"locked": True}).status_code == 200
