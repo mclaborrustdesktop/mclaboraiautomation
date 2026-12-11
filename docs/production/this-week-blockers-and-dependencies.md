@@ -502,3 +502,32 @@ Matrix unchanged: IV 228, PA 10, BX 7, HO 91. Detail: docs/production/this-week-
 - Not pushed. Nothing deployed. No SQL permission changed. Production write-back OFF.
 - Remaining deployment blockers: SQL grants for the items approved in rounds 11-15 not verified; the mirror upgrade not rehearsed on a copy of the live mirror;
   mail account and PDF renderer on the server; office documents and templates not on the server; write-back OFF; client acceptance; shared password.
+
+## Round 25 status (2026-12-10) - six of the seven blocked controls
+
+Matrix (336): IV 234, PA 10, IN 0, BX 1, HO 91. NOT complete.
+Verification: backend 425 passed, 0 failed; browser pass 25 12/12 (twice); all earlier suites pass; columns check 0 mismatches; audit_db 38/38; vitest 9 passed. Round 25 is local: not pushed, not deployed; production write-back OFF; SQL permissions unchanged.
+
+- Open Contract / W-9 / WC / GL: Blocked -> Verified. Office workflow complete (build_docs_csv.py + upload_docs.py); tested locally with the real export and the
+  real office files (324 uploaded; 201 buttons opened the byte-identical file, 131 gave the Access message, no mismatch). The live site still needs the upload run.
+- Employee face sheet (txtEmLastName double-click): Blocked -> Verified, with a website-only guard: never stored or served on real data without
+  FACE_SHEET_ENABLED and individual staff sign-in. With the shared password it stays closed on Railway.
+- Health Ins label: Blocked -> Verified. Only the office-side count of qryEmployeeHealthInsuranceAlarm travels (one number); no health record is synchronized.
+- WCC Payroll / Sales Report by Customer: STILL BLOCKED - see the parity report; it needs fields outside the approved set and a round of its own.
+- Partial (10): cmdRefreshHL, cmdImportEmployees, cmdImportEmployeeCarriers, cmdImportEmployeeNewAddresses, cmdImportCustomers3CNew, cmdImportCustomers, cmdImportCustomers2C, cmdImportCustomers3C, cmdEmailTemplates, cmdHLinkTimesheetBrowse.
+- Blocked (1): cmdWCCPayrollSalesReportByCustomer.
+
+## Round 26 status (2026-12-10) - the WCC Payroll / Sales Report by Customer
+
+Matrix (336): IV 234, PA 10, IN 0, BX 1, HO 91. NOT complete.
+Verification: backend 430 passed; browser pass 26 24/24, pass 25 12/12, all earlier suites pass, columns 0 mismatches, audit_db 38/38. Round 26 is local: not pushed, not deployed; production write-back OFF; SQL permissions unchanged.
+
+- The report is ported (backend app/wccreport.py + routers/tracking_wccreport.py, frontend WccPayrollReport.tsx) and tested on isolated data
+  against hand-worked figures. It is CLOSED on real data: its routes answer 403 there and the button says it is not available.
+- To open it on the live site Ray must approve, for the website's read-only mirror: tblEmployeeAdjustments (EmployeeAdjustmentID,
+  EmployeeAdjustmentTypeID), tblPayrollAdjustments.EmployeeAdjustmentID, tblEmployee.EmMailStateCityID (employee mailing state),
+  tblEmployeeB.EmployeeExcludeFromReports, SettingsBE.MAOthersWCReportStates and MAOthersWCReportStateIDs.
+- After approval: add the fields to the schema (one more table and seven columns), export, and compare one state / payroll company / week
+  with the Access report figure by figure before the button is enabled.
+- Open differences: Excel sums / column widths from tblExcelExportColumnFormats; free column filter and sort in the datasheet.
+- Blocked (1): cmdWCCPayrollSalesReportByCustomer.

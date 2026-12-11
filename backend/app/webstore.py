@@ -119,7 +119,8 @@ class WebDocument(AuthBase):
     uploaded_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
-DOC_KINDS = ("w9", "wc", "gl", "contract", "timesheet", "timesheetcv")
+DOC_KINDS = ("w9", "wc", "gl", "contract", "timesheet", "timesheetcv", "facesheet")
+DOC_ENTITY_KINDS = {"customer": ("w9", "wc", "gl", "contract"), "tracking": ("timesheet", "timesheetcv"), "employee": ("facesheet",)}
 # tblCustomer.HLink<doc><suffix>: one document per payroll-company suffix (GS = no suffix, '&' -> '_')
 DOC_SUFFIXES = ("AMP", "HDE", "HSG", "IPG", "ISG", "MLS", "T_R")
 
@@ -127,7 +128,54 @@ DOC_SUFFIXES = ("AMP", "HDE", "HSG", "IPG", "ISG", "MLS", "T_R")
 def doc_kind_ok(kind: str) -> bool:
     """'w9' (GS) or a suffixed customer kind such as 'w9-IPG' / 'contract-T_R'."""
     base, _, sfx = kind.partition("-")
-    return base in DOC_KINDS and (not sfx or (sfx in DOC_SUFFIXES and not base.startswith("timesheet")))
+    return base in DOC_KINDS and (not sfx or (sfx in DOC_SUFFIXES and base in DOC_ENTITY_KINDS["customer"]))
+
+
+def doc_entity_ok(entity: str, kind: str) -> bool:
+    """A kind belongs to one entity: customer documents, assignment timesheets, the employee face sheet."""
+    return doc_kind_ok(kind) and kind.partition("-")[0] in DOC_ENTITY_KINDS.get(entity, ())
+
+
+class OfficeSummary(AuthBase):
+    """Single numbers the office export computes ON THE OFFICE PC and sends instead of the records behind them
+    (data minimization). health_insurance_alarm = DCount of the Access query qryEmployeeHealthInsuranceAlarm: the This
+    Week 'Health Ins' label is red when it is above zero. No health record reaches the website."""
+
+    __tablename__ = "web_office_summaries"
+    key: Mapped[str] = mapped_column(String(60), primary_key=True)
+    value: Mapped[int | None] = mapped_column(Integer)
+    source: Mapped[str | None] = mapped_column(String(200))
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+SUMMARY_KEYS = ("health_insurance_alarm",)
+
+
+def set_summaries(values: dict | None, source: str | None) -> dict:
+    """Store the known keys of an export's summaries. A key the export does not carry is cleared (an old number must not
+    pass for a current one). Anything that is not a whole number >= 0 is ignored as absent."""
+    values = values if isinstance(values, dict) else {}
+    out = {}
+    with _session() as s:
+        for key in SUMMARY_KEYS:
+            v = values.get(key)
+            v = v if isinstance(v, int) and not isinstance(v, bool) and v >= 0 else None
+            row = s.get(OfficeSummary, key)
+            if row is None:
+                row = OfficeSummary(key=key)
+                s.add(row)
+            row.value, row.source, row.updated_at = v, (source or "")[:200] or None, datetime.utcnow()
+            out[key] = v
+        s.commit()
+    return out
+
+
+def get_summary(key: str) -> dict | None:
+    with _session() as s:
+        row = s.get(OfficeSummary, key)
+        if row is None or row.value is None:
+            return None
+        return {"value": row.value, "source": row.source, "updated_at": row.updated_at}
 
 
 def save_document(entity: str, entity_id: int, kind: str, filename: str, content_type: str, data: bytes) -> int:
@@ -153,6 +201,33 @@ def get_document(entity: str, entity_id: int, kind: str) -> dict | None:
             return None
         return {"filename": row.filename, "content_type": row.content_type, "data": row.data,
                 "size": row.size, "uploaded_at": row.uploaded_at}
+
+
+# Stored office files are handed to the browser, which opens them inside the website. Only passive types keep their type;
+# anything else (an .htm saved from an e-mail, an unknown type) goes out as a plain download, never as a page.
+DOC_PASSIVE_TYPES = {
+    "application/pdf", "image/jpeg", "image/png", "image/gif", "image/tiff", "text/plain", "application/msword", "application/vnd.ms-excel",
+    "application/vnd.ms-outlook", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+}
+DOC_INLINE_TYPES = {"application/pdf", "image/jpeg", "image/png", "image/gif", "image/tiff", "text/plain"}
+
+
+def document_response(doc: dict):
+    """The HTTP answer for a stored document: passive types only, no type sniffing, a sandbox policy, a clean file name."""
+    from urllib.parse import quote
+
+    from fastapi import Response
+
+    ctype = (doc.get("content_type") or "").split(";")[0].strip().lower()
+    if ctype not in DOC_PASSIVE_TYPES:
+        ctype = "application/octet-stream"
+    name = "".join(ch for ch in (doc.get("filename") or "document") if ch >= " " and ch not in '"\\/') or "document"
+    ascii_name = name.encode("ascii", "replace").decode("ascii").replace("?", "_")
+    disp = "inline" if ctype in DOC_INLINE_TYPES else "attachment"
+    return Response(doc["data"], media_type=ctype, headers={
+        "Content-Disposition": f"{disp}; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(name)}",
+        "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox; default-src 'none'", "Cache-Control": "private, no-store"})
 
 
 def list_documents(entity: str, entity_id: int) -> list[dict]:

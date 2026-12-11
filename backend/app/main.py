@@ -21,7 +21,7 @@ from .production import ProductionWriteBlocked
 from .routers import audit as audit_router
 from .routers import accounts_receivable, auth, customers, dashboard, employees, lookups, menu, projects, search, system, tracking, users
 from .routers import sync as sync_router
-from .routers import tracking_email_templates, tracking_imports, tracking_kickbacks, tracking_wcc
+from .routers import tracking_email_templates, tracking_imports, tracking_kickbacks, tracking_wcc, tracking_wccreport
 from .seed import seed
 
 configure_logging()
@@ -95,7 +95,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.add_middleware(RequestContextMiddleware)
-for r in (auth, users, lookups, employees, customers, projects, tracking_kickbacks, tracking_wcc, tracking_email_templates, tracking_imports, tracking, accounts_receivable, search, dashboard, system, audit_router,
+for r in (auth, users, lookups, employees, customers, projects, tracking_kickbacks, tracking_wcc, tracking_wccreport, tracking_email_templates, tracking_imports, tracking, accounts_receivable, search, dashboard, system, audit_router,
           sync_router, menu):
     app.include_router(r.router)
 
@@ -219,7 +219,7 @@ async def _integrity_error(request: Request, exc: IntegrityError):
     return JSONResponse(status_code=409, content={"detail": "The change conflicts with existing data (a required field is missing or a linked record does not exist)."})
 
 
-APP_BUILD = "employee-search-2026-12-07"
+APP_BUILD = "this-week-controls-2026-12-11"
 
 
 @app.get("/api/health", tags=["system"])

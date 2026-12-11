@@ -302,6 +302,12 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
             removed = _delete_rows_missing_from_export(source, target, rep)
             rep["deleted"] += removed
         state.set_meta("last_export_id", source.export_id)
+        try:   # single numbers the office computed instead of sending the records (e.g. the Health Ins alarm count)
+            from . import webstore
+
+            webstore.set_summaries(source.manifest.get("summaries"), f"{source.label} / {source.export_id}")
+        except Exception as exc:  # noqa: BLE001 - a summary must never fail a data load
+            record(None, "process", "warning", export_id, detail=f"summaries not stored: {type(exc).__name__}: {exc}")
         search_service.clear_result_cache()
         search_service.clear_vocab_cache()
         final = _write_status(folder, state="done", finished_at=datetime.utcnow().isoformat(timespec="seconds"), mode=rep["mode"], tables=rep["tables"],

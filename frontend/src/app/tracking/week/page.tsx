@@ -26,6 +26,7 @@ import AssignedSearch, { type AesMode } from "./AssignedSearch";
 import ContractSearch from "./ContractSearch";
 import SentForm, { type SentKind } from "./SentForms";
 import OnSiteSearch from "./OnSiteSearch";
+import WccPayrollReport from "./WccPayrollReport";
 import EmployeeMenu from "./EmployeeMenu";
 import CustomerMenu from "./CustomerMenu";
 import EditSalesmanReport from "./EditSalesmanReport";
@@ -207,6 +208,7 @@ function WeekScreen() {
   const [notesFor, setNotesFor] = useState<number | null>(null);           // frmEmployeeNotesEdit ("frmTrackingEditHolding:<EmployeeID>")
   const [xfer, setXfer] = useState(false);   // frmTransferEmployee (acDialog)
   const [eos, setEos] = useState<{ week: string; visible: boolean } | null>(null);   // frmEmployeesOnSitePerWeekSearch
+  const [wpr, setWpr] = useState<{ week: string } | null>(null);                      // frmWCCPayrollReportByCustomerSearch
   const [crs, setCrs] = useState<{ week: string; visible: boolean } | null>(null);   // frmContractReportSearch ("Contract Report")
   const openAes = (mode: AesMode) => setAes((a) => a && a.mode === mode ? { ...a, visible: true } : { mode, date: week, visible: true });
   const [hist, setHist] = useState<(Record<string, unknown> & { version: string; wccs: { wcc: string; desc: string }[];
@@ -317,6 +319,20 @@ function WeekScreen() {
       window.open(url, "_blank");
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (e) { setMsgTitle(title); setMsg(describeError(e)); }
+  };
+
+  /* txtEmLastName_DblClick -> OpenEmployeeFaceSheet(EmployeeID): the two Access messages ("The folder path has not been
+     created..." / "An Employee Face Sheet has not been populated yet..."), else the file opens (the office's uploaded copy).
+     The website adds one guard: a site without individual staff sign-in answers that face sheets are not available. */
+  const openFaceSheet = async (employeeId: number) => {
+    try {
+      const r = await api.employeeFaceSheetCheck(employeeId);
+      if (!r.ok) { setMsgTitle(r.title ?? "Open Employee Face Sheet Failed"); setMsg(r.message ?? ""); return; }
+      const { blob } = await downloadFile(`/api/tracking/employee-face-sheet/${employeeId}`);
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank");
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) { setMsgTitle("Open Employee Face Sheet Failed"); setMsg(describeError(e)); }
   };
 
   /* basTrackingExport.TrackingExport (cmdExportAll / Customer / SelectedTrackingExport_Click): a 4-sheet workbook
@@ -840,7 +856,7 @@ function WeekScreen() {
       case "EmMiddle": return <td key={i}>{r.middle}</td>;
       // txtEmLastName (bold, locked): grade A red / B blue; DblClick = OpenEmployeeFaceSheet (the office employee folder file)
       case "EmLastName": return <td key={i} style={{ fontWeight: 700, cursor: "default", color: gradeFore(r) }}
-                                  onDoubleClick={() => { if (r.last) BLOCKED("Open Employee Face Sheet", "tblEmployee.EmployeeFolder and the face-sheet file in the office employee folder")(); }}>{r.last}</td>;
+                                  onDoubleClick={() => { if (r.last && r.employee_id != null) void openFaceSheet(r.employee_id); }}>{r.last}</td>;
       case "EmCity": return <td key={i}>{r.city}</td>;
       case "EmMobilePhone": return <td key={i}>{r.cell}</td>;
       case "SiteState": return <td key={i} className="wk-center">{r.wcc_state}</td>;
@@ -1473,7 +1489,10 @@ function WeekScreen() {
             () => router.push(x === "Job Orders" ? "/projects" : "/employees/search"))
         : runMenuFunction("Reports", x, menuFn("cboReports2", x))),
     },
-    lblHealthIns: { title: "Health Ins alarm (qryEmployeeHealthInsuranceAlarm): needs tblEmployeeHealthInsurance, which is not in the approved mirror - shown in its no-alarm state" },
+    // Form_Load: DCount("EmployeeID", "qryEmployeeHealthInsuranceAlarm") = 0 -> black / 400, else red / 700. On the office data the
+    // website knows only the COUNT the office export sends (no health record); null = not sent yet -> the no-alarm state.
+    lblHealthIns: { ...indicator(data?.health_ins_alarm === true),
+                    title: data?.health_ins_alarm == null ? "Health Ins alarm: the office has not sent its alarm count yet" : undefined },
     lblAccRef: { ...indicator(true), title: "Bonus Exp: EmployeeBonusExpenseAlarm() returns True in both branches in the office file, so Access always shows this red - mirrored exactly" },
     cmdJobAppProblems: { ...indicator(jappRows.length > 0), onClick: () => openAes("Job App Problems") },
     lblMissingWC: { ...indicator(!!data?.contract_problems?.missing_wc) },   // ShowContractProblems (payroll company 4)
@@ -1483,7 +1502,8 @@ function WeekScreen() {
     lblExpiredGL: { ...indicator(!!data?.contract_problems?.expired_gl) },
     cmdOfficeStaffNotes: { onClick: BLOCKED("Office Staff Notes", "frmOfficeStaffNotes / tblOfficeStaffNotes") },
     cmdNewJobApp: { onClick: () => router.push("/employees/new") },
-    cmdWCCPayrollSalesReportByCustomer: { onClick: BLOCKED("WCC Payroll / Sales Report by Customer", "the office payroll tables") },
+    // SetStateID Null, SetAddressStateType 2, SetPayrollCoOnSiteID Null, Start = End = txtAssignDate; OpenAForm "frmWCCPayrollReportByCustomerSearch"
+    cmdWCCPayrollSalesReportByCustomer: { onClick: () => setWpr({ week }) },
     cmdShortcuts: { onClick: BLOCKED("Shortcuts", "the office shortcuts form") },
     cmdHelp: { onClick: BLOCKED("Help", "the office help topics") },
 
@@ -2364,6 +2384,8 @@ function WeekScreen() {
           onDone={() => { setXfer(false); load(week, customerId, projectId); }} />
       )}
       {eos && <OnSiteSearch key={eos.week} week={eos.week} hidden={!eos.visible} onClose={() => setEos(null)} msg={setMsg} />}
+      {wpr && <WccPayrollReport key={wpr.week} week={wpr.week} onClose={() => setWpr(null)} ask={setAsk}
+        msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t.replace(/\r\n/g, "\n")); }} />}
       {crs && (
         <ContractSearch key={crs.week} week={crs.week} hidden={!crs.visible} onClose={() => setCrs(null)} msg={setMsg} ask={setAsk}
           onGoTo={(w, cid) => { setCrs((c) => c && { ...c, visible: false }); setWeek(w); setCustomerId(cid); setProjectId(""); }} />

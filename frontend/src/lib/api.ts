@@ -207,6 +207,7 @@ export const api = {
     customers: { CustomerID: number; name: string; payroll_co?: string | null; status?: string | null; contract_on_file: boolean; contract_date: string | null; wcx_date?: string | null; glx_date?: string | null }[];
     assigned_customers?: { CustomerID: number; name: string; contract_on_file: boolean; contract_date: string | null; wcx_date?: string | null; glx_date?: string | null }[];
     see_customer?: boolean | null; customer_refusal?: { title: string; message: string } | null;
+    health_ins_alarm?: boolean | null;
     projects: { ProjectID: number; SiteName: string }[];
     payroll_cos: { id: number; initials: string; name: string }[];
     jobapp_problem_employee_ids: number[];
@@ -327,6 +328,13 @@ export const api = {
   transfer: (body: { week: string; from_customer_id: number; from_project_id: number | null; end_day: number | null; to_customer_id: number | null;
     to_project_id: number | null; start_day: number | null; employees: { employee_id: number; payroll_co_on_site_id: number | null }[] }) =>
     request<{ message: string; created: number[]; ended: number[]; per_diem: string | null }>("/api/tracking/transfer", { method: "POST", body: json(body) }),
+  wccPayrollReportInit: () =>
+    request<{ states: { id: number; state: string }[]; payroll_cos: { id: number; initials: string | null; active: string; name: string | null }[];
+      payroll_co_names: Record<string, string | null>; years: { year: number; min: string; max: string }[]; update_logic: { id: number; name: string; desc: string }[];
+      ma_others: { states: string | null; ids: string | null }; adjust_ny: { start: string; end: string } }>("/api/tracking/wcc-payroll-report/init"),
+  wccPayrollReportRefresh: (body: { start: string | null; end: string | null; state_ids: number[]; payroll_co_ids: number[]; address_state_type: number;
+    adjust_ny: boolean; no_employee_exclusions: boolean; updates: number[] }) =>
+    request<{ rows?: Record<string, unknown>[]; message?: string; title?: string }>("/api/tracking/wcc-payroll-report/refresh", { method: "POST", body: json(body) }),
   onsiteSearch: (start: string, end: string) =>
     request<{ rows: Record<string, unknown>[]; counts: Record<string, unknown>[]; years: { year: number; min: string; max: string }[];
       payroll_cos: { id: number; initials: string | null; name: string | null; active: string }[] }>(`/api/tracking/onsite-search?start=${start}&end=${end}`),
@@ -513,6 +521,9 @@ export const api = {
     EmMobilePhone: string | null; FullName: string; WeekEndingDate: string | null; CustomerID: number | null; CustomerBusName: string | null;
     MaxTrackingID: number | null } & Record<string, unknown>)[]>(`/api/tracking/empl-quick-search${fill ? "?fill_last_customer=true" : ""}`),
   emplQuickSearchPcos: (employeeId: number) => request<(Record<string, unknown> & { key: number })[]>(`/api/tracking/empl-quick-search/pcos/${employeeId}`),
+  /** txtEmLastName_DblClick -> OpenEmployeeFaceSheet: asks first (the Access messages), the file is fetched separately */
+  employeeFaceSheetCheck: (employeeId: number) =>
+    request<{ ok: boolean; title?: string; message?: string; filename?: string; restricted?: boolean }>(`/api/tracking/employee-face-sheet/${employeeId}?check=true`),
   emplQuickSearchFolder: (employeeId: number) => request<{ ok: boolean; title: string; message: string }>(`/api/tracking/empl-quick-search/folder/${employeeId}`),
   /** basOfficeStaff.FeaturePermission(me, object, control) */
   featurePermission: (objectName: string, controlName: string) =>

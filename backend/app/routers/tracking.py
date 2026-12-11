@@ -593,6 +593,7 @@ def edit_screen(week: date | None = Query(None), customer_id: int | None = Query
     # SeeCustomer of the chosen customer (Column(7)); a customer that is not in the list gives Null -> editable, as in Access
     see_customer = next((c["see_customer"] for c in customers if c["CustomerID"] == customer_id), None) if customer_id else None
     return {"week_ending": d, "locked": week_locked(d), "customers": customers, "assigned_customers": assigned, "time_texts": time_texts,
+            "health_ins_alarm": health_ins_alarm(db),
             "see_customer": see_customer, "customer_refusal": refusal,
             "contract_problems": contract_problems,
             "latest_week_ending": latest.date().isoformat() if isinstance(latest, datetime) else (latest.isoformat() if latest else None),
@@ -3792,6 +3793,68 @@ def customer_week_ready(body: CustomerWeekReadyBody, db: Session = Depends(get_d
     return {"ok": True, "ready_user": cw.ReadyToInvoiceUserName, "ready_ts": cw.ReadyToInvoiceTimestamp}
 
 
+def health_ins_alarm(db: Session) -> bool | None:
+    """Form_Load: DCount("EmployeeID", "qryEmployeeHealthInsuranceAlarm") = 0 -> lblHealthIns black / normal, else red / bold.
+    qryEmployeeHealthInsuranceAlarm = employees with HealthInsuranceTurnOffAlarm = False whose newest health-insurance date
+    (qryEmployeeHealthInsurance_EmployeeIDMaxDate: Max(EmployeeHealthInsuranceDate) over rows with Cost > 0 Or CostEmployee > 0)
+    is later than tblEmployee.MaxWeekEndingDate.
+    Real data: the health table is never on the website. The office export runs that very Access query on the office PC and
+    sends its COUNT (webstore.OfficeSummary); None = the office has not sent one, and the label stays in its no-alarm state."""
+    H = m.EmployeeHealthInsurance
+    if H is None:
+        s = webstore.get_summary("health_insurance_alarm")
+        return None if s is None else s["value"] > 0
+    mx = (select(H.EmployeeID.label("eid"), func.max(H.EmployeeHealthInsuranceDate).label("d"))
+          .where((H.EmployeeHealthInsuranceCost > 0) | (H.EmployeeHealthInsuranceCostEmployee > 0)).group_by(H.EmployeeID).subquery())
+    n = db.execute(select(func.count()).select_from(m.Employee).join(mx, mx.c.eid == m.Employee.EmployeeID)
+                   .where(m.Employee.HealthInsuranceTurnOffAlarm.is_(False), mx.c.d > m.Employee.MaxWeekEndingDate)).scalar_one()
+    return n > 0
+
+
+# tblPopulateFile (a local table of the office front end), PopulateFileTitle = 'Employee Face Sheet'
+FACE_SHEET_PATH = r"<EmployeeFolder>\09 <EmployeeFullName> Employee Face Sheet.xlsx"
+
+
+def face_sheet_path(folder: str | None, first: str | None, last: str | None, middle: str | None) -> str | None:
+    """basMcLabor.PopulateFileReplaceEmployee: <EmployeeFolder> (Null folder -> Null) and <EmployeeFullName> =
+    Trim(EmFirstName & " " & EmLastName & " " & EmMiddle)."""
+    if folder is None:
+        return None
+    full = f"{first or ''} {last or ''} {middle or ''}".strip()
+    return FACE_SHEET_PATH.replace("<EmployeeFolder>", folder).replace("<EmployeeFullName>", full)
+
+
+@router.get("/employee-face-sheet/{employee_id}")
+def employee_face_sheet(employee_id: int, check: bool = False, db: Session = Depends(get_db),
+                        user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmTrackingEditHolding.txtEmLastName_DblClick -> basMcLabor.OpenEmployeeFaceSheet:
+      EmployeeFolder Null -> "The folder path has not been created.  Please use the Create Employee Folder button first."
+      the file does not exist -> "An Employee Face Sheet has not been populated yet for this employee.  Please use the
+        Populate Employee Face Sheet button first."  (both titled "Open Employee Face Sheet Failed")
+      otherwise FollowHyperlink: the website serves the copy the office uploaded (tools/office-docs, entity employee).
+    Website-only guard (not in Access): the face sheet is a personal document, so on real data it is served only where the
+    site identifies individual staff (settings.face_sheets_allowed). Every opening is written to the audit log.
+    check=true answers as JSON without sending the file (the page asks first, then opens)."""
+    from fastapi import Response as _Resp
+
+    title = "Open Employee Face Sheet Failed"
+    e = db.get(m.Employee, employee_id) or _404()
+    if e.EmployeeFolder is None:
+        return {"ok": False, "title": title, "message": "The folder path has not been created.  Please use the Create Employee Folder button first."}
+    if not settings.face_sheets_allowed:
+        return {"ok": False, "title": title, "restricted": True,
+                "message": "Employee Face Sheets are not available on this website.  They are personal documents and stay closed "
+                           "until the website signs in each staff member individually.  Please open the file in the office system."}
+    doc = webstore.get_document("employee", employee_id, "facesheet")
+    if doc is None:
+        return {"ok": False, "title": title,
+                "message": "An Employee Face Sheet has not been populated yet for this employee.  Please use the Populate Employee Face Sheet button first."}
+    if check:
+        return {"ok": True, "filename": doc["filename"]}
+    audit.record(user, "employee.face_sheet.open", "tblEmployee", employee_id, None, None, summary=f"Employee Face Sheet opened ({doc['filename']})")
+    return webstore.document_response(doc)
+
+
 HDR_DOCS = {"contract": ("HLinkSalesContract", "contract file", "Open Contract Failed"),
             "w9": ("HLinkW9", "W-9f file", "Open W-9 Failed"),
             "wc": ("HLinkWCxDate", "WCxDate file", "Open WC Failed"),
@@ -3827,7 +3890,7 @@ def customer_document(kind: str, customer_id: int | None = None, db: Session = D
         raise HTTPException(status.HTTP_404_NOT_FOUND,
                             "The file is missing or the Hyperlinks button needs to be clicked.  (The office file for this link has "
                             "not been uploaded to the website - tools/office-docs.)")
-    return _Resp(doc["data"], media_type=doc["content_type"], headers={"Content-Disposition": f'inline; filename="{doc["filename"]}"'})
+    return webstore.document_response(doc)
 
 
 TIMESHEET_TYPES = {".pdf": "application/pdf", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".tif": "image/tiff",
@@ -3885,7 +3948,7 @@ def timesheet_file_open(tracking_id: int, field: str, user: m.OfficeStaff = Depe
     doc = webstore.get_document("tracking", tracking_id, "timesheet" if field == "HLinkTimesheet" else "timesheetcv")
     if doc is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "This timesheet file is not on the website.")
-    return _Resp(doc["data"], media_type=doc["content_type"], headers={"Content-Disposition": f'inline; filename="{doc["filename"]}"'})
+    return webstore.document_response(doc)
 
 
 @router.post("/customer-hyperlinks/{customer_id}")
@@ -4728,7 +4791,7 @@ def transfer_employees(body: TransferBody, db: Session = Depends(get_db), user: 
             "per_diem": per_diem or None}
 
 
-VIEW_FORMS = {"frmTrackingEditHolding", "frmAssignedEmployeeSearchHolding", "frmEmployeesOnSitePerWeekSearchHolding",
+VIEW_FORMS = {"frmTrackingEditHolding", "frmAssignedEmployeeSearchHolding", "frmEmployeesOnSitePerWeekSearchHolding", "frmWCCPayrollReportByCustomerSearchHolding",
               "frmContractReportSearchHolding", "frmEmployeeAssignmentSearchHolding",
               "frmEmployeeMenuSearchHolding", "frmEditSalesmanReportHolding"}
 

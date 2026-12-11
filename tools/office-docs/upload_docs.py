@@ -28,10 +28,12 @@ import argparse
 import csv
 import mimetypes
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
-KINDS = ("w9", "wc", "gl", "contract", "timesheet")
+KINDS = ("w9", "wc", "gl", "contract", "timesheet", "timesheetcv", "facesheet")
+ENTITY_KINDS = {"customer": ("w9", "wc", "gl", "contract"), "tracking": ("timesheet", "timesheetcv"), "employee": ("facesheet",)}
 SUFFIXES = ("AMP", "HDE", "HSG", "IPG", "ISG", "MLS", "T_R")
 
 
@@ -48,21 +50,57 @@ def load_rows(csv_path: Path) -> list[dict]:
             except ValueError:
                 print(f"  line {i}: entity_id is not a number - skipped"); continue
             base, _, sfx = kind.partition("-")   # customer documents per payroll-company suffix: w9-IPG, contract-T_R ...
-            if entity not in ("customer", "tracking") or base not in KINDS or (sfx and sfx.upper() not in SUFFIXES):
+            if base not in ENTITY_KINDS.get(entity, ()) or (sfx and (entity != "customer" or sfx.upper() not in SUFFIXES)):
                 print(f"  line {i}: unknown entity/kind {entity}/{kind} - skipped"); continue
             rows.append({"entity": entity, "entity_id": entity_id, "kind": kind, "path": path, "line": i})
     return rows
 
 
+def saved_upload_key() -> str:
+    """The key saved by Upload-Export.ps1 -SaveKey: %LOCALAPPDATA%\\MCLabor\\upload-key.bin, Windows DPAPI (machine scope)
+    with the PC-bound entropy that script uses. Decrypted in memory only."""
+    import ctypes
+    import ctypes.wintypes as wt
+    import os
+
+    path = Path(os.environ["LOCALAPPDATA"]) / "MCLabor" / "upload-key.bin"
+    if not path.exists():
+        raise SystemExit("No upload key saved on this PC yet: run 0-Save-upload-key.cmd first.")
+
+    class BLOB(ctypes.Structure):
+        _fields_ = [("cbData", wt.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
+
+    def blob(b: bytes) -> BLOB:
+        buf = ctypes.create_string_buffer(b, len(b))
+        return BLOB(len(b), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char)))
+
+    data = path.read_bytes()
+    entropy = ("MC Labor export upload key for " + os.environ["COMPUTERNAME"].upper()).encode("utf-8")
+    src, ent, out = blob(data), blob(entropy), BLOB()
+    if not ctypes.windll.crypt32.CryptUnprotectData(ctypes.byref(src), None, ctypes.byref(ent), None, None, 0, ctypes.byref(out)):
+        raise SystemExit("The saved upload key could not be read on this PC (it only works on the PC and account that saved it).")
+    try:
+        return ctypes.string_at(out.pbData, out.cbData).decode("utf-8")
+    finally:
+        ctypes.windll.kernel32.LocalFree(out.pbData)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--site", required=True, help="The website, e.g. https://frontend-production-....up.railway.app")
-    ap.add_argument("--key-file", required=True, help="File holding the staff upload key (same as the sync agent)")
+    ap.add_argument("--key-file", help="File holding the staff upload key (same as the sync agent)")
+    ap.add_argument("--saved-key", action="store_true",
+                    help="Use the key this PC already saved for the export upload (0-Save-upload-key.cmd); it is never shown")
     ap.add_argument("--csv", required=True, help="The mapping CSV (entity,entity_id,kind,path)")
     ap.add_argument("--apply", action="store_true", help="Actually upload. Without it: plan only.")
     args = ap.parse_args()
 
-    key = Path(args.key_file).read_text(encoding="utf-8").strip()
+    if args.saved_key:
+        key = saved_upload_key()
+    elif args.key_file:
+        key = Path(args.key_file).read_text(encoding="utf-8").strip()
+    else:
+        ap.error("give --key-file or --saved-key")
     rows = load_rows(Path(args.csv))
     print(f"{len(rows)} document(s) in the plan; {'UPLOADING' if args.apply else 'DRY RUN - nothing is sent'}")
 

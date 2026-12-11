@@ -257,8 +257,12 @@ async def upload_document(entity: str, entity_id: int, kind: str, request: Reque
                           filename: str = "document.pdf", ip: str = Depends(require_uploader)):
     from .. import webstore
 
-    if entity not in ("customer", "tracking") or not webstore.doc_kind_ok(kind):
+    if not webstore.doc_entity_ok(entity, kind):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Unknown entity or document kind")
+    if entity == "employee" and not settings.face_sheets_allowed:
+        # personal documents: not even stored on a site that cannot tell its visitors apart
+        uploadsync.record(ip, "document", "refused", f"{entity}/{entity_id}/{kind}", detail="employee face sheets are not enabled on this site")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Employee face sheets are not accepted on this site (FACE_SHEET_ENABLED with individual staff sign-in is required).")
     data = await request.body()
     if not data:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Empty file")

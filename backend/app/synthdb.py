@@ -143,7 +143,9 @@ def _rows(scale: float, seed: int = 20261123) -> dict[str, list[dict]]:
     table("tblPullDownYearsInTrade", [{"PullDownYearsInTradeID": i, "PullDownYearsInTrade": y} for i, y in enumerate(years, 1)])
     table("tblPullDownCustomerContactTitles", [{"PullDownCustomerContactTitleID": i, "PullDownCustomerContactTitle": t, "PullDownCustomerContactTitleSort": i} for i, t in enumerate(["Owner", "Project Manager", "Estimator", "Office Manager", "Foreman"], 1)])
     table("tblPullDownEmployeeNoteTypes", [{"PullDownEmployeeNoteTypeID": i, "PullDownEmployeeNoteType": t, "PullDownEmployeeNoteTypeSort": i} for i, t in enumerate(["Quick Note", "Main Note", "Salesman Comment", "Regular Day No Show", "Review"], 1)])
-    table("tblFeature", [{"FeatureID": i, "ObjectName": obj, "FeatureTitle": title, "FeatureDescription": desc, "FeatureSort": i, "FeatureActive": True, "ControlName": None} for i, (obj, title, desc) in enumerate(FEATURES, 1)])
+    table("tblFeature", [{"FeatureID": i, "ObjectName": obj, "FeatureTitle": title, "FeatureDescription": desc, "FeatureSort": i, "FeatureActive": True, "ControlName": None} for i, (obj, title, desc) in enumerate(FEATURES, 1)]
+          + [{"FeatureID": len(FEATURES) + k, "ObjectName": obj, "FeatureTitle": f"{obj} {cn}", "FeatureDescription": None, "FeatureSort": len(FEATURES) + k, "FeatureActive": True, "ControlName": cn}
+             for k, (obj, cn) in enumerate([("Contract With", "1"), ("Contract With", "2"), ("Payroll Company On Site", "1"), ("Payroll Company On Site", "2")], 1)])
 
     staff_names = [("Alex", "Rivera"), ("Jordan", "Chen"), ("Sam", "Okafor"), ("Taylor", "Nguyen"), ("Morgan", "Patel"), ("Casey", "Dubois"), ("Riley", "Haddad"), ("Drew", "Kowalski"),
                    ("Jamie", "Santos"), ("Avery", "Lindqvist"), ("Quinn", "Moreau"), ("Reese", "Bakker")]
@@ -160,11 +162,19 @@ def _rows(scale: float, seed: int = 20261123) -> dict[str, list[dict]]:
     for s in staff[:6]:
         for fid in range(1, len(FEATURES) + 1):
             perms.append({"OfficeStaffPermissionID": pid, "OfficeStaffID": s["OfficeStaffID"], "FeatureID": fid}); pid += 1
+    for sid, cos in ((1, (1, 2)), (2, (1,)), (3, (1, 2)), (4, (1, 2)), (6, (1,))):
+        for co in cos:
+            for base in (0, 2):   # Contract With <co>, Payroll Company On Site <co>
+                perms.append({"OfficeStaffPermissionID": pid, "OfficeStaffID": sid, "FeatureID": len(FEATURES) + base + co}); pid += 1
     table("tblOfficeStaffPermission", perms)
     table("tblOfficeStaffActivity", [{"OfficeStaffActivityID": i, "OfficeStaffID": r.randint(1, 10), "OfficeStaffActivityObjectName": r.choice(["login", "employee.view", "customer.view"]),
                                       "OfficeStaffActivityObjectID": r.randint(1, 100), "OfficeStaffActivityTimestampStart": now - timedelta(hours=i)} for i in range(1, 41)])
     table("tblPullDownSalesman", [{"PullDownSalesmanID": i, "PullDownSalesmanFName": staff[i - 1]["OfficeStaffFirstName"], "PullDownSalesmanLName": staff[i - 1]["OfficeStaffLastName"], "PullDownSalesmanTitle": "Sales",
-                                   "PullDownSalesmanEmail": staff[i - 1]["OfficeStaffEmail"], "PullDownSalesmanCell": _phone(r), "PullDownSalesmanSort": i, "OfficeStaffID": i, "PullDownSalesmanActive": True} for i in range(1, 7)])
+                                   "PullDownSalesmanEmail": staff[i - 1]["OfficeStaffEmail"], "PullDownSalesmanCell": _phone(r), "PullDownSalesmanSort": i, "OfficeStaffID": i, "PullDownSalesmanActive": True,
+                                   "PullDownSalesmanSeeCustomersID": {1: 3, 2: 1, 3: 2, 4: 3, 5: None, 6: 1}[i]} for i in range(1, 7)])
+    table("tblPullDownSalesmanSeeOtherSalesmen", [
+        {"PullDownSalesmanSeeOtherSalesmenID": 1, "PullDownSalesmanID": 2, "PullDownSalesmanOtherID": 3, "PullDownSalesmanSeeOtherSalesmenActive": True, "PullDownSalesmanSeeOtherSalesmenSort": 1},
+        {"PullDownSalesmanSeeOtherSalesmenID": 2, "PullDownSalesmanID": 6, "PullDownSalesmanOtherID": 4, "PullDownSalesmanSeeOtherSalesmenActive": False, "PullDownSalesmanSeeOtherSalesmenSort": 1}])
 
     n_emp = max(50, int(REAL_COUNTS["employees"] * scale))
     n_cust = max(30, int(REAL_COUNTS["customers"] * scale))
@@ -214,6 +224,11 @@ def _rows(scale: float, seed: int = 20261123) -> dict[str, list[dict]]:
             "CollectionsNote": None, "OnHold": r.random() < 0.05, "FutureSales": r.random() < 0.2, "FutureCall": None, "CustomerLicenseNumber": None, "CustEntryUserName": r.choice(initials),
             "CustEntryTimestamp": now - timedelta(days=r.randint(0, 4000)),
         })
+    r2 = random.Random(seed + 22)   # its own stream: the rows above stay exactly as they were
+    for c in customers:
+        c["CustomerProfileTypeID"] = 1 if r2.random() < 0.9 else 2
+        c["CustomerShowInTracking"] = r2.random() < 0.85
+        c["ContractSalesmanID"] = r2.randint(1, 6) if r2.random() < 0.3 else None
     table("tblCustomer", customers)
     table("tblCustomerContacts", [{"CustomerContactID": i, "CustomerID": r.randint(1, n_cust), "CustomerContactPriority": r.randint(1, 3), "CustomerContactFName": r.choice(FIRST), "CustomerContactLName": r.choice(LAST),
                                    "CustomerContactTitleID": r.randint(1, 5), "CustomerContactEmail": f"contact{i}@example.com" if r.random() < 0.6 else None, "CustomerContactCell": _phone(r) if r.random() < 0.3 else None,
@@ -295,7 +310,18 @@ def build(url: str, scale: float = 0.05, quiet: bool = False, fill_existing: boo
     rows = _rows(scale)
     counts: dict[str, int] = {}
     with engine.begin() as conn:
-        for t in md.sorted_tables:  # dependency order
+        # Two lookups the permission columns refer to are outside the approved set, so they are not in this metadata. Where the
+        # full structure exists (app.pgschema), give them their ids so the foreign keys hold; labels are placeholders.
+        from sqlalchemy import text as _text
+
+        have = set(inspect(conn).get_table_names())
+        for tname, pk, label, ids in (("tblPullDownSeeCustomers", "PullDownSeeCustomersID", "PullDownSeeCustomers", (1, 2, 3)),
+                                      ("tblPullDownCustomerProfileTypes", "PullDownCustomerProfileTypeID", "PullDownCustomerProfileType", (1, 2))):
+            if tname in have and tname not in md.tables:
+                for i in ids:
+                    conn.execute(_text(f'INSERT INTO "{tname}" ("{pk}", "{label}") VALUES (:i, :n)'), {"i": i, "n": f"synthetic {i}"})
+        # dependency order; the synthetic metadata has no foreign keys, so the one child table of a lookup goes last
+        for t in sorted(md.sorted_tables, key=lambda x: x.name == "tblPullDownSalesmanSeeOtherSalesmen"):
             data = rows.get(t.name, [])
             valid = {c.name for c in t.columns}
             for i in range(0, len(data), CHUNK):

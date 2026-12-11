@@ -359,20 +359,21 @@ def writeback_list(_: m.OfficeStaff = Depends(require_admin)):
 # ---------------------------------------------------------------- office documents (webstore.WebDocument)
 @router.get("/documents/{entity}/{entity_id}")
 def document_list(entity: str, entity_id: int, _: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    if entity not in ("customer", "tracking"):   # employee documents are served only by their own guarded route
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown document owner")
     return {"items": webstore.list_documents(entity, entity_id)}
 
 
 @router.get("/documents/{entity}/{entity_id}/{kind}")
 def document_fetch(entity: str, entity_id: int, kind: str,
                    _: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    if entity not in ("customer", "tracking"):   # employee documents are served only by their own guarded route
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown document owner")
     doc = webstore.get_document(entity, entity_id, kind)
     if doc is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND,
                             "This document has not been uploaded to the website yet - the office sends it with tools/office-docs.")
-    from fastapi import Response as _Resp
-
-    return _Resp(doc["data"], media_type=doc["content_type"],
-                 headers={"Content-Disposition": f'inline; filename="{doc["filename"]}"'})
+    return webstore.document_response(doc)
 
 
 # ---------------------------------------------------------------- saved searches (Access multi-filter)

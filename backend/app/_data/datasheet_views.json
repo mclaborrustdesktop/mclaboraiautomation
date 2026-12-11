@@ -56448,5 +56448,365 @@
   "CHidden": false,
   "ColumnLabel": "Select",
   "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtActionSelect",
+  "COrder": 7,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustBusName",
+  "COrder": 2,
+  "CWidth": 3810,
+  "CHidden": false,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtPolicyCost",
+  "COrder": 34,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Policy Cost",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSalesman",
+  "COrder": 3,
+  "CWidth": 1560,
+  "CHidden": false,
+  "ColumnLabel": "Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare1",
+  "COrder": 21,
+  "CWidth": 420,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare2",
+  "COrder": 33,
+  "CWidth": 885,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare3",
+  "COrder": 16,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare4",
+  "COrder": 17,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare5",
+  "COrder": 18,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalCommissions",
+  "COrder": 12,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "Commissions",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalCommissionsCost",
+  "COrder": 27,
+  "CWidth": 2100,
+  "CHidden": true,
+  "ColumnLabel": "Commissions Cost",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalCost",
+  "COrder": 30,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "TOTAL COST",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalGrossPayroll",
+  "COrder": 8,
+  "CWidth": 1665,
+  "CHidden": true,
+  "ColumnLabel": "Gross Payroll = Regular Payroll + OT Payroll",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalInvoiceAmount",
+  "COrder": 19,
+  "CWidth": 1710,
+  "CHidden": false,
+  "ColumnLabel": "Total Sales",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalInvoiceAmountEmployee",
+  "COrder": 36,
+  "CWidth": 1875,
+  "CHidden": false,
+  "ColumnLabel": "Employee Sales",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalInvoiceAmountSUB",
+  "COrder": 35,
+  "CWidth": 1710,
+  "CHidden": false,
+  "ColumnLabel": "SUB Sales",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalOTPayroll",
+  "COrder": 6,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "OT Payroll = Hours > 40",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalOTPayrollCost",
+  "COrder": 32,
+  "CWidth": 1815,
+  "CHidden": true,
+  "ColumnLabel": "OT Payroll Cost",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalOTPayrollWC",
+  "COrder": 9,
+  "CWidth": 2250,
+  "CHidden": true,
+  "ColumnLabel": "Adjusted OT for WC = 2/3 of OT Payroll",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalParking",
+  "COrder": 20,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Parking",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalPayroll",
+  "COrder": 14,
+  "CWidth": 1920,
+  "CHidden": true,
+  "ColumnLabel": "Total Payroll WC=Reg Payroll+Adj OT for WC+Sick+Vac+Comis+Per De",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalPerDiem",
+  "COrder": 13,
+  "CWidth": 1710,
+  "CHidden": false,
+  "ColumnLabel": "Per Diem",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalPerDiemCost",
+  "COrder": 28,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "Per Diem Cost",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalRegPayroll",
+  "COrder": 5,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "Regular Payroll = 40 Hrs",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalRegPayrollCost",
+  "COrder": 31,
+  "CWidth": 1905,
+  "CHidden": true,
+  "ColumnLabel": "Reg Payroll Cost",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalSick",
+  "COrder": 10,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "Sick",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalSickCost",
+  "COrder": 25,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "Sick Cost",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalTravel",
+  "COrder": 15,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "Travel",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalTravelCost",
+  "COrder": 29,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "Travel Cost",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalVacation",
+  "COrder": 11,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "Vacation",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalVacationCost",
+  "COrder": 26,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "Vacation Cost",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWCCDescription",
+  "COrder": 4,
+  "CWidth": 5790,
+  "CHidden": false,
+  "ColumnLabel": "WCC",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWccMLSCost",
+  "COrder": 24,
+  "CWidth": 2070,
+  "CHidden": true,
+  "ColumnLabel": "MLS Cost per $100",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWCCPayrollReportByCustomerSearchHoldingID",
+  "COrder": 1,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "WCCPayrollReportSearchHoldingID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWccPenalty",
+  "COrder": 23,
+  "CWidth": 1335,
+  "CHidden": true,
+  "ColumnLabel": "Penalty %",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCPayrollReportByCustomerSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWccStateRate",
+  "COrder": 22,
+  "CWidth": 1365,
+  "CHidden": true,
+  "ColumnLabel": "State Rate",
+  "ViewNote": null
  }
 ]

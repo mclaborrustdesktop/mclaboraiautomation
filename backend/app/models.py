@@ -589,6 +589,8 @@ else:
         EmployeeBID: Mapped[int] = mapped_column(Integer, primary_key=True)
         EmployeeID: Mapped[int | None] = mapped_column(Integer)
         EmployeeBCreate: Mapped[bool | None] = mapped_column(Boolean)
+        # round 26 (WCC Payroll / Sales Report by Customer - EmployeeExcludeFromReports_Fill): NOT approved, demo / isolated tests only
+        EmployeeExcludeFromReports: Mapped[bool | None] = mapped_column(Boolean, default=False)
 
 
 class OfficeStaffNote(Base):
@@ -915,6 +917,8 @@ class Employee(Base):
     MaxTrackingID: Mapped[int | None] = mapped_column(Integer)
     MaxWeekEndingDate: Mapped[datetime | None] = mapped_column(DateTime)
     EmployeeFolder: Mapped[str | None] = mapped_column(Text)
+    # qryEmployeeHealthInsuranceAlarm: never requested from the office (config.UNAUTHORIZED_FIELDS); demo / isolated tests only
+    HealthInsuranceTurnOffAlarm = None if _PRODUCTION else mapped_column(Boolean, default=False)
     EmMailAddress: Mapped[str | None] = mapped_column(String(255))
     # round 16 (PENDING approval): Import Employees / Import Employee New Addresses
     if _PRODUCTION:   # needs separate authorization (config.UNAUTHORIZED_FIELDS): not mapped, never requested from SQL Server
@@ -1233,6 +1237,21 @@ class PayrollAdjustment(Base):
     PayrollAdjustmentUserName: Mapped[str | None] = mapped_column(String(50))
     PayrollAdjustmentTimestamp: Mapped[datetime | None] = mapped_column(DateTime)
     EmployeeSickHoursID: Mapped[int | None] = mapped_column(Integer)
+    # round 26 (WCC Payroll / Sales Report by Customer): NOT approved (config.UNAUTHORIZED_FIELDS) - demo / isolated tests only
+    EmployeeAdjustmentID = None if _PRODUCTION else mapped_column(Integer)
+
+
+if _PRODUCTION:   # round 26: employee pay adjustments are NOT approved (config.UNAUTHORIZED_TABLES) - never mapped on real data
+    EmployeeAdjustment = None
+else:
+    class EmployeeAdjustment(Base):
+        """tblEmployeeAdjustments - only what the WCC Payroll / Sales Report by Customer reads: the adjustment type
+        (12 = commission). Demo / isolated tests only."""
+
+        __tablename__ = "tblEmployeeAdjustments"
+        EmployeeAdjustmentID: Mapped[int] = mapped_column(Integer, primary_key=True)
+        EmployeeID: Mapped[int | None] = mapped_column(Integer)
+        EmployeeAdjustmentTypeID: Mapped[int | None] = mapped_column(Integer)
 
 
 class PullDownGrade(Base):
@@ -1400,6 +1419,9 @@ class SettingsBE(Base):
     WccRatesNotes: Mapped[str | None] = mapped_column(Text)
     WCCRatesFilePath: Mapped[str | None] = mapped_column(Text)
     BCCEmail: Mapped[str | None] = mapped_column(String(255))   # SendOutlookMessage: every Outlook send is BCC'd here
+    # round 26 (the report's MA / Others WC toggle - GetMAOthersWCReportStates / StateIDs): NOT approved, demo / isolated tests only
+    MAOthersWCReportStates = None if _PRODUCTION else mapped_column(String(255))
+    MAOthersWCReportStateIDs = None if _PRODUCTION else mapped_column(String(255))
 
 
 class CustomerBillRate(Base):
@@ -1963,3 +1985,18 @@ class Tracking(Base):
             self.CalcProfitMargin = round((self.InvoiceAmount - self.EmGrossPayroll) / self.InvoiceAmount, 4)
         else:
             self.CalcProfitMargin = None
+
+
+if _PRODUCTION:   # health data: never mapped on real data (config.UNAUTHORIZED_TABLES); the office sends one count instead
+    EmployeeHealthInsurance = None
+else:
+    class EmployeeHealthInsurance(Base):
+        """tblEmployeeHealthInsurance - only the three columns qryEmployeeHealthInsurance_EmployeeIDMaxDate reads. It exists
+        on the demo / isolated test database so the Health Ins alarm rule can be tested exactly; real data never has it."""
+
+        __tablename__ = "tblEmployeeHealthInsurance"
+        EmployeeHealthInsuranceID: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+        EmployeeID: Mapped[int | None] = mapped_column(Integer, index=True)
+        EmployeeHealthInsuranceDate: Mapped[datetime | None] = mapped_column(DateTime)
+        EmployeeHealthInsuranceCost: Mapped[float | None] = mapped_column(Numeric(19, 4))
+        EmployeeHealthInsuranceCostEmployee: Mapped[float | None] = mapped_column(Numeric(19, 4))

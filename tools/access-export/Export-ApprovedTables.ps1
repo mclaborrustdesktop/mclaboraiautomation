@@ -154,6 +154,9 @@ try {
                 $rows += [McLaborRowWriter]::Write($chunk, [string[]]$cols, $keyIndex, $w, $keys, [ref]$dup)
             }
         } finally { $rs.Close(); $w.Dispose() }
+        # A table without rows: .NET writes nothing at all, and the website refuses a 0-byte upload. Write the standard empty gzip
+        # member instead (header + empty deflate block + CRC 0 + length 0), which every reader takes as 'no rows'.
+        if ((Get-Item $file).Length -eq 0) { [IO.File]::WriteAllBytes($file, [byte[]](0x1f,0x8b,0x08,0,0,0,0,0,0,0x03,0x03,0,0,0,0,0,0,0,0,0)) }
         $sha = (Get-FileHash -Algorithm SHA256 -Path $file).Hash.ToLower()
         $manifestTables[$name] = [ordered]@{ file = "tables/$name.jsonl.gz"; rows = $rows; duplicate_keys = $dup; key = $t.key; columns = $cols; sha256 = $sha; bytes = (Get-Item $file).Length }
         $totalRows += $rows; $totalDup += $dup
@@ -168,6 +171,18 @@ try {
         $rsL.Close()
     } catch { Say "  (freshness probe on tblTracking not possible: $($_.Exception.Message))" }
     Say "Database behind the links: SERVER=$server DATABASE=$database; latest assignment time stamp: $(if ($latest) { $latest } else { 'unknown' })"
+    # Office summaries: single numbers computed HERE, on the office PC, and sent instead of the records behind them.
+    # health_insurance_alarm = DCount("EmployeeID", "qryEmployeeHealthInsuranceAlarm"), the test the This Week screen makes
+    # for its Health Ins label. Only the count leaves this PC; no health record is exported.
+    $summaries = [ordered]@{}
+    if (-not ($Tables -or $Limit -gt 0)) {
+        try {
+            $rsH = $db.OpenRecordset('SELECT Count(*) AS n FROM [qryEmployeeHealthInsuranceAlarm]', 4, 4)
+            $summaries['health_insurance_alarm'] = [int]$rsH.Fields.Item(0).Value
+            $rsH.Close()
+            Say "Health Ins alarm count (qryEmployeeHealthInsuranceAlarm): $($summaries['health_insurance_alarm'])"
+        } catch { Say "  (Health Ins alarm count not available: $($_.Exception.Message))" }
+    }
     if ($latest -and ([DateTime]::ParseExact($latest, "yyyy-MM-dd'T'HH:mm:ss", $null) -lt (Get-Date).AddDays(-7))) { Say "  WARNING: the newest record is more than 7 days old; this looks like a copy, not the live database." }
 } finally { $db.Close() }
 
@@ -179,7 +194,7 @@ $manifest = [ordered]@{
     format = 'mclabor-access-export/1'; export_id = "$stamp-$pc"; exported_at = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
     pc = $pc; access_file = (Split-Path -Leaf $AccessFile); server = $server; server_name = $serverName; database = $database; driver = $driver
     source_label = $label; latest_activity = $latest; spec_hash = $spec.spec_hash; partial = [bool]($Tables -or $Limit -gt 0); row_total = $totalRows; duplicate_keys_total = $totalDup
-    seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1); tables = $manifestTables
+    seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1); summaries = $summaries; tables = $manifestTables
 }
 ($manifest | ConvertTo-Json -Depth 6) | Out-File -FilePath (Join-Path $work 'manifest.json') -Encoding utf8
 Say "Done: $($wanted.Count) table(s), $('{0:n0}' -f $totalRows) rows in $([math]::Round($sw.Elapsed.TotalSeconds,1)) s -> $label"

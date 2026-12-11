@@ -17,11 +17,16 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 # (staging / production) these columns are not mapped at all, so no SQL statement can mention them, the required schema and
 # the proposed grants leave them out, and the imports skip them. The demo keeps them so the Access logic stays testable.
 UNAUTHORIZED_FIELDS: dict[str, tuple[str, ...]] = {
-    "tblEmployee": ("EmAddress", "EmMailStreet", "EmMailStateCityID", "EmMailCity", "EmMailState", "EmMailZip"),            # I1 employee addresses
+    "tblEmployee": ("EmAddress", "EmMailStreet", "EmMailStateCityID", "EmMailCity", "EmMailState", "EmMailZip",
+                    "HealthInsuranceTurnOffAlarm"),   # + the health-insurance alarm switch: never requested (the office sends one count instead)            # I1 employee addresses
     "tblCustomer": ("PPELoanAmount", "JobsSaved"),                                                                           # I7 PPP loan amount
     "tblCustomerContacts": ("CustomerContactCellCarrierID", "CustomerContactTextMsgAddress", "CustomerContactLinkedInProfile"),   # I10 personal contact
+    # round 26 - the WCC Payroll / Sales Report by Customer reads these; not approved, so the report is closed on real data
+    "tblPayrollAdjustments": ("EmployeeAdjustmentID",),
+    "tblEmployeeB": ("EmployeeExcludeFromReports",),
+    "SettingsBE": ("MAOthersWCReportStates", "MAOthersWCReportStateIDs"),
 }
-UNAUTHORIZED_TABLES: tuple[str, ...] = ("tblCustomerPermits",)                                                               # H9 permit fee / value
+UNAUTHORIZED_TABLES: tuple[str, ...] = ("tblCustomerPermits", "tblEmployeeHealthInsurance", "tblEmployeeAdjustments")                                                               # H9 permit fee / value
 
 # Round-16 / 17 items that are prepared but NOT yet approved by Ray (approval list tier 1: H1-H8, I2-I6, I8, I9, I11, J1, J2).
 # On real data they are handled exactly like the unauthorized ones above: not mapped, not in the required schema or the sync
@@ -331,6 +336,16 @@ class Settings(BaseSettings):
     # Import Safety Check: False (default) = a hard stop. True = the isolated parity tests may pass as_access to import
     # exactly as Access does. Never honoured on real data.
     import_access_parity: bool = False
+
+    # Employee face sheets (txtEmLastName double-click) are personal documents. On real data the website stores and serves
+    # them only when this switch is on AND the site identifies individual staff (ACCESS_MODE other than the shared passcode).
+    face_sheet_enabled: bool = False
+
+    @property
+    def face_sheets_allowed(self) -> bool:
+        if not self.is_real_data:
+            return True
+        return bool(self.face_sheet_enabled) and (self.access_mode or "").strip().lower() not in ("", "passcode")
 
     @property
     def is_production(self) -> bool:
