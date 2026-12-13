@@ -4789,7 +4789,7 @@ def transfer_employees(body: TransferBody, db: Session = Depends(get_db), user: 
             "per_diem": per_diem or None}
 
 
-VIEW_FORMS = {"frmSickHoursSearchHolding", "frmIAndTSearchHolding", "frmTrackingEditHolding", "frmAssignedEmployeeSearchHolding", "frmEmployeesOnSitePerWeekSearchHolding", "frmWCCPayrollReportByCustomerSearchHolding",
+VIEW_FORMS = {"frmVacationHoursSearchHolding", "frmSickHoursSearchHolding", "frmIAndTSearchHolding", "frmTrackingEditHolding", "frmAssignedEmployeeSearchHolding", "frmEmployeesOnSitePerWeekSearchHolding", "frmWCCPayrollReportByCustomerSearchHolding",
               "frmContractReportSearchHolding", "frmEmployeeAssignmentSearchHolding",
               "frmEmployeeMenuSearchHolding", "frmEditSalesmanReportHolding"}
 
@@ -4927,6 +4927,30 @@ def tracking_search_rows(week: date | None = None, customer_id: int | None = Non
 
     out = sf.tracking_search(db, week_ending(week) if week else None, customer_id)
     out["this_week"] = week_ending(week or date.today())
+    return out
+
+
+@router.get("/tracking-search/customers")
+def tracking_search_customers(db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """The customer drop-down of frmIAndTSearch (Invoice Search mode)."""
+    from .. import search_forms as sf
+
+    return {"customers": sf.invoice_customers(db)}
+
+
+@router.get("/vacation-hours")
+def vacation_hours_rows(year: str = "*", payroll_co_id: int = 0, db: Session = Depends(get_db),
+                        user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmVacationHoursSearch ("Vacation Hours Report - All"). On real data the report is closed (blocked = what is not approved)."""
+    from .. import search_forms as sf
+
+    if year != "*" and not year.isdigit():
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please select a value for Assign Year.  If you select the first value, then data for all of the years will be retrieved.")
+    out = sf.vacation_hours(db, year, payroll_co_id)
+    payco = [p for p in db.execute(select(m.PullDownPayrollCoOnSite).order_by(m.PullDownPayrollCoOnSite.PullDownPayrollCoOnSiteSort)).scalars()]
+    out["payroll_cos"] = [{"id": 0, "initials": "<Payroll Co>", "active": "", "name": ""}] + [
+        {"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials, "name": getattr(p, "PullDownPayrollCoOnSiteName", None),
+         "active": "Active" if getattr(p, "PullDownPayrollCoOnSiteActive", True) else "Inactive"} for p in payco]
     return out
 
 

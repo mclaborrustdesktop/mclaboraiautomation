@@ -72,7 +72,7 @@ with sync_playwright() as p:
         first = exp["rows"][0]
         check("hours to date and earned sick hours match the backend (earned = Int(regular / 30))", first["SickHoursEarned"] == int(first["RegularHoursToDate"] / 30))
         cap = w.locator('[data-ax="lblTitle"]').first.get_attribute("title") or ""
-        check("the title says the used/balance columns need the not-approved table (empty, not zero)", "tblEmployeeSickHours" in cap and "SickHoursBalance" in cap, cap[:80])
+        check("the title carries the not-approved notice exactly when the backend reports unavailable columns", ("tblEmployeeSickHours" in cap) == bool(exp["unavailable_columns"]), cap[:80])
         # the name search filters first / last name
         nm = str(first["EmLastName"])
         w.locator('[data-ax="txtSearchFor"] input, input[data-ax="txtSearchFor"]').first.fill(nm[:3])
@@ -112,6 +112,48 @@ with sync_playwright() as p:
         pg.wait_for_timeout(400)
         want = sum(1 for r in ts if nm[:3].lower() in str(r["CustomerBusName"]).lower())
         check("txtSearchFor filters the customer name", w.locator("tbody tr[data-key]").count() == want > 0, (w.locator("tbody tr[data-key]").count(), want))
+        close(w)
+
+        # ---- round 36: Sick Hours usage columns (isolated test data), Vacation Hours, Invoice Search
+        w = open_mode("cboReports", "Sick Hours Report - All", "Sick Hours Report - All")
+        yv = w.locator('[data-ax="cboAssignYearFilter"] select, select[data-ax="cboAssignYearFilter"]').first.input_value()
+        sk = api(f"/api/tracking/sick-hours?year={yv}")
+        check("Sick Hours: the usage columns are filled on isolated data and the title carries no 'not approved' notice", sk["unavailable_columns"] == []
+              and "tblEmployeeSickHours" not in (w.locator('[data-ax="lblTitle"]').first.get_attribute("title") or ""))
+        check("Sick Hours: some employees have open sick hours (Used > 0 -> Yes)", any(r["OpenSickHours"] == "Yes" for r in sk["rows"]))
+        close(w)
+        w = open_mode("cboAdmin", "Vacation Hours Report", "Vacation Hours Report - All")
+        vh = api("/api/tracking/vacation-hours?year=*")
+        pcv = w.locator('[data-ax="cboPayrollCoOnSiteIDFilter"] select, select[data-ax="cboPayrollCoOnSiteIDFilter"]').first
+        check("Vacation Hours opens with the IPG payroll company filter (Form_Load)", pcv.input_value() == "1", pcv.input_value())
+        yv = w.locator('[data-ax="cboAssignYearFilter"] select, select[data-ax="cboAssignYearFilter"]').first.input_value()
+        want = sum(1 for r in vh["rows"] if r["PayrollCoOnSiteID"] == 1 and str(r["AssignYear"]) == yv)
+        check("Vacation Hours lists the employees with a start date for the chosen year and IPG", w.locator("tbody tr[data-key]").count() == want, (w.locator("tbody tr[data-key]").count(), want))
+        w.locator('[data-ax="cmdClearFilters"]').first.click()
+        pg.wait_for_timeout(400)
+        want = sum(1 for r in vh["rows"] if str(r["AssignYear"]) == yv)
+        check("Clear Filters resets the payroll company and the name search", pcv.input_value() == "0" and w.locator("tbody tr[data-key]").count() == want, (pcv.input_value(), w.locator("tbody tr[data-key]").count(), want))
+        close(w)
+        # Invoice Search: from the Search menu; with a customer it shows the customer controls and contacts
+        pick("cboSearch", "Invoice Search")
+        w = win("Invoice Search")
+        w.wait_for(timeout=15000)
+        pg.wait_for_timeout(1200)
+        check("Invoice Search opens as frmIAndTSearch (not the Accounts Receivable page)", "/accounts-receivable" not in pg.url and w.locator('[data-ax="cmdPrintInvoices"]').count() >= 1)
+        cs = api("/api/tracking/tracking-search/customers")["customers"]
+        cid = next(c["id"] for c in cs if api(f"/api/tracking/tracking-search?customer_id={c['id']}")["contacts"])
+        w.locator('[data-ax="cboCustomerSelectDropDown"] select, select[data-ax="cboCustomerSelectDropDown"]').first.select_option(value=str(cid))
+        pg.wait_for_timeout(1500)
+        ex = api(f"/api/tracking/tracking-search?customer_id={cid}")
+        check("choosing a customer lists its invoices (AppendByCustomerID) and contacts", w.locator("tbody tr[data-key]").count() >= len(ex["rows"]) and len(ex["contacts"]) > 0
+              and w.locator('[aria-label="sfrIAndTSearchCustomerContacts"] tbody tr').count() == len(ex["contacts"]), (w.locator("tbody tr[data-key]").count(), len(ex["rows"])))
+        w.locator('[data-ax="cmdViewInvoices"]').first.click()
+        t, m = msgbox()
+        check("View Invoices without a selection says 'Please select some invoices using the Select column.'", m == "Please select some invoices using the Select column.", m)
+        w.locator('td[role=checkbox]').first.click()
+        w.locator('[data-ax="cmdEmailInvoices"]').first.click()
+        t, m = msgbox()
+        check("E-mail Invoices with a selection is refused: write-back OFF, nothing sent", "write-back is OFF" in m and "Nothing was changed" in m, m[:90])
         close(w)
         check("No page errors", not errors, errors[:2])
     finally:

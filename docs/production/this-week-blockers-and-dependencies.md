@@ -578,3 +578,19 @@ Matrix (336): IV 229, PA 15, BX 1, HO 91. Release 14aeec9 is live; round 34 is l
 | Employee e-mail addresses (Email Addresses list, EmEmail) | Decision for Ray | already visible to everyone with the shared password; visibility not expanded - confirm whether it should stay |
 
 Production write-back stays OFF; nothing was pushed or deployed; no SQL permission changed; Access was read only through the private copy.
+
+## Round 36 status (2026-12-13)
+
+| Item | State | Actual dependency |
+|---|---|---|
+| Sick Hours (real data) | Partial | tblEmployeeSickHours (5 columns) - request prepared: this-week-sick-vacation-column-approval-request.md |
+| Vacation Hours (real data) | Closed | tblEmployee.VacationHoursStartDate / VacationHours / VacationHoursBlock and tblEmployeeVacationHours (4 columns) - same request |
+| Sick / Vacation Hours (isolated data) | Built, tested | none |
+| Invoice Search | Built (replaces the Accounts Receivable redirect) | View / Print / E-mail / PDF need write-back and the PDF image (not approved) |
+| Newsletter Search | Blocked | tblNewsletterContacts |
+| NOC / NOI | Blocked | tblProjectOwners, tblPullDownRegMailResponses, tblPullDownStatusOfNOC / tblProjectNOIFlagNotes, tblPullDownCreditTermLimits, tblQBOpenInvoices |
+| Payroll Exclusions | Blocked | tblPayrollExclusions |
+| Accident Report Search | Blocked | tblProjectAccidentReports (+ ContactHistory, HistoryStatus, tblInsuranceCompanies, tblInsuranceCompanyClaimsAdjusters) |
+| Report Menu | Blocked (payroll reports) | tblEmployeeAdjustments |
+| UI Report | Blocked | tblPullDownUnemploymentRequestContacts, ...Reasons, ...ReasonCont* |
+| Weekly Customer Margin Report | Blocked | tblCustomer.ExcludeFromMarginReport; tblTracking.SiteStateCityID, SiteName |

@@ -1159,6 +1159,8 @@ function WeekScreen() {
   };
   const runMenuFunction = (title: string, item: string, fn: string) => {
     if (/OpenAForm\(\s*"frmSickHoursSearch"/.test(fn)) { setHrs({ kind: "Sick Hours Report - All", date: week }); return; }
+    if (/OpenAForm\(\s*"frmVacationHoursSearch"/.test(fn)) { setHrs({ kind: "Vacation Hours Report - All", date: week }); return; }
+    if (/OpenAForm\(\s*"frmIAndTSearch"[^)]*"Invoice Search"/.test(fn)) { setHrs({ kind: "Invoice Search", date: week }); return; }
     if (/OpenAForm\(\s*"frmIAndTSearch"[^)]*"Tracking Search"/.test(fn)) { setHrs({ kind: "Tracking Search", date: week }); return; }
     if (AES_MENU[item] && /frmAssignedEmployeeSearch/.test(fn)) { openAes(AES_MENU[item]); return; }
     if (AES_BLOCKED[item] && /frmAssignedEmployeeSearch/.test(fn)) { setMsgTitle(title); setMsg(AES_BLOCKED[item]); return; }
@@ -1463,7 +1465,8 @@ function WeekScreen() {
         if (x.startsWith("  ")) return;
         if (x === "Employees in Tracking") { setEmpMenu({ focusCell: false }); return; }
         const to = ({ "All Contacts Search": "/search", "Customer Search": "/customers", "[Main] Employee Search 3": "/employees/search",
-          "[Main] Employee Search 3 NEW": "/employees/search", "Invoice Search": "/accounts-receivable" } as Record<string, string>)[x];
+          "[Main] Employee Search 3 NEW": "/employees/search" } as Record<string, string>)[x];
+        if (x === "Invoice Search") { setHrs({ kind: "Invoice Search", date: week }); return; }   // InvoiceSearch(): OpenAForm("frmIAndTSearch", Null, "Invoice Search")
         if (to) router.push(to); else runMenuFunction("Search", x, menuFn("cboSearch", x));
       }),
     },
@@ -2415,7 +2418,7 @@ function WeekScreen() {
           }} />
       )}
       {hrs && (
-        <HoursSearch key={`${hrs.kind}|${hrs.date}`} kind={hrs.kind} assignDate={hrs.date} onClose={() => setHrs(null)} msg={setMsg} ask={setAsk}
+        <HoursSearch key={`${hrs.kind}|${hrs.date}`} kind={hrs.kind} assignDate={hrs.date} thisWeekCustomerId={customerId ? Number(customerId) : null} onClose={() => setHrs(null)} msg={setMsg} ask={setAsk}
           onGoTo={(w, cid) => { setHrs(null); setWeek(w); setCustomerId(cid); setProjectId(""); }} />
       )}
       {ask && (

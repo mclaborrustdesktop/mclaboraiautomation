@@ -24,6 +24,8 @@ from . import models as m
 SICK_START = date(2015, 7, 1)      # basGlobal.gvarcSickHoursStartDate
 SICK_BLOCK = 30                    # gvarcSickHoursBlock
 SICK_PER_BLOCK = 1                 # gvarcSickHoursEarnedPerBlock
+VACATION_MISSING = ("tblEmployee.VacationHoursStartDate, tblEmployee.VacationHours, tblEmployee.VacationHoursBlock and tblEmployeeVacationHours are not approved for the website, "
+                    "so the Vacation Hours report is not available on real data (request: docs/production/this-week-sick-vacation-column-approval-request.md).")
 SICK_UNAVAILABLE = ["SickHoursUsed", "SickHoursBalance", "SickHoursEarnedPY", "SickHoursUsedPY", "SickHoursBalancePY", "ZeroOutHours", "TotalDollars", "OpenSickHours"]
 DAYS = ("Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri")
 # MinWeek - k for the first day with hours: Switch([Day6]>0, Min-6, [Day5]>0, Min-5 ... [Day0]>0, Min-0)  (Day6 = Sat ... Day0 = Fri)
@@ -54,6 +56,11 @@ def sick_hours(db: Session, year: str = "*", payroll_co_id: int = 0, fill: tuple
     if payroll_co_id:
         q = q.where(T.PayrollCoOnSiteID == payroll_co_id)
     sums = db.execute(q).all()
+    pyreg: dict = {}
+    if m.EmployeeSickHours is not None:                      # qryTracking_EmployeeIDSumOfHours_SickHours_All_PY: regular hours of year - 1
+        pq = (select(T.EmployeeID, T.PayrollCoOnSiteID, T.AssignYear, func.sum(T.RegularHours)).where(T.WeekEndingDate >= SICK_START, T.ExpenseTypeID.is_(None))
+              .group_by(T.EmployeeID, T.PayrollCoOnSiteID, T.AssignYear))
+        pyreg = {(e, p, y + 1): _f(v) for e, p, y, v in db.execute(pq).all() if y is not None}
     pco = {p.PullDownPayrollCoOnSiteID: p for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()}
     emp = {e.EmployeeID: e for e in db.execute(select(m.Employee).where(m.Employee.EmployeeID.in_({s[0] for s in sums}))).scalars()} if sums else {}
     trade = {t.PullDownTradeID: t.PullDownTrade for t in db.execute(select(m.PullDownTrade)).scalars()}
@@ -63,6 +70,7 @@ def sick_hours(db: Session, year: str = "*", payroll_co_id: int = 0, fill: tuple
     epc = {(x.EmployeeID, x.PayrollCoOnSiteID): x for x in db.execute(select(m.EmployeePayrollCoOnSite)).scalars()}
     mt = {t.TrackingID: t for t in db.execute(select(T).where(T.TrackingID.in_([x.EmployeePayrollCoOnSiteMaxTrackingID for x in epc.values() if x.EmployeePayrollCoOnSiteMaxTrackingID]))).scalars()} if epc else {}
     cust = {c.CustomerID: c.CustBusName for c in db.execute(select(m.Customer.CustomerID, m.Customer.CustBusName)).all()}
+    used, used_py = _sick_used(db) if m.EmployeeSickHours is not None else ({}, {})
     rows = []
     for eid, pid, ay, tot, reg, ot in sums:
         e, p, x = emp.get(eid), pco.get(pid), epc.get((eid, pid))
@@ -80,11 +88,36 @@ def sick_hours(db: Session, year: str = "*", payroll_co_id: int = 0, fill: tuple
             "ReferralAgency": agency.get(e.ReferralAgencyID), "EmQualification": qual.get(e.EmQualificationID), "EmTrade": trade.get(e.EmTradeID),
             "EmMobilePhone": e.EmMobilePhone, "FirstDateOnJob": None, "DaysWorked": None,
             **{c: None for c in SICK_UNAVAILABLE}})
+        if m.EmployeeSickHours is not None:        # qrySickHoursSearchHolding_Update (only when the usage table is mapped: demo / isolated tests)
+            r = rows[-1]
+            u, z = used.get((eid, pid, ay), (0.0, 0.0))
+            upy, _z = used_py.get((eid, pid, ay), (0.0, 0.0))
+            r["SickHoursUsed"], r["ZeroOutHours"] = u, z
+            r["SickHoursBalance"] = r["SickHoursEarned"] - u
+            r["SickHoursEarnedPY"] = int(pyreg.get((eid, pid, ay), 0.0) * (SICK_PER_BLOCK / SICK_BLOCK))
+            r["SickHoursUsedPY"] = upy
+            r["SickHoursBalancePY"] = r["SickHoursEarnedPY"] - upy
+            r["TotalDollars"] = (_f(r["PayRate"]) + _f(r["TravelRate"])) * (r["SickHoursEarned"] - u)
+            r["OpenSickHours"] = "Yes" if u > 0 else "No"
     if "Days Worked" in fill:
         _days_worked(db, rows, year)
     if "First Date on Job" in fill:
         _first_date(db, rows)
-    return {"rows": rows, "unavailable_columns": SICK_UNAVAILABLE, "years": sick_years(db)}
+    return {"rows": rows, "unavailable_columns": [] if m.EmployeeSickHours is not None else SICK_UNAVAILABLE, "years": sick_years(db)}
+
+
+def _sick_used(db: Session) -> tuple[dict, dict]:
+    """qryEmployeeSickHours_SumOfEmployeeSickHoursQuantity_All and _All_PY: (used, zero-out) per employee / payroll company / year; the prior-year
+    usage is keyed to the following year (year - 1 rows). Only called when tblEmployeeSickHours is mapped (isolated test data)."""
+    S = m.EmployeeSickHours
+    rows = db.execute(select(S.EmployeeID, S.EmployeeSickHoursPayrollCoOnSiteID, S.EmployeeSickHoursAssignYear, S.EmployeeSickHoursQuantity, S.EmployeeSickHoursZeroOut)).all()
+    cur: dict = defaultdict(lambda: [0.0, 0.0])
+    for e, p, y, q, z in rows:
+        cur[(e, p, y)][0] += _f(q)
+        if z:
+            cur[(e, p, y)][1] += _f(q)
+    py = {(e, p, y + 1): (v[0], v[1]) for (e, p, y), v in cur.items() if y is not None}
+    return {k: (v[0], v[1]) for k, v in cur.items()}, py
 
 
 def _days_worked(db: Session, rows: list[dict], year: str) -> None:
@@ -150,4 +183,107 @@ def tracking_search(db: Session, week_end: date | None = None, customer_id: int 
                      "Salesman": f"{s.PullDownSalesmanFName} {s.PullDownSalesmanLName}" if s else " ",
                      "Margin": None if total_f == 0 else float(profit or 0) / total_f, "InvoiceNote": note,
                      "InvoiceSentUserName": cw.InvoiceSentUserName, "InvoiceSentTimestamp": cw.InvoiceSentTimestamp})
-    return {"rows": rows}
+    out: dict = {"rows": rows}
+    if customer_id:
+        out["contacts"] = customer_contacts(db, customer_id)
+    return out
+
+
+def customer_contacts(db: Session, customer_id: int) -> list[dict]:
+    """qryIAndTSearchCustomerContacts_Append (the customer's contacts) / _Append_Seg (a customer billed under a flagship uses the flagship's contacts).
+    The office orders by CustomerContactSort first; that column is not approved, so real data is ordered by first and last name."""
+    cu = db.get(m.Customer, customer_id)
+    if cu is None:
+        return []
+    owner = cu.FlagshipCustomerID or customer_id
+    C = m.CustomerContact
+    order = [C.CustomerContactFName, C.CustomerContactLName]
+    if getattr(C, "CustomerContactSort", None) is not None:
+        order.insert(0, C.CustomerContactSort)
+    return [{"key": str(c.CustomerContactID), "CustomerContactFName": c.CustomerContactFName, "CustomerContactLName": c.CustomerContactLName,
+             "CustomerContactFullName": f"{c.CustomerContactFName or ''} {c.CustomerContactLName or ''}", "CustomerContactEmail": c.CustomerContactEmail,
+             "CustomerContactNotes": c.CustomerContactNotes}
+            for c in db.execute(select(C).where(C.CustomerID == owner).order_by(*order)).scalars()]
+
+
+def invoice_customers(db: Session) -> list[dict]:
+    """cboCustomerSelectDropDown: the customers (id, name, flagship id)."""
+    return [{"id": i, "name": n, "flagship": f} for i, n, f in
+            db.execute(select(m.Customer.CustomerID, m.Customer.CustBusName, m.Customer.FlagshipCustomerID).order_by(m.Customer.CustBusName)).all()]
+
+
+# ------------------------------------------------------------------------------------------------ frmVacationHoursSearch
+def vacation_hours(db: Session, year: str = "*", payroll_co_id: int = 0) -> dict:
+    """"Vacation Hours Report - All": the employees with a VacationHoursStartDate, their tblTracking hours on or after that date (expense jobs excluded) by
+    Assign Year and payroll company, earned = Int(Regular * (1 / VacationHoursBlock)), used = Sum(EmployeeVacationHoursQuantity) by the year of its date.
+    Needs tables / columns that are not approved: returns blocked = <what is missing> on real data."""
+    if m.EmployeeVacationHours is None or getattr(m.Employee, "VacationHoursStartDate", None) is None:
+        return {"rows": [], "blocked": VACATION_MISSING, "years": sick_years(db)}
+    T, E = m.Tracking, m.Employee
+    emps = {e.EmployeeID: e for e in db.execute(select(E).where(E.VacationHoursStartDate.is_not(None))).scalars()}
+    q = (select(T.EmployeeID, T.PayrollCoOnSiteID, T.AssignYear, T.WeekEndingDate, T.TotalHours, T.RegularHours, T.OvertimeHours)
+         .where(T.EmployeeID.in_(list(emps) or [-1]), T.ExpenseTypeID.is_(None)))
+    if year != "*":
+        q = q.where(T.AssignYear == int(year))
+    if payroll_co_id:
+        q = q.where(T.PayrollCoOnSiteID == payroll_co_id)
+    agg: dict = defaultdict(lambda: [0.0, 0.0, 0.0])
+    for eid, pid, ay, we, tot, reg, ot in db.execute(q).all():
+        if _d(we) - timedelta(days=6) < _d(emps[eid].VacationHoursStartDate):     # CDate(DateFromWeek(year, week, 6)) >= VacationHoursStartDate
+            continue
+        a = agg[(eid, pid, ay)]
+        a[0] += _f(tot)
+        a[1] += _f(reg)
+        a[2] += _f(ot)
+    used: dict = defaultdict(float)
+    V = m.EmployeeVacationHours
+    for e, p, d, qy in db.execute(select(V.EmployeeID, V.EmployeeVacationHoursPayrollCoOnSiteID, V.EmployeeVacationHoursDate, V.EmployeeVacationHoursQuantity)).all():
+        if d is not None:
+            used[(e, p, d.year)] += _f(qy)
+    pco = {p.PullDownPayrollCoOnSiteID: p for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()}
+    epc = {(x.EmployeeID, x.PayrollCoOnSiteID): x for x in db.execute(select(m.EmployeePayrollCoOnSite)).scalars()}
+    mt = {t.TrackingID: t for t in db.execute(select(T).where(T.TrackingID.in_([x.EmployeePayrollCoOnSiteMaxTrackingID for x in epc.values() if x.EmployeePayrollCoOnSiteMaxTrackingID]))).scalars()} if epc else {}
+    cust = {c.CustomerID: c.CustBusName for c in db.execute(select(m.Customer.CustomerID, m.Customer.CustBusName)).all()}
+    rows = []
+    for (eid, pid, ay), (tot, reg, ot) in agg.items():
+        e, p, x = emps[eid], pco.get(pid), epc.get((eid, pid))
+        if p is None or x is None:
+            continue
+        block = e.VacationHoursBlock or 0
+        earned = int(reg * (1 / block)) if block else 0
+        u = used.get((eid, pid, ay), 0.0)
+        pay, trv = _f(e.BaseSalary), _f(e.CoExpTravelPerHr)
+        last = mt.get(x.EmployeePayrollCoOnSiteMaxTrackingID)
+        rows.append({"key": f"{eid}-{pid}-{ay}", "EmployeeID": eid, "PayrollCoOnSiteID": pid, "PayrollCoOnSiteInitials": p.PullDownPayrollCoOnSiteInitials,
+                     "PayrollCoOnSiteColorID": getattr(p, "PullDownPayrollCoOnSiteColorID", None), "EmFirstName": e.EmFirstName, "EmLastName": e.EmLastName,
+                     "EmMiddle": e.EmMiddle, "AssignYear": ay, "TotalHoursToDate": tot, "RegularHoursToDate": reg, "OvertimeHoursToDate": ot,
+                     "VacationHoursEarned": earned, "VacationHoursUsed": u, "VacationHoursBalance": earned - u, "PayRate": pay, "TravelRate": trv,
+                     "TotalDollars": (pay + trv) * (earned - u), "CustomerBusName": cust.get(last.CustomerID) if last else None,
+                     "OpenVacationHours": "Yes" if u > 0 else "No", "CoExpVacationPerHr": None if e.CoExpVacationPerHr is None else float(e.CoExpVacationPerHr),
+                     "VacationHoursStartDate": _d(e.VacationHoursStartDate), "VacationHours": e.VacationHours, "VacationHoursBlock": e.VacationHoursBlock})
+    _vacation_first_dates(db, rows, emps)
+    return {"rows": rows, "blocked": None, "years": sick_years(db)}
+
+
+def _vacation_first_dates(db: Session, rows: list[dict], emps: dict) -> None:
+    """qryFirstEmployeeWorkDate_Append_VacationHoursStartDate_All + _Update: the first week on or after the employee's VacationHoursStartDate and its first day with hours."""
+    T = m.Tracking
+    first: dict = {}
+    for t in db.execute(select(T).where(T.EmployeeID.in_(list(emps) or [-1]), T.ExpenseTypeID.is_(None))).scalars():
+        if _d(t.WeekEndingDate) - timedelta(days=6) < _d(emps[t.EmployeeID].VacationHoursStartDate):
+            continue
+        k = (t.EmployeeID, t.PayrollCoOnSiteID)
+        w = _d(t.WeekEndingDate)
+        cur = first.get(k)
+        if cur is None or w < cur[0]:
+            first[k] = [w, defaultdict(float)]
+        if first[k][0] == w:
+            for col, _k in FIRST_DAY_ORDER:
+                first[k][1][col] += float(getattr(t, col) or 0)
+    for r in rows:
+        f = first.get((r["EmployeeID"], r["PayrollCoOnSiteID"]))
+        r["FirstDateOnJob"] = None
+        if f:
+            k = next((k for col, k in FIRST_DAY_ORDER if f[1].get(col, 0) > 0), None)
+            r["FirstDateOnJob"] = None if k is None else f[0] - timedelta(days=k)
+        r["FirstWeekEndingDatePayrollCoOnSite"] = f[0] if f else None

@@ -57498,5 +57498,395 @@
   "CHidden": false,
   "ColumnLabel": null,
   "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtActionSelect",
+  "COrder": 22,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtAssignYear",
+  "COrder": 7,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Assign Year",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCoExpVacationPerHr",
+  "COrder": 8,
+  "CWidth": -1,
+  "CHidden": false,
+  "ColumnLabel": "Vac Per Hr",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustomerBusName",
+  "COrder": 36,
+  "CWidth": 3060,
+  "CHidden": true,
+  "ColumnLabel": "Customer Assignment",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 3,
+  "CWidth": 1425,
+  "CHidden": false,
+  "ColumnLabel": "First Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmLastName",
+  "COrder": 4,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Last Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 5,
+  "CWidth": 660,
+  "CHidden": false,
+  "ColumnLabel": "MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmployeeID",
+  "COrder": 2,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "EmployeeID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtFirstDateOnJob",
+  "COrder": 12,
+  "CWidth": 1950,
+  "CHidden": false,
+  "ColumnLabel": "First Date on Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtFirstWeekEndingDate",
+  "COrder": 13,
+  "CWidth": 1200,
+  "CHidden": false,
+  "ColumnLabel": "First WE",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtFirstWeekEndingDatePayrollCoOnSite",
+  "COrder": 14,
+  "CWidth": 2385,
+  "CHidden": false,
+  "ColumnLabel": "First WE in Payroll Co",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtLastWeekEndingDatePayrollCoOnSite",
+  "COrder": 15,
+  "CWidth": 2340,
+  "CHidden": false,
+  "ColumnLabel": "Last WE in Payroll Co",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtOpenVacationHours",
+  "COrder": 37,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Vacation Hours",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtOvertimeHoursToDate",
+  "COrder": 18,
+  "CWidth": 2520,
+  "CHidden": false,
+  "ColumnLabel": "Total OT Hours To Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtPayRate",
+  "COrder": 33,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Pay Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtPayrollCoOnSiteColorID",
+  "COrder": 38,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "PayrollCoOnSiteColorID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtPayrollCoOnSiteInitials",
+  "COrder": 6,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Payroll Co",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRegularHoursToDate",
+  "COrder": 17,
+  "CWidth": 2610,
+  "CHidden": false,
+  "ColumnLabel": "Total Reg Hours To Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare1",
+  "COrder": 23,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare10",
+  "COrder": 31,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare2",
+  "COrder": 24,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare3",
+  "COrder": 25,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare4",
+  "COrder": 26,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare5",
+  "COrder": 32,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare6",
+  "COrder": 27,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare7",
+  "COrder": 28,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare8",
+  "COrder": 29,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare9",
+  "COrder": 30,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtThisWeekEndingDate",
+  "COrder": 39,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "ThisWeekEndingDate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalDollars",
+  "COrder": 35,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "Total $",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalHoursToDate",
+  "COrder": 16,
+  "CWidth": 2220,
+  "CHidden": false,
+  "ColumnLabel": "Total Hours To Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTravelRate",
+  "COrder": 34,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Travel Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtVacationHours",
+  "COrder": 10,
+  "CWidth": 1095,
+  "CHidden": false,
+  "ColumnLabel": "Hrs Vac",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtVacationHoursBalance",
+  "COrder": 21,
+  "CWidth": 1740,
+  "CHidden": false,
+  "ColumnLabel": "Balance Owed",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtVacationHoursBlock",
+  "COrder": 11,
+  "CWidth": 2205,
+  "CHidden": false,
+  "ColumnLabel": "Work Hrs = 1 Hr Vac",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtVacationHoursEarned",
+  "COrder": 19,
+  "CWidth": 2565,
+  "CHidden": false,
+  "ColumnLabel": "Total Vacation Hours Earned",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtVacationHoursSearchHoldingID",
+  "COrder": 1,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "VacationHoursSearchHoldingID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtVacationHoursStartDate",
+  "COrder": 9,
+  "CWidth": 1710,
+  "CHidden": false,
+  "ColumnLabel": "Vac Start Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmVacationHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtVacationHoursUsed",
+  "COrder": 20,
+  "CWidth": 2385,
+  "CHidden": false,
+  "ColumnLabel": "Total Vacation Hours Used",
+  "ViewNote": null
  }
 ]

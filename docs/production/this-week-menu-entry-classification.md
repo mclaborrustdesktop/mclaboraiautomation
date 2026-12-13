@@ -241,3 +241,16 @@ Note: cmdAction (OK) is Visible = False in the Access design of frmAssignedEmplo
 - Vacation Hours Report (frmVacationHoursSearch): NOT built. Its employee set is tblEmployee WHERE VacationHoursStartDate Is Not Null and its used / balance come from
   tblEmployeeVacationHours; tblEmployee.VacationHoursStartDate / VacationHours / VacationHoursBlock and tblEmployeeVacationHours are not in the approved schema.
 - The four remaining Assigned Employee Search modes (Health Ins, ID Drivers License, Interview Questions, Resume or Work History) each need unapproved data; none can be built.
+
+## 9. Round 36 update (2026-12-13, LOCAL - not pushed, not deployed)
+
+- Invoice Search (Search menu): corrected. The website sent this entry to the Accounts Receivable page; in Access it runs InvoiceSearch() = frmIAndTSearch "Invoice Search".
+  It now opens frmIAndTSearch with the customer selector, contacts (flagship customer's contacts for a segmented / flagship customer), notes, saved views and
+  By Customer / By Week lists. View, Print, E-mail and Save-to-PDF invoices run Access's own checks first ("Please select a Customer ...", "Please select some invoices using
+  the Select column.") and then answer that write-back is OFF / the PDF renderer is not enabled. Contact order: the office sorts by CustomerContactSort (not approved) - first / last name is used.
+- Vacation Hours Report: frmVacationHoursSearch built and tested on isolated data (employees with a start date, earned = Int(Regular / block), used by year, balance, dollars,
+  Clear Filters, IPG default). Closed on real data with a message naming the missing columns.
+- Sick Hours: used / balance / prior-year / zero-out / dollars / open sick hours are computed on isolated data; on real data they stay empty.
+- The remaining class A entries were analysed at query level; each needs unapproved tables (listed in this-week-menu-class-b-and-a-status.md): Newsletter Search, NOC, NOI, Payroll Exclusions,
+  Accident Report Search, Report Menu (tblEmployeeAdjustments), UI Report, Weekly Customer Margin Report (tblCustomer.ExcludeFromMarginReport; tblTracking.SiteStateCityID / SiteName).
+  None can be built from approved data; no placeholder pages were added.

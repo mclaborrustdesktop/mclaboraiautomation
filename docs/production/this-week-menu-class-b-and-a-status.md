@@ -1,4 +1,4 @@
-# This Week launcher menus - class B destinations and class A status (round 35, 2026-12-13)
+# This Week launcher menus - class B destinations and class A status (round 36, 2026-12-13)
 
 Class B = visible in Access, reachable from This Week, but the form belongs to another module and this-week-scope.md never listed it. Nothing below is built;
 building any of it needs Ray's scope decision first. 'Office tables named by the form' lists only the linked office tables that appear directly in the form's own design / VBA and are NOT in the approved 85-table schema; the queries behind the form read more tables, and their full inventory needs one query-level export per form once Ray decides the scope. It is therefore a MINIMUM, not the full requirement
@@ -47,7 +47,7 @@ building any of it needs Ray's scope decision first. 'Office tables named by the
 
 36 entries open 34 distinct forms/reports. Several entries share one form (for example frmTrackingReportSearch is opened with a different title for each).
 
-## 2. Class A: status after round 35
+## 2. Class A: status after round 36
 
 | Menu | Entry | Access form | Status | What is missing |
 |---|---|---|---|---|
@@ -62,17 +62,17 @@ building any of it needs Ray's scope decision first. 'Office tables named by the
 | cboAdmin | OSHA | frmAssignedEmployeeSearch | Built, partly | EmOSHANotes not approved (column shown empty) |
 | cboAdmin | Resume or Work History | frmAssignedEmployeeSearch | Blocked: needs approval | tblEmployee.ResumeOrWorkHistory + ResumeOrWorkHistoryNotes: not approved |
 | cboAdmin | Smart Phone | frmAssignedEmployeeSearch | Built and tested | - |
-| cboAdmin | Tracking Search | frmIAndTSearch | Built, partly | By Week mode built; Invoice Search customer modes, print / e-mail / PDF buttons and rptInvoice not built |
-| cboAdmin | Newsletter Search | frmNewsletterSearch | Not built yet | form, queries and report layouts still to be ported |
-| cboReports | NOC | frmNoticeOfContractSearch | Not built yet | form, queries and report layouts still to be ported |
-| cboReports | NOI | frmNoticeOfIdentificationSearch | Not built yet | form, queries and report layouts still to be ported |
-| cboAdmin | Payroll Exclusions | frmPayrollExclusions | Not built yet | form, queries and report layouts still to be ported |
-| cboAdmin | Accident Report Search | frmProjectAccidentReportSearch | Not built yet | form, queries and report layouts still to be ported |
-| cboReports | Report Menu | frmReports | Not built yet | form, queries and report layouts still to be ported |
-| cboReports | Sick Hours Report - All | frmSickHoursSearch | Built, partly | used / balance / prior-year / zero-out / dollar columns need tblEmployeeSickHours (not approved): shown empty |
-| cboAdmin | UI Report | frmUnemploymentRequests | Not built yet | form, queries and report layouts still to be ported |
-| cboAdmin | Vacation Hours Report | frmVacationHoursSearch | Blocked: needs approval | employee set = tblEmployee.VacationHoursStartDate Is Not Null; VacationHoursStartDate / VacationHours / VacationHoursBlock and tblEmployeeVacationHours are not approved |
-| cboAdmin | Weekly Customer Margin Report | frmWeeklyCustomerMarginReportSearch | Not built yet | form, queries and report layouts still to be ported |
+| cboAdmin | Tracking Search | frmIAndTSearch | Built, partly | By Week mode built; the Invoice Search modes are built (see Invoice Search); print / e-mail / PDF are refused while write-back is OFF |
+| cboAdmin | Newsletter Search | frmNewsletterSearch | Blocked: needs approval | tblNewsletterContacts is not approved |
+| cboReports | NOC | frmNoticeOfContractSearch | Blocked: needs approval | tblProjectOwners, tblPullDownRegMailResponses, tblPullDownStatusOfNOC are not approved |
+| cboReports | NOI | frmNoticeOfIdentificationSearch | Blocked: needs approval | tblProjectNOIFlagNotes, tblProjectOwners, tblPullDownCreditTermLimits, tblQBOpenInvoices (QuickBooks) are not approved |
+| cboAdmin | Payroll Exclusions | frmPayrollExclusions | Blocked: needs approval | tblPayrollExclusions is not approved |
+| cboAdmin | Accident Report Search | frmProjectAccidentReportSearch | Blocked: needs approval | tblProjectAccidentReports, tblProjectAccidentReportContactHistory, tblPullDownProjectAccidentReportHistoryStatus, tblInsuranceCompanies, tblInsuranceCompanyClaimsAdjusters are not approved (accident / injury records) |
+| cboReports | Report Menu | frmReports | Blocked: needs approval | its payroll reports read tblEmployeeAdjustments (not approved); the other reports of the menu are separate modules |
+| cboReports | Sick Hours Report - All | frmSickHoursSearch | Built, partly | complete on isolated data; on real data the used / balance / prior-year / zero-out / dollar columns need tblEmployeeSickHours (not approved) and are shown empty |
+| cboAdmin | UI Report | frmUnemploymentRequests | Blocked: needs approval | tblPullDownUnemploymentRequestContacts, tblPullDownUnemploymentRequestReasons, tblPullDownUnemploymentRequestReasonCont... are not approved |
+| cboAdmin | Vacation Hours Report | frmVacationHoursSearch | Blocked: needs approval | built and tested on isolated data (frmVacationHoursSearch); closed on real data: tblEmployee.VacationHoursStartDate / VacationHours / VacationHoursBlock and tblEmployeeVacationHours are not approved (docs/production/this-week-sick-vacation-column-approval-request.md) |
+| cboAdmin | Weekly Customer Margin Report | frmWeeklyCustomerMarginReportSearch | Blocked: needs approval | tblCustomer.ExcludeFromMarginReport (customers excluded from the report) and tblTracking.SiteStateCityID / SiteName are not approved; without the exclusion flag the figures would not match Access |
 
 'Built and tested' = opens through its menu entry, loads its Access append query over the website data, its filter combo, sort, default saved view and refresh behave as in the VBA, and a browser suite
 (tools/this-week-tests/tw_pass34_browser.py) plus a SQL cross-check (backend/tests/test_assigned_modes_r34.py) pass on isolated data. Not built yet / blocked entries still show a message;

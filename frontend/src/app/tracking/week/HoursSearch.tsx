@@ -12,7 +12,7 @@ import { FORMS } from "./access-forms";
 import type { Bind } from "./AccessHeader";
 import { openHelp } from "./axHelp";
 
-export type HoursKind = "Sick Hours Report - All" | "Tracking Search";
+export type HoursKind = "Sick Hours Report - All" | "Vacation Hours Report - All" | "Tracking Search" | "Invoice Search";
 type Row = Record<string, unknown> & { key: string };
 type VCol = { column: string; order: number; width: number; hidden: boolean; label: string | null };
 type Ask = { title: string; text: string; onYes: () => void; onNo?: () => void };
@@ -20,6 +20,10 @@ type Ask = { title: string; text: string; onYes: () => void; onNo?: () => void }
 const CFG = {
   "Sick Hours Report - All": { form: FORMS.frmSickHoursSearch, hold: FORMS.frmSickHoursSearchHolding, holdName: "frmSickHoursSearchHolding", view: "View 01",
     order: "EmFirstName, EmLastName, EmMiddle, AssignYear", help: "Sick Hours Search" },
+  "Vacation Hours Report - All": { form: FORMS.frmVacationHoursSearch, hold: FORMS.frmVacationHoursSearchHolding, holdName: "frmVacationHoursSearchHolding", view: "View 01",
+    order: "EmFirstName, EmLastName, EmMiddle, AssignYear", help: "Vacation Hours Search" },
+  "Invoice Search": { form: FORMS.frmIAndTSearch, hold: FORMS.frmIAndTSearchHolding, holdName: "frmIAndTSearchHolding", view: "01 Default Invoice Search",
+    order: "WeekEndingDate DESC, CustomerBusName", help: "Invoice and Tracking Search" },
   "Tracking Search": { form: FORMS.frmIAndTSearch, hold: FORMS.frmIAndTSearchHolding, holdName: "frmIAndTSearchHolding", view: "01 Default Tracking Search",
     order: "WeekEndingDate DESC, CustomerBusName", help: "Invoice and Tracking Search" },
 } as const;
@@ -48,10 +52,12 @@ function orderRows(rows: Row[], orderBy: string): Row[] {
   return [...rows].sort((x, y) => { for (const k of keys) { const c = cmp(x[k.f], y[k.f]); if (c) return k.desc ? -c : c; } return 0; });
 }
 
-export default function HoursSearch({ kind, assignDate, onClose, onGoTo, msg, ask }: {
-  kind: HoursKind; assignDate: string; onClose: () => void; onGoTo: (week: string, customerId: number) => void; msg: (t: string) => void; ask: (a: Ask) => void;
+export default function HoursSearch({ kind, assignDate, thisWeekCustomerId, onClose, onGoTo, msg, ask }: {
+  kind: HoursKind; assignDate: string; thisWeekCustomerId?: number | null; onClose: () => void; onGoTo: (week: string, customerId: number) => void; msg: (t: string) => void; ask: (a: Ask) => void;
 }) {
-  const sick = kind === "Sick Hours Report - All";
+  const vac = kind === "Vacation Hours Report - All";
+  const sick = kind === "Sick Hours Report - All" || vac;     // the two hours reports share one design (year / payroll co filters)
+  const inv = kind === "Invoice Search";
   const C = CFG[kind];
   const HOLD_DET = C.hold.sections.find((s) => s.kind === "Section")!;
   const HOLD_LABEL = useMemo(() => new Map(HOLD_DET.controls.filter((c) => c.t === "Label" && c.parent).map((c) => [c.parent as string, c.cap ?? ""])), [HOLD_DET]);
@@ -62,12 +68,17 @@ export default function HoursSearch({ kind, assignDate, onClose, onGoTo, msg, as
   const [years, setYears] = useState<{ value: string; label: string }[]>([]);
   const [payCos, setPayCos] = useState<{ id: number; initials: string | null; name: string | null; active: string }[]>([]);
   const [year, setYear] = useState(friday(new Date()).slice(0, 4));   // Form_Load: Year(ThisWeekDayDate(Date, 7)) when the list has values
-  const [payCo, setPayCo] = useState("0");                       // cboPayrollCoOnSiteIDFilter
+  const [payCo, setPayCo] = useState(vac ? "1" : "0");            // cboPayrollCoOnSiteIDFilter ("Vacation Hours Report - All" starts with IPG)
+  const [blocked, setBlocked] = useState<string | null>(null);   // Vacation Hours: what is not approved (real data)
+  const [customers, setCustomers] = useState<{ id: number; name: string | null; flagship: number | null }[]>([]);   // cboCustomerSelectDropDown
+  const [contacts, setContacts] = useState<Row[]>([]);           // sfrIAndTSearchCustomerContacts
+  const [noteMail, setNoteMail] = useState("");                  // txtNoteForEmail
+  const [totalByJob, setTotalByJob] = useState(false);           // chkTotalByJobInvoice
   const [fill, setFill] = useState("");                          // cboFillFilter
   const [filled, setFilled] = useState<string[]>([]);            // the fills already run (cmdRunFilter2): kept on refresh
   const [search, setSearch] = useState("");                      // txtSearchFor
   const [weekText, setWeekText] = useState(usDate(assignDate));  // txtWeekEndingDate (Tracking Search)
-  const [custId, setCustId] = useState("");                      // cboCustomerSelectDropDown
+  const [custId, setCustId] = useState(inv && thisWeekCustomerId ? String(thisWeekCustomerId) : "");   // Invoice Search: the This Week customer opens ByCustomerID
   const [viewName, setViewName] = useState<string>(C.view);
   const [viewDraft, setViewDraft] = useState<string>(C.view);
   const [layout, setLayout] = useState<VCol[] | null>(null);
@@ -82,13 +93,16 @@ export default function HoursSearch({ kind, assignDate, onClose, onGoTo, msg, as
     try {
       if (sick) {
         const y = o.year ?? year;
-        const d = await api.sickHours(y, Number(payCo) || 0, (o.fill ?? filled).join(","));   // payroll co is also a client-side filter (SetFilter); the server narrows the same way
-        setRows(d.rows.map((r) => r as Row)); setUnavail(d.unavailable_columns); setYears(d.years); setPayCos(d.payroll_cos);
+        const d = vac ? await api.vacationHours(y, 0) : await api.sickHours(y, 0, (o.fill ?? filled).join(","));   // the payroll co is the form's SetFilter (client side)
+        setRows(d.rows.map((r) => r as Row)); setYears(d.years); setPayCos(d.payroll_cos);
+        if (!vac) setUnavail((d as { unavailable_columns: string[] }).unavailable_columns);
+        if (vac) { const b = (d as { blocked: string | null }).blocked; setBlocked(b); if (b) msg(b); }
         if (!d.years.some((x) => x.value === y)) setYear("*");
       } else {
         const cust = o.cust ?? custId;
         const d = await api.trackingSearch(cust ? undefined : (o.week ?? week.current), cust ? Number(cust) : undefined);
         setRows(d.rows.map((r) => r as Row));
+        setContacts((d.contacts ?? []).map((c) => c as Row));
       }
       setSelect(new Set());
     } catch (e) { msg(describeError(e)); } finally { setLoading(false); }
@@ -96,6 +110,7 @@ export default function HoursSearch({ kind, assignDate, onClose, onGoTo, msg, as
   }, [sick, year, payCo, filled, custId]);
   useEffect(() => { void load(); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => { if (inv) api.trackingSearchCustomers().then((r) => setCustomers(r.customers)).catch(() => {}); }, [inv]);
 
   const loadViews = useCallback(() => { api.datasheetViews(C.holdName).then(setViews).catch(() => {}); }, [C.holdName]);
   useEffect(() => { loadViews(); }, [loadViews]);
@@ -189,7 +204,14 @@ export default function HoursSearch({ kind, assignDate, onClose, onGoTo, msg, as
     </div>
   );
   const viewOptions = [{ value: "", label: "" }, ...views.map((v) => ({ value: v.view, label: v.view }))];
-  const note = unavail.length ? `${unavail.join(", ")}: the website is not approved to read the office table behind these columns (tblEmployeeSickHours), so they are empty - not zero. EmAddress and EmDOB are restricted fields and are never loaded.` : undefined;
+  const customerOnly = (verb: string, then: () => void) => {   // the checks every invoice button makes first (cmdViewInvoices_Click ...)
+    if (!custId) { msg("Please select a Customer before trying to " + verb + " Invoices."); return; }
+    if (!select.size) { msg("Please select some invoices using the Select column."); return; }
+    then();
+  };
+  const disabledAction = (what: string) => msg(`${what} is not available on the website: production write-back is OFF, so invoices cannot be marked as sent or e-mailed, and the invoice PDF renderer is not enabled. `
+    + "Nothing was changed.");
+  const note = blocked ?? unavail.length ? `${unavail.join(", ")}: the website is not approved to read the office table behind these columns (tblEmployeeSickHours), so they are empty - not zero. EmAddress and EmDOB are restricted fields and are never loaded.` : undefined;
   const binds: Record<string, Bind | undefined> = {
     lblTitle: { cap: kind, title: note },
     cmdCancel: { onClick: onClose }, cmdAction: { hidden: true },
@@ -199,19 +221,37 @@ export default function HoursSearch({ kind, assignDate, onClose, onGoTo, msg, as
       <datalist id="hs-view-list">{viewOptions.slice(1).map((o) => <option key={o.value} value={o.value} />)}</datalist></>) },
     cmdSaveView: { onClick: () => saveView() }, cmdDeleteView: { onClick: deleteView }, cmdExportView: { onClick: exportView },
     cmdRefresh: { onClick: () => (sick ? void load() : tsWeek()) },
+    cmdClearFilters: vac ? { shown: true, onClick: () => { setSearch(""); setPayCo("0"); } } : { hidden: true },   // cmdClearFilters_Click
     cmdHelp: { onClick: () => openHelp(C.help) },
     txtSearchFor: { input: { value: search, onChange: setSearch } },
-    sfrSickHoursSearchHolding: { node: grid }, sfrIAndTSearchHolding: { node: grid },
+    sfrSickHoursSearchHolding: { node: grid }, sfrVacationHoursSearchHolding: { node: grid }, sfrIAndTSearchHolding: { node: grid },
     // Sick Hours
     cboAssignYearFilter: sick ? { shown: true, selected: year, options: years, onSelect: (v) => { if (!v) { msg("Please select a value for Assign Year.  If you select the first value, then data for all of the years will be retrieved."); return; } setYear(v); } } : { hidden: true },
     cmdRunFilter1: sick ? { shown: true, onClick: runFilter1 } : { hidden: true },
-    cboFillFilter: sick ? { shown: true, selected: fill, onSelect: setFill, options: [{ value: "", label: "" }, { value: "First Date on Job", label: "First Date on Job" }, { value: "Days Worked", label: "Days Worked" }] } : { hidden: true },
-    cmdRunFilter2: sick ? { shown: true, onClick: runFilter2 } : { hidden: true },
+    cboFillFilter: sick && !vac ? { shown: true, selected: fill, onSelect: setFill, options: [{ value: "", label: "" }, { value: "First Date on Job", label: "First Date on Job" }, { value: "Days Worked", label: "Days Worked" }] } : { hidden: true },
+    cmdRunFilter2: sick && !vac ? { shown: true, onClick: runFilter2 } : { hidden: true },
     cboPayrollCoOnSiteIDFilter: sick ? { shown: true, selected: payCo, onSelect: (v) => { if (!v) { msg("Please select a value for <Payroll Co>.  If you select the first value, then the filter will be removed."); return; } setPayCo(v); },
       options: payCos.map((p) => ({ value: String(p.id), label: p.initials ?? "" })) } : { hidden: true },
     cboPayrollCoOnSiteName: sick ? { shown: true, input: { value: payCo === "0" ? "" : (payCos.find((p) => String(p.id) === payCo)?.name ?? ""), onChange: () => {} } } : { hidden: true },
     // Tracking Search: txtWeekEndingDate (ThisWeekDayDate), the customer drop-down is the Invoice Search mode's control
     txtWeekEndingDate: !sick ? { shown: true, input: { value: weekText, onChange: setWeekText, onCommit: tsWeek } } : { hidden: true },
+    // Invoice Search: the customer controls appear only with a customer (ShowCustomerControls)
+    cboCustomerSelectDropDown: inv ? { shown: true, selected: custId, options: [{ value: "", label: "" }, ...customers.map((c) => ({ value: String(c.id), label: c.name ?? "" }))],
+      onSelect: (v) => { setCustId(v); void load({ cust: v, week: week.current }); } } : { hidden: true },
+    sfrIAndTSearchCustomerContacts: inv && custId ? { shown: true, node: (
+      <div className="axf-ds" style={{ height: "100%" }} aria-label="sfrIAndTSearchCustomerContacts"><table className="axf-dstable" style={{ tableLayout: "fixed", width: "100%" }}>
+        <thead><tr><th>Contact</th><th>E-mail</th><th>Notes</th></tr></thead>
+        <tbody>{contacts.map((c) => <tr key={c.key}><td>{String(c.CustomerContactFullName ?? "")}</td><td>{String(c.CustomerContactEmail ?? "")}</td><td>{String(c.CustomerContactNotes ?? "")}</td></tr>)}</tbody>
+      </table></div>) } : { hidden: true },
+    txtNoteForEmail: inv && custId ? { shown: true, input: { value: noteMail, onChange: setNoteMail } } : { hidden: true },
+    txtInvoiceNote: inv && custId ? { shown: true, value: String(rows[0]?.InvoiceNote ?? "") } : { hidden: true },
+    chkTotalByJobInvoice: inv && custId ? { shown: true, checked: totalByJob, onCheck: () => setTotalByJob((v) => !v), onClick: () => setTotalByJob((v) => !v) } : { hidden: true },
+    cmdViewInvoices: inv && custId ? { shown: true, onClick: () => customerOnly("view", () => disabledAction("Viewing the invoice report")) } : { hidden: true },
+    cmdEmailInvoices: inv && custId ? { shown: true, onClick: () => customerOnly("e-mail", () => disabledAction("E-mailing invoices")) } : { hidden: true },
+    cmdPrintInvoices: inv ? { shown: true, onClick: () => customerOnly("print", () => disabledAction("Printing invoices")) } : { hidden: true },
+    cmdSaveInvoicesToSinglePDF: inv ? { shown: true, onClick: () => customerOnly("save", () => disabledAction("Saving invoices to a PDF")) } : { hidden: true },
+    cmdInvoicePaymentsSearch: inv ? { shown: true, onClick: () => window.open("/accounts-receivable", "_blank") } : { hidden: true },   // frmInvoicePaymentsSearch: the Accounts Receivable module
+    chkPrintAddress: inv ? { shown: true } : { hidden: true },
     cmdClearSelect: { onClick: () => setSelect(new Set()) },
     cmdSelectAll: { onClick: () => setSelect(new Set(shown.map((r) => r.key))) },   // cmdSelectAll_Click: ActionSelect = 'X' for the filtered rows
   };

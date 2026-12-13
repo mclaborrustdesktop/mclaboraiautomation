@@ -298,8 +298,13 @@ export const api = {
     request<{ rows: Record<string, unknown>[]; unavailable_columns: string[]; years: { value: string; label: string }[];
       payroll_cos: { id: number; initials: string | null; active: string; name: string | null }[]; this_year: number }>(
       `/api/tracking/sick-hours?year=${encodeURIComponent(year)}&payroll_co_id=${payrollCoId}&fill=${encodeURIComponent(fill)}`),
+  vacationHours: (year: string, payrollCoId: number) =>
+    request<{ rows: Record<string, unknown>[]; blocked: string | null; years: { value: string; label: string }[];
+      payroll_cos: { id: number; initials: string | null; active: string; name: string | null }[] }>(
+      `/api/tracking/vacation-hours?year=${encodeURIComponent(year)}&payroll_co_id=${payrollCoId}`),
+  trackingSearchCustomers: () => request<{ customers: { id: number; name: string | null; flagship: number | null }[] }>("/api/tracking/tracking-search/customers"),
   trackingSearch: (week?: string, customerId?: number) =>
-    request<{ rows: Record<string, unknown>[]; this_week: string }>(
+    request<{ rows: Record<string, unknown>[]; this_week: string; contacts?: Record<string, unknown>[] }>(
       `/api/tracking/tracking-search?${week ? `week=${week}` : ""}${customerId ? `&customer_id=${customerId}` : ""}`),
   assignedSearch: (mode: "job_app" | "mls" | "tsheets", start?: string, end?: string) =>
     request<{ rows: Record<string, unknown>[]; this_week: string; salesmen: { id: number; name: string | null; email: string | null }[];

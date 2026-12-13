@@ -112,6 +112,33 @@ def _phone() -> str:
     return f"({random.randint(201, 989)}) {random.randint(200, 999)}-{random.randint(1000, 9999)}"
 
 
+def _seed_hours_usage(db: Session) -> None:
+    """Round 36 (isolated test data only; the real tables are not approved): sick hours used (incl. one zero-out) per employee / payroll company / year,
+    prior-year usage, and vacation settings + usage for a third of the employees. Own random generator: the rest of the seed is unchanged."""
+    if m.EmployeeSickHours is None:
+        return
+    rnd = random.Random(36)
+    pairs = db.execute(select(m.Tracking.EmployeeID, m.Tracking.PayrollCoOnSiteID, m.Tracking.AssignYear).distinct()).all()
+    for eid, pid, ay in pairs:
+        if eid is None or pid is None or ay is None or rnd.random() > 0.45:
+            continue
+        db.add(m.EmployeeSickHours(EmployeeID=eid, EmployeeSickHoursPayrollCoOnSiteID=pid, EmployeeSickHoursAssignYear=ay, EmployeeSickHoursQuantity=float(rnd.choice([2, 4, 8, 8, 16])),
+                                   EmployeeSickHoursZeroOut=False))
+        if rnd.random() < 0.15:
+            db.add(m.EmployeeSickHours(EmployeeID=eid, EmployeeSickHoursPayrollCoOnSiteID=pid, EmployeeSickHoursAssignYear=ay, EmployeeSickHoursQuantity=float(rnd.choice([4, 8])),
+                                       EmployeeSickHoursZeroOut=True))
+    emps = [e for (e,) in db.execute(select(m.Employee.EmployeeID).order_by(m.Employee.EmployeeID)).all()]
+    for eid in emps[::3]:
+        e = db.get(m.Employee, eid)
+        e.VacationHoursStartDate = datetime(2026, 1, 1) + timedelta(days=rnd.choice([0, 0, 14, 28, 60]))
+        e.VacationHours = rnd.choice([40, 80])
+        e.VacationHoursBlock = rnd.choice([25, 30, 40])
+        for pid, in db.execute(select(m.Tracking.PayrollCoOnSiteID).where(m.Tracking.EmployeeID == eid).distinct()).all():
+            if pid is not None and rnd.random() < 0.6:
+                db.add(m.EmployeeVacationHours(EmployeeID=eid, EmployeeVacationHoursPayrollCoOnSiteID=pid, EmployeeVacationHoursQuantity=float(rnd.choice([8, 16, 24])),
+                                               EmployeeVacationHoursDate=datetime(2026, rnd.randint(2, 11), rnd.randint(1, 27))))
+
+
 def database_is_seeded(db: Session) -> bool:
     return db.execute(select(m.OfficeStaff.OfficeStaffID).limit(1)).first() is not None
 
@@ -865,6 +892,7 @@ def seed(db: Session) -> dict[str, int]:
     worked = sorted(set(db.execute(select(m.Tracking.CustomerID).where(m.Tracking.WeekEndingDate == week_ending(date.today()))).scalars()))
     if len(worked) > 3:   # one customer is billed under a flagship: its This Week header + contacts come from the flagship
         db.get(m.Customer, worked[3]).FlagshipCustomerID = worked[0]
+    _seed_hours_usage(db)
     db.commit()
     try:
         from . import demodocs

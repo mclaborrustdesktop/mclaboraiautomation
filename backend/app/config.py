@@ -18,7 +18,8 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 # the proposed grants leave them out, and the imports skip them. The demo keeps them so the Access logic stays testable.
 UNAUTHORIZED_FIELDS: dict[str, tuple[str, ...]] = {
     "tblEmployee": ("EmAddress", "EmMailStreet", "EmMailStateCityID", "EmMailCity", "EmMailState", "EmMailZip",
-                    "HealthInsuranceTurnOffAlarm"),   # + the health-insurance alarm switch: never requested (the office sends one count instead)            # I1 employee addresses
+                    "HealthInsuranceTurnOffAlarm",
+                    "VacationHoursStartDate", "VacationHours", "VacationHoursBlock"),   # round 36: Vacation Hours report - request in docs/production/this-week-sick-vacation-column-approval-request.md   # + the health-insurance alarm switch: never requested (the office sends one count instead)            # I1 employee addresses
     "tblCustomer": ("PPELoanAmount", "JobsSaved"),                                                                           # I7 PPP loan amount
     "tblCustomerContacts": ("CustomerContactCellCarrierID", "CustomerContactTextMsgAddress", "CustomerContactLinkedInProfile"),   # I10 personal contact
     # round 26 - the WCC Payroll / Sales Report by Customer reads these; not approved, so the report is closed on real data
@@ -26,7 +27,8 @@ UNAUTHORIZED_FIELDS: dict[str, tuple[str, ...]] = {
     "tblEmployeeB": ("EmployeeExcludeFromReports",),
     "SettingsBE": ("MAOthersWCReportStates", "MAOthersWCReportStateIDs"),
 }
-UNAUTHORIZED_TABLES: tuple[str, ...] = ("tblCustomerPermits", "tblEmployeeHealthInsurance", "tblEmployeeAdjustments")                                                               # H9 permit fee / value
+UNAUTHORIZED_TABLES: tuple[str, ...] = ("tblCustomerPermits", "tblEmployeeHealthInsurance", "tblEmployeeAdjustments",
+                                        "tblEmployeeSickHours", "tblEmployeeVacationHours")   # round 36: Sick / Vacation Hours usage, not approved                                                               # H9 permit fee / value
 
 # Round-16 / 17 items that are prepared but NOT yet approved by Ray (approval list tier 1: H1-H8, I2-I6, I8, I9, I11, J1, J2).
 # On real data they are handled exactly like the unauthorized ones above: not mapped, not in the required schema or the sync

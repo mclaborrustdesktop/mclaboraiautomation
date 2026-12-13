@@ -557,6 +557,32 @@ else:
         PullDownWhereCustomerFoundActive: Mapped[bool | None] = mapped_column(Boolean)
 
 
+if _PRODUCTION:   # round 36: Sick / Vacation Hours usage tables are not approved (config.UNAUTHORIZED_TABLES): never mapped on real data
+    EmployeeSickHours = None
+    EmployeeVacationHours = None
+else:
+    class EmployeeSickHours(Base):
+        """tblEmployeeSickHours - only the five columns the Sick Hours report reads (docs/production/this-week-sick-vacation-column-approval-request.md)."""
+
+        __tablename__ = "tblEmployeeSickHours"
+        EmployeeSickHoursID: Mapped[int] = mapped_column(Integer, primary_key=True)
+        EmployeeID: Mapped[int | None] = mapped_column(Integer)
+        EmployeeSickHoursPayrollCoOnSiteID: Mapped[int | None] = mapped_column(Integer)
+        EmployeeSickHoursAssignYear: Mapped[int | None] = mapped_column(Integer)
+        EmployeeSickHoursQuantity: Mapped[float | None] = mapped_column(Float)
+        EmployeeSickHoursZeroOut: Mapped[bool | None] = mapped_column(Boolean, default=False)
+
+    class EmployeeVacationHours(Base):
+        """tblEmployeeVacationHours - only the four columns the Vacation Hours report reads."""
+
+        __tablename__ = "tblEmployeeVacationHours"
+        EmployeeVacationHoursID: Mapped[int] = mapped_column(Integer, primary_key=True)
+        EmployeeID: Mapped[int | None] = mapped_column(Integer)
+        EmployeeVacationHoursPayrollCoOnSiteID: Mapped[int | None] = mapped_column(Integer)
+        EmployeeVacationHoursDate: Mapped[datetime | None] = mapped_column(DateTime)
+        EmployeeVacationHoursQuantity: Mapped[float | None] = mapped_column(Float)
+
+
 if _PRODUCTION:   # needs separate authorization (config.UNAUTHORIZED_TABLES): the table is not mapped on real data
     CustomerPermit = None
 else:
@@ -919,6 +945,10 @@ class Employee(Base):
     EmployeeFolder: Mapped[str | None] = mapped_column(Text)
     # qryEmployeeHealthInsuranceAlarm: never requested from the office (config.UNAUTHORIZED_FIELDS); demo / isolated tests only
     HealthInsuranceTurnOffAlarm = None if _PRODUCTION else mapped_column(Boolean, default=False)
+    # round 36 (Vacation Hours report; NOT approved, config.UNAUTHORIZED_FIELDS): demo / isolated tests only
+    VacationHoursStartDate = None if _PRODUCTION else mapped_column(DateTime)
+    VacationHours = None if _PRODUCTION else mapped_column(Integer)
+    VacationHoursBlock = None if _PRODUCTION else mapped_column(Integer)
     EmMailAddress: Mapped[str | None] = mapped_column(String(255))
     # round 16 (PENDING approval): Import Employees / Import Employee New Addresses
     if _PRODUCTION:   # needs separate authorization (config.UNAUTHORIZED_FIELDS): not mapped, never requested from SQL Server
