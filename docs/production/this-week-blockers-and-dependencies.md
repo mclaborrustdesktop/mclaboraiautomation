@@ -557,3 +557,7 @@ Reachability: the five combo boxes are visible controls of This Week, so every e
 opening control is visible). Report Menu (frmReports) and Margin by Week Report (frmMarginByWeekSearch) are such entries: today each gives the placeholder message.
 What a finished entry needs: its Access form rebuilt with its queries and report layouts (each is a module of its own), approved fields for the tables it reads, and tests.
 No entry is counted as completed because it shows a message.
+
+## Round 33 status (2026-12-13) - menu entries classified
+
+Matrix (336): IV 229, PA 15, BX 1, HO 91. Release 14aeec9 is live. The launcher menus hold 93 entries: 22 hidden in Access, 13 real, 58 messages (the figure 76 included hidden entries). See this-week-menu-entry-classification.md for the class A / B / C list and the exact Access forms, queries and reports behind class A.
