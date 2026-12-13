@@ -361,11 +361,12 @@ export interface SystemStatus {
   ai_mode: string;
   claude_model: string | null;
   database: { data_source: string; server_configured: boolean; server: string | null; expected_server_name: string | null; database: string; auth: string; driver: string; driver_installed: boolean; writes_allowed: boolean; write_approval_recorded: boolean; mode: string };
-  schema_check: { source: string; ok: boolean; tables_checked: number; columns_checked: number; missing_tables: string[]; type_mismatches: string[] };
+  schema_check: { source: string; ok: boolean; tables_checked: number; columns_checked: number; missing_tables: string[]; type_mismatches: string[]; approved_tables?: number; approved_columns?: number };
   sign_in: { store: string; accounts_with_web_password: number; demo_sign_in_offered: boolean; lockout: string; minimum_password_length: number };
   restricted_fields: string[];
   restricted_fields_withheld: boolean;
   production_writes: string;
+  site_mode?: "search-only" | "full";
   warnings: string[];
 }
 

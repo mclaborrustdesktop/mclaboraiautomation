@@ -372,7 +372,7 @@ def document_fetch(entity: str, entity_id: int, kind: str,
     doc = webstore.get_document(entity, entity_id, kind)
     if doc is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND,
-                            "This document has not been uploaded to the website yet - the office sends it with tools/office-docs.")
+                            "This document has not been uploaded to the website yet.")
     return webstore.document_response(doc)
 
 

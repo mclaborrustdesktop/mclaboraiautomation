@@ -42,7 +42,7 @@ def test_document_upload_fetch_and_list(client, admin_headers, monkeypatch):
     assert "w9" in kinds
     # a missing document answers honestly, and anonymous fetch is refused
     r = client.get("/api/menu/documents/customer/999999/gl", headers=admin_headers)
-    assert r.status_code == 404 and "tools/office-docs" in r.json()["detail"]
+    assert r.status_code == 404 and "not been uploaded" in r.json()["detail"] and "tools/" not in r.json()["detail"]
     assert client.get("/api/menu/documents/customer/1/w9").status_code in (401, 403)
     # re-upload replaces, never duplicates
     client.put("/api/sync/documents/customer/1/w9?filename=w9b.pdf", content=pdf + b"2",

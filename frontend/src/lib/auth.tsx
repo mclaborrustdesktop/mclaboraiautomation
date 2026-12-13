@@ -23,6 +23,8 @@ interface AuthContextValue {
   accessMode: AccessMode | null;
   /** true on the search-only mirror of the office system: no Add/Edit/Delete for anyone */
   searchOnly: boolean;
+  /** true only on the demo (synthetic data); false on staging / production real data */
+  demo: boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -34,6 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [mustChangePassword, setMustChange] = useState(false);
   const [accessMode, setAccessMode] = useState<AccessMode | null>(null);
   const [searchOnly, setSearchOnly] = useState(false);
+  const [demo, setDemo] = useState(false);
 
   const refreshLookups = useCallback(async () => {
     try {
@@ -53,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const health = await api.health();
           mode = health.access_mode ?? "login";
           setSearchOnly(health.site_mode === "search-only");
+          setDemo(health.demo === true);
           break;
         } catch {
           await new Promise((r) => setTimeout(r, 3000));
@@ -121,8 +125,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return user.Profile || user.features.includes(f);
   }, [user, searchOnly]);
 
-  const value = useMemo(() => ({ user, loading, lookups, login, unlock, setSession, logout, hasFeature, refreshLookups, mustChangePassword, passwordChanged, accessMode, searchOnly: searchOnly || !!user?.search_only }),
-    [user, loading, lookups, login, unlock, setSession, logout, hasFeature, refreshLookups, mustChangePassword, passwordChanged, accessMode, searchOnly]);
+  const value = useMemo(() => ({ user, loading, lookups, login, unlock, setSession, logout, hasFeature, refreshLookups, mustChangePassword, passwordChanged, accessMode, searchOnly: searchOnly || !!user?.search_only, demo }),
+    [user, loading, lookups, login, unlock, setSession, logout, hasFeature, refreshLookups, mustChangePassword, passwordChanged, accessMode, searchOnly, demo]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

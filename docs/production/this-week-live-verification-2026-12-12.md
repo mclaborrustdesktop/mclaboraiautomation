@@ -33,3 +33,24 @@ Nothing was changed, uploaded, deleted or deployed during the test. Production w
 
 Not tested in this session: report menu and individual report windows, the saved-search list, Weekly Tracking and the secondary windows, PDF report printing,
 Health Ins with a count, Open W-9 for a customer with a W-9 on file (none is stored by design).
+
+## Second pass: more read-only workflows (2026-12-12, same signed-in session)
+
+| Check | Result |
+|---|---|
+| <Reports> > "Report Menu" | By design: a message that it "opens the Access form frmReports, which belongs to another module that is not on the website yet". |
+| <Reports> > "Margin by Week Report" | The same by-design message (form frmMarginByWeekSearch belongs to another module). |
+| Employee Quick Search window (This Week) | PASS. Opens with its eight views and the saved View 01; a search by last name returned matching employees (name, status, grade, pay, latest week); no address or other restricted column is shown. |
+| Customer Menu window | PASS (opens). Its "Refresh from Tracking" button is a write and was not used. |
+| Weekly Tracking | PASS. Week ending 12/11: 245 assignments, 229 workers, 83 customers, hours 40, invoice $1,600 (hours are low because the data is as of the 2026-12-10 export). Opens on 12/18, the current Friday, which is empty. |
+| <Search> > "Customer Search" | PASS (opens Customers; 107,881 accounts). |
+| Home / Dashboard / Employees / Customers / Jobs / Accounts Receivable / System | PASS (previous section). |
+
+Other findings: the footer of Weekly Tracking says the copy is "refreshed twice a day", which is not true until the schedule is activated.
+Not tested: the individual Access report windows (they belong to other modules), saved searches beyond the Employee Quick Search views, any e-mail or PDF action (refused on live).
+
+## Default week (item 7 of the local-fix list) - matches Access, no change
+
+Access frmTrackingEdit.Form_Load: `If Left(OpenArgs, 7) <> "frmMenu" Then Me.txtAssignDate = ThisWeekDayDate(Date, 7)` = the Friday of the current work
+week, Saturday being the first day (basMcLabor.ThisWeekDayDate). Today (Saturday 2026-12-12) that is Friday 2026-12-18, exactly what the website opens on.
+Opened from the Access menu form (OpenArgs "frmMenu...") the date is not set. The website therefore already follows Access; it was not changed to show records.

@@ -61,16 +61,18 @@ function Status() {
         </Card>
 
         <Card icon={Lock} title="Safeguards">
-          <Row label="Changes to real data" value={<YesNo ok={s.production_writes === "disabled"} yes="Disabled" no="ENABLED" />} />
-          <Row label="Write approval recorded" value={s.database.write_approval_recorded ? "Yes" : "No"} />
+          <Row label="Website access to the data" value={s.site_mode === "search-only" ? "Read-only (search-only mirror)" : "Read and write"} />
+          <Row label="Write-back to the office system" value={<YesNo ok={s.production_writes === "disabled"} yes="Disabled" no="ENABLED" />} />
+          <Row label="Write approval on record" value={s.database.write_approval_recorded ? "Yes (recorded approval)" : "None - writes were never approved for this site"} />
           <Row label="Restricted fields" value={<YesNo ok={production ? s.restricted_fields_withheld : true} yes={production ? "Withheld" : "Shown (demo data)"} no="NOT withheld" />} />
           <p className="mt-2 text-xs text-slate-500">Never requested from production: {s.restricted_fields.join(", ")}</p>
         </Card>
 
         <Card icon={ShieldCheck} title="Database structure check">
+          {s.schema_check.approved_tables != null && <Row label="Approved schema" value={`${s.schema_check.approved_tables} tables, ${s.schema_check.approved_columns} columns`} />}
           <Row label="Compared with" value={s.schema_check.source} />
           <Row label="Result" value={<YesNo ok={s.schema_check.ok} yes="Matches" no="Differences found" />} />
-          <Row label="Checked" value={`${s.schema_check.tables_checked} tables, ${s.schema_check.columns_checked} columns`} />
+          <Row label="Matched in the structure export" value={`${s.schema_check.tables_checked} tables, ${s.schema_check.columns_checked} columns`} />
           {s.schema_check.missing_tables.length > 0 && <p className="mt-2 text-xs text-red-700">Missing tables: {s.schema_check.missing_tables.join(", ")}</p>}
           {s.schema_check.type_mismatches.length > 0 && <p className="mt-2 text-xs text-red-700">Type differences: {s.schema_check.type_mismatches.join("; ")}</p>}
         </Card>

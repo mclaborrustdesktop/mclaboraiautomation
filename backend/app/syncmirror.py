@@ -285,12 +285,12 @@ def status() -> dict[str, Any]:
     stale_after = max(1, int(settings.sync_stale_hours))
     level = "never" if last_ok_at is None else ("stale" if age_h > 2 * stale_after else "aging" if age_h > stale_after else "fresh")
     return {
-        "applies": True, "search_only": settings.search_only, "source": settings.sync_source_label,
+        "applies": True, "search_only": settings.search_only, "source": settings.sync_source_name,
         "last_success_at": last_ok_at, "age_hours": round(age_h, 1) if age_h is not None else None, "stale_after_hours": stale_after,
         "level": level, "stale": level in ("stale", "never"),
         "next_expected_at": (last_ok_at + timedelta(hours=stale_after)) if last_ok_at else None,
         "last_run": last_any,
-        "message": (f"Information from {settings.sync_source_label} has not been loaded yet." if level == "never" else
-                    f"Information from {settings.sync_source_label} is {age_h:.0f} hours old (last update {last_ok_at:%Y-%m-%d %H:%M} UTC). It may be outdated." if level in ("stale", "aging") else
+        "message": (f"Information from {settings.sync_source_name} has not been loaded yet." if level == "never" else
+                    f"Information from {settings.sync_source_name} is {age_h:.0f} hours old (last update {last_ok_at:%Y-%m-%d %H:%M} UTC). It may be outdated." if level in ("stale", "aging") else
                     None),
     }

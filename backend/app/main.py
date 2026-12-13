@@ -182,7 +182,7 @@ async def _production_read_only(request: Request, call_next):
         if queued is not None:
             return queued
     if is_write and settings.search_only:
-        return JSONResponse(status_code=423, content={"detail": f"This website is search-only. Records are added and changed in {settings.sync_source_label}; the website shows a copy that is refreshed from it."})
+        return JSONResponse(status_code=423, content={"detail": f"This website is search-only. Records are added and changed in {settings.sync_source_name}; the website shows a copy that is refreshed from it."})
     if not settings.writes_allowed and is_write:
         return JSONResponse(status_code=423, content={"detail": f"Read-only mode: changes to the {settings.environment} database are not enabled."})
     response = await call_next(request)

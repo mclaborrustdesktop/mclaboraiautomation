@@ -17,6 +17,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { api, describeError, downloadFile } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { richToText } from "@/lib/richtext";
 import { ColSpec, VIEWS } from "./columns";
 import { AccessHeader, Binds, PAGE_BY_CAPTION } from "./AccessHeader";
 import { AccessWindow, Datasheet, axFormat } from "./AccessForm";
@@ -473,11 +474,12 @@ function WeekScreen() {
   // cleared, an "X" is kept. Other reloads (after an edit, All "Y") keep the marks.
   useEffect(() => {
     setAutoMarks(new Set());   // FillTrackingEditHolding: a refilled holding table has no Send Auto Text marks
-    if (customerId === "") { load(week, customerId, projectId); return; }
+    // A search-only site cannot write: do not send a request that is certain to be refused (the marks stay as they are).
+    if (customerId === "" || searchOnly) { load(week, customerId, projectId); return; }
     api.semusReset({ week, customer_id: customerId, project_id: projectId === "" ? undefined : projectId })
       .catch(() => undefined)   // search-only sites cannot write: the marks simply stay
       .finally(() => load(week, customerId, projectId));
-  }, [load, week, customerId, projectId]);
+  }, [load, week, customerId, projectId, searchOnly]);
 
   // Customer detail for the Co Contacts and Bill Rates tabs (tblCustomerContacts + labor rates, mirrored).
   useEffect(() => {
@@ -1659,7 +1661,7 @@ function WeekScreen() {
     txtMaxOfAging: { value: info?.qb_available && info?.oldest_invoice_aging != null ? info.oldest_invoice_aging : "" },
     txtTotalOpenBalance: { value: info?.qb_available ? money(info?.total_owed ?? null) : "" },
     cmdRefreshHL: { onClick: refreshHyperlinks },
-    sfrTrackingEditCustomerNote: { node: <div className="axh-subform" style={{ padding: 3, font: "11pt Calibri, Carlito, sans-serif", overflowY: "auto", whiteSpace: "pre-wrap" }}>{info?.customer_note ?? ""}</div> },
+    sfrTrackingEditCustomerNote: { node: <div className="axh-subform" style={{ padding: 3, font: "11pt Calibri, Carlito, sans-serif", overflowY: "auto", whiteSpace: "pre-wrap" }}>{richToText(info?.customer_note)}</div> },
     sfrTrackingEditBillRates: {
       node: (
         <div className="axh-subform">
@@ -1898,7 +1900,7 @@ function WeekScreen() {
                  style={{ position: "absolute", left: 236, top: 32, width: 144, height: 24 }} />
         </>) : null}
       </div>) },
-    sfrTrackingEditInvoiceNote: { node: <div className="axh-subform" style={{ padding: 3, font: "11pt Calibri, Carlito, sans-serif", overflowY: "auto", whiteSpace: "pre-wrap" }}>{info?.invoice_note ?? ""}</div> },
+    sfrTrackingEditInvoiceNote: { node: <div className="axh-subform" style={{ padding: 3, font: "11pt Calibri, Carlito, sans-serif", overflowY: "auto", whiteSpace: "pre-wrap" }}>{richToText(info?.invoice_note)}</div> },
     cmdInvoiceReport: { onClick: () => openSent("invoices") },   // DoCmd.OpenForm "frmInvoicesSent"
 
     // ---- Estimated Invoice (CalcEstimatedInvoice)

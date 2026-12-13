@@ -174,8 +174,11 @@ def describe() -> dict[str, Any]:
             "data_source": s.environment, "environment": s.environment, "environment_label": s.environment_label, "backend": "postgres",
             "server_configured": True, "server": f"{u.host}:{u.port or 5432}", "expected_server_name": None, "database": u.database,
             "auth": "password" if u.password else "none", "password_set": bool(u.password), "driver": "psycopg", "pyodbc_installed": False,
-            "driver_installed": True, "sql_server_drivers_found": [], "writes_enabled": True, "write_approval_recorded": True, "writes_allowed": True,
-            "shape": "production" if s.production_shape else "demo", "mode": f"{s.environment}: PostgreSQL, read-write",
+            "driver_installed": True, "sql_server_drivers_found": [],
+            # a real-data PostgreSQL site is a mirror loaded only by the office export: the website never writes to it
+            "writes_enabled": not s.is_real_data, "write_approval_recorded": not s.is_real_data, "writes_allowed": not s.is_real_data,
+            "shape": "production" if s.production_shape else "demo",
+            "mode": (f"{s.environment}: PostgreSQL mirror, read-only for the website" if s.is_real_data else f"{s.environment}: PostgreSQL, read-write"),
         }
     mode = "demo (local SQLite)" if s.is_demo else f"{s.environment}: " + ("read-write (approved)" if s.sql_writes_allowed else "read-only")
     return {

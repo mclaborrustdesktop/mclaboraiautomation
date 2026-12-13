@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends
 from .. import models as m
 from .. import production, syncmirror, webauth
 from ..ai import ai_mode
+from .._schema_data import REQUIRED_SCHEMA
 from ..config import RESTRICTED_FIELDS, settings
 from ..security import require_admin
 from .users import access_summary
@@ -31,6 +32,9 @@ def system_status(_: m.OfficeStaff = Depends(require_admin)):
             "missing_columns": schema.missing_columns,
             "type_mismatches": schema.type_mismatches,
             "unknown_relationships": schema.unknown_relationships,
+            # the approved column list the website and the office export are built from (not the old whole-database CSV)
+            "approved_tables": len(REQUIRED_SCHEMA["tables"]),
+            "approved_columns": sum(len(cols) for cols in REQUIRED_SCHEMA["tables"].values()),
         },
         "sign_in": {
             "store": "separate web sign-in file (never the Access password column)",

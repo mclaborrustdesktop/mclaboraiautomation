@@ -348,6 +348,15 @@ class Settings(BaseSettings):
         return bool(self.face_sheet_enabled) and (self.access_mode or "").strip().lower() not in ("", "passcode")
 
     @property
+    def sync_source_name(self) -> str:
+        """sync_source_label without a bracketed remark such as "(snapshot of November 13, 2026; not yet refreshed ...)".
+        The site must never print a frozen date: the real date of the last successful load comes from the sync history."""
+        import re
+
+        name = re.sub(r"\s*\((?:snapshot|as of|not yet|last)[^)]*\)", "", self.sync_source_label or "", flags=re.I).strip()
+        return name or "the office McLabor system"
+
+    @property
     def is_production(self) -> bool:
         return self.environment == "production"
 

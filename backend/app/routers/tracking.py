@@ -3886,10 +3886,8 @@ def customer_document(kind: str, customer_id: int | None = None, db: Session = D
     if not (value or "").strip():
         raise HTTPException(status.HTTP_404_NOT_FOUND, "The file is missing or the Hyperlinks button needs to be clicked.")
     doc = webstore.get_document("customer", hc.CustomerID, kind + (f"-{sx}" if sx else ""))
-    if doc is None:   # the office file behind the link has not been uploaded (tools/office-docs)
-        raise HTTPException(status.HTTP_404_NOT_FOUND,
-                            "The file is missing or the Hyperlinks button needs to be clicked.  (The office file for this link has "
-                            "not been uploaded to the website - tools/office-docs.)")
+    if doc is None:   # the office file behind the link has not been uploaded to the website: Access's own wording
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "The file is missing or the Hyperlinks button needs to be clicked.")
     return webstore.document_response(doc)
 
 

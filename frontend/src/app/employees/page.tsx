@@ -30,7 +30,7 @@ export default function EmployeesPage() {
 function EmployeeList() {
   const router = useRouter();
   const params = useSearchParams();
-  const { lookups, hasFeature } = useAuth();
+  const { lookups, hasFeature, demo } = useAuth();
   const [rows, setRows] = useState<EmployeeSummary[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -112,7 +112,7 @@ function EmployeeList() {
     <>
       <PageHeader
         title="Employees"
-        subtitle={`${total.toLocaleString()} skilled-trades workers in the demo database`}
+        subtitle={`${total.toLocaleString()} skilled-trades workers${demo ? " in the demo database" : ""}`}
         actions={
           hasFeature("employees.edit") && (
             <Link href="/employees/new" className="btn-primary">
