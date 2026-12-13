@@ -218,3 +218,13 @@ website's SQL, the report layouts it opens, approved mirror columns for every ta
 
 The five launcher combo boxes stay Partially implemented: their dispatch is identical to Access and the entries above are the missing destinations.
 Nothing was implemented, no placeholder was added and no entry is counted as verified.
+
+## 7. Round 34 update (2026-12-13, LOCAL - not pushed, not deployed)
+
+Built and tested locally (frmAssignedEmployeeSearch modes, backend app/assigned_modes.py, route /api/tracking/assigned-search/mode, AssignedSearch.tsx):
+Employee Licenses, Email Addresses, Smart Phone, Attendance, Deleted Employees (Deleted Employees Tracking) - complete; Face Meeting and OSHA - complete except one
+note column each that is not approved (FaceMeetingNotes, EmOSHANotes: shown empty and said so in the window title).
+Health Ins, ID Drivers License, Interview Questions and Resume or Work History now say exactly which data is excluded / not approved instead of the generic
+message; they are NOT built. The other class A destinations (Tracking Search, Report Menu, NOC, NOI, UI Report, Sick Hours, Vacation Hours, Payroll Exclusions,
+Weekly Customer Margin, Newsletter Search, Accident Report Search) are not built yet. Status of every entry: docs/production/this-week-menu-class-b-and-a-status.md.
+Note: cmdAction (OK) is Visible = False in the Access design of frmAssignedEmployeeSearch, so it is not reachable in any mode.

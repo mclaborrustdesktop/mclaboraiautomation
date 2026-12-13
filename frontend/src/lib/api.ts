@@ -289,6 +289,10 @@ export const api = {
     request<{ view: string; new: boolean }>(`/api/tracking/views/${encodeURIComponent(form)}/${encodeURIComponent(view)}`, { method: "PUT", body: json({ columns, note }) }),
   deleteDatasheetView: (form: string, view: string) =>
     request<{ deleted: number }>(`/api/tracking/views/${encodeURIComponent(form)}/${encodeURIComponent(view)}`, { method: "DELETE" }),
+  /** frmAssignedEmployeeSearch opened from the This Week menus: Employee Licenses, Email Addresses, Smart Phone, Face Meeting, OSHA, Attendance, Deleted Employees Tracking */
+  assignedSearchMode: (mode: string, o: { week?: string; work_date?: string; start?: string; end?: string; current_week_vs?: string } = {}) =>
+    request<{ rows: Record<string, unknown>[]; this_week: string; unavailable_columns: string[]; current_week_vs: string[]; start: string | null; end: string | null; work_date: string; assigned_status_id: number }>(
+      `/api/tracking/assigned-search/mode?mode=${encodeURIComponent(mode)}${Object.entries(o).filter(([, v]) => v).map(([k, v]) => `&${k}=${encodeURIComponent(String(v))}`).join("")}`),
   assignedSearch: (mode: "job_app" | "mls" | "tsheets", start?: string, end?: string) =>
     request<{ rows: Record<string, unknown>[]; this_week: string; salesmen: { id: number; name: string | null; email: string | null }[];
       payroll_cos: { id: number; initials: string | null; active: string; name: string | null }[];

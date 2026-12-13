@@ -14,7 +14,17 @@ import { FORMS } from "./access-forms";
 import type { Bind } from "./AccessHeader";
 import EmployeeNotesEdit from "./EmployeeNotesEdit";
 
-export type AesMode = "Job App Problems" | "MLS Job App Problems" | "T Sheets HL Tracking";
+export type AesMode = "Job App Problems" | "MLS Job App Problems" | "T Sheets HL Tracking" | "Employee Licenses" | "Email Addresses" | "Smart Phone" | "Face Meeting" | "OSHA"
+  | "Attendance" | "Deleted Employees Tracking";
+/** the modes opened from the cboAdmin / cboReports menus (rows from /assigned-search/mode, see backend app/assigned_modes.py) */
+const MENU_MODES = ["Employee Licenses", "Email Addresses", "Smart Phone", "Face Meeting", "OSHA", "Attendance", "Deleted Employees Tracking"];
+const FILTER_COMBO_MODES = ["Employee Licenses", "Smart Phone", "Face Meeting", "OSHA", "Attendance"];   // Form_Load: Me.cboFilterID.Visible = True
+const MENU_SORT: Record<string, string> = {   // Form_Load: sfrAssignedEmployeeSearchHolding.Form.OrderBy
+  "Employee Licenses": "EmFirstName, EmLastName, EmMiddle", "Email Addresses": "EmFirstName, EmLastName, EmMiddle", "Smart Phone": "EmFirstName, EmLastName, EmMiddle",
+  "Face Meeting": "EmFirstName, EmLastName, EmMiddle", OSHA: "EmFirstName, EmLastName, EmMiddle", Attendance: "CustomerBusName, EmFirstName, EmLastName, EmMiddle",
+  "Deleted Employees Tracking": "WeekEndingDate DESC, EmFirstName, EmLastName, EmMiddle" };
+const MENU_TITLE: Record<string, string> = { "Deleted Employees Tracking": "Deleted Employees" };
+const MENU_FILTER_CAPTION: Record<string, string> = { "Employee Licenses": "Status", "Smart Phone": "Smart Phone", "Face Meeting": "Face Meeting", OSHA: "OSHA", Attendance: "Attendance" };
 type Row = Record<string, unknown> & { key: string };
 type VCol = { column: string; order: number; width: number; hidden: boolean; label: string | null };
 type Filter = { fn: (r: Row) => boolean; text: string } | null;
@@ -26,6 +36,8 @@ const HOLD_FORM = "frmAssignedEmployeeSearchHolding";
 const DEFAULT_VIEW: Record<AesMode, string> = {           // mstrcDefaultView*
   "Job App Problems": "01 Default Job App Problems", "MLS Job App Problems": "01 Default Job App Problems MLS",
   "T Sheets HL Tracking": "View 01",
+  "Employee Licenses": "01 Default Employee Licenses", "Email Addresses": "01 Default Email Addresses", "Smart Phone": "01 Default Smart Phone",
+  "Face Meeting": "01 Default Face Meeting", OSHA: "01 Default OSHA", Attendance: "01 Default Attendance", "Deleted Employees Tracking": "View 13",
 };
 const HL_COLORS: Record<string, string> = { White: "#ffffff", Yellow: "#ffff66", Green: "#5dff5d", Orange: "#ffb84f", Purple: "#d4b6e8", Blue: "#53b9ff", Red: "#f68a8f" };
 const DAYS = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
@@ -68,6 +80,15 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
   msg: (text: string) => void; ask: (a: Ask) => void; hidden?: boolean;
 }) {
   const tsheets = mode === "T Sheets HL Tracking";
+  const menuMode = MENU_MODES.includes(mode);
+  const deleted = mode === "Deleted Employees Tracking";
+  const attendance = mode === "Attendance";
+  const [filterId, setFilterId] = useState("");                                // cboFilterID ("" = Null: no filter; "0" = <Blank>)
+  const [workDate, setWorkDate] = useState("");                                // txtWeekEndingDate (Attendance: Work Date)
+  const [weekVs, setWeekVs] = useState("Last Week");                           // cboCurrentWeekVs
+  const [unavail, setUnavail] = useState<string[]>([]);                        // columns the website is not approved to read
+  const ctx = useRef({ workDate: "", weekVs: "Last Week" });
+  ctx.current = { workDate, weekVs };
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [aux, setAux] = useState<Awaited<ReturnType<typeof api.assignedSearch>> | null>(null);
@@ -106,12 +127,17 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
   const thisWeek = aux?.this_week ?? friday(new Date());
 
   // --- SetFilter (and the frames that replace the form filter outright) -------------------------------
-  const setFilterFrom = useCallback((o: { search?: string; linked?: number; multi?: number; range?: string; order?: string; base?: Row[] }) => {
+  const setFilterFrom = useCallback((o: { search?: string; linked?: number; multi?: number; range?: string; order?: string; base?: Row[]; fid?: string }) => {
     const s = (o.search ?? search).trim().toLowerCase();
     const lk = o.linked ?? linked;
     const mu = o.multi ?? multi;
     const parts: ((r: Row) => boolean)[] = [];
     const text: string[] = [];
+    const fid = o.fid ?? filterId;
+    if (menuMode && fid !== "") {   // SetFilter: cboFilterID = 0 -> "FilterID Is Null", else "FilterID=<id>"
+      if (fid === "0") { parts.push((r) => r.FilterID === null || r.FilterID === undefined); text.push("FilterID Is Null"); }
+      else { parts.push((r) => r.FilterID !== null && r.FilterID !== undefined && Number(r.FilterID) === Number(fid)); text.push(`FilterID=${fid}`); }
+    }
     if (s) { parts.push((r) => String(r.EmFirstName ?? "").toLowerCase().includes(s) || String(r.EmLastName ?? "").toLowerCase().includes(s)); text.push(`(EmFirstName Like '*${s}*' OR EmLastName Like '*${s}*')`); }
     if (tsheets) {   // fraViewsTSheetsLinked.Visible
       const none = (r: Row) => DAYS.every((d) => r[`${d}Hours`] === null || r[`${d}Hours`] === undefined);
@@ -138,7 +164,7 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
       }
     }
     setFilter(parts.length ? { fn, text: text.join(" AND ") } : null);
-  }, [search, linked, multi, range, orderBy, rows, tsheets]);
+  }, [search, linked, multi, range, orderBy, rows, tsheets, filterId, menuMode]);
 
   const weekFilter = (v: number, tw: string) => {   // fraWeekEndingDate_AfterUpdate
     const we = v === 1 ? addDays(tw, -7) : v === 3 ? addDays(tw, 7) : tw;
@@ -149,6 +175,20 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
   const load = useCallback(async (start?: string, end?: string, keepState = false) => {
     setLoading(true);
     try {
+      if (menuMode) {   // Form_Load / cmdRefresh_Click of the menu modes: the mode's append query over the website data
+        const wd = ctx.current.workDate ? (parseUs(ctx.current.workDate) ?? undefined) : undefined;
+        const d = await api.assignedSearchMode(mode, { week: assignDate, work_date: attendance ? wd : undefined, current_week_vs: deleted ? ctx.current.weekVs : undefined });
+        const rs = d.rows.map((r, i) => ({ ...r, key: String(r.key ?? i) }) as Row);
+        setRows(rs); setAux(null); setSelect(new Set()); setUnavail(d.unavailable_columns);
+        if (attendance && !ctx.current.workDate) setWorkDate(usDate(d.work_date));
+        if (keepState) return rs;
+        setOrderBy(MENU_SORT[mode]);
+        const f0 = mode === "Employee Licenses" ? String(d.assigned_status_id) : "";   // Form_Load: Me.cboFilterID = 17 (Assigned), then cboFilterID_AfterUpdate
+        setFilterId(f0); setSearch("");
+        setFilterFrom({ search: "", fid: f0, base: rs });
+        setViewName(DEFAULT_VIEW[mode]);
+        return rs;
+      }
       const d = await api.assignedSearch(tsheets ? "tsheets" : mode === "MLS Job App Problems" ? "mls" : "job_app", start, end);
       const rs = d.rows.map((r) => r as Row);
       setRows(rs);
@@ -170,7 +210,7 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
       return rs;
     } catch (e) { msg(describeError(e)); return null; } finally { setLoading(false); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, tsheets]);
+  }, [mode, tsheets, menuMode]);
   useEffect(() => { load(dates.start, dates.end); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadNo]);
 
@@ -393,8 +433,19 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
   const goToOptions = [{ value: "", label: "" }, ...[...(layout ?? [])].map((c) => ({ ctl: c.column, cap: c.label ?? HOLD_LABEL.get(c.column) ?? c.column, hidden: c.hidden }))
     .filter((c) => HOLD_CTL.has(c.ctl)).sort((a, b) => (a.cap === "" ? 1 : 0) - (b.cap === "" ? 1 : 0) || a.cap.localeCompare(b.cap))
     .map((c) => ({ value: c.ctl, label: c.hidden ? `${c.cap} (hidden)` : c.cap }))];
-  const caption = mode === "Job App Problems" ? "Job App Problems" : mode === "MLS Job App Problems" ? "MLS Job App Problems" : "T Sheets Linked";
-  const filterCaption = tsheets ? "T Sheets Linked" : "Job App Status";
+  const caption = menuMode ? (MENU_TITLE[mode] ?? mode) : mode === "Job App Problems" ? "Job App Problems" : mode === "MLS Job App Problems" ? "MLS Job App Problems" : "T Sheets Linked";
+  const filterCaption = menuMode ? (MENU_FILTER_CAPTION[mode] ?? "") : tsheets ? "T Sheets Linked" : "Job App Status";
+  // cboFilterID RowSource: SELECT DISTINCT IIf(IsNull(FilterID),0,FilterID), IIf(IsNull(FilterText),"<Blank>",FilterText) ... ORDER BY the text
+  const filterOptions = useMemo(() => {
+    const m2 = new Map<string, string>();
+    for (const r of rows) m2.set(String(r.FilterID === null || r.FilterID === undefined ? 0 : r.FilterID), r.FilterText === null || r.FilterText === undefined ? "<Blank>" : String(r.FilterText));
+    return [{ value: "", label: "" }, ...[...m2.entries()].sort((a, b) => a[1].localeCompare(b[1])).map(([value, label]) => ({ value, label }))];
+  }, [rows]);
+  const okAction = () => {   // cmdAction_Click: the selected records are counted; nothing selected -> message; then Yes / No; then the form closes
+    const n = select.size;
+    if (n === 0) { ask({ title: "OK Failed", text: "Please click the Select column for the records that you wish to select.", onYes: () => {} }); return; }
+    ask({ title: "OK", text: `${n} Invoice/Tracking records have been selected.  Continue?`, onYes: onClose });
+  };
   const weekHrsSet = (v: number) => {   // fraWeekHrs_AfterUpdate replaces the form filter
     setWeekHrs(v);
     if (v === 0) setFilter(null);
@@ -411,9 +462,9 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
       onClick={() => setColor(c === "White" ? null : c)} style={{ width: "100%", height: "100%", border: "1px solid #7f7f7f", background: HL_COLORS[c], cursor: "pointer" }} /> };
 
   const binds: Record<string, Bind | undefined> = {
-    lblTitle: { cap: caption },
+    lblTitle: { cap: caption, title: unavail.length ? `${unavail.join(", ")}: the website is not approved to read this column, so it is shown empty` : undefined },
     cmdCancel: { onClick: onClose },
-    cmdAction: { cap: "OK" },
+    cmdAction: { cap: "OK", onClick: okAction },
     cboViewName: { node: (
       <><input list="aes-view-list" aria-label="cboViewName" className="axh-viewcombo" value={viewDraft} style={{ width: "100%", height: "100%", boxSizing: "border-box" }}
                onChange={(e) => setViewDraft(e.target.value)}
@@ -434,8 +485,9 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
     Toggle22: { checked: weekSel === 3, onClick: () => { setWeekSel(3); weekFilter(3, thisWeek); } },
     txtSearchFor: { input: { value: search, onChange: (v) => { setSearch(v); setFilterFrom({ search: v }); } } },
     lblFilter: { cap: filterCaption },
-    cboFilterID: { hidden: true },
-    lblWeekEndingDate: { hidden: true },
+    cboFilterID: FILTER_COMBO_MODES.includes(mode) ? { shown: true, selected: filterId, options: filterOptions,
+      onSelect: (v) => { setFilterId(v); setFilterFrom({ fid: v }); } } : { hidden: true },
+    lblWeekEndingDate: attendance ? { shown: true, cap: "Work Date" } : { hidden: true },
     // T Sheets HL Tracking
     txtStartWeekEndingDate: { shown: tsheets, input: { value: startWe, onChange: setStartWe } },
     txtEndWeekEndingDate: { shown: tsheets, input: { value: endWe, onChange: setEndWe } },
@@ -458,15 +510,15 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
     cboTimeText: { shown: tsheets && sendMode === 2, hidden: !(tsheets && sendMode === 2), selected: timeText, onSelect: setTimeText,
       options: [{ value: "", label: "" }, ...(aux?.time_texts ?? []).map((t) => ({ value: String(t.id), label: t.display ?? "" }))] },
     cmdSendAsText: { shown: tsheets, onClick: () => sendAsText(false) },
-    cmdClearSelect: { shown: tsheets, onClick: () => setSelect(new Set()) },
+    cmdClearSelect: { shown: tsheets || attendance, onClick: () => setSelect(new Set()) },
     cmdSelectAll: { onClick: () => setSelect((s) => new Set([...s, ...shown.map((r) => r.key)])) },   // cmdSelectAll_Click: ActionSelect='X' WHERE <filter>
     cboSelectSalesmanID: { shown: tsheets, selected: salesman, onSelect: setSalesman,
       options: [{ value: "", label: "" }, ...(aux?.salesmen ?? []).map((s) => ({ value: String(s.id), label: s.name ?? "" }))] },
     cmdEmailAllHoursNotIn: { shown: tsheets, onClick: () => emailSalesman("hours") },
     cmdEmailAllTSheetsNotIn: { shown: tsheets, onClick: () => emailSalesman("tsheets") },
-    fraViewName: { shown: tsheets },
+    fraViewName: { shown: tsheets || deleted },
     ...Object.fromEntries(Array.from({ length: 18 }, (_, i) => i + 1).map((n) => [`tglView${String(n).padStart(2, "0")}`, {
-      shown: tsheets && n <= 6, hidden: !(tsheets && n <= 6), checked: viewTgl === n,
+      shown: (tsheets && n <= 6) || (deleted && n >= 13), hidden: !((tsheets && n <= 6) || (deleted && n >= 13)), checked: viewTgl === n,
       onClick: () => {   // fraViewName_AfterUpdate: cboViewName = "View nn"; View 06 (40 Hours) also sorts by employee
         setViewTgl(n); setViewName(`View ${String(n).padStart(2, "0")}`);
         if (n === 6) { setSortBy(1); setOrderBy(SORT_EMP); }
@@ -487,8 +539,13 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
     cmdClearHL: { shown: tsheets, hidden: !tsheets, onClick: clearHL },
     ...colorBinds,
     // frames hidden in these modes by Form_Load
-    cboCurrentWeekVs: { hidden: true }, cmdCurrentWeekVsRefresh: { hidden: true }, fraAdjustments: { hidden: true },
-    cboPayrollCoOnSiteIDFilter: { hidden: true }, txtWeekEndingDate: { hidden: true }, cboStartYear: { hidden: true },
+    cboCurrentWeekVs: deleted ? { shown: true, selected: weekVs, onSelect: (v) => { if (!v) { msg("Please select a value for Current Week vs."); return; } setWeekVs(v); },
+      options: ["Last Week", "Last 1 Month", "Last 2 Months", "Last 4 Months", "Last 6 Months", "Last 12 Months"].map((x) => ({ value: x, label: x })) } : { hidden: true },
+    cmdCurrentWeekVsRefresh: deleted ? { shown: true, onClick: refresh } : { hidden: true },   // cmdCurrentWeekVsRefresh_Click -> cmdRefresh_Click
+    fraAdjustments: { hidden: true },
+    cboPayrollCoOnSiteIDFilter: { hidden: true }, cboStartYear: { hidden: true },
+    txtWeekEndingDate: attendance ? { shown: true, input: { value: workDate, onChange: setWorkDate,   // AfterUpdate: ThisWeekDayDate(date, 7), then cmdRefresh_Click
+      onCommit: () => { const f = parseUs(workDate); if (f) { setWorkDate(usDate(f)); ctx.current.workDate = usDate(f); void refresh(); } } } } : { hidden: true },
     shpSelectSalesman: { hidden: true }, lblFullName: { hidden: true },
     sfrAssignedEmployeeSearchHolding: { node: grid },
   };

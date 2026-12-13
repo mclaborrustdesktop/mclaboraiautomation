@@ -561,3 +561,7 @@ No entry is counted as completed because it shows a message.
 ## Round 33 status (2026-12-13) - menu entries classified
 
 Matrix (336): IV 229, PA 15, BX 1, HO 91. Release 14aeec9 is live. The launcher menus hold 93 entries: 22 hidden in Access, 13 real, 58 messages (the figure 76 included hidden entries). See this-week-menu-entry-classification.md for the class A / B / C list and the exact Access forms, queries and reports behind class A.
+
+## Round 34 status (2026-12-13) - seven menu modes built
+
+Matrix (336): IV 229, PA 15, BX 1, HO 91. Release 14aeec9 is live; round 34 is local. The launcher menus hold 93 entries: 22 hidden in Access, 13 real, 58 messages (the figure 76 included hidden entries). See this-week-menu-entry-classification.md for the class A / B / C list and the exact Access forms, queries and reports behind class A.

@@ -1146,7 +1146,18 @@ function WeekScreen() {
     "Sick Hours Report - All": "frmSickHoursSearch", "UI Report": "frmUnemploymentRequests", "Vacation Hours Report": "frmVacationHoursSearch",
     "Weekly Customer Margin Report": "frmWeeklyCustomerMarginReportSearch",
   };
+  /* Menu entries that open frmAssignedEmployeeSearch in a mode the website has built (OpenArgs = the mode), and those it cannot build yet and why. */
+  const AES_MENU: Record<string, AesMode> = { "Employee Licenses": "Employee Licenses", "Email Addresses": "Email Addresses", "Smart Phone": "Smart Phone", "Face Meeting": "Face Meeting",
+    OSHA: "OSHA", Attendance: "Attendance", "Deleted Employees": "Deleted Employees Tracking" };
+  const AES_BLOCKED: Record<string, string> = {
+    "Health Ins": "'Health Ins' lists employees' health-insurance records (qryAssignedEmployeeSearchHolding_AppendHealthIns reads tblPullDownHealthInsurance and the employee insurance records). Health information is excluded from the website, so this list is not available here; only the Health Ins alarm count is shown.",
+    "ID Drivers License": "'ID Drivers License' reads the employee identity-document columns (tblEmployee ID1/ID2/ID3 TitleID and ExpDate). They are not approved for the website, so this list is not available here.",
+    "Interview Questions": "'Interview Questions' reads tblEmployee.InterviewQuestions and InterviewQuestionsNotes. They are not approved for the website, so this list is not available here.",
+    "Resume or Work History": "'Resume or Work History' reads tblEmployee.ResumeOrWorkHistory and ResumeOrWorkHistoryNotes. They are not approved for the website, so this list is not available here.",
+  };
   const runMenuFunction = (title: string, item: string, fn: string) => {
+    if (AES_MENU[item] && /frmAssignedEmployeeSearch/.test(fn)) { openAes(AES_MENU[item]); return; }
+    if (AES_BLOCKED[item] && /frmAssignedEmployeeSearch/.test(fn)) { setMsgTitle(title); setMsg(AES_BLOCKED[item]); return; }
     if (/^\s*-*\s*$/.test(item) || fn.trim() === "-") return;            // separator rows
     const f = fn.match(/OpenAForm\(\s*"([^"]+)"/);
     if (f && OTHER_MODULE[f[1]]) { router.push(OTHER_MODULE[f[1]]); return; }

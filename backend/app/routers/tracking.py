@@ -4881,6 +4881,26 @@ def assigned_search(mode: str = Query(..., pattern="^(job_app|mls|tsheets)$"), s
                       for f in db.execute(select(m.PullDownStatusFlag).order_by(m.PullDownStatusFlag.PullDownStatusFlagSort)).scalars()]}
 
 
+@router.get("/assigned-search/mode")
+def assigned_search_mode(mode: str = Query(...), week: date | None = None, work_date: date | None = None, start: date | None = None, end: date | None = None,
+                         current_week_vs: str | None = None, db: Session = Depends(get_db),
+                         user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmAssignedEmployeeSearch opened from the This Week menus (cboAdmin / cboReports): Employee Licenses, Email Addresses, Smart Phone, Face Meeting,
+    OSHA, Attendance, Deleted Employees Tracking. See app/assigned_modes.py for the queries each one ports and the columns it cannot read."""
+    from .. import assigned_modes as am
+
+    if mode not in am.MODES:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown mode")
+    we = week_ending(week or date.today())
+    if mode == "Deleted Employees Tracking" and (start is None or end is None):
+        vs = current_week_vs if current_week_vs in am.CURRENT_WEEK_VS else am.CURRENT_WEEK_VS[0]
+        start, end = am.weeks_from_current_week_vs(we, vs)
+    rows = am.rows_for(db, mode, week_end=we, work_date=work_date, start=start, end=end)
+    return {"rows": rows, "this_week": we, "unavailable_columns": am.UNAVAILABLE.get(mode, []), "current_week_vs": am.CURRENT_WEEK_VS,
+            "assigned_status_id": am.assigned_status_id(db),
+            "start": start, "end": end, "work_date": work_date or date.today()}
+
+
 @router.get("/contract-report")
 def contract_report_rows(week: date, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmContractReportSearch ("Contract Report"): the holding rows for This Week's txtAssignDate."""
