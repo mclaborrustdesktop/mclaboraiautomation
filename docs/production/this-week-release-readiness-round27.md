@@ -94,3 +94,20 @@ office host; the scanner flags it.
 ## 6. Parity
 
 Unchanged: 234 identical and verified, 10 partial, 1 blocked (the WCC report), 91 hidden in Access. Not 100%.
+
+## 7. Release carried out (2026-12-11 / 12) - actual results
+
+- Commit 011cd1a is live. Backend deployment 26287908-8be9-4e3f-8321-d471aae6766c, frontend deployment 48300ed2-8cd5-4896-b2e9-03d8230e8498 (both SUCCESS).
+  Live health: build this-week-controls-2026-12-11, 85 schema tables, writes false, passcode mode (password unchanged).
+- Backup: the Railway manual backup was refused (plan limit of 10 backups per volume). Ray chose point-in-time recovery; the restore point is
+  2026-12-11 10:47 UTC plus the daily backup of 2026-12-10 22:28. Nothing was deleted.
+- Documents: 286 customer documents stored (95 contracts, 94 WC, 97 GL) for 74 customers; 24 W-9 and 13 contracts with a bank reference number
+  are withheld; one contract uploaded by mistake was removed - see this-week-security-incident-2026-12-12.md and
+  this-week-document-reconciliation-2026-12-12.md.
+- Live checks without a sign-in passed (all data and document routes 401; upload with a wrong or no key 401; face-sheet upload with the valid key 403;
+  pages answer 200 in 0.15-0.25 s). Signed-in live checks of the buttons and screens are NOT done: they need the shared password.
+- Office export: the last data load on the live site is 2026-12-10 19:57 UTC (85 tables, 2,503,586 rows, newest assignment 2026-12-04). No export was
+  made after the release, so the Health Ins label has no alarm count on live yet (it stays in its no-alarm state until an export carrying the count is uploaded).
+- Twice-daily refresh: no scheduled task for the export exists on this PC (the Windows task list holds only system tasks). It is prepared in
+  docs only; creating the task needs Ray's go-ahead because it moves office data on a schedule.
+- Live image has no PDF renderer (backend.Dockerfile); PDF and e-mail actions are refused (423) on live anyway. Switching to backend-pdf.Dockerfile is a deployment and is not approved.

@@ -531,3 +531,14 @@ Verification: backend 430 passed; browser pass 26 24/24, pass 25 12/12, all earl
   with the Access report figure by figure before the button is enabled.
 - Open differences: Excel sums / column widths from tblExcelExportColumnFormats; free column filter and sort in the datasheet.
 - Blocked (1): cmdWCCPayrollSalesReportByCustomer.
+
+## Round 28 status (2026-12-12) - release carried out, one incident contained
+
+- Live: 011cd1a. 286 documents stored; 24 W-9 + 13 bank-number contracts withheld; 1 mistaken upload removed (incident report).
+- Signed-in live verification (This Week screen, document buttons, modules) waits for the shared password to be entered in a browser by Ray's side.
+- The 10 partial controls: 8 import screens and cmdRefreshHL / cmdHLinkTimesheetBrowse / cmdEmailTemplates differ from Access only where Access writes to
+  the office SQL Server (business writes are refused while write-back is OFF) or reads the office share; nothing more can be completed without write-back approval.
+  cmdRefreshHL now has documents behind it for 74 customers but writes customer link columns, so it stays partial.
+- WCC Payroll / Sales Report: unchanged - still closed on real data; needs the five field groups approved (tblEmployeeAdjustments, tblPayrollAdjustments.EmployeeAdjustmentID,
+  tblEmployee.EmMailStateCityID, tblEmployeeB.EmployeeExcludeFromReports, SettingsBE.MAOthersWCReportStates / StateIDs), then a figure-by-figure Access comparison.
+- Needs approval: a new office export upload (Health Ins count, fresher data) and a twice-daily schedule; PDF-capable backend image; any push or deployment.
