@@ -67,6 +67,9 @@ export interface SyncStatus {
   level?: "fresh" | "aging" | "stale" | "never";
   stale?: boolean;
   next_expected_at?: string | null;
+  /** true only when the load history shows a regular automatic refresh; false = the office loads the copy by hand */
+  automatic_refresh?: boolean;
+  refresh_interval_hours?: number | null;
   last_run?: { status: string; started_at: string; error: string | null } | null;
   message?: string | null;
 }

@@ -542,3 +542,18 @@ Verification: backend 430 passed; browser pass 26 24/24, pass 25 12/12, all earl
 - WCC Payroll / Sales Report: unchanged - still closed on real data; needs the five field groups approved (tblEmployeeAdjustments, tblPayrollAdjustments.EmployeeAdjustmentID,
   tblEmployee.EmMailStateCityID, tblEmployeeB.EmployeeExcludeFromReports, SettingsBE.MAOthersWCReportStates / StateIDs), then a figure-by-figure Access comparison.
 - Needs approval: a new office export upload (Health Ins count, fresher data) and a twice-daily schedule; PDF-capable backend image; any push or deployment.
+
+## Round 32 status (2026-12-13) - launcher menus and what is behind them
+
+Matrix (336): IV 229, PA 15, BX 1, HO 91. NOT complete. Verification: backend 436+ passed; browser all suites pass.
+
+- cboSearch: 7 entries open a real website page or report, 13 answer the 'another module, not on the website yet' message.
+- cboAdmin: 1 entries open a real website page or report, 27 answer the 'another module, not on the website yet' message.
+- cboReports: 2 entries open a real website page or report, 30 answer the 'another module, not on the website yet' message.
+- cboJobApplication: 2 entries open a real website page or report, 3 answer the 'another module, not on the website yet' message.
+- cboReports2: 2 entries open a real website page or report, 3 answer the 'another module, not on the website yet' message.
+
+Reachability: the five combo boxes are visible controls of This Week, so every entry is reachable from it (this-week-scope.md section 2 counts a form as in scope when its
+opening control is visible). Report Menu (frmReports) and Margin by Week Report (frmMarginByWeekSearch) are such entries: today each gives the placeholder message.
+What a finished entry needs: its Access form rebuilt with its queries and report layouts (each is a module of its own), approved fields for the tables it reads, and tests.
+No entry is counted as completed because it shows a message.

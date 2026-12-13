@@ -53,3 +53,21 @@ def test_system_status_reports_the_approved_schema(client, admin_headers):
     sc = r.json()["schema_check"]
     assert sc["approved_tables"] == 85 and sc["approved_columns"] == 958
     assert r.json()["site_mode"] in ("search-only", "full")
+
+
+def test_refresh_pattern_never_claims_a_schedule_it_cannot_see():
+    from datetime import datetime, timedelta
+
+    from app.syncmirror import refresh_pattern
+
+    now = datetime(2026, 12, 12, 12, 0)
+    h = lambda n: now - timedelta(hours=n)  # noqa: E731
+    # two manual loads a few days apart (the live history on 2026-12-10): not automatic
+    assert refresh_pattern([h(60), h(60.5), h(300)], 14, now) == {"automatic_refresh": False, "refresh_interval_hours": None}
+    assert refresh_pattern([h(5), h(17)], 14, now)["automatic_refresh"] is False                     # too few loads to tell
+    assert refresh_pattern([], 14, now)["automatic_refresh"] is False
+    # regular twice-a-day loads, the newest recent: automatic, with its real interval
+    r = refresh_pattern([h(2), h(14), h(26), h(38)], 14, now)
+    assert r["automatic_refresh"] is True and r["refresh_interval_hours"] == 12.0
+    # a regular history that then stopped is no longer automatic
+    assert refresh_pattern([h(80), h(92), h(104)], 14, now)["automatic_refresh"] is False

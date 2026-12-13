@@ -270,6 +270,22 @@ def recent_runs(limit: int = 20) -> list[dict[str, Any]]:
                  "allow_mass_delete": r.allow_mass_delete, "mirror_rows_at_start": r.mirror_rows_at_start} for r in rows]
 
 
+def refresh_pattern(finish_times: list[datetime], stale_after_hours: int, now: datetime | None = None) -> dict[str, Any]:
+    """Is the copy refreshed automatically? The website cannot see the office PC's task list, so it reads the load history:
+    automatic = at least three successful loads, the newest still inside the freshness window, and the middle gap between
+    the latest loads no longer than 1.5 x that window. Anything else is reported as NOT configured (loads are made by hand)."""
+    now = now or datetime.utcnow()
+    times = sorted(finish_times, reverse=True)[:6]
+    gaps = [(a - b).total_seconds() / 3600 for a, b in zip(times, times[1:]) if (a - b).total_seconds() > 60]
+    if len(times) < 3 or not gaps:
+        return {"automatic_refresh": False, "refresh_interval_hours": None}
+    gaps.sort()
+    median = gaps[len(gaps) // 2]
+    fresh = (now - times[0]).total_seconds() / 3600 <= stale_after_hours * 1.5
+    auto = fresh and median <= stale_after_hours * 1.5
+    return {"automatic_refresh": bool(auto), "refresh_interval_hours": round(median, 1) if auto else None}
+
+
 def status() -> dict[str, Any]:
     """What the website shows: when the information was last refreshed and whether that is too long ago."""
     if not settings.search_only and not settings.sync_enabled:
@@ -279,6 +295,9 @@ def status() -> dict[str, Any]:
                             .order_by(SyncRun.finished_at.desc()).limit(1)).scalars().first()
         last = s.execute(select(SyncRun).where(SyncRun.environment == settings.environment).order_by(SyncRun.started_at.desc(), SyncRun.id.desc()).limit(1)).scalars().first()
         last_ok_at = last_ok.finished_at if last_ok else None
+        recent_ok = [r.finished_at for r in s.execute(select(SyncRun).where(SyncRun.environment == settings.environment, SyncRun.status == "success",
+                                                                          SyncRun.finished_at.isnot(None))
+                                                     .order_by(SyncRun.finished_at.desc()).limit(6)).scalars()]
         last_any = {"status": last.status, "started_at": last.started_at, "error": last.error} if last else None
     now = datetime.utcnow()
     age_h = (now - last_ok_at).total_seconds() / 3600 if last_ok_at else None
@@ -290,6 +309,7 @@ def status() -> dict[str, Any]:
         "level": level, "stale": level in ("stale", "never"),
         "next_expected_at": (last_ok_at + timedelta(hours=stale_after)) if last_ok_at else None,
         "last_run": last_any,
+        **refresh_pattern(recent_ok, stale_after),
         "message": (f"Information from {settings.sync_source_name} has not been loaded yet." if level == "never" else
                     f"Information from {settings.sync_source_name} is {age_h:.0f} hours old (last update {last_ok_at:%Y-%m-%d %H:%M} UTC). It may be outdated." if level in ("stale", "aging") else
                     None),

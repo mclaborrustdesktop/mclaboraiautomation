@@ -9,6 +9,12 @@ import type { SyncStatus } from "@/lib/types";
 
 const REFRESH_MS = 10 * 60 * 1000;
 
+/** What the load history says about the refresh: never claim a schedule the history does not show. */
+export function refreshNote(s: SyncStatus): string {
+  if (s.automatic_refresh) return `refreshed automatically about every ${Math.round(s.refresh_interval_hours ?? s.stale_after_hours ?? 12)} hours`;
+  return "automatic refresh is not set up - the office loads a new copy by hand";
+}
+
 /** "Information as of ..." for the search-only mirror, with a warning when the last refresh from the office is too old. */
 export function SyncBanner() {
   const { user, searchOnly } = useAuth();
@@ -27,7 +33,7 @@ export function SyncBanner() {
     return (
       <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-1.5 text-xs text-slate-600 md:px-8" role="status">
         <RefreshCw className="h-3.5 w-3.5 text-slate-400" aria-hidden />
-        <span>{searchOnly ? "Search-only copy of " : "Copy of "}{status.source}. Information as of <strong className="font-medium text-slate-800">{last}</strong>; refreshed twice a day. Changes are made in the office system.</span>
+        <span>{searchOnly ? "Search-only copy of " : "Copy of "}{status.source}. Information as of <strong className="font-medium text-slate-800">{last}</strong>; {refreshNote(status)}. Changes are made in the office system.</span>
       </div>
     );
   }
@@ -37,7 +43,7 @@ export function SyncBanner() {
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <span>
         <strong className="font-semibold">{severe ? "Information may be outdated." : "Information is getting old."}</strong>{" "}
-        {status.level === "never" ? `Nothing has been loaded from ${status.source} yet.` : `Last update from ${status.source}: ${last} (${Math.round(status.age_hours ?? 0)} hours ago; updates are expected every ${status.stale_after_hours} hours).`}
+        {status.level === "never" ? `Nothing has been loaded from ${status.source} yet.` : `Last update from ${status.source}: ${last} (${Math.round(status.age_hours ?? 0)} hours ago; ${refreshNote(status)}).`}
         {status.last_run?.status === "failed" && " The latest refresh attempt failed; the office has been notified."}
       </span>
     </div>

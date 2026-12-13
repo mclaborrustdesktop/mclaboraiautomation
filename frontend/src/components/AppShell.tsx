@@ -157,7 +157,7 @@ export function AppShell({ children, chrome = true }: { children: ReactNode; chr
       <main className="mx-auto w-full max-w-[1480px] flex-1 px-3 py-5 md:px-6 animate-fade-in">{children}</main>
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#bdbdbd] bg-[#f4f4f4] px-4 py-2 text-[11px] text-slate-600">
         <span>© MC Labor Sources, Inc. · Office workspace</span>
-        <span>{searchOnly ? "Search-only copy of the office McLabor system, refreshed twice a day; records are changed in the office" : lookups?.environment === "production" ? "Connected to the LIVE McLabor database" : lookups?.environment === "staging" ? "STAGING: restored copy of the McLabor database, not the live one" : "Demo build with synthetic data, not connected to the McLabor database"}</span>
+        <span>{searchOnly ? "Search-only copy of the office McLabor system; records are changed in the office" : lookups?.environment === "production" ? "Connected to the LIVE McLabor database" : lookups?.environment === "staging" ? "STAGING: restored copy of the McLabor database, not the live one" : "Demo build with synthetic data, not connected to the McLabor database"}</span>
       </footer>
     </div>
   );
