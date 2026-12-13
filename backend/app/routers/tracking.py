@@ -4789,7 +4789,7 @@ def transfer_employees(body: TransferBody, db: Session = Depends(get_db), user: 
             "per_diem": per_diem or None}
 
 
-VIEW_FORMS = {"frmTrackingEditHolding", "frmAssignedEmployeeSearchHolding", "frmEmployeesOnSitePerWeekSearchHolding", "frmWCCPayrollReportByCustomerSearchHolding",
+VIEW_FORMS = {"frmSickHoursSearchHolding", "frmIAndTSearchHolding", "frmTrackingEditHolding", "frmAssignedEmployeeSearchHolding", "frmEmployeesOnSitePerWeekSearchHolding", "frmWCCPayrollReportByCustomerSearchHolding",
               "frmContractReportSearchHolding", "frmEmployeeAssignmentSearchHolding",
               "frmEmployeeMenuSearchHolding", "frmEditSalesmanReportHolding"}
 
@@ -4899,6 +4899,35 @@ def assigned_search_mode(mode: str = Query(...), week: date | None = None, work_
     return {"rows": rows, "this_week": we, "unavailable_columns": am.UNAVAILABLE.get(mode, []), "current_week_vs": am.CURRENT_WEEK_VS,
             "assigned_status_id": am.assigned_status_id(db),
             "start": start, "end": end, "work_date": work_date or date.today()}
+
+
+@router.get("/sick-hours")
+def sick_hours_rows(year: str = "*", payroll_co_id: int = 0, fill: str = "", db: Session = Depends(get_db),
+                    user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmSickHoursSearch ("Sick Hours Report - All"): the holding rows for the Assign Year; fill = "Days Worked" / "First Date on Job" (cmdRunFilter2).
+    The used / balance / zero-out / dollar columns read tblEmployeeSickHours, which the website is not approved to read: None + unavailable_columns."""
+    from .. import search_forms as sf
+
+    if year != "*" and not year.isdigit():
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please select a value for Assign Year.  If you select the first value, then data for all of the years will be retrieved.")
+    payco = [p for p in db.execute(select(m.PullDownPayrollCoOnSite).order_by(m.PullDownPayrollCoOnSite.PullDownPayrollCoOnSiteSort)).scalars()]
+    out = sf.sick_hours(db, year, payroll_co_id, tuple(x for x in fill.split(",") if x))
+    out["payroll_cos"] = [{"id": 0, "initials": "<Payroll Co>", "active": "", "name": ""}] + [
+        {"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials, "name": getattr(p, "PullDownPayrollCoOnSiteName", None),
+         "active": "Active" if getattr(p, "PullDownPayrollCoOnSiteActive", True) else "Inactive"} for p in payco]
+    out["this_year"] = week_ending(date.today()).year
+    return out
+
+
+@router.get("/tracking-search")
+def tracking_search_rows(week: date | None = None, customer_id: int | None = None, db: Session = Depends(get_db),
+                         user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmIAndTSearch ("Tracking Search" / "Invoice Search"): the customer weeks of the week (AppendByWeek) or of one customer (AppendByCustomerID)."""
+    from .. import search_forms as sf
+
+    out = sf.tracking_search(db, week_ending(week) if week else None, customer_id)
+    out["this_week"] = week_ending(week or date.today())
+    return out
 
 
 @router.get("/contract-report")

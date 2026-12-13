@@ -228,3 +228,16 @@ Health Ins, ID Drivers License, Interview Questions and Resume or Work History n
 message; they are NOT built. The other class A destinations (Tracking Search, Report Menu, NOC, NOI, UI Report, Sick Hours, Vacation Hours, Payroll Exclusions,
 Weekly Customer Margin, Newsletter Search, Accident Report Search) are not built yet. Status of every entry: docs/production/this-week-menu-class-b-and-a-status.md.
 Note: cmdAction (OK) is Visible = False in the Access design of frmAssignedEmployeeSearch, so it is not reachable in any mode.
+
+## 8. Round 35 update (2026-12-13, LOCAL - not pushed, not deployed)
+
+- Sick Hours Report - All (frmSickHoursSearch): built (app/search_forms.py, GET /api/tracking/sick-hours, HoursSearch.tsx). Hours to date, earned sick hours
+  (Int(regular / 30)), days worked, first date on the job, the Assign Year / Payroll Co / name filters, the 43 saved views, Save / Delete / Export View.
+  NOT available: used, balance, prior-year, zero-out, dollars and open sick hours (need tblEmployeeSickHours, not approved) - returned empty, never as 0.
+  EmAddress / EmDOB (selected by the Access holding table) are never read.
+- Tracking Search (frmIAndTSearch, OpenArgs "Tracking Search"): built for the By Week mode (customer weeks of the This Week week: total, invoice number, salesman,
+  margin, invoice note, sent by / on) with the name search, the 26 saved views and Export View. Not built: the Invoice Search customer / notes modes' customer
+  contacts subform, Print / E-mail / Save-to-PDF invoices (rptInvoice, rptAddressPage) and the invoice-payments search.
+- Vacation Hours Report (frmVacationHoursSearch): NOT built. Its employee set is tblEmployee WHERE VacationHoursStartDate Is Not Null and its used / balance come from
+  tblEmployeeVacationHours; tblEmployee.VacationHoursStartDate / VacationHours / VacationHoursBlock and tblEmployeeVacationHours are not in the approved schema.
+- The four remaining Assigned Employee Search modes (Health Ins, ID Drivers License, Interview Questions, Resume or Work History) each need unapproved data; none can be built.

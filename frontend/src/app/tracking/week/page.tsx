@@ -24,6 +24,7 @@ import { AccessWindow, Datasheet, axFormat } from "./AccessForm";
 import { HOLDING_COLS } from "./holding-columns";
 import { FORMS } from "./access-forms";
 import AssignedSearch, { type AesMode } from "./AssignedSearch";
+import HoursSearch, { type HoursKind } from "./HoursSearch";
 import ContractSearch from "./ContractSearch";
 import SentForm, { type SentKind } from "./SentForms";
 import OnSiteSearch from "./OnSiteSearch";
@@ -211,6 +212,7 @@ function WeekScreen() {
   const [eos, setEos] = useState<{ week: string; visible: boolean } | null>(null);   // frmEmployeesOnSitePerWeekSearch
   const [wpr, setWpr] = useState<{ week: string } | null>(null);                      // frmWCCPayrollReportByCustomerSearch
   const [crs, setCrs] = useState<{ week: string; visible: boolean } | null>(null);   // frmContractReportSearch ("Contract Report")
+  const [hrs, setHrs] = useState<{ kind: HoursKind; date: string } | null>(null);   // frmSickHoursSearch / frmIAndTSearch
   const openAes = (mode: AesMode) => setAes((a) => a && a.mode === mode ? { ...a, visible: true } : { mode, date: week, visible: true });
   const [hist, setHist] = useState<(Record<string, unknown> & { version: string; wccs: { wcc: string; desc: string }[];
     multipliers: Record<string, number | null>; bill_rates: Record<string, number | null> }) | null>(null);
@@ -1156,6 +1158,8 @@ function WeekScreen() {
     "Resume or Work History": "'Resume or Work History' reads tblEmployee.ResumeOrWorkHistory and ResumeOrWorkHistoryNotes. They are not approved for the website, so this list is not available here.",
   };
   const runMenuFunction = (title: string, item: string, fn: string) => {
+    if (/OpenAForm\(\s*"frmSickHoursSearch"/.test(fn)) { setHrs({ kind: "Sick Hours Report - All", date: week }); return; }
+    if (/OpenAForm\(\s*"frmIAndTSearch"[^)]*"Tracking Search"/.test(fn)) { setHrs({ kind: "Tracking Search", date: week }); return; }
     if (AES_MENU[item] && /frmAssignedEmployeeSearch/.test(fn)) { openAes(AES_MENU[item]); return; }
     if (AES_BLOCKED[item] && /frmAssignedEmployeeSearch/.test(fn)) { setMsgTitle(title); setMsg(AES_BLOCKED[item]); return; }
     if (/^\s*-*\s*$/.test(item) || fn.trim() === "-") return;            // separator rows
@@ -2409,6 +2413,10 @@ function WeekScreen() {
           onGoTo={(w, cid) => {   // txtWeekEndingDate_DblClick: txtAssignDate, cboCustomerSelectDropDown, SetFocus on This Week
             setAes((a) => a && { ...a, visible: false }); setWeek(w); setCustomerId(cid); setProjectId("");
           }} />
+      )}
+      {hrs && (
+        <HoursSearch key={`${hrs.kind}|${hrs.date}`} kind={hrs.kind} assignDate={hrs.date} onClose={() => setHrs(null)} msg={setMsg} ask={setAsk}
+          onGoTo={(w, cid) => { setHrs(null); setWeek(w); setCustomerId(cid); setProjectId(""); }} />
       )}
       {ask && (
         <div className="axs-overlay" style={{ zIndex: 1900 }}>

@@ -565,3 +565,16 @@ Matrix (336): IV 229, PA 15, BX 1, HO 91. Release 14aeec9 is live. The launcher 
 ## Round 34 status (2026-12-13) - seven menu modes built
 
 Matrix (336): IV 229, PA 15, BX 1, HO 91. Release 14aeec9 is live; round 34 is local. The launcher menus hold 93 entries: 22 hidden in Access, 13 real, 58 messages (the figure 76 included hidden entries). See this-week-menu-entry-classification.md for the class A / B / C list and the exact Access forms, queries and reports behind class A.
+
+## Round 35 status (2026-12-13) - Sick Hours, Tracking Search built; Vacation Hours blocked
+
+| Item | State | Actual dependency |
+|---|---|---|
+| Sick Hours Report - All | Partial (built) | tblEmployeeSickHours approval for Used / Balance / PY / Zero-Out / Total Dollars / Open Sick Hours |
+| Vacation Hours Report | Blocked | tblEmployee.VacationHoursStartDate, VacationHours, VacationHoursBlock and tblEmployeeVacationHours approvals |
+| Tracking Search (By Week) | Built | none; the Invoice Search customer modes and print / e-mail / PDF actions are separate work (writes and PDF image) |
+| Health Ins, ID Drivers License, Interview Questions, Resume or Work History | Blocked | health records excluded; ID1-3 TitleID/ExpDate, InterviewQuestions(+Notes), ResumeOrWorkHistory(+Notes) not approved |
+| FaceMeetingNotes, EmOSHANotes | Excluded | stay excluded until separately approved |
+| Employee e-mail addresses (Email Addresses list, EmEmail) | Decision for Ray | already visible to everyone with the shared password; visibility not expanded - confirm whether it should stay |
+
+Production write-back stays OFF; nothing was pushed or deployed; no SQL permission changed; Access was read only through the private copy.

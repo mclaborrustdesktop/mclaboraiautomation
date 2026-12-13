@@ -293,6 +293,14 @@ export const api = {
   assignedSearchMode: (mode: string, o: { week?: string; work_date?: string; start?: string; end?: string; current_week_vs?: string } = {}) =>
     request<{ rows: Record<string, unknown>[]; this_week: string; unavailable_columns: string[]; current_week_vs: string[]; start: string | null; end: string | null; work_date: string; assigned_status_id: number }>(
       `/api/tracking/assigned-search/mode?mode=${encodeURIComponent(mode)}${Object.entries(o).filter(([, v]) => v).map(([k, v]) => `&${k}=${encodeURIComponent(String(v))}`).join("")}`),
+  /** frmSickHoursSearch ("Sick Hours Report - All") and frmIAndTSearch ("Tracking Search") */
+  sickHours: (year: string, payrollCoId: number, fill: string) =>
+    request<{ rows: Record<string, unknown>[]; unavailable_columns: string[]; years: { value: string; label: string }[];
+      payroll_cos: { id: number; initials: string | null; active: string; name: string | null }[]; this_year: number }>(
+      `/api/tracking/sick-hours?year=${encodeURIComponent(year)}&payroll_co_id=${payrollCoId}&fill=${encodeURIComponent(fill)}`),
+  trackingSearch: (week?: string, customerId?: number) =>
+    request<{ rows: Record<string, unknown>[]; this_week: string }>(
+      `/api/tracking/tracking-search?${week ? `week=${week}` : ""}${customerId ? `&customer_id=${customerId}` : ""}`),
   assignedSearch: (mode: "job_app" | "mls" | "tsheets", start?: string, end?: string) =>
     request<{ rows: Record<string, unknown>[]; this_week: string; salesmen: { id: number; name: string | null; email: string | null }[];
       payroll_cos: { id: number; initials: string | null; active: string; name: string | null }[];

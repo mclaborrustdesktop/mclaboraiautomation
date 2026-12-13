@@ -56808,5 +56808,695 @@
   "CHidden": true,
   "ColumnLabel": "State Rate",
   "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtActionSelect",
+  "COrder": 17,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtAssignYear",
+  "COrder": 9,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Assign Year",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustomerBusName",
+  "COrder": 36,
+  "CWidth": 3060,
+  "CHidden": false,
+  "ColumnLabel": "Customer Assignment",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtDaysWorked",
+  "COrder": 13,
+  "CWidth": 1650,
+  "CHidden": false,
+  "ColumnLabel": "Days Worked",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmAddress",
+  "COrder": 39,
+  "CWidth": 4260,
+  "CHidden": false,
+  "ColumnLabel": "Employee Address",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmDOB",
+  "COrder": 43,
+  "CWidth": 1200,
+  "CHidden": false,
+  "ColumnLabel": "DOB",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 3,
+  "CWidth": 1425,
+  "CHidden": false,
+  "ColumnLabel": "First Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmLastName",
+  "COrder": 4,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Last Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 5,
+  "CWidth": 660,
+  "CHidden": false,
+  "ColumnLabel": "MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmMobilePhone",
+  "COrder": 40,
+  "CWidth": 1740,
+  "CHidden": false,
+  "ColumnLabel": "Mobile Phone",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmployeeID",
+  "COrder": 2,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "EmployeeID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmQualification",
+  "COrder": 42,
+  "CWidth": 1620,
+  "CHidden": false,
+  "ColumnLabel": "Qualification",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmTrade",
+  "COrder": 41,
+  "CWidth": 2415,
+  "CHidden": false,
+  "ColumnLabel": "Trade",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtFirstDateOnJob",
+  "COrder": 7,
+  "CWidth": 1950,
+  "CHidden": false,
+  "ColumnLabel": "First Date on Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtLastWeekEndingDate",
+  "COrder": 8,
+  "CWidth": 2265,
+  "CHidden": false,
+  "ColumnLabel": "Last Week Assigned",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtOpenSickHours",
+  "COrder": 35,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Sick Hours",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtOvertimeHoursToDate",
+  "COrder": 12,
+  "CWidth": 2520,
+  "CHidden": false,
+  "ColumnLabel": "Total OT Hours To Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtPayRate",
+  "COrder": 32,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Pay Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtPayrollCoOnSiteColorID",
+  "COrder": 37,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "PayrollCoOnSiteColorID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtPayrollCoOnSiteInitials",
+  "COrder": 6,
+  "CWidth": 1350,
+  "CHidden": false,
+  "ColumnLabel": "Payroll Co",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtReferralAgency",
+  "COrder": 38,
+  "CWidth": 3810,
+  "CHidden": false,
+  "ColumnLabel": "Referral Agency",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRegularHoursToDate",
+  "COrder": 11,
+  "CWidth": 2610,
+  "CHidden": false,
+  "ColumnLabel": "Total Reg Hours To Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSickHoursBalance",
+  "COrder": 16,
+  "CWidth": 1740,
+  "CHidden": false,
+  "ColumnLabel": "Balance Owed",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSickHoursBalancePY",
+  "COrder": 30,
+  "CWidth": 2025,
+  "CHidden": false,
+  "ColumnLabel": "PY Balance Owed",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSickHoursEarned",
+  "COrder": 14,
+  "CWidth": 2565,
+  "CHidden": false,
+  "ColumnLabel": "Total Sick Hours Earned",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSickHoursEarnedPY",
+  "COrder": 28,
+  "CWidth": 2850,
+  "CHidden": true,
+  "ColumnLabel": "PY Total Sick Hours Earned",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSickHoursSearchHoldingID",
+  "COrder": 1,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "SickHoursSearchHoldingID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSickHoursUsed",
+  "COrder": 15,
+  "CWidth": 2385,
+  "CHidden": false,
+  "ColumnLabel": "Total Sick Hours Used",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSickHoursUsedPY",
+  "COrder": 29,
+  "CWidth": 2685,
+  "CHidden": true,
+  "ColumnLabel": "PY Total Sick Hours Used",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare1",
+  "COrder": 18,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare10",
+  "COrder": 26,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare2",
+  "COrder": 19,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare3",
+  "COrder": 20,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare4",
+  "COrder": 21,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare5",
+  "COrder": 27,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare6",
+  "COrder": 22,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare7",
+  "COrder": 23,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare8",
+  "COrder": 24,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare9",
+  "COrder": 25,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalDollars",
+  "COrder": 34,
+  "CWidth": 1710,
+  "CHidden": false,
+  "ColumnLabel": "Total $",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalHoursToDate",
+  "COrder": 10,
+  "CWidth": 2220,
+  "CHidden": false,
+  "ColumnLabel": "Total Hours To Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTravelRate",
+  "COrder": 33,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Travel Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmSickHoursSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtZeroOutHours",
+  "COrder": 31,
+  "CWidth": 2055,
+  "CHidden": false,
+  "ColumnLabel": "Hours Zeroed Out",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Invoice Search",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 1020,
+  "CHidden": false,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Invoice Search",
+  "ColumnName": "txtAssignWeek",
+  "COrder": 6,
+  "CWidth": 960,
+  "CHidden": true,
+  "ColumnLabel": "Week",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Invoice Search",
+  "ColumnName": "txtAssignYear",
+  "COrder": 7,
+  "CWidth": 825,
+  "CHidden": true,
+  "ColumnLabel": "Year",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Invoice Search",
+  "ColumnName": "txtCustomerBusName",
+  "COrder": 2,
+  "CWidth": 3420,
+  "CHidden": false,
+  "ColumnLabel": "Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Invoice Search",
+  "ColumnName": "txtCustomerID",
+  "COrder": 8,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "Customer ID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Invoice Search",
+  "ColumnName": "txtInvoiceNote",
+  "COrder": 11,
+  "CWidth": 2070,
+  "CHidden": false,
+  "ColumnLabel": "Invoice Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Invoice Search",
+  "ColumnName": "txtInvoiceNum",
+  "COrder": 4,
+  "CWidth": 1095,
+  "CHidden": false,
+  "ColumnLabel": "Invoice",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Invoice Search",
+  "ColumnName": "txtInvoiceSentTimestamp",
+  "COrder": 13,
+  "CWidth": 2640,
+  "CHidden": false,
+  "ColumnLabel": "Invoice Sent Timestamp",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Invoice Search",
+  "ColumnName": "txtInvoiceSentUserName",
+  "COrder": 12,
+  "CWidth": 1080,
+  "CHidden": false,
+  "ColumnLabel": "Sender",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Invoice Search",
+  "ColumnName": "txtMargin",
+  "COrder": 10,
+  "CWidth": 1065,
+  "CHidden": false,
+  "ColumnLabel": "Margin",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Invoice Search",
+  "ColumnName": "txtSalesman",
+  "COrder": 9,
+  "CWidth": 1470,
+  "CHidden": false,
+  "ColumnLabel": "Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Invoice Search",
+  "ColumnName": "txtTotal",
+  "COrder": 5,
+  "CWidth": 1485,
+  "CHidden": false,
+  "ColumnLabel": "Total",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Invoice Search",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 3,
+  "CWidth": 2115,
+  "CHidden": false,
+  "ColumnLabel": "Week Ending Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Tracking Search",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 1020,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Tracking Search",
+  "ColumnName": "txtAssignWeek",
+  "COrder": 6,
+  "CWidth": 960,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Tracking Search",
+  "ColumnName": "txtAssignYear",
+  "COrder": 7,
+  "CWidth": 825,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Tracking Search",
+  "ColumnName": "txtCustomerBusName",
+  "COrder": 2,
+  "CWidth": 3420,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Tracking Search",
+  "ColumnName": "txtCustomerID",
+  "COrder": 8,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Tracking Search",
+  "ColumnName": "txtInvoiceNote",
+  "COrder": 11,
+  "CWidth": 1605,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Tracking Search",
+  "ColumnName": "txtInvoiceNum",
+  "COrder": 4,
+  "CWidth": 1095,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Tracking Search",
+  "ColumnName": "txtInvoiceSentTimestamp",
+  "COrder": 13,
+  "CWidth": 2640,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Tracking Search",
+  "ColumnName": "txtInvoiceSentUserName",
+  "COrder": 12,
+  "CWidth": 1080,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Tracking Search",
+  "ColumnName": "txtMargin",
+  "COrder": 10,
+  "CWidth": 1065,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Tracking Search",
+  "ColumnName": "txtSalesman",
+  "COrder": 9,
+  "CWidth": 1470,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Tracking Search",
+  "ColumnName": "txtTotal",
+  "COrder": 5,
+  "CWidth": 1485,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmIAndTSearchHolding",
+  "ViewName": "01 Default Tracking Search",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 3,
+  "CWidth": 2115,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
  }
 ]

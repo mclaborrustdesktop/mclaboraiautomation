@@ -1,4 +1,4 @@
-# This Week launcher menus - class B destinations and class A status (round 34, 2026-12-13)
+# This Week launcher menus - class B destinations and class A status (round 35, 2026-12-13)
 
 Class B = visible in Access, reachable from This Week, but the form belongs to another module and this-week-scope.md never listed it. Nothing below is built;
 building any of it needs Ray's scope decision first. 'Office tables named by the form' lists only the linked office tables that appear directly in the form's own design / VBA and are NOT in the approved 85-table schema; the queries behind the form read more tables, and their full inventory needs one query-level export per form once Ray decides the scope. It is therefore a MINIMUM, not the full requirement
@@ -47,7 +47,7 @@ building any of it needs Ray's scope decision first. 'Office tables named by the
 
 36 entries open 34 distinct forms/reports. Several entries share one form (for example frmTrackingReportSearch is opened with a different title for each).
 
-## 2. Class A: status after round 34
+## 2. Class A: status after round 35
 
 | Menu | Entry | Access form | Status | What is missing |
 |---|---|---|---|---|
@@ -55,23 +55,23 @@ building any of it needs Ray's scope decision first. 'Office tables named by the
 | cboAdmin | Deleted Employees | frmAssignedEmployeeSearch | Built and tested | - |
 | cboAdmin | Email Addresses | frmAssignedEmployeeSearch | Built and tested | - |
 | cboAdmin | Employee Licenses | frmAssignedEmployeeSearch | Built and tested | - |
-| cboAdmin | Face Meeting | frmAssignedEmployeeSearch | Built, partly (one column not approved) | FaceMeetingNotes not approved (column shown empty) |
+| cboAdmin | Face Meeting | frmAssignedEmployeeSearch | Built, partly | FaceMeetingNotes not approved (column shown empty) |
 | cboAdmin | Health Ins | frmAssignedEmployeeSearch | Blocked: needs approval | health-insurance records (tblPullDownHealthInsurance + employee insurance data): excluded from the website |
 | cboAdmin | ID Drivers License | frmAssignedEmployeeSearch | Blocked: needs approval | tblEmployee ID1/ID2/ID3 TitleID + ExpDate: not approved (identity documents) |
 | cboAdmin | Interview Questions | frmAssignedEmployeeSearch | Blocked: needs approval | tblEmployee.InterviewQuestions + InterviewQuestionsNotes: not approved |
-| cboAdmin | OSHA | frmAssignedEmployeeSearch | Built, partly (one column not approved) | EmOSHANotes not approved (column shown empty) |
+| cboAdmin | OSHA | frmAssignedEmployeeSearch | Built, partly | EmOSHANotes not approved (column shown empty) |
 | cboAdmin | Resume or Work History | frmAssignedEmployeeSearch | Blocked: needs approval | tblEmployee.ResumeOrWorkHistory + ResumeOrWorkHistoryNotes: not approved |
 | cboAdmin | Smart Phone | frmAssignedEmployeeSearch | Built and tested | - |
-| cboAdmin | Tracking Search | frmIAndTSearch | Not built yet | form, queries and report layouts still to be ported |
+| cboAdmin | Tracking Search | frmIAndTSearch | Built, partly | By Week mode built; Invoice Search customer modes, print / e-mail / PDF buttons and rptInvoice not built |
 | cboAdmin | Newsletter Search | frmNewsletterSearch | Not built yet | form, queries and report layouts still to be ported |
 | cboReports | NOC | frmNoticeOfContractSearch | Not built yet | form, queries and report layouts still to be ported |
 | cboReports | NOI | frmNoticeOfIdentificationSearch | Not built yet | form, queries and report layouts still to be ported |
 | cboAdmin | Payroll Exclusions | frmPayrollExclusions | Not built yet | form, queries and report layouts still to be ported |
 | cboAdmin | Accident Report Search | frmProjectAccidentReportSearch | Not built yet | form, queries and report layouts still to be ported |
 | cboReports | Report Menu | frmReports | Not built yet | form, queries and report layouts still to be ported |
-| cboReports | Sick Hours Report - All | frmSickHoursSearch | Not built yet | form, queries and report layouts still to be ported |
+| cboReports | Sick Hours Report - All | frmSickHoursSearch | Built, partly | used / balance / prior-year / zero-out / dollar columns need tblEmployeeSickHours (not approved): shown empty |
 | cboAdmin | UI Report | frmUnemploymentRequests | Not built yet | form, queries and report layouts still to be ported |
-| cboAdmin | Vacation Hours Report | frmVacationHoursSearch | Not built yet | form, queries and report layouts still to be ported |
+| cboAdmin | Vacation Hours Report | frmVacationHoursSearch | Blocked: needs approval | employee set = tblEmployee.VacationHoursStartDate Is Not Null; VacationHoursStartDate / VacationHours / VacationHoursBlock and tblEmployeeVacationHours are not approved |
 | cboAdmin | Weekly Customer Margin Report | frmWeeklyCustomerMarginReportSearch | Not built yet | form, queries and report layouts still to be ported |
 
 'Built and tested' = opens through its menu entry, loads its Access append query over the website data, its filter combo, sort, default saved view and refresh behave as in the VBA, and a browser suite
