@@ -24,6 +24,10 @@ UPLOAD_URL=$UploadUrl
 OUT_DIR=%LOCALAPPDATA%\MCLaborExport
 # The Access file you use for your work. Leave empty to use the newest *MLS*.accdb on your Desktop or in Documents.
 ACCESS_FILE=$AccessFile
+# Optional failure e-mail through an office mail relay that needs no password (leave empty to use only the Desktop alert file and the log):
+ALERT_SMTP_HOST=
+ALERT_FROM=
+ALERT_TO=
 "@ | Out-File -FilePath (Join-Path $Out 'settings.txt') -Encoding utf8
 
 $run = @'
@@ -85,6 +89,18 @@ switch ($Mode) {
         $exp | ForEach-Object { Write-Output $_ }
         $exportOk = ($LASTEXITCODE -eq 0)
         $dbLine = ($exp | Where-Object { $_ -match 'Database behind the links|STOPPED' } | Select-Object -First 1)
+        $verdict = 'VERDICT: not available (the test did not finish)'
+        try {
+            $mf = Get-ChildItem $testOut -Filter manifest.json -Recurse | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+            if ($mf) {
+                $m = Get-Content $mf.FullName -Raw | ConvertFrom-Json
+                $want = ([string]$s['SERVER_LABEL']).ToLower(); $got = ([string]$m.server_reported).Split('\')[0].ToLower()
+                $age = if ($m.latest_activity) { [math]::Round(((Get-Date).ToUniversalTime() - [DateTime]::Parse($m.latest_activity)).TotalDays, 1) } else { $null }
+                $idOk = ($got -and $want -and $got -eq $want)
+                $fresh = ($age -ne $null -and $age -le 3)
+                $verdict = "VERDICT: the SQL Server answers as '$($m.server_reported)' (expected '$($s['SERVER_LABEL'])'): $(if ($idOk) { 'MATCH' } else { 'DOES NOT MATCH - do not export' }); newest assignment $($m.latest_activity) = $age day(s) old: $(if ($fresh) { 'CURRENT' } else { 'NOT CURRENT - this looks like a copy' })"
+            }
+        } catch { $verdict = "VERDICT: could not be worked out: $($_.Exception.Message)" }
         Write-Output ""
         Write-Output "STEP 2 - the website: $($s['UPLOAD_URL'])"
         $ping = & powershell -NoProfile -ExecutionPolicy Bypass -File $uploader -Url $s['UPLOAD_URL'] -Ping 2>&1 | ForEach-Object { "$_" }
@@ -92,21 +108,56 @@ switch ($Mode) {
         $pingLine = if ($LASTEXITCODE -eq 0) { ($ping | Where-Object { $_ -match 'Website' } | Select-Object -First 1) } else { "Website: the upload key was NOT accepted (ask the owner for the current key)." }
         # Save the line the owner needs regardless of the key result, so the database check is never lost.
         $resultFile = Join-Path ([Environment]::GetFolderPath('Desktop')) 'MC Labor - test result (send to owner).txt'
-        @("MC Labor connection test on $env:COMPUTERNAME at $(Get-Date)", "", $dbLine, $pingLine,
+        @("MC Labor connection test on $env:COMPUTERNAME at $(Get-Date)", "", $dbLine, $verdict, $pingLine,
           "", "Send the line above that starts with 'Database behind the links' (or STOPPED) to the owner.") | Out-File -FilePath $resultFile -Encoding utf8
         Write-Output ""
         Write-Output "TEST FINISHED."
         Write-Output "  >>> $dbLine"
+        Write-Output "  >>> $verdict"
         Write-Output "A copy was saved on your Desktop: 'MC Labor - test result (send to owner).txt'. Open it and send that line to the owner."
         if (-not $exportOk) { throw "The connection test did not pass (the line above says why)." }
         if ($LASTEXITCODE -ne 0) { Write-Output "NOTE: the website did not accept the key yet; the database line above is still valid to send." }
     }
     'export' {
-        Write-Output "Full export of the approved tables (about one minute; you can keep working in Access), then upload to $($s['UPLOAD_URL'])."
-        & powershell -NoProfile -ExecutionPolicy Bypass -File $exporter @common -OutDir $s['OUT_DIR']
-        if ($LASTEXITCODE -ne 0) { throw "The export did not complete (see the messages above)." }
-        & powershell -NoProfile -ExecutionPolicy Bypass -File $uploader -Url $s['UPLOAD_URL'] -ExportDir $s['OUT_DIR'] -Wait
-        if ($LASTEXITCODE -ne 0) { throw "The upload or the loading on the website did not complete (see above)." }
+        Write-Output "Full export of the approved tables (a few minutes; you can keep working in Access), then upload to $($s['UPLOAD_URL'])."
+        $runInfo = [ordered]@{ started = (Get-Date).ToString('s'); computer = $env:COMPUTERNAME; status = 'running'; stage = 'export' }
+        $logDir = $s['OUT_DIR']; $recordFile = Join-Path $logDir 'last-run.json'; $history = Join-Path $logDir 'run-history.log'
+        $sw = [Diagnostics.Stopwatch]::StartNew()
+        try {
+            & powershell -NoProfile -ExecutionPolicy Bypass -File $exporter @common -OutDir $s['OUT_DIR']
+            if ($LASTEXITCODE -ne 0) { throw "The export did not complete (see the messages above)." }
+            $runInfo.export_seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1); $runInfo.stage = 'upload'
+            $latest = Get-ChildItem $s['OUT_DIR'] -Directory -Filter 'export-*' | Where-Object { $_.Name -notlike '*.partial' } | Sort-Object Name -Descending | Select-Object -First 1
+            if ($latest) {
+                $runInfo.export_megabytes = [math]::Round(((Get-ChildItem (Join-Path $latest.FullName 'tables') -File | Measure-Object Length -Sum).Sum) / 1MB, 1)
+                $mm = Get-Content (Join-Path $latest.FullName 'manifest.json') -Raw | ConvertFrom-Json
+                $runInfo.rows = $mm.row_total; $runInfo.server_reported = $mm.server_reported; $runInfo.latest_activity = $mm.latest_activity
+            }
+            $t1 = $sw.Elapsed.TotalSeconds
+            & powershell -NoProfile -ExecutionPolicy Bypass -File $uploader -Url $s['UPLOAD_URL'] -ExportDir $s['OUT_DIR'] -Wait
+            $upExit = $LASTEXITCODE
+            $runInfo.upload_and_load_seconds = [math]::Round($sw.Elapsed.TotalSeconds - $t1, 1)
+            if ($upExit -eq 3) { throw "The website REJECTED the export and kept its current data (the reasons are printed above; nothing was changed)." }
+            if ($upExit -ne 0) { throw "The upload or the loading on the website did not complete (see above); the website keeps its current data." }
+            $runInfo.status = 'ok'
+        } catch {
+            $runInfo.status = 'FAILED'; $runInfo.error = $_.Exception.Message
+            # failure alert: a visible file on the Desktop and a line in the alert log; the website is NOT changed by a failed run (it keeps the last good data and its banner ages by itself)
+            $alert = Join-Path ([Environment]::GetFolderPath('Desktop')) 'MC Labor export FAILED - tell the owner.txt'
+            @("The MC Labor export for the website FAILED on $env:COMPUTERNAME at $(Get-Date).", "", $_.Exception.Message, "", "The website still shows the last good data. Details: $history") | Out-File -FilePath $alert -Encoding utf8
+            Add-Content -Path (Join-Path $logDir 'alerts.log') -Value ("{0} FAILED at stage {1}: {2}" -f (Get-Date).ToString('s'), $runInfo.stage, $_.Exception.Message)
+            if ($s['ALERT_SMTP_HOST'] -and $s['ALERT_TO'] -and $s['ALERT_FROM']) {
+                try { Send-MailMessage -SmtpServer $s['ALERT_SMTP_HOST'] -From $s['ALERT_FROM'] -To $s['ALERT_TO'] -Subject "MC Labor website export FAILED ($env:COMPUTERNAME)" -Body ($runInfo | ConvertTo-Json) } catch { Add-Content -Path (Join-Path $logDir 'alerts.log') -Value "alert e-mail could not be sent: $($_.Exception.Message)" }
+            }
+            $failed = $_
+        } finally {
+            $runInfo.finished = (Get-Date).ToString('s'); $runInfo.total_seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1)
+            ($runInfo | ConvertTo-Json) | Out-File -FilePath $recordFile -Encoding utf8
+            Add-Content -Path $history -Value (($runInfo | ConvertTo-Json -Compress))
+        }
+        if ($failed) { throw $failed }
+        if (Test-Path ([IO.Path]::Combine([Environment]::GetFolderPath('Desktop'), 'MC Labor export FAILED - tell the owner.txt'))) { Remove-Item ([IO.Path]::Combine([Environment]::GetFolderPath('Desktop'), 'MC Labor export FAILED - tell the owner.txt')) -ErrorAction SilentlyContinue }
+        Write-Output ("DONE: export {0} s, {1} MB, upload + load {2} s, total {3} s. Recorded in {4}" -f $runInfo.export_seconds, $runInfo.export_megabytes, $runInfo.upload_and_load_seconds, $runInfo.total_seconds, $recordFile)
     }
 }
 '@

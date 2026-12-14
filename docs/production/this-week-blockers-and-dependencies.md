@@ -628,3 +628,15 @@ Production write-back stays OFF; nothing was pushed or deployed; no SQL permissi
 | Schedule | NOT activated |
 | PDF-capable backend | prepared and measured; NOT deployed |
 | Unchanged | 15 partial controls, blocked WCC report, 49 message menu entries, 8 blocked class A forms, 36 class B entries; Sick / Vacation columns pending your approval |
+
+## Round 41 status (2026-12-14) - live source preparation (nothing changed or activated)
+
+| Item | State |
+|---|---|
+| Live database | SERVER-1 = 10.1.10.32 (reverse DNS, backup origin, office host list); only reachability on port 1433 tested; NO login, NO export, NO upload |
+| Staff PC that links to SERVER-1 with the current front end | NOT identified (needs Ray / the office administrator); this PC's current front end links to the COMP-27 copy; its older May / January front ends link to SERVER-1 but lack newer columns |
+| 85 tables readable on SERVER-1 | NOT verified |
+| Staff package for the live source | Prepared in the scratchpad (VERDICT line, timings record, failure alerts); a COMP-27-linked file is refused by it (tested) |
+| Railway pins | Script prepared (dry run by default); NOT applied |
+| Real-data exports | Inventoried, excluded from Git, NOT deleted (see this-week-temporary-real-data-inventory-2026-12-14.md) |
+| Plan / sequence | this-week-live-source-plan-2026-12-14.md |

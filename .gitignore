@@ -56,3 +56,22 @@ backend/import_templates/
 
 # Generated This Week preview snapshots (large, rebuilt from the running preview)
 preview/
+
+# --- real-data safety (round 41): exports, restored copies, benchmark runs and scratch files must never be committed
+*.accdb
+*.accde
+*.mdb
+*.laccdb
+*.bak
+*.jsonl.gz
+export-*/
+export-*.partial/
+**/real_benchmark.json
+**/benchmark.json
+bench_*/
+**/pg/PG_VERSION
+tools/this-week-tests/_patch_*.py
+tools/this-week-tests/docs_local_real.py
+backend/tests/test_zz_diag.py
+frontend/run_r*.sh
+rollback-source-pins-*.txt
