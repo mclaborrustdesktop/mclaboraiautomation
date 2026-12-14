@@ -1,4 +1,4 @@
-# This Week - complete Access functionality inventory and parity (round 43, 2026-12-14)
+# This Week - complete Access functionality inventory and parity (round 44, 2026-12-14)
 
 Hierarchy: **Main screen (frmTrackingEdit) -> launcher menus / buttons -> destination form -> its controls -> actions / reports**. Local, not pushed, not deployed.
 Sources: the Access front end `2026 12-05 MLS 5-46-4` as exported from the private copy on COMPUTER 27 (forms, queries, VBA, menu table), the website code and its tests.
@@ -22,18 +22,18 @@ Sources: the Access front end `2026 12-05 MLS 5-46-4` as exported from the priva
 |---|---|---|---|
 | Main-screen controls VERIFIED (visible controls) | 229 | 245 | 93.5 % |
 | Main-screen controls VERIFIED + PARTIAL counted half | 236.5 | 245 | 96.5 % |
-| Visible menu entries VERIFIED (incl. website pages) | 19 | 71 | 26.8 % |
-| Visible menu entries VERIFIED or PARTIAL | 25 | 71 | 35.2 % |
-| Visible menu entries BLOCKED by unavailable / restricted data | 37 | 71 | 52.1 % |
-| Visible menu entries NOT BUILT although approved data exists | 9 | 71 | 12.7 % |
+| Visible menu entries VERIFIED (incl. website pages) | 26 | 71 | 36.6 % |
+| Visible menu entries VERIFIED or PARTIAL | 33 | 71 | 46.5 % |
+| Visible menu entries BLOCKED by unavailable / restricted data | 38 | 71 | 53.5 % |
+| Visible menu entries NOT BUILT although approved data exists | 0 | 71 | 0.0 % |
 | Visible menu entries still PLACEHOLDER (message only) | 0 | 71 | 0.0 % |
-| Destination-form buttons on BUILT forms (VERIFIED / PARTIAL entries) | 145 | 771 | 18.8 % |  (built = the form exists; each button's own test coverage is per suite, not per button)
+| Destination-form buttons on BUILT forms (VERIFIED / PARTIAL entries) | 256 | 771 | 33.2 % |  (built = the form exists; each button's own test coverage is per suite, not per button)
 
 **Visual parity (design-exact, not pixel-compared)**
 | Measure | Numerator | Denominator | % |
 |---|---|---|---|
 | Main screen: controls positioned from the Access geometry | 245 | 245 | 100.0 % (the form is drawn from its export; fidelity of fonts / colours not pixel-compared) |
-| Visible menu entries whose window is DESIGN-EXACT | 13 | 71 | 18.3 % |
+| Visible menu entries whose window is DESIGN-EXACT | 21 | 71 | 29.6 % |
 
 ### What the numbers do NOT say
 The main-screen 'VERIFIED' count was established against the VBA behavior with browser suites and database audits on isolated data, not by running Access side by side; only the two items under 'Compared in Access' were executed in Access. Nothing here is 100 % Access parity.
@@ -83,9 +83,9 @@ The 15 partial and 1 blocked controls are listed in `this-week-parity-report.md`
 | UI Report | - | - | BLOCKED | tblPullDownUnemploymentRequest* tables |
 | Accident Report Search | - | - | BLOCKED | tblProjectAccidentReports (+4 tables) |
 | Vacation Hours Report | - | - | PARTIAL | built and tested on isolated data; closed on real data (VacationHours* columns and tblEmployeeVacationHours not approved) |
-| Employee Hours By Week Report | frmEmployeeHoursByWeekSearch | 9 | NOT BUILT (approved data available) | all tables and columns used are approved |
-| Employee Hours By Month Report | frmEmployeeHoursByMonthSearch | 9 | NOT BUILT (approved data available) | all tables and columns used are approved |
-| Full-Time Employees by Month | frmFullTimeEmployeesByMonthSearch | 18 | NOT BUILT (approved data available) | all tables and columns used are approved |
+| Employee Hours By Week Report | frmEmployeeHoursByWeekSearch | 9 | VERIFIED |  |
+| Employee Hours By Month Report | frmEmployeeHoursByMonthSearch | 9 | VERIFIED |  |
+| Full-Time Employees by Month | frmFullTimeEmployeesByMonthSearch | 18 | PARTIAL | built and tested on isolated data; closed on real data (removes employees marked Exclude From Reports: tblEmployeeB.EmployeeExcludeFromReports not approved) |
 | Employee Health Ins By Month Report | frmEmployeeHealthInsuranceByMonthSearch | 26 | BLOCKED | tblPullDownHealthInsuranceFlags |
 | Employee Advance Report | frmEmployeeAdvanceReportSearch | 14 | BLOCKED | tblEmployeeAdvances; tblPayrollAdjustments.EmployeeAdvanceID |
 | Insurance Certificate Request Search | frmCustomerInsuranceCertReqsSearch | 18 | BLOCKED | tblCustomerInsuranceCertReqs |
@@ -93,7 +93,7 @@ The 15 partial and 1 blocked controls are listed in `this-week-parity-report.md`
 | Weekly Profit and Loss Report | frmWeeklyProfitAndLossReportSearch | - | HIDDEN | not visible in the Access launcher |
 | Weekly Customer Margin Report | - | - | BLOCKED | tblCustomer.ExcludeFromMarginReport; tblTracking.SiteStateCityID / SiteName |
 | Employee Research | frmEmployeeResearchSearch | 18 | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| Yearly Revenue | frmYearlyRevenueSearch | 18 | NOT BUILT (approved data available) | all tables and columns used are approved |
+| Yearly Revenue | frmYearlyRevenueSearch | 18 | VERIFIED |  |
 | Newsletter Search | - | - | BLOCKED | tblNewsletterContacts |
 | Email Addresses | frmAssignedEmployeeSearch | 55 | VERIFIED |  |
 | Employee Licenses | frmAssignedEmployeeSearch | 55 | VERIFIED |  |
@@ -116,21 +116,21 @@ The 15 partial and 1 blocked controls are listed in `this-week-parity-report.md`
 | Accounts Receivable Report | frmAccountsReceivableSearch | - | VERIFIED (website page) | opens the website's own page, not the Access form layout |
 | Active Customers | frmActiveCustomersSearch | 20 | VERIFIED |  |
 | Seamus QB | frmQBOpenInvoices | 6 | BLOCKED | tblPullDownAging; tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Seamus Lien Summary | rptSeamusLienSummaryReport | 0 | NOT BUILT (approved data available) | all tables and columns used are approved |
+| Seamus Lien Summary | rptSeamusLienSummaryReport | 0 | BLOCKED | tblQBOpenInvoices, tblProjectOwners; tblProject NOI / NOC document links; owner / general contractor address columns |
 | Seamus NOI Report | - | - | HIDDEN | not visible in the Access launcher |
 | Manpower Contact Report | frmManpowerContactSearch | 36 | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
 | Invoices Contact Report | frmInvoicesContactSearch | 31 | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
 | Verify Hours Contact Report | frmVerifyHoursContactSearch | 31 | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
 | NOC | - | - | BLOCKED | tblProjectOwners, tblPullDownRegMailResponses, tblPullDownStatusOfNOC |
 | NOI | - | - | BLOCKED | tblProjectNOIFlagNotes, tblProjectOwners, tblPullDownCreditTermLimits, tblQBOpenInvoices |
-| Check Weekly Rates | frmCheckWeeklyRatesSearch | 13 | NOT BUILT (approved data available) | all tables and columns used are approved |
+| Check Weekly Rates | frmCheckWeeklyRatesSearch | 13 | VERIFIED |  |
 | Employee Bonus Expense Report | frmAccumulatedReferralSearch | 18 | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustments.EmployeeReferredID |
 | Attendance | frmAssignedEmployeeSearch | 55 | VERIFIED |  |
 | Sick Hours Report - All | frmSickHoursSearch | 35 | PARTIAL | used / balance / prior-year / zero-out / dollar columns need tblEmployeeSickHours (isolated data complete; empty on real data) |
 | Job Orders Report | - | - | VERIFIED (website page) | opens the website's own page, not the Access form layout |
 | Copy to Per Diem | frmCopyToPerDiem | 5 | BLOCKED | tblPullDownHealthInsurance; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteHealthInsuranceID; tblTracking.CustCity; tblTracking.CustEmail |
-| Invoices by Week Report | frmInvoicesByWeekSearch | 14 | NOT BUILT (approved data available) | all tables and columns used are approved |
-| Margin by Week Report | frmMarginByWeekSearch | 11 | NOT BUILT (approved data available) | all tables and columns used are approved |
+| Invoices by Week Report | frmInvoicesByWeekSearch | 14 | VERIFIED |  |
+| Margin by Week Report | frmMarginByWeekSearch | 11 | VERIFIED |  |
 | OSHA Link Sent Report | frmOSHALinkSentReportSearch | 16 | BLOCKED | tblEmployee.OSHANumber; tblEmployee.OSHANumberSentTimestamp; tblEmployee.OSHANumberSentUserName |
 | Schooling Report | frmSchoolingReportSearch | 17 | BLOCKED | tblEmployeeSchooling |
 | Tools Report | frmToolsReportSearch | 17 | BLOCKED | tblEmployeeTools |
@@ -139,7 +139,7 @@ The 15 partial and 1 blocked controls are listed in `this-week-parity-report.md`
 | Salesman Records - Employees | frmSalesmanRecordsEmployeesSearch | - | HIDDEN | not visible in the Access launcher |
 | Last Contact | frmLastContactSearch | - | HIDDEN | not visible in the Access launcher |
 | Insurance Certificate Request Report | frmCustomerInsuranceCertReqsReportSearch | 32 | BLOCKED | tblCustomerInsuranceCertReqs |
-| Employee Review Search | frmEmployeeReviewSearch | 19 | NOT BUILT (approved data available) | all tables and columns used are approved |
+| Employee Review Search | frmEmployeeReviewSearch | 19 | VERIFIED |  |
 | Job Address and WCC Changes | frmProjectSiteAddressAndWCCChangesSearch | 21 | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
 | WCC On Site | frmWCCOnSiteSearch | 20 | VERIFIED |  |
 | Directions | frmDirectionsSearch | 20 | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTracking.SiteCity |
@@ -174,8 +174,8 @@ Each built window is generated from its SaveAsText export; its buttons are wired
 | Date fields (This Week and the Access-geometry forms) | AxDatePicker.tsx | tw_pass36_browser.py | mini calendar, keyboard entry, Friday snap |
 
 ## 4. Class A and Class B: where they stand
-- Class A (frmAssignedEmployeeSearch modes and the eight other in-scope forms): built 11, blocked by data 12 (named above).
-- Class B (outside the original This Week scope list, reachable from its menus): 36 visible/hidden entries over 34 forms; built now: 2; blocked by data: 25; not built although data is approved: 9.
+- Class A (frmAssignedEmployeeSearch modes and the eight other in-scope forms): built 11, blocked by data 13 (named above).
+- Class B (outside the original This Week scope list, reachable from its menus): 36 visible/hidden entries over 34 forms; built now: 9; blocked by data: 26; not built although data is approved: 0.
 
 ## 4b. The partial and blocked controls of the main screen (kept, not hidden)
 | Control | Page | Type | Status | Why |
@@ -198,12 +198,3 @@ Each built window is generated from its SaveAsText export; its buttons are wired
 | cboReports2 |  | ComboBox | PARTIAL | PARTIAL (round 39 counts). The launcher itself is identical to Access (list from tblPullDownTrackingReports, Active = True, heading row, separators, Select Case items, Eval of the stored function, the failure message). Of its 5 entries 1 are hidden in Access ( |
 
 ## 5. Next implementation batches (data is approved; Access query logic read)
-- Employee Hours By Week Report (frmEmployeeHoursByWeekSearch)
-- Employee Hours By Month Report (frmEmployeeHoursByMonthSearch)
-- Full-Time Employees by Month (frmFullTimeEmployeesByMonthSearch)
-- Yearly Revenue (frmYearlyRevenueSearch)
-- Seamus Lien Summary (rptSeamusLienSummaryReport)
-- Check Weekly Rates (frmCheckWeeklyRatesSearch)
-- Invoices by Week Report (frmInvoicesByWeekSearch)
-- Margin by Week Report (frmMarginByWeekSearch)
-- Employee Review Search (frmEmployeeReviewSearch)

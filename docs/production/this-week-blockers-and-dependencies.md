@@ -660,3 +660,21 @@ Production write-back stays OFF; nothing was pushed or deployed; no SQL permissi
 | Next buildable with approved data | 9 entries (listed at the end of the inventory) |
 | Blocked by unapproved / restricted data | 37 visible entries (each names its tables / columns) |
 | Not done this round | live SERVER-1 connectivity, synchronization, pins, schedules (set aside by Ray's instruction); no write function was enabled |
+
+## Round 44 status (2026-12-14) - the nine approved-data forms (local commits, nothing pushed or deployed)
+
+Built from the Access fill procedures and saved queries (not approximated), over the approved tables / columns only; every one has a SQL cross-check test (`backend/tests/test_class_b_forms.py`) and a browser suite (`tools/this-week-tests/tw_pass38_browser.py`). **Not compared side by side in Access** (labelled "based on exported VBA, queries, SQL and browser tests").
+
+| Form (menu) | State | Notes |
+|---|---|---|
+| Invoices by Week Report (Reports) | VERIFIED on isolated data | 14 week columns, Start / End lock, Previous / Now / Next, views, export titles |
+| Margin by Week Report (Reports) | VERIFIED on isolated data | rows with a Null week-1 margin dropped (the VBA's own rule) |
+| Check Weekly Rates (Reports) | VERIFIED on isolated data | seven queries ported; salesman combo is a WRITE: works on isolated DBs, refused (423) while the site is search-only; double-click to customer / employee / week |
+| Employee Hours By Week (Admin) | VERIFIED on isolated data | 53 week columns, Run Filter 1 / 2, quarter / date / hours type / work hours, Show Dates, single-week column |
+| Employee Hours By Month (Admin) | VERIFIED on isolated data | 12 month columns, same filters |
+| Yearly Revenue (Admin) | VERIFIED on isolated data | customer x year crosstab, 15-year window, YTD caption, Years of No Business, Use Button / Search |
+| Employee Review Search (Reports) | VERIFIED on isolated data | health-insurance notes column is restricted and never read; Notes / review-request links open the existing notes screen (not the filtered `_All` variants) |
+| Full-Time Employees by Month (Admin) | PARTIAL: closed on real data | needs `tblEmployeeB.EmployeeExcludeFromReports` (EmployeeExcludeFromReports_Fill removes excluded employees); without it the counts would differ from Access, so the screen says so instead of showing numbers. Approval request: that single column (read-only). |
+| Seamus Lien Summary (Reports) | BLOCKED | needs tblQBOpenInvoices (unpaid balance), tblProjectOwners (+ owner and general-contractor address columns) and the tblProject NOI / NOC document-link columns; none of them is approved. The earlier "buildable" estimate was wrong; the exact dependencies are in the Access queries qrySeamusLienSummaryReport_*. |
+
+Known limits (not blocked, not fixed): the payroll-company permission join (qryPayrollCoOnSitePermissions) is not applied (shared website access); demo data has a single year, so multi-year behaviour of Yearly Revenue / Hours By Week is covered by the SQL tests, not by browser data; Hours By Week / Month use the default payroll company 0 (`SettingsBE.DefaultPayrollCoOnSiteID` is not approved).
