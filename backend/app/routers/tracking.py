@@ -5005,6 +5005,37 @@ def margin_by_week_rows(start: date, end: date | None = None, db: Session = Depe
     return {"rows": rf.margin_by_week(db, s, week_ending(end) if end else None), "start": s, "weeks": rf.week_columns(s)}
 
 
+@router.get("/check-weekly-rates")
+def check_weekly_rates_rows(week: date | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmCheckWeeklyRatesSearch ("Check Weekly Rates"): the week's assignments with pay / bill rates, margin, company expenses and the salesmen."""
+    from .. import report_forms as rf
+
+    we = week_ending(week or date.today())
+    return {**rf.check_weekly_rates(db, we), "week_ending": we}
+
+
+class CheckRatesSalesman(BaseModel):
+    customer_id: int
+    week_ending: date
+    salesman_id: int | None = None
+
+
+@router.post("/check-weekly-rates/salesman")
+def check_weekly_rates_salesman(body: CheckRatesSalesman, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
+    """cboSalesmanID_AfterUpdate: the customer's salesman and the salesman of its customer weeks from that week on. A WRITE: refused (423) while the site is search-only."""
+    from .. import report_forms as rf
+
+    if body.salesman_id is not None and db.get(m.PullDownSalesman, body.salesman_id) is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown salesman")
+    try:
+        out = rf.set_customer_salesman(db, body.customer_id, week_ending(body.week_ending), body.salesman_id)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc))
+    audit.record(user, "customer.salesman", "tblCustomer", body.customer_id, None, {"salesman_id": body.salesman_id, **out}, summary="Changed the customer's salesman (Check Weekly Rates)")
+    db.commit()
+    return out
+
+
 @router.get("/active-customers")
 def active_customers_rows(week: date | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmActiveCustomersSearch: the customers with a customer week ending on `week` (snapped to its Friday), with New / Existing / Returning."""

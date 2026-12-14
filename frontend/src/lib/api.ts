@@ -301,6 +301,11 @@ export const api = {
   /** Class B report forms: frmInvoicesByWeekSearch, frmMarginByWeekSearch (14 week columns) */
   invoicesByWeek: (start: string, end: string) => request<{ rows: Record<string, unknown>[]; weeks: string[] }>(`/api/tracking/invoices-by-week?start=${start}&end=${end}`),
   marginByWeek: (start: string, end: string) => request<{ rows: Record<string, unknown>[]; weeks: string[] }>(`/api/tracking/margin-by-week?start=${start}&end=${end}`),
+  /** frmCheckWeeklyRatesSearch */
+  checkWeeklyRates: (week: string) => request<{ rows: Record<string, unknown>[]; week_ending: string; salesmen: { id: number; name: string }[]; payroll_cos: { id: number; initials: string | null }[] }>(
+    `/api/tracking/check-weekly-rates?week=${week}`),
+  checkRatesSalesman: (customerId: number, weekEnding: string, salesmanId: number | null) =>
+    request<{ customer_weeks_updated: number }>(`/api/tracking/check-weekly-rates/salesman`, { method: "POST", body: JSON.stringify({ customer_id: customerId, week_ending: weekEnding, salesman_id: salesmanId }) }),
   /** Class B search forms: frmActiveCustomersSearch, frmWCCOnSiteSearch */
   activeCustomers: (week: string) => request<{ rows: Record<string, unknown>[]; week_ending: string }>(`/api/tracking/active-customers?week=${week}`),
   wccOnSite: (week: string) => request<{ rows: Record<string, unknown>[]; week_ending: string }>(`/api/tracking/wcc-on-site?week=${week}`),

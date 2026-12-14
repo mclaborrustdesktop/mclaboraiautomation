@@ -94,3 +94,37 @@ def test_margin_by_week_keeps_only_customers_with_a_week_one_margin(client, admi
         for n, w in enumerate(weeks, 1):
             e = exp[cid].get(w)
             assert (r[f"WeekMargin{n:02d}"] is None) == (e is None) and (e is None or abs(r[f"WeekMargin{n:02d}"] - e) < 1e-3)
+
+
+def test_check_weekly_rates_rows_and_margin_dollars(client, admin_headers, engine):
+    week = _start_week(engine)
+    j = client.get(f"/api/tracking/check-weekly-rates?week={week}", headers=admin_headers).json()
+    with Session(engine) as s:
+        exp = s.execute(text("SELECT t.TrackingID, c.CustBusName, e.EmFirstName, t.BillRate, t.TrackMargin FROM tblTracking t JOIN tblCustomer c ON c.CustomerID = t.CustomerID "
+                             "JOIN tblEmployee e ON e.EmployeeID = t.EmployeeID WHERE substr(t.WeekEndingDate, 1, 10) = :w"), {"w": week}).all()
+    got = {r["TrackingID"]: r for r in j["rows"]}
+    assert j["rows"] and {e[0] for e in exp} <= set(got)
+    for tid, name, first, bill, margin in exp:
+        r = got[tid]
+        assert r["CustomerBusName"] == name and r["EmFirstName"] == first
+        want = None if bill is None or margin is None else round(float(bill) * float(margin) / 100 + 1e-9, 2)
+        assert (r["MarginDollars"] is None) == (want is None) and (want is None or abs(r["MarginDollars"] - want) < 0.006)
+    keys = [((r["CustomerBusName"] or "").lower(), str(r["WeekEndingDate"]), (r["EmFirstName"] or "").lower(), (r["EmLastName"] or "").lower(), (r["EmMiddle"] or "").lower()) for r in j["rows"]]
+    assert keys == sorted(keys)                                   # the INSERT's ORDER BY = the default order (CheckWeeklyRatesSearchHoldingID)
+    assert j["salesmen"] and j["payroll_cos"]
+
+
+def test_check_weekly_rates_salesman_change_updates_customer_and_later_weeks_in_the_isolated_db(client, admin_headers, engine):
+    week = _start_week(engine)
+    j = client.get(f"/api/tracking/check-weekly-rates?week={week}", headers=admin_headers).json()
+    r = j["rows"][0]
+    sid = j["salesmen"][-1]["id"]
+    out = client.post("/api/tracking/check-weekly-rates/salesman", headers=admin_headers, json={"customer_id": r["CustomerID"], "week_ending": week, "salesman_id": sid})
+    assert out.status_code == 200, out.text
+    with Session(engine) as s:
+        assert s.execute(text("SELECT SalesmanID FROM tblCustomer WHERE CustomerID = :c"), {"c": r["CustomerID"]}).scalar() == sid
+        later = s.execute(text("SELECT CustomerWeekSalesmanID FROM tblCustomerWeeks WHERE CustomerID = :c AND substr(WeekEndingDate, 1, 10) >= :w"), {"c": r["CustomerID"], "w": week}).all()
+        earlier = s.execute(text("SELECT CustomerWeekSalesmanID FROM tblCustomerWeeks WHERE CustomerID = :c AND substr(WeekEndingDate, 1, 10) < :w"), {"c": r["CustomerID"], "w": week}).all()
+    assert later and all(x[0] == sid for x in later) and out.json()["customer_weeks_updated"] == len(later)
+    assert any(x[0] != sid for x in earlier) or not earlier                 # earlier weeks are untouched
+    assert client.post("/api/tracking/check-weekly-rates/salesman", headers=admin_headers, json={"customer_id": r["CustomerID"], "week_ending": week, "salesman_id": 999999}).status_code == 422

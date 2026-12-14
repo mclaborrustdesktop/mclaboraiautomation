@@ -1164,6 +1164,7 @@ function WeekScreen() {
   const runMenuFunction = (title: string, item: string, fn: string) => {
     if (/OpenAForm\(\s*"frmInvoicesByWeekSearch"/.test(fn)) { setRps({ kind: "Invoices by Week Report" }); return; }
     if (/OpenAForm\(\s*"frmMarginByWeekSearch"/.test(fn)) { setRps({ kind: "Margin by Week Report" }); return; }
+    if (/OpenAForm\(\s*"frmCheckWeeklyRatesSearch"/.test(fn)) { setWks({ kind: "Check Weekly Rates", date: week }); return; }
     if (/OpenAForm\(\s*"frmActiveCustomersSearch"/.test(fn)) { setWks({ kind: "Active Customers", date: week }); return; }
     if (/OpenAForm\(\s*"frmWCCOnSiteSearch"/.test(fn)) { setWks({ kind: "WCC On Site", date: week }); return; }
     if (/OpenAForm\(\s*"frmSickHoursSearch"/.test(fn)) { setHrs({ kind: "Sick Hours Report - All", date: week }); return; }
@@ -2427,7 +2428,9 @@ function WeekScreen() {
       )}
       {rps && <ReportSearch key={rps.kind} kind={rps.kind} onClose={() => setRps(null)} msg={setMsg}
         onGoTo={(k, id) => { if (k === "customer") window.open(`/customers/${id}`, "_blank"); else window.open(`/employees/${id}`, "_blank"); }} />}
-      {wks && <WeekSearch key={`${wks.kind}|${wks.date}`} kind={wks.kind} week={wks.date} onClose={() => setWks(null)} msg={setMsg} />}
+      {wks && <WeekSearch key={`${wks.kind}|${wks.date}`} kind={wks.kind} week={wks.date} onClose={() => setWks(null)} msg={setMsg}
+        onGoTo={(to) => { if (to.type === "customer") window.open(`/customers/${to.id}`, "_blank"); else if (to.type === "employee") window.open(`/employees/${to.id}`, "_blank");
+          else if (to.week) { setWks(null); setWeek(to.week); setCustomerId(to.customerId ?? ""); setProjectId(""); } }} />}
       {hrs && (
         <HoursSearch key={`${hrs.kind}|${hrs.date}`} kind={hrs.kind} assignDate={hrs.date} thisWeekCustomerId={customerId ? Number(customerId) : null} onClose={() => setHrs(null)} msg={setMsg} ask={setAsk}
           onGoTo={(w, cid) => { setHrs(null); setWeek(w); setCustomerId(cid); setProjectId(""); }} />

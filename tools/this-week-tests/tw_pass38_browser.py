@@ -103,6 +103,54 @@ with sync_playwright() as p:
             check(f"{label}: Now puts this week's Friday into Start and keeps the 13-week span", inp.input_value() == f"{fri.month}/{fri.day}/{fri.year}", inp.input_value())
             w.locator('[data-ax="cmdCancel"]').first.click()
             pg.wait_for_timeout(300)
+
+        # ---- batch B: Check Weekly Rates
+        pg.locator('select[data-ax="cboReports"]').first.select_option(label="Check Weekly Rates")
+        w = win("Check Weekly Rates")
+        w.wait_for(timeout=15000)
+        pg.wait_for_timeout(1800)
+        cw = api(f"/api/tracking/check-weekly-rates?week={week}")
+        check("Check Weekly Rates opens loaded for This Week's Friday (Form_Load: ReportDateWE_Initialize + cmdRefresh)", cw["rows"] and rows_of(w).count() == len(cw["rows"]), (rows_of(w).count(), len(cw["rows"])))
+        names = [t.strip() for t in w.locator('td[data-col="txtCustomerBusName"]').all_inner_texts()]
+        check("rows are in the INSERT's order (CustomerBusName, week, employee names): CheckWeeklyRatesSearchHoldingID", names == [r["CustomerBusName"] or "" for r in cw["rows"]], names[:3])
+        r0 = cw["rows"][0]
+        md = w.locator(f'tr[data-key="{r0["key"]}"] td[data-col="txtMarginDollars"]').first.inner_text().strip()
+        def money(t):
+            t = t.strip()
+            if not t:
+                return None
+            neg = t.startswith("(")
+            v = float(t.replace("$", "").replace(",", "").strip("()"))
+            return -v if neg else v
+        check("Margin Dollars = RoundToLarger(BillRate * Margin / 100, 2) as the API computed (shown as $#,##0.00)", money(md) == (None if r0["MarginDollars"] is None else round(r0["MarginDollars"], 2)), (md, r0["MarginDollars"]))
+        w.locator('input[data-ax="txtSearchFor"]').fill(names[0][:3])
+        pg.wait_for_timeout(300)
+        want = sum(1 for r in cw["rows"] if names[0][:3].lower() in (r["CustomerBusName"] or "").lower())
+        check("txtSearchFor filters CustomerBusName only", rows_of(w).count() == want > 0, (rows_of(w).count(), want))
+        w.locator('[data-ax="cmdClearFilters"]').first.click()
+        pg.wait_for_timeout(300)
+        check("Clear Filters removes the filter", rows_of(w).count() == len(cw["rows"]))
+        pcsel = w.locator('select[data-ax="cboPayrollCoOnSiteIDFilter"]').first
+        pc = str(cw["rows"][0]["PayrollCoOnSiteID"])
+        pcsel.select_option(value=pc)
+        pg.wait_for_timeout(300)
+        check("the <Payroll Co> filter keeps one payroll company", rows_of(w).count() == sum(1 for r in cw["rows"] if str(r["PayrollCoOnSiteID"]) == pc) > 0)
+        w.locator('[data-ax="cmdClearFilters"]').first.click()
+        # the salesman combo of a row writes the customer and its customer weeks (isolated database only)
+        sel = w.locator(f'tr[data-key="{r0["key"]}"] select[aria-label="cboSalesmanID"]').first
+        new = str(cw["salesmen"][-1]["id"] if str(r0["SalesmanID"]) != str(cw["salesmen"][-1]["id"]) else cw["salesmen"][0]["id"])
+        sel.select_option(value=new)
+        pg.wait_for_timeout(1500)
+        after = api(f"/api/tracking/check-weekly-rates?week={week}")
+        check("choosing a salesman writes tblCustomer / customer weeks (isolated DB) and the row shows it", all(str(r["SalesmanID"]) == new for r in after["rows"] if r["CustomerID"] == r0["CustomerID"]), new)
+        with pg.context.expect_page(timeout=15000) as pi:
+            w.locator(f'tr[data-key="{r0["key"]}"] td[data-col="txtCustomerBusName"]').first.dblclick()
+        popup = pi.value
+        check("double-click on the customer name opens the customer (txtCustomerBusName_DblClick)", "/customers/" in popup.url, popup.url)
+        popup.close()
+        w.locator(f'tr[data-key="{r0["key"]}"] td[data-col="txtWeekEndingDate"]').first.dblclick()
+        pg.wait_for_timeout(1500)
+        check("double-click on the week ending returns to This Week on that customer (txtWeekEndingDate_DblClick)", win("Check Weekly Rates").count() == 0, pg.url)
         check("No page errors", not errors, errors[:2])
     finally:
         b.close()
