@@ -57888,5 +57888,195 @@
   "CHidden": false,
   "ColumnLabel": "Total Vacation Hours Used",
   "ViewNote": null
+ },
+ {
+  "FormName": "frmActiveCustomersSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 0,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmActiveCustomersSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtActiveCustomersSearchHoldingID",
+  "COrder": 4,
+  "CWidth": 3915,
+  "CHidden": true,
+  "ColumnLabel": "ActiveCustomersSearchHoldingID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmActiveCustomersSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustBusName",
+  "COrder": 6,
+  "CWidth": 4575,
+  "CHidden": false,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmActiveCustomersSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare1",
+  "COrder": 5,
+  "CWidth": 465,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmActiveCustomersSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare2",
+  "COrder": 9,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmActiveCustomersSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare3",
+  "COrder": 2,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmActiveCustomersSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare4",
+  "COrder": 3,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmActiveCustomersSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare5",
+  "COrder": 7,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmActiveCustomersSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTrackingStatus",
+  "COrder": 10,
+  "CWidth": 1965,
+  "CHidden": false,
+  "ColumnLabel": "Tracking Status",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmActiveCustomersSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekEndingDatePrevious",
+  "COrder": 8,
+  "CWidth": 2040,
+  "CHidden": false,
+  "ColumnLabel": "Last Week Ending",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCOnSiteSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 0,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCOnSiteSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCountOfTrackingID",
+  "COrder": 6,
+  "CWidth": 1875,
+  "CHidden": false,
+  "ColumnLabel": "Number of Jobs",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCOnSiteSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare1",
+  "COrder": 7,
+  "CWidth": 465,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCOnSiteSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare2",
+  "COrder": 9,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCOnSiteSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare3",
+  "COrder": 2,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCOnSiteSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare4",
+  "COrder": 3,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCOnSiteSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare5",
+  "COrder": 8,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCOnSiteSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWCCDesc",
+  "COrder": 5,
+  "CWidth": 6000,
+  "CHidden": false,
+  "ColumnLabel": "WCC",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmWCCOnSiteSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWCCOnSiteSearchHoldingID",
+  "COrder": 4,
+  "CWidth": 3915,
+  "CHidden": true,
+  "ColumnLabel": "WCCOnSiteSearchHoldingID",
+  "ViewNote": null
  }
 ]

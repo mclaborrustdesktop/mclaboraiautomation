@@ -650,3 +650,13 @@ Production write-back stays OFF; nothing was pushed or deployed; no SQL permissi
 | Needs Ray / administrator | administrator: run the prepared one-time setup on SERVER-1 (recommended), or Ray: explicit decision on the shared login (not recommended) |
 | Prepared on COMP-27's side | direct read-only exporter (app/sqlexport.py, tested end to end on synthetic data), Probe-LiveSource.ps1 (read-only identity / rights / freshness / 85-table check), the staging gates; nothing activated |
 | Details | this-week-computer27-live-access-2026-12-14.md |
+
+## Round 43 status (2026-12-14) - priority change: complete Access functionality on the website (data of COMPUTER 27's copy only)
+
+| Item | State |
+|---|---|
+| Hierarchical inventory (main screen -> menus -> destination forms -> controls -> state) with separate functional and visual parity | docs/production/this-week-access-inventory.md |
+| Built this round | Active Customers and WCC On Site (Reports menu; WeekSearch.tsx; tw_pass37_browser.py; SQL cross-checks) |
+| Next buildable with approved data | 9 entries (listed at the end of the inventory) |
+| Blocked by unapproved / restricted data | 37 visible entries (each names its tables / columns) |
+| Not done this round | live SERVER-1 connectivity, synchronization, pins, schedules (set aside by Ray's instruction); no write function was enabled |

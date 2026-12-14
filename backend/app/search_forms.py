@@ -287,3 +287,42 @@ def _vacation_first_dates(db: Session, rows: list[dict], emps: dict) -> None:
             k = next((k for col, k in FIRST_DAY_ORDER if f[1].get(col, 0) > 0), None)
             r["FirstDateOnJob"] = None if k is None else f[0] - timedelta(days=k)
         r["FirstWeekEndingDatePayrollCoOnSite"] = f[0] if f else None
+
+
+# ------------------------------------------------------------------------------------------------ Class B: frmActiveCustomersSearch / frmWCCOnSiteSearch
+def active_customers(db: Session, week_end: date) -> list[dict]:
+    """frmActiveCustomersSearch ("Active Customers"), cmdRefresh_Click: the customers that have a customer week ending on `week_end`
+    (tblCustomerWeeks JOIN tblCustomer), each with its previous customer week (the newest earlier week) and
+    TrackingStatus = IIf(Previous Is Null, "New", IIf(Previous = WeekEnding - 7, "Existing", "Returning")). Default order of the form: CustBusName."""
+    from .seed import access_week_year
+
+    aw, ay = access_week_year(week_end)
+    CW = m.CustomerWeek
+    cur = db.execute(select(CW.CustomerID, m.Customer.CustBusName, func.max(CW.WeekEndingDate)).join(m.Customer, m.Customer.CustomerID == CW.CustomerID)
+                     .where(CW.AssignWeek == aw, CW.AssignYear == ay).group_by(CW.CustomerID, m.Customer.CustBusName)).all()
+    ids = [c[0] for c in cur]
+    prev: dict = {}
+    if ids:
+        for cid, mx in db.execute(select(CW.CustomerID, func.max(CW.WeekEndingDate)).where(
+                CW.CustomerID.in_(ids), (CW.AssignYear < ay) | ((CW.AssignYear == ay) & (CW.AssignWeek < aw))).group_by(CW.CustomerID)).all():
+            prev[cid] = _d(mx)
+    rows = []
+    for cid, name, we in cur:
+        p = prev.get(cid)
+        status = "New" if p is None else "Existing" if p == week_end - timedelta(days=7) else "Returning"
+        rows.append({"key": str(cid), "CustomerID": cid, "CustBusName": name, "WeekEndingDate": week_end, "WeekEndingDatePrevious": p, "TrackingStatus": status})
+    rows.sort(key=lambda r: (r["CustBusName"] or "").lower())
+    return rows
+
+
+def wcc_on_site(db: Session, week_end: date) -> list[dict]:
+    """frmWCCOnSiteSearch ("WCC On Site"): qryWCCOnSiteSearchHoldingData_Append (TrackingID, WCCDesc of the week's assignments) then
+    qryWCCOnSiteSearchHolding_Append: Count(TrackingID) per WCCDesc. Default order of the form: WCCDesc (the form opens with no data until a refresh)."""
+    from .seed import access_week_year
+
+    aw, ay = access_week_year(week_end)
+    T = m.Tracking
+    rows = [{"key": desc if desc is not None else "", "WCCDesc": desc, "CountOfTrackingID": n}
+            for desc, n in db.execute(select(T.WCCDesc, func.count(T.TrackingID)).where(T.AssignWeek == aw, T.AssignYear == ay).group_by(T.WCCDesc)).all()]
+    rows.sort(key=lambda r: (r["WCCDesc"] is not None, (r["WCCDesc"] or "").lower()))
+    return rows

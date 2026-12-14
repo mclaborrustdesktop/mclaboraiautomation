@@ -298,6 +298,9 @@ export const api = {
     request<{ rows: Record<string, unknown>[]; unavailable_columns: string[]; years: { value: string; label: string }[];
       payroll_cos: { id: number; initials: string | null; active: string; name: string | null }[]; this_year: number }>(
       `/api/tracking/sick-hours?year=${encodeURIComponent(year)}&payroll_co_id=${payrollCoId}&fill=${encodeURIComponent(fill)}`),
+  /** Class B search forms: frmActiveCustomersSearch, frmWCCOnSiteSearch */
+  activeCustomers: (week: string) => request<{ rows: Record<string, unknown>[]; week_ending: string }>(`/api/tracking/active-customers?week=${week}`),
+  wccOnSite: (week: string) => request<{ rows: Record<string, unknown>[]; week_ending: string }>(`/api/tracking/wcc-on-site?week=${week}`),
   vacationHours: (year: string, payrollCoId: number) =>
     request<{ rows: Record<string, unknown>[]; blocked: string | null; years: { value: string; label: string }[];
       payroll_cos: { id: number; initials: string | null; active: string; name: string | null }[] }>(

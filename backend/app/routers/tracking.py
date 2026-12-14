@@ -4789,7 +4789,7 @@ def transfer_employees(body: TransferBody, db: Session = Depends(get_db), user: 
             "per_diem": per_diem or None}
 
 
-VIEW_FORMS = {"frmVacationHoursSearchHolding", "frmSickHoursSearchHolding", "frmIAndTSearchHolding", "frmTrackingEditHolding", "frmAssignedEmployeeSearchHolding", "frmEmployeesOnSitePerWeekSearchHolding", "frmWCCPayrollReportByCustomerSearchHolding",
+VIEW_FORMS = {"frmActiveCustomersSearchHolding", "frmWCCOnSiteSearchHolding", "frmVacationHoursSearchHolding", "frmSickHoursSearchHolding", "frmIAndTSearchHolding", "frmTrackingEditHolding", "frmAssignedEmployeeSearchHolding", "frmEmployeesOnSitePerWeekSearchHolding", "frmWCCPayrollReportByCustomerSearchHolding",
               "frmContractReportSearchHolding", "frmEmployeeAssignmentSearchHolding",
               "frmEmployeeMenuSearchHolding", "frmEditSalesmanReportHolding"}
 
@@ -4985,6 +4985,24 @@ def invoice_search_invoices(items: str, by_job: bool = False, mode: str = "view"
     if mode == "print":
         html = html.replace("</body>", "<script>window.addEventListener('load',function(){window.print();});</script></body>", 1)
     return HTMLResponse(html)
+
+
+@router.get("/active-customers")
+def active_customers_rows(week: date | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmActiveCustomersSearch: the customers with a customer week ending on `week` (snapped to its Friday), with New / Existing / Returning."""
+    from .. import search_forms as sf
+
+    we = week_ending(week or date.today())
+    return {"rows": sf.active_customers(db, we), "week_ending": we}
+
+
+@router.get("/wcc-on-site")
+def wcc_on_site_rows(week: date | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmWCCOnSiteSearch: the number of assignments per WCC description for the week ending `week`."""
+    from .. import search_forms as sf
+
+    we = week_ending(week or date.today())
+    return {"rows": sf.wcc_on_site(db, we), "week_ending": we}
 
 
 @router.get("/vacation-hours")
