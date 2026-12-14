@@ -640,3 +640,13 @@ Production write-back stays OFF; nothing was pushed or deployed; no SQL permissi
 | Railway pins | Script prepared (dry run by default); NOT applied |
 | Real-data exports | Inventoried, excluded from Git, NOT deleted (see this-week-temporary-real-data-inventory-2026-12-14.md) |
 | Plan / sequence | this-week-live-source-plan-2026-12-14.md |
+
+## Round 42 status (2026-12-14) - Computer 27 as the export workstation
+
+| Item | State |
+|---|---|
+| Existing authorized path from COMP-27 to SERVER-1 | NONE found that is acceptable: only the shared sysadmin `mclabor` login stored inside older Access front ends (declined by the owner for automation); no DSN, no stored Windows credential, no read-only login on SERVER-1 (the one-time setup was never run there) |
+| Login attempts on SERVER-1 | none made |
+| Needs Ray / administrator | administrator: run the prepared one-time setup on SERVER-1 (recommended), or Ray: explicit decision on the shared login (not recommended) |
+| Prepared on COMP-27's side | direct read-only exporter (app/sqlexport.py, tested end to end on synthetic data), Probe-LiveSource.ps1 (read-only identity / rights / freshness / 85-table check), the staging gates; nothing activated |
+| Details | this-week-computer27-live-access-2026-12-14.md |
