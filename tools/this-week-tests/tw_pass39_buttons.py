@@ -243,6 +243,31 @@ with sync_playwright() as p:
     check("Review Search: double-clicking Review Requests opens only the REVIEW notes (OpenArgs frmEmployeeReviewSearchHolding -> note type 7)", n_rev == sum(1 for t in types if t == 7), (n_rev, types))
     notes_win.locator('button[aria-label="Close"]').first.click()
     pg.wait_for_timeout(400)
+    # ---- Yearly Revenue lists EVERY customer (107,881 on the real data): the datasheet draws only the rows in view and still scrolls through all of them
+    N = 20000
+    fake = {"rows": [{"key": str(i), "CustomerID": i, "CustBusName": f"Customer {i:05d}", "RevenueTotal": float(i), "Revenue01": float(i), **{f"Revenue{n:02d}": None for n in range(2, 17)}} for i in range(1, N + 1)],
+            "years": [2026], "captions": ["YTD 2026"], "message": None}
+    pg.route("**/api/tracking/yearly-revenue", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(fake)))
+    nb = "Yearly Revenue".replace(" ", NB)
+    sel = pg.evaluate("(t) => { const s = [...document.querySelectorAll('select')].find(x => [...x.options].some(o => o.text === t)); return s ? s.getAttribute('data-ax') : null }", nb)
+    pg.locator(f'select[data-ax="{sel}"]').first.select_option(label=nb)
+    yw = pg.locator('[role=dialog][aria-label="Yearly Revenue"]')
+    yw.wait_for(timeout=15000)
+    pg.wait_for_timeout(2500)
+    drawn = yw.locator("tbody tr[data-key]").count()
+    check("20,000-row Yearly Revenue: only the rows in view are drawn", 0 < drawn < 300, drawn)
+    check("20,000-row Yearly Revenue: the record counter says 20000", "of 20000" in yw.locator(".axf-recnav").inner_text(), yw.locator(".axf-recnav").inner_text())
+    sh = yw.locator(".axf-ds").first.evaluate("e => e.scrollHeight")
+    check("20,000-row Yearly Revenue: the scroll height covers every row", 20000 * 20 <= sh <= 20000 * 24, sh)
+    yw.locator(".axf-ds").first.evaluate("e => { e.scrollTop = e.scrollHeight }")
+    pg.wait_for_timeout(800)
+    last = yw.locator('td[data-col="txtCustBusName"]').last.inner_text().strip()
+    check("20,000-row Yearly Revenue: scrolling to the end shows the last customer", last == "Customer 20000", last)
+    yw.locator('input[data-ax="txtSearchFor"]').fill("Customer 12345")
+    pg.wait_for_timeout(600)
+    check("20,000-row Yearly Revenue: the name search narrows it to one row", yw.locator("tbody tr[data-key]").count() == 1, yw.locator("tbody tr[data-key]").count())
+    pg.unroute("**/api/tracking/yearly-revenue")
+    yw.locator('[data-ax="cmdCancel"]').first.click()
     check("No page errors", not errors, errors[:2])
     b.close()
 out = HERE / "evidence"

@@ -1,0 +1,149 @@
+{
+ "frmFullTimeEmployeesByMonthSearch": {
+  "controls_access_visible": 30,
+  "matched": 30,
+  "mismatched": [],
+  "not_drawn_at_open": [],
+  "window_access_inside_px": [
+   1349,
+   580
+  ],
+  "window_website_px": [
+   1826,
+   790
+  ]
+ },
+ "frmCheckWeeklyRatesSearch": {
+  "controls_access_visible": 27,
+  "matched": 27,
+  "mismatched": [],
+  "not_drawn_at_open": [],
+  "window_access_inside_px": [
+   1349,
+   580
+  ],
+  "window_website_px": [
+   1826,
+   768
+  ]
+ },
+ "frmEmployeeHoursByMonthSearch": {
+  "controls_access_visible": 34,
+  "matched": 34,
+  "mismatched": [],
+  "not_drawn_at_open": [],
+  "window_access_inside_px": [
+   1349,
+   580
+  ],
+  "window_website_px": [
+   1830,
+   768
+  ]
+ },
+ "frmInvoicesByWeekSearch": {
+  "controls_access_visible": 29,
+  "matched": 25,
+  "mismatched": [],
+  "not_drawn_at_open": [
+   "cmdSaveView",
+   "cboViewName",
+   "Label136",
+   "cmdDeleteView"
+  ],
+  "window_access_inside_px": [
+   1349,
+   580
+  ],
+  "window_website_px": [
+   1830,
+   768
+  ]
+ },
+ "frmEmployeeHoursByWeekSearch": {
+  "controls_access_visible": 33,
+  "matched": 33,
+  "mismatched": [],
+  "not_drawn_at_open": [],
+  "window_access_inside_px": [
+   1349,
+   580
+  ],
+  "window_website_px": [
+   1830,
+   768
+  ]
+ },
+ "frmMarginByWeekSearch": {
+  "controls_access_visible": 24,
+  "matched": 24,
+  "mismatched": [],
+  "not_drawn_at_open": [],
+  "window_access_inside_px": [
+   1349,
+   580
+  ],
+  "window_website_px": [
+   1830,
+   768
+  ]
+ },
+ "frmActiveCustomersSearch": {
+  "controls_access_visible": 32,
+  "matched": 32,
+  "mismatched": [],
+  "not_drawn_at_open": [],
+  "window_access_inside_px": [
+   1349,
+   580
+  ],
+  "window_website_px": [
+   1826,
+   768
+  ]
+ },
+ "frmEmployeeReviewSearch": {
+  "controls_access_visible": 26,
+  "matched": 26,
+  "mismatched": [],
+  "not_drawn_at_open": [],
+  "window_access_inside_px": [
+   1349,
+   580
+  ],
+  "window_website_px": [
+   1826,
+   768
+  ]
+ },
+ "frmWCCOnSiteSearch": {
+  "controls_access_visible": 32,
+  "matched": 32,
+  "mismatched": [],
+  "not_drawn_at_open": [],
+  "window_access_inside_px": [
+   1349,
+   580
+  ],
+  "window_website_px": [
+   1826,
+   768
+  ]
+ },
+ "frmYearlyRevenueSearch": {
+  "controls_access_visible": 54,
+  "matched": 53,
+  "mismatched": [],
+  "not_drawn_at_open": [
+   "cmdAction"
+  ],
+  "window_access_inside_px": [
+   1349,
+   580
+  ],
+  "window_website_px": [
+   1826,
+   768
+  ]
+ }
+}

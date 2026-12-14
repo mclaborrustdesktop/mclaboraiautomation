@@ -17,6 +17,11 @@ from .access_reports import round_to_larger
 NUM_WEEKS = 14
 
 
+def permitted_pcos(db: Session, user) -> set:
+    """qryPayrollCoOnSitePermissions: the payroll companies on site this office staff member may see (tblPayrollCoOnSitePermissions). INNER JOIN semantics: no rows = no data."""
+    return {p for (p,) in db.execute(select(m.PayrollCoOnSitePermission.PayrollCoOnSiteID).where(m.PayrollCoOnSitePermission.OfficeStaffID == user.OfficeStaffID)).all()}
+
+
 def _d(v):
     return v.date() if isinstance(v, datetime) else v
 
@@ -96,7 +101,7 @@ def margin_by_week(db: Session, start: date, end: date | None = None) -> list[di
 
 
 # ------------------------------------------------------------------------------------------------ batch B: frmCheckWeeklyRatesSearch
-def check_weekly_rates(db: Session, week_end: date) -> dict:
+def check_weekly_rates(db: Session, week_end: date, permitted: set | None = None) -> dict:
     """"Check Weekly Rates": qryCheckWeeklyRatesSearchHolding_Append (every tblTracking assignment of the week, ordered CustomerBusName, WeekEndingDate, EmFirstName, EmLastName, EmMiddle)
     + _UpdateContractFullName (the customer's ContractSalesman) + _UpdateSalesmanID (tblCustomerWeeks.CustomerWeekSalesmanID of the same customer week) + _Update (payroll company initials /
     colour) + _UpdateMisc (MarginDollars = RoundToLarger(BillRate * Margin / 100, 2)); Margin = tblTracking.TrackMargin. The customer / employee names are read from tblCustomer /
@@ -105,7 +110,7 @@ def check_weekly_rates(db: Session, week_end: date) -> dict:
 
     aw, ay = access_week_year(week_end)
     T = m.Tracking
-    trs = db.execute(select(T).where(T.AssignWeek == aw, T.AssignYear == ay)).scalars().all()
+    trs = [t for t in db.execute(select(T).where(T.AssignWeek == aw, T.AssignYear == ay)).scalars().all() if permitted is None or t.PayrollCoOnSiteID in permitted]   # INNER JOIN qryPayrollCoOnSitePermissions
     cu = {c.CustomerID: c for c in db.execute(select(m.Customer).where(m.Customer.CustomerID.in_({t.CustomerID for t in trs} or {-1}))).scalars()}
     em = {e.EmployeeID: e for e in db.execute(select(m.Employee).where(m.Employee.EmployeeID.in_({t.EmployeeID for t in trs} or {-1}))).scalars()}
     pco = {p.PullDownPayrollCoOnSiteID: p for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()}
@@ -130,7 +135,7 @@ def check_weekly_rates(db: Session, week_end: date) -> dict:
             "MarginDollars": None if t.BillRate is None or margin is None else round_to_larger(float(t.BillRate) * float(margin) / 100, 2)})
     rows.sort(key=lambda r: ((r["CustomerBusName"] or "").lower(), str(r["WeekEndingDate"]), (r["EmFirstName"] or "").lower(), (r["EmLastName"] or "").lower(), (r["EmMiddle"] or "").lower()))
     return {"rows": rows, "salesmen": [{"id": k, "name": full(v)} for k, v in sm.items()],
-            "payroll_cos": [{"id": k, "initials": v.PullDownPayrollCoOnSiteInitials} for k, v in pco.items()]}
+            "payroll_cos": [{"id": k, "initials": v.PullDownPayrollCoOnSiteInitials} for k, v in pco.items() if permitted is None or k in permitted]}
 
 
 def set_customer_salesman(db: Session, customer_id: int, week_end: date, salesman_id: int | None) -> dict:
@@ -155,7 +160,7 @@ def hours_years(db: Session) -> list[int]:
 
 
 def employee_hours(db: Session, kind: str, year: int, quarter: str | None = None, start: date | None = None, end: date | None = None,
-                   hours_type: str = "Regular Hours", work_hours: str | None = None) -> list[dict]:
+                   hours_type: str = "Regular Hours", work_hours: str | None = None, permitted: set | None = None) -> list[dict]:
     """FillEmployeeHoursByWeekNumData + FillEmployeeHoursByWeekSearchHolding (kind="week", 53 week columns) / ...ByMonth... (kind="month", 12 columns).
     tblTracking rows with ExpenseTypeID Is Null are summed per employee / payroll company / week-ending, day by day (Sat..Fri = week ending - 6..0); a day counts when its hours are > 0
     and its date lies in the year; WeekNum = the Access "ww" week with the weekday of Jan 1 as first day of week, MonthNum / Quarter from the date. The filters (quarter, start / end
@@ -171,6 +176,8 @@ def employee_hours(db: Session, kind: str, year: int, quarter: str | None = None
     q = select(T.EmployeeID, T.PayrollCoOnSiteID, T.WeekEndingDate, *[getattr(T, f) for f, _ in fields]).where(T.ExpenseTypeID.is_(None), T.WeekEndingDate.between(lo, hi))
     agg: dict = defaultdict(lambda: [0.0] * 7)
     for r in db.execute(q).all():
+        if permitted is not None and r[1] not in permitted:      # INNER JOIN qryPayrollCoOnSitePermissions
+            continue
         a = agg[(r[0], r[1], _d(r[2]))]
         for i in range(7):
             a[i] += float(r[3 + i] or 0)
@@ -221,7 +228,7 @@ def employee_hours(db: Session, kind: str, year: int, quarter: str | None = None
 FULL_TIME_HOURS = 130
 
 
-def full_time_employees_by_month(db: Session, year: int) -> dict:
+def full_time_employees_by_month(db: Session, year: int, permitted: set | None = None) -> dict:
     """FillFullTimeEmployeesByMonthSearchHolding: the per-day hours of the year (tblTracking, ExpenseTypeID Null; employees on tblEmployeeExcludeFromReports removed -
     EmployeeExcludeFromReports_Fill / _DeleteData) summed per employee / payroll company / month; per payroll company and month: Employees = count, EmployeesFullTime = count with
     >= 130 hours, EmployeesPartTime = count < 130, PartTimeHours = their hours, EmployeesFullTimeEquivalent = Int(PartTimeHours / 130), TotalEmployeesFullTime = FT + FTE. A row exists for
@@ -236,7 +243,7 @@ def full_time_employees_by_month(db: Session, year: int) -> dict:
     agg: dict = defaultdict(lambda: [0.0] * 7)
     for r in db.execute(select(T.EmployeeID, T.PayrollCoOnSiteID, T.WeekEndingDate, *[getattr(T, f) for f, _ in fields])
                         .where(T.ExpenseTypeID.is_(None), T.WeekEndingDate.between(date(year - 1, 12, 1), date(year + 1, 1, 31)))).all():
-        if r[0] in excluded:
+        if r[0] in excluded or (permitted is not None and r[1] not in permitted):   # INNER JOIN qryPayrollCoOnSitePermissions
             continue
         a = agg[(r[0], r[1], _d(r[2]))]
         for i in range(7):
@@ -293,7 +300,8 @@ def yearly_revenue(db: Session, today: date | None = None) -> dict:
     types = {t.PullDownCustomerTypeID: t.PullDownCustomerType for t in db.execute(select(m.PullDownCustomerType)).scalars()}
     sm = {s.PullDownSalesmanID: f"{s.PullDownSalesmanFName or ''} {s.PullDownSalesmanLName or ''}" for s in db.execute(select(m.PullDownSalesman)).scalars()}
     rows = []
-    for c in db.execute(select(m.Customer)).scalars():
+    cq = select(m.Customer.CustomerID, m.Customer.CustBusName, m.Customer.Street, m.Customer.City, m.Customer.State, m.Customer.CustomerTypeID, m.Customer.SalesmanID, m.Customer.CustEntryTimestamp)
+    for c in db.execute(cq).all():                      # only the columns the holding table gets (107,881 customers on the real data)
         row = {"key": str(c.CustomerID), "CustomerID": c.CustomerID, "CustBusName": c.CustBusName, "Street": c.Street, "City": c.City, "State": c.State,
                "CustomerTypeID": c.CustomerTypeID, "CustomerType": types.get(c.CustomerTypeID), "SalesmanID": c.SalesmanID, "Salesman": sm.get(c.SalesmanID),
                "CustomerSince": _d(cw[c.CustomerID][0]) if c.CustomerID in cw else None, "LastWeekEndingDate": _d(cw[c.CustomerID][1]) if c.CustomerID in cw else None,
@@ -301,7 +309,8 @@ def yearly_revenue(db: Session, today: date | None = None) -> dict:
         total = 0.0
         for n in range(1, YEARLY_MAX_YEARS + 2):
             v = sums[c.CustomerID].get(years_sorted[n - 1]) if c.CustomerID in sums and n <= len(years_sorted) else None
-            row[f"Revenue{n:02d}"] = v
+            if v is not None:                          # an empty year cell is simply absent (107,881 customers x 16 columns would be ~65 MB of nulls)
+                row[f"Revenue{n:02d}"] = v
             total += v or 0
         row["RevenueTotal"] = total or None
         rows.append(row)

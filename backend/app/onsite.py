@@ -26,13 +26,15 @@ def _d(v):
     return v.date() if isinstance(v, datetime) else v
 
 
-def rows(db: Session, start: date, end: date) -> tuple[list[dict], list[dict]]:
+def rows(db: Session, start: date, end: date, permitted: set | None = None) -> tuple[list[dict], list[dict]]:
     pcos = {p.PullDownPayrollCoOnSiteID: p for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()}
     sms = {s.PullDownSalesmanID: s for s in db.execute(select(m.PullDownSalesman)).scalars()}
     staff = {o.OfficeStaffID: o.Initials for o in db.execute(select(m.OfficeStaff)).scalars()}
     best: dict[tuple, m.Tracking] = {}
     q = select(m.Tracking).where(m.Tracking.WeekEndingDate >= start, m.Tracking.WeekEndingDate <= end, m.Tracking.Placeholder.is_not(True))
     for t in db.execute(q).scalars():
+        if permitted is not None and t.PayrollCoOnSiteID not in permitted:      # INNER JOIN qryPayrollCoOnSitePermissions (frmEmployeesOnSitePerWeekSearch fill)
+            continue
         k = (_d(t.WeekEndingDate), t.PayrollCoOnSiteID, t.EmployeeID)
         if k not in best or t.TrackingID > best[k].TrackingID:
             best[k] = t

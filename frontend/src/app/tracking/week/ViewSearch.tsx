@@ -25,6 +25,8 @@ const CFG = {
   "Employee Review Search": { form: FORMS.frmEmployeeReviewSearch, hold: FORMS.frmEmployeeReviewSearchHolding, holdName: "frmEmployeeReviewSearchHolding",
     sub: "sfrEmployeeReviewSearchHolding", autoLoad: true, order: ["FullName", "GroupNum"], nameField: "FullName" },
 } as const;
+const ROW_H = 21;            // one datasheet row (px); beyond BIG_ROWS only the rows in view are drawn - Yearly Revenue lists EVERY customer (100,000+ on the real data)
+const BIG_ROWS = 400;
 const OFFICE_ONLY = "Restricted health information: its source column is not in the approved website mirror - never read, shown empty.";
 
 export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, reloadTick }: { kind: ViewKind; onClose: () => void; msg: (t: string) => void;
@@ -54,6 +56,7 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, r
   const [views, setViews] = useState<{ view: string; note: string | null }[]>([]);
   const [cur, setCur] = useState<string | null>(null);
   const [goTo, setGoTo] = useState("");
+  const [scroll, setScroll] = useState({ top: 0, h: 600 });
 
   const fetchRows = useCallback(async (wa = weeksAssigned, yr = year): Promise<boolean> => {
     try {
@@ -145,13 +148,17 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, r
       if (c.src === "ReviewRequests") onNotes?.(Number(r.EmployeeID), false);                                                                           // txtReviewRequests_DblClick
     }
   };
+  const big = shown.length > BIG_ROWS;
+  const first = big ? Math.max(0, Math.floor(scroll.top / ROW_H) - 25) : 0;
+  const last = big ? Math.min(shown.length, first + Math.ceil(scroll.h / ROW_H) + 60) : shown.length;
   const grid = (
-    <div className="axf-ds" style={{ height: "100%" }} aria-label={C.holdName}>
+    <div className="axf-ds" style={{ height: "100%" }} aria-label={C.holdName} onScroll={big ? (e) => setScroll({ top: e.currentTarget.scrollTop, h: e.currentTarget.clientHeight }) : undefined}>
       <table className="axf-dstable" style={{ tableLayout: "fixed", width: "max-content" }}>
         <thead><tr><th className="axf-sel" />{vis.map((c) => <th key={c.ctl} data-col={c.ctl} style={{ width: c.w, minWidth: c.w, maxWidth: c.w }}>{c.cap}</th>)}</tr></thead>
         <tbody>
-          {shown.map((r) => (
-            <tr key={r.key} className={cur === r.key ? "axf-cur" : undefined} data-key={r.key} onClick={() => setCur(r.key)}>
+          {big && first > 0 && <tr aria-hidden="true" style={{ height: first * ROW_H }}><td colSpan={Math.max(vis.length, 1) + 1} style={{ padding: 0, border: 0 }} /></tr>}
+          {shown.slice(first, last).map((r) => (
+            <tr key={r.key} className={cur === r.key ? "axf-cur" : undefined} data-key={r.key} onClick={() => setCur(r.key)} style={big ? { height: ROW_H } : undefined}>
               <td className="axf-sel">{cur === r.key ? "▶" : ""}</td>
               {vis.map((c) => { const v = r[c.src];
                 if (kind === "Employee Review Search" && c.src === "EmployeeNotesHistory")        // txtEmployeeNotesHistory_Click: the employee's notes
@@ -161,6 +168,7 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, r
                   style={{ width: c.w, maxWidth: c.w, overflow: "hidden", whiteSpace: "nowrap", textAlign: typeof v === "number" ? "right" : undefined }}>
                   {c.chk ? (v ? "☑" : "☐") : axFormat(v, c.fmt)}</td>); })}
             </tr>))}
+          {big && last < shown.length && <tr aria-hidden="true" style={{ height: (shown.length - last) * ROW_H }}><td colSpan={Math.max(vis.length, 1) + 1} style={{ padding: 0, border: 0 }} /></tr>}
           {blocked && <tr><td className="axf-sel" /><td colSpan={Math.max(vis.length, 1)} style={{ color: "#a00000" }}>{blocked}</td></tr>}
           {loaded && !blocked && shown.length === 0 && <tr><td className="axf-sel" /><td colSpan={Math.max(vis.length, 1)} style={{ color: "#7f7f7f" }}>No records.</td></tr>}
         </tbody>

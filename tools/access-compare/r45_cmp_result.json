@@ -1,0 +1,59 @@
+{
+ "Yearly Revenue": {
+  "access_rows": 27,
+  "website_rows": 27,
+  "differences": 0,
+  "note": "(revenue crosstab, customer since / last / first week: Access queries)",
+  "examples": []
+ },
+ "Employee Review Search": {
+  "access_rows": 34,
+  "website_rows": 34,
+  "differences": 0,
+  "note": "(Access ran the 19 saved append / update queries in the VBA's order; health notes query skipped: restricted)",
+  "examples": []
+ },
+ "Full-Time Employees by Month": {
+  "access_rows": 12,
+  "website_rows": 12,
+  "differences": 0,
+  "note": "(Access ran the holding queries on a per-employee-month hours table built by independent SQL; the day-by-day VBA aggregation is not run in Access)",
+  "examples": []
+ },
+ "Check Weekly Rates": {
+  "access_rows": 70,
+  "website_rows": 70,
+  "differences": 0,
+  "note": "(week 2026-11-06; staff 32; MarginDollars rounding in Access = Round(), the office uses RoundToLarger: ties only)",
+  "examples": [],
+  "order_same_as_access_insertion_order": true
+ },
+ "Week / month / quarter numbering (Hours By Week / Month)": {
+  "access_rows": 5844,
+  "website_rows": 5844,
+  "differences": 0,
+  "note": "(Access Format(date,'ww',Weekday(Jan 1)) over 2015-2030 vs the website's (day of year - 1) // 7 + 1)",
+  "examples": []
+ },
+ "Employee Hours By Week": {
+  "access_rows": 338,
+  "website_rows": 338,
+  "differences": 0,
+  "note": "(year 2026, Total Hours: Access ran the day / week-number data chain; the Regular-Hours cap, WorkDays and the filters are VBA and were not run in Access)",
+  "examples": []
+ },
+ "Invoices by Week": {
+  "access_rows": 27,
+  "website_rows": 27,
+  "differences": 0,
+  "note": "(start 2026-12-18; Access ran the Sum(InvoiceAmount) per customer-week SELECT; the 4-decimal RoundToLarger is VBA)",
+  "examples": []
+ },
+ "Margin by Week": {
+  "access_rows": 17,
+  "website_rows": 17,
+  "differences": 0,
+  "note": "(start 2026-12-18; Access ran the IIf(Sum(Invoice)=0, Null, Sum(Profit)/Sum(Invoice)) SELECT)",
+  "examples": []
+ }
+}

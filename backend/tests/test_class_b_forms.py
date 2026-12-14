@@ -221,9 +221,9 @@ def test_yearly_revenue_matches_independent_sql(client, admin_headers, engine):
     for r in j["rows"]:
         e = exp.get(r["CustomerID"], {})
         for i, y in enumerate(j["years"], 1):
-            assert (r[f"Revenue{i:02d}"] or 0) == (e.get(y) or 0) or abs((r[f"Revenue{i:02d}"] or 0) - (e.get(y) or 0)) < 0.005
+            assert abs((r.get(f"Revenue{i:02d}") or 0) - (e.get(y) or 0)) < 0.005
         for i in range(len(j["years"]) + 1, 17):
-            assert r[f"Revenue{i:02d}"] is None
+            assert r.get(f"Revenue{i:02d}") is None
         tot = sum(e.get(y) or 0 for y in j["years"])
         assert (r["RevenueTotal"] is None) == (tot == 0) and (tot == 0 or abs(r["RevenueTotal"] - tot) < 0.005)
         assert (str(r["CustomerSince"]) if r["CustomerSince"] else None) == since.get(r["CustomerID"])
@@ -251,3 +251,28 @@ def test_employee_reviews_groups_match_independent_sql(client, admin_headers, en
     assert keys == sorted(keys)
     w = client.get("/api/tracking/employee-reviews?weeks_assigned=true", headers=admin_headers).json()["rows"]
     assert any(r["FirstWeekAssigned"] and r["LastWeekAssigned"] >= r["FirstWeekAssigned"] for r in w)
+
+
+def test_payroll_company_permissions_limit_the_hours_rates_and_full_time_forms(client, admin_headers, engine):
+    """qryPayrollCoOnSitePermissions: only the payroll companies in the signed-in staff member's tblPayrollCoOnSitePermissions reach these screens; no rows = no data."""
+    week = _start_week(engine)
+    y = client.get("/api/tracking/employee-hours?kind=month&year=2026", headers=admin_headers).json()["years"][0]
+    base = {"rates": f"/api/tracking/check-weekly-rates?week={week}", "hours": f"/api/tracking/employee-hours?kind=month&year={y}", "ft": f"/api/tracking/full-time-employees-by-month?year={y}"}
+    full = {k: client.get(u, headers=admin_headers).json() for k, u in base.items()}
+    assert all(full[k]["rows"] for k in full)
+    with Session(engine) as s:
+        me = s.execute(text("SELECT DISTINCT OfficeStaffID FROM tblPayrollCoOnSitePermissions")).scalars().all()
+        who = client.get("/api/auth/me", headers=admin_headers).json() if False else None
+        # drop one payroll company from every permission row, then all of them, and compare
+        s.execute(text("DELETE FROM tblPayrollCoOnSitePermissions WHERE PayrollCoOnSiteID = 2"))
+        s.commit()
+    cut = {k: client.get(u, headers=admin_headers).json() for k, u in base.items()}
+    for k in full:
+        assert all(r["PayrollCoOnSiteID"] != 2 for r in cut[k]["rows"])
+        assert {r["PayrollCoOnSiteID"] for r in full[k]["rows"]} - {2} == {r["PayrollCoOnSiteID"] for r in cut[k]["rows"]}
+    assert 2 not in {p["id"] for p in cut["hours"]["payroll_cos"]} and 2 not in {p["id"] for p in cut["rates"]["payroll_cos"]}
+    with Session(engine) as s:
+        s.execute(text("DELETE FROM tblPayrollCoOnSitePermissions"))
+        s.commit()
+    none = {k: client.get(u, headers=admin_headers).json() for k, u in base.items()}
+    assert all(not none[k]["rows"] for k in none)

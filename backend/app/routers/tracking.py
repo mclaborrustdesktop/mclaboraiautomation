@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import json
 from datetime import date, datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
@@ -1072,7 +1073,9 @@ def onsite_search(start: date | None = None, end: date | None = None, db: Sessio
     if end < start:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
                             "Please enter a value for End Week Ending Friday that is greater than or equal to Start Week Ending Friday.")
-    rows, counts = onsite.rows(db, start, end)
+    from .. import report_forms as rf
+
+    rows, counts = onsite.rows(db, start, end, rf.permitted_pcos(db, user))
     cos = [{"id": c.PullDownPayrollCoOnSiteID, "initials": c.PullDownPayrollCoOnSiteInitials, "name": c.PullDownPayrollCoOnSiteName,
             "active": "Active" if c.PullDownPayrollCoOnSiteActive else "Inactive", "sort": c.PullDownPayrollCoOnSiteSort or 0}
            for c in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()]
@@ -5013,8 +5016,9 @@ def employee_hours_rows(kind: str, year: int, quarter: str | None = None, start:
 
     if kind not in ("week", "month"):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "kind must be week or month")
-    return {"rows": rf.employee_hours(db, kind, year, quarter, start, end, hours_type, work_hours), "years": rf.hours_years(db),
-            "payroll_cos": [{"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials} for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()]}
+    return {"rows": rf.employee_hours(db, kind, year, quarter, start, end, hours_type, work_hours, rf.permitted_pcos(db, user)), "years": rf.hours_years(db),
+            "payroll_cos": [{"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials} for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()
+                            if p.PullDownPayrollCoOnSiteID in rf.permitted_pcos(db, user)]}
 
 
 @router.get("/full-time-employees-by-month")
@@ -5022,17 +5026,26 @@ def full_time_employees_by_month_rows(year: int, db: Session = Depends(get_db), 
     """frmFullTimeEmployeesByMonthSearch: per payroll company and month of the year, the employees with 130 or more hours (full time), the part-time hours and their full-time equivalent."""
     from .. import report_forms as rf
 
-    out = rf.full_time_employees_by_month(db, year)
+    out = rf.full_time_employees_by_month(db, year, rf.permitted_pcos(db, user))
     return {**out, "years": rf.hours_years(db),
-            "payroll_cos": [{"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials} for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()]}
+            "payroll_cos": [{"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials} for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()
+                            if p.PullDownPayrollCoOnSiteID in rf.permitted_pcos(db, user)]}
 
 
 @router.get("/yearly-revenue")
-def yearly_revenue_rows(db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+def yearly_revenue_rows(request: Request, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmYearlyRevenueSearch ("Yearly Revenue"): invoiced revenue per customer and year over the last 15 years."""
     from .. import report_forms as rf
 
-    return rf.yearly_revenue(db)
+    import gzip
+
+
+    # every customer (107,881 on the real data, ~65 MB as JSON): sent gzip-compressed when the browser accepts it
+    body = json.dumps(rf.yearly_revenue(db), separators=(",", ":"), default=lambda o: o.isoformat() if hasattr(o, "isoformat") else str(o)).encode("utf-8")
+    headers = {"Vary": "Accept-Encoding"}
+    if "gzip" in request.headers.get("accept-encoding", ""):
+        body, headers["Content-Encoding"] = gzip.compress(body, 5), "gzip"
+    return Response(content=body, media_type="application/json", headers=headers)
 
 
 @router.get("/employee-reviews")
@@ -5049,7 +5062,7 @@ def check_weekly_rates_rows(week: date | None = None, db: Session = Depends(get_
     from .. import report_forms as rf
 
     we = week_ending(week or date.today())
-    return {**rf.check_weekly_rates(db, we), "week_ending": we}
+    return {**rf.check_weekly_rates(db, we, rf.permitted_pcos(db, user)), "week_ending": we}
 
 
 class CheckRatesSalesman(BaseModel):

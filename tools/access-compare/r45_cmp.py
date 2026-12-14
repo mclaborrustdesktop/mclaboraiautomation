@@ -1,0 +1,389 @@
+"""Round 45 phase 3: Access-versus-website comparison for Yearly Revenue, Employee Review Search, Full-Time Employees by Month and Check Weekly Rates.
+The office's EXPORTED saved queries (r42/*.sql) are executed in real Access on a local Access file filled with the isolated test data (r45_access_run.ps1); the website's answers come from the API.
+What Access runs here = the saved queries (and their order, from the exported VBA). What Access does NOT run = the VBA code itself (the steps are replayed by this script)."""
+import glob
+import json
+import os
+import re
+import sqlite3
+import subprocess
+import sys
+import urllib.request
+from datetime import date
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = Path(r"C:\Users\Comp-27-User\Documents\MC-Labor-AI-Automation")
+BE = "http://127.0.0.1:8000"
+DB = sorted(glob.glob(str(ROOT / "backend/mclabor_testrun_*.db")), key=lambda p: int(re.search(r"_(\d+)\.db", p).group(1)))[-1]
+con = sqlite3.connect(DB)
+con.row_factory = sqlite3.Row
+
+
+def api(path):
+    return json.load(urllib.request.urlopen(urllib.request.Request(BE + path)))
+
+
+def sql_of(name, subs=()):
+    s = re.sub(r"\s+", " ", (HERE / "r42" / f"{name}.sql").read_bytes().decode("utf-8-sig", "replace")).strip().rstrip(";")
+    for a, b in subs:
+        s = s.replace(a, b)
+    return s
+
+
+def q(sql, *a):
+    return [tuple(r) for r in con.execute(sql, a)]
+
+
+def d10(v):
+    return None if v is None else str(v)[:19].replace("T", " ")
+
+
+def run(name, spec):
+    sp, out = HERE / f"r45_{name}_spec.json", HERE / f"r45_{name}_out.json"
+    sp.write_text(json.dumps(spec, default=str), encoding="utf-8")
+    r = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(HERE / "r45_access_run.ps1"), "-SpecPath", str(sp), "-OutPath", str(out)], capture_output=True, text=True, timeout=900)
+    print(f"[{name}] {r.stdout.strip()[-600:]} {r.stderr.strip()[-300:]}")
+    return json.loads(out.read_text(encoding="utf-8-sig"))
+
+
+def arr(x):
+    return x if isinstance(x, list) else ([] if x is None else [x])
+
+
+RES = {}
+
+
+def report(form, n_access, n_web, diffs, note=""):
+    RES[form] = {"access_rows": n_access, "website_rows": n_web, "differences": len(diffs), "note": note, "examples": diffs[:6]}
+    print(f"== {form}: Access {n_access} rows, website {n_web} rows, {len(diffs)} differences {note}")
+    for x in diffs[:8]:
+        print("   ", x)
+
+
+def close(a, b, tol=0.005):
+    if a is None or b is None:
+        return (a in (None, 0, "")) and (b in (None, 0, ""))
+    return abs(float(a) - float(b)) <= tol
+
+
+# ============================================================================ Yearly Revenue
+def yearly():
+    Y = date.today().year
+    trk = q("SELECT CustomerID, AssignYear, InvoiceAmount FROM tblTracking WHERE AssignYear BETWEEN ? AND ?", Y - 15, Y)
+    tt = q("SELECT CustomerID, substr(WeekEndingDate,1,10), SatHours, SunHours, MonHours, TueHours, WedHours, ThuHours, FriHours FROM tblTracking")
+    cw = q("SELECT CustomerID, substr(WeekEndingDate,1,10) FROM tblCustomerWeeks")
+    spec = {"tables": [
+        {"name": "tblYearlyRevenueSearchData", "cols": [["CustomerID", "l"], ["AssignYear", "l"], ["InvoiceAmount", "d"]], "rows": trk},
+        {"name": "tblTracking", "cols": [["CustomerID", "l"], ["WeekEndingDate", "t"]] + [[h, "d"] for h in ("SatHours", "SunHours", "MonHours", "TueHours", "WedHours", "ThuHours", "FriHours")], "rows": tt},
+        {"name": "tblCustomerWeeks", "cols": [["CustomerID", "l"], ["WeekEndingDate", "t"]], "rows": cw}],
+        "steps": [{"def": n, "sql": sql_of(n)} for n in ("qryYearlyRevenueSearchCrosstab", "qryCustomerWeeks_CustomerIDMinWeekEndingDate", "qryCustomerWeeks_CustomerIDMaxOfWeekEndingDate", "qryTracking_CustomerIDMinOfWeekEndingDateB")],
+        "dump": ["qryYearlyRevenueSearchCrosstab", "qryCustomerWeeks_CustomerIDMinWeekEndingDate", "qryCustomerWeeks_CustomerIDMaxOfWeekEndingDate", "qryTracking_CustomerIDMinOfWeekEndingDateB"]}
+    out = run("yearly", spec)
+    web = api("/api/tracking/yearly-revenue")
+    rows = {r["CustomerID"]: r for r in web["rows"]}
+    ct = arr(out["qryYearlyRevenueSearchCrosstab"])
+    diffs = []
+    for a in ct:
+        w = rows.get(a["CustomerID"])
+        if w is None:
+            diffs.append(f"customer {a['CustomerID']} missing on the website")
+            continue
+        for i, y in enumerate(web["years"], 1):
+            av = a.get(str(y))
+            if not close(av, w[f"Revenue{i:02d}"]):
+                diffs.append(f"cust {a['CustomerID']} {y}: Access {av} website {w[f'Revenue{i:02d}']}")
+    in_ct = {a["CustomerID"] for a in ct}
+    for cid, w in rows.items():
+        if cid not in in_ct and w["RevenueTotal"]:
+            diffs.append(f"cust {cid}: website revenue {w['RevenueTotal']} but Access has no tracking rows")
+    for key, fld in (("qryCustomerWeeks_CustomerIDMinWeekEndingDate", "CustomerSince"), ("qryCustomerWeeks_CustomerIDMaxOfWeekEndingDate", "LastWeekEndingDate"), ("qryTracking_CustomerIDMinOfWeekEndingDateB", "FirstWeekEndingDate")):
+        for a in arr(out[key]):
+            v = [v for k, v in a.items() if k.startswith(("Min", "Max"))][0]
+            w = rows.get(a["CustomerID"])
+            if w and str(w[fld])[:10] != str(v)[:10]:
+                diffs.append(f"cust {a['CustomerID']} {fld}: Access {str(v)[:10]} website {str(w[fld])[:10]}")
+    report("Yearly Revenue", len(ct), sum(1 for r in rows.values() if r["RevenueTotal"]), diffs, "(revenue crosstab, customer since / last / first week: Access queries)")
+
+
+# ============================================================================ Employee Review Search
+def review():
+    notes = q("SELECT EmployeeNoteID, EmployeeID, EmployeeNoteTypeID, EmployeeNoteReviewTypeID, EmployeeNoteReviewRequestDate, EmployeeNoteReviewScheduleDate, EmployeeNoteReviewCompleteDate, EmployeeNoteUserName FROM tblEmployeeNotes")
+    emp = q("SELECT EmployeeID, EmFirstName, EmMiddle, EmLastName FROM tblEmployee")
+    rt = q("SELECT PullDownEmployeeReviewTypeID, PullDownEmployeeReviewType FROM tblPullDownEmployeeReviewTypes")
+    H = [["EmployeeID", "l"], ["EmFirstName", "s"], ["EmMiddle", "s"], ["EmLastName", "s"], ["GroupNum", "l"], ["ReviewRequests", "l"], ["ReviewRequestDate", "t"], ["ReviewRequestDateUserName", "s"], ["ReviewType", "s"],
+         ["ReviewScheduleDate", "t"], ["ReviewScheduleDateUserName", "s"], ["ReviewCompleteDate", "t"], ["ReviewCompleteDateUserName", "s"], ["EmployeeNotesCount", "l"], ["EmployeeNotesHistory", "s"], ["FullName", "s"],
+         ["EmployeePayrollCoOnSiteHealthInsuranceNotes", "m"], ["FirstWeekAssigned", "t"], ["LastWeekAssigned", "t"]]
+    U = [["EmployeeID", "l"], ["GroupNum", "l"], ["ReviewRequests", "l"], ["ReviewRequestDate", "t"], ["ReviewRequestDateUserName", "s"], ["ReviewScheduleDate", "t"], ["ReviewScheduleDateUserName", "s"],
+         ["ReviewCompleteDate", "t"], ["ReviewCompleteDateUserName", "s"], ["DataType", "s"], ["ReviewTypeID", "l"], ["EmployeeNotesCount", "l"], ["FirstWeekAssigned", "t"], ["LastWeekAssigned", "t"]]
+    DEL = {"sql": "DELETE * FROM tblEmployeeReviewSearchHoldingUpdate"}
+    order = ["qryEmployeeReviewSearchHolding_Append", DEL, "qryEmployeeReviewSearchHoldingUpdate_AppendReviewRequests", "qryEmployeeReviewSearchHolding_UpdateReviewRequests", DEL,
+             "qryEmployeeReviewSearchHoldingUpdate_AppendReviewRequestDate", "qryEmployeeReviewSearchHoldingUpdate_AppendReviewRequestDateUser", "qryEmployeeReviewSearchHolding_UpdateReviewRequestDate",
+             "qryEmployeeReviewSearchHolding_UpdateReviewRequestDateUserName", DEL, "qryEmployeeReviewSearchHoldingUpdate_AppendReviewScheduleDate", "qryEmployeeReviewSearchHoldingUpdate_AppendReviewScheduleDateUse",
+             "qryEmployeeReviewSearchHolding_UpdateReviewScheduleDate", "qryEmployeeReviewSearchHolding_UpdateReviewScheduleDateUserName", DEL, "qryEmployeeReviewSearchHoldingUpdate_AppendReviewCompleteDate",
+             "qryEmployeeReviewSearchHoldingUpdate_AppendReviewCompleteDateUse", "qryEmployeeReviewSearchHolding_UpdateReviewCompleteDate", "qryEmployeeReviewSearchHolding_UpdateReviewCompleteDateUserName", DEL,
+             "qryEmployeeReviewSearchHoldingUpdate_AppendEmployeeNotesCount", "qryEmployeeReviewSearchHolding_UpdateEmployeeNotesCount", "qryEmployeeReviewSearchHolding_UpdateMisc"]
+    steps = [x if isinstance(x, dict) else {"q": x, "sql": sql_of(x)} for x in order]
+    spec = {"tables": [
+        {"name": "tblEmployeeNotes", "cols": [["EmployeeNoteID", "l"], ["EmployeeID", "l"], ["EmployeeNoteTypeID", "l"], ["EmployeeNoteReviewTypeID", "l"], ["EmployeeNoteReviewRequestDate", "t"],
+                                              ["EmployeeNoteReviewScheduleDate", "t"], ["EmployeeNoteReviewCompleteDate", "t"], ["EmployeeNoteUserName", "s"]], "rows": [[d10(c) if i in (4, 5, 6) else c for i, c in enumerate(r)] for r in notes]},
+        {"name": "tblEmployee", "cols": [["EmployeeID", "l"], ["EmFirstName", "s"], ["EmMiddle", "s"], ["EmLastName", "s"]], "rows": emp},
+        {"name": "tblPullDownEmployeeReviewTypesLocal", "cols": [["PullDownEmployeeReviewTypeID", "l"], ["PullDownEmployeeReviewType", "s"]], "rows": rt},
+        {"name": "tblEmployeeReviewSearchHolding", "cols": H, "rows": []}, {"name": "tblEmployeeReviewSearchHoldingUpdate", "cols": U, "rows": []}],
+        "steps": steps, "dump": ["tblEmployeeReviewSearchHolding"]}
+    out = run("review", spec)
+    acc = arr(out["tblEmployeeReviewSearchHolding"])
+    web = {(r["EmployeeID"], r["GroupNum"]): r for r in api("/api/tracking/employee-reviews")["rows"]}
+    diffs = []
+    seen = set()
+    for a in acc:
+        k = (a["EmployeeID"], a["GroupNum"])
+        seen.add(k)
+        w = web.get(k)
+        if w is None:
+            diffs.append(f"{k} missing on the website")
+            continue
+        for fld in ("ReviewRequests", "EmployeeNotesCount", "FullName", "EmployeeNotesHistory", "ReviewRequestDateUserName", "ReviewType", "ReviewScheduleDateUserName", "ReviewCompleteDateUserName"):
+            if (a.get(fld) or None) != (w.get(fld) or None):
+                diffs.append(f"{k} {fld}: Access {a.get(fld)!r} website {w.get(fld)!r}")
+        for fld in ("ReviewRequestDate", "ReviewScheduleDate", "ReviewCompleteDate"):
+            if str(a.get(fld) or "")[:10] != str(w.get(fld) or "")[:10]:
+                diffs.append(f"{k} {fld}: Access {str(a.get(fld))[:10]} website {str(w.get(fld))[:10]}")
+    for k in set(web) - seen:
+        diffs.append(f"{k} only on the website")
+    ks = [(a["FullName"].lower(), a["GroupNum"]) for a in acc]
+    report("Employee Review Search", len(acc), len(web), diffs, "(Access ran the 19 saved append / update queries in the VBA's order; health notes query skipped: restricted)")
+
+
+# ============================================================================ Full-Time Employees by Month
+def fulltime():
+    Y = max(api("/api/tracking/employee-hours?kind=month&year=2026")["years"])
+    excl = {r[0] for r in q("SELECT EmployeeID FROM tblEmployeeB WHERE EmployeeExcludeFromReports = 1")}
+    # independent aggregation (plain SQL / python, not the website code): per employee / payroll company / month of the year: the sum of the positive per-day hours
+    from datetime import timedelta
+    agg = {}
+    for emp, pco, we, *h in q("SELECT EmployeeID, PayrollCoOnSiteID, substr(WeekEndingDate,1,10), SatHours, SunHours, MonHours, TueHours, WedHours, ThuHours, FriHours FROM tblTracking WHERE ExpenseTypeID IS NULL"):
+        a = agg.setdefault((emp, pco, we), [0.0] * 7)
+        for i, v in enumerate(h):
+            a[i] += float(v or 0)
+    num = {}
+    for (emp, pco, we), hrs in agg.items():
+        if emp in excl:
+            continue
+        for back, v in zip((6, 5, 4, 3, 2, 1, 0), hrs):
+            dd = date.fromisoformat(we) - timedelta(days=back)
+            if v > 0 and dd.year == Y:
+                num[(emp, pco, f"{dd.month:02d}")] = num.get((emp, pco, f"{dd.month:02d}"), 0) + v
+    pcs = q("SELECT PullDownPayrollCoOnSiteID, PullDownPayrollCoOnSiteInitials, PullDownPayrollCoOnSiteColorID FROM tblPullDownPayrollCoOnSite")
+    H = [["YearNum", "l"], ["PayrollCoOnSiteID", "l"], ["MonthNum", "s"], ["Employees", "l"], ["EmployeesFullTime", "l"], ["EmployeesPartTime", "l"], ["PartTimeHours", "d"], ["EmployeesFullTimeEquivalent", "l"],
+         ["TotalEmployeesFullTime", "l"], ["PayrollCoOnSiteInitials", "s"], ["PayrollCoOnSiteColorID", "l"], ["MonthDesc", "s"]]
+    U = [["YearNum", "l"], ["PayrollCoOnSiteID", "l"], ["MonthNum", "s"], ["Employees", "l"], ["EmployeesFullTime", "l"], ["EmployeesPartTime", "l"], ["PartTimeHours", "d"]]
+    DEL = {"sql": "DELETE * FROM tblFullTimeEmployeesByMonthSearchHoldingUpdate"}
+    P = "qryFullTimeEmployeesByMonthSearchHolding"
+    order = [f"{P}_Append", DEL, f"{P}Update_AppendEmployees", f"{P}_UpdateEmployees", DEL, f"{P}Update_AppendEmployeesFT", f"{P}_UpdateEmployeesFT", DEL, f"{P}Update_AppendEmployeesPT", f"{P}_UpdateEmployeesPT", DEL,
+             f"{P}Update_AppendPartTimeHrs", f"{P}_UpdatePartTimeHrs", f"{P}_UpdateEmployeesFTE", f"{P}_UpdateTotalEmployeesFT", f"{P}_UpdatePayrollCoOnSite", f"{P}_UpdateMisc"]
+    steps = [{"def": n, "sql": sql_of(n)} for n in ("qryFullTimeEmployeesByMonthNum_MonthNum", "qryFullTimeEmployeesByMonthNum_PayrollCoOnSiteID")] + [x if isinstance(x, dict) else {"q": x, "sql": sql_of(x)} for x in order]
+    spec = {"tables": [{"name": "tblFullTimeEmployeesByMonthNum", "cols": [["EmployeeID", "l"], ["PayrollCoOnSiteID", "l"], ["YearNum", "l"], ["MonthNum", "s"], ["SumOfHours", "d"]], "rows": [[e, p, Y, m, h] for (e, p, m), h in num.items()]},
+                       {"name": "tblFullTimeEmployeesByMonthSearchHolding", "cols": H, "rows": []}, {"name": "tblFullTimeEmployeesByMonthSearchHoldingUpdate", "cols": U, "rows": []},
+                       {"name": "tblPullDownPayrollCoOnSiteLocal", "cols": [["PullDownPayrollCoOnSiteID", "l"], ["PullDownPayrollCoOnSiteInitials", "s"], ["PullDownPayrollCoOnSiteColorID", "l"]], "rows": pcs}],
+            "steps": steps, "dump": ["tblFullTimeEmployeesByMonthSearchHolding"]}
+    out = run("fulltime", spec)
+    acc = arr(out["tblFullTimeEmployeesByMonthSearchHolding"])
+    web = {(r["PayrollCoOnSiteID"], r["MonthNum"]): r for r in api(f"/api/tracking/full-time-employees-by-month?year={Y}")["rows"]}
+    diffs = []
+    for a in acc:
+        k = (a["PayrollCoOnSiteID"], a["MonthNum"])
+        w = web.get(k)
+        if w is None:
+            diffs.append(f"{k} missing on the website")
+            continue
+        for fld in ("Employees", "EmployeesFullTime", "EmployeesPartTime", "EmployeesFullTimeEquivalent", "TotalEmployeesFullTime"):
+            if (a.get(fld) or 0) != (w.get(fld) or 0):
+                diffs.append(f"{k} {fld}: Access {a.get(fld)} website {w.get(fld)}")
+        if not close(a.get("PartTimeHours"), w.get("PartTimeHours")):
+            diffs.append(f"{k} PartTimeHours: Access {a.get('PartTimeHours')} website {w.get('PartTimeHours')}")
+        if (a.get("MonthDesc") or "") != (w.get("MonthDesc") or "") or (a.get("PayrollCoOnSiteInitials") or "") != (w.get("PayrollCoOnSiteInitials") or ""):
+            diffs.append(f"{k} labels: Access {a.get('MonthDesc')}/{a.get('PayrollCoOnSiteInitials')} website {w.get('MonthDesc')}/{w.get('PayrollCoOnSiteInitials')}")
+    for k in set(web) - {(a["PayrollCoOnSiteID"], a["MonthNum"]) for a in acc}:
+        diffs.append(f"{k} only on the website")
+    report("Full-Time Employees by Month", len(acc), len(web), diffs, "(Access ran the holding queries on a per-employee-month hours table built by independent SQL; the day-by-day VBA aggregation is not run in Access)")
+
+
+# ============================================================================ Check Weekly Rates
+def rates():
+    wk = q("SELECT substr(WeekEndingDate,1,10), COUNT(*) FROM tblTracking GROUP BY 1 ORDER BY 2 DESC LIMIT 1")[0][0]
+    staff = q("SELECT OfficeStaffID FROM tblPayrollCoOnSitePermissions GROUP BY OfficeStaffID ORDER BY COUNT(*) DESC LIMIT 1")[0][0]
+    trk = q("""SELECT t.CustomerID, c.CustBusName, substr(t.WeekEndingDate,1,10), t.AssignWeek, t.AssignYear, t.EmployeeID, t.PayrollCoOnSiteID, e.EmFirstName, e.EmLastName, e.EmMiddle, t.PayRate, t.GradeChange, t.BillRate, t.TrackMargin,
+               t.Grade, t.CoExpHealthInsPerHr, t.CoExpTravelPerHr, t.CoExpVacationPerHr, t.CoExpOther3PerHr, t.CoExpSchoolingPerHr, t.CoExpToolsPerHr, t.CoExpSpare1PerHr, t.CoExpSpare2PerHr, t.CoExpParkingPerHr, t.SickTime,
+               t.AssignmentUserName, t.AssignmentTimestamp, t.TrackingID FROM tblTracking t JOIN tblCustomer c ON c.CustomerID = t.CustomerID JOIN tblEmployee e ON e.EmployeeID = t.EmployeeID""")
+    tcols = [["CustomerID", "l"], ["CustomerBusName", "s"], ["WeekEndingDate", "t"], ["AssignWeek", "l"], ["AssignYear", "l"], ["EmployeeID", "l"], ["PayrollCoOnSiteID", "l"], ["EmFirstName", "s"], ["EmLastName", "s"], ["EmMiddle", "s"],
+             ["PayRate", "d"], ["GradeChange", "s"], ["BillRate", "d"], ["TrackMargin", "d"], ["Grade", "s"], ["CoExpHealthInsPerHr", "d"], ["CoExpTravelPerHr", "d"], ["CoExpVacationPerHr", "d"], ["CoExpOther3PerHr", "d"],
+             ["CoExpSchoolingPerHr", "d"], ["CoExpToolsPerHr", "d"], ["CoExpSpare1PerHr", "d"], ["CoExpSpare2PerHr", "d"], ["CoExpParkingPerHr", "d"], ["SickTime", "d"], ["AssignmentUserName", "s"], ["AssignmentTimestamp", "t"], ["TrackingID", "l"]]
+    trk = [[d10(v) if i in (26,) else v for i, v in enumerate(r)] for r in trk]
+    hcols = [[n, t] for n, t in tcols if n not in ("TrackMargin", "TrackingID")] + [["Margin", "d"], ["ContractSalesmanFullName", "s"], ["SalesmanID", "l"], ["PayrollCoOnSiteInitials", "s"], ["PayrollCoOnSiteColorID", "l"], ["MarginDollars", "d"]]
+    spec = {"tables": [
+        {"name": "tblTracking", "cols": tcols, "rows": trk},
+        {"name": "tblCustomer", "cols": [["CustomerID", "l"], ["ContractSalesmanID", "l"]], "rows": q("SELECT CustomerID, ContractSalesmanID FROM tblCustomer")},
+        {"name": "tblCustomerWeeks", "cols": [["CustomerID", "l"], ["WeekEndingDate", "t"], ["CustomerWeekSalesmanID", "l"]], "rows": q("SELECT CustomerID, substr(WeekEndingDate,1,10), CustomerWeekSalesmanID FROM tblCustomerWeeks")},
+        {"name": "tblPullDownSalesmanLocal", "cols": [["PullDownSalesmanID", "l"], ["PullDownSalesmanFName", "s"], ["PullDownSalesmanLName", "s"]], "rows": q("SELECT PullDownSalesmanID, PullDownSalesmanFName, PullDownSalesmanLName FROM tblPullDownSalesman")},
+        {"name": "tblPullDownPayrollCoOnSite", "cols": [["PullDownPayrollCoOnSiteID", "l"], ["PullDownPayrollCoOnSiteInitials", "s"], ["PullDownPayrollCoOnSiteColorID", "l"]], "rows": q("SELECT PullDownPayrollCoOnSiteID, PullDownPayrollCoOnSiteInitials, PullDownPayrollCoOnSiteColorID FROM tblPullDownPayrollCoOnSite")},
+        {"name": "tblPayrollCoOnSitePermissions", "cols": [["PayrollCoOnSiteID", "l"], ["OfficeStaffID", "l"]], "rows": q("SELECT PayrollCoOnSiteID, OfficeStaffID FROM tblPayrollCoOnSitePermissions")},
+        {"name": "tblCheckWeeklyRatesSearchHolding", "cols": hcols, "rows": []},
+        {"name": "tblCheckWeeklyRatesSearchHoldingUpdate", "cols": [["CustomerID", "l"], ["ContractSalesmanID", "l"], ["ContractSalesmanFullName", "s"]], "rows": []}],
+        "steps": [{"def": "qryPayrollCoOnSitePermissions", "sql": sql_of("qryPayrollCoOnSitePermissions", [("=77", f"={staff}")])},
+                  {"q": "Append", "sql": sql_of("qryCheckWeeklyRatesSearchHolding_Append", [("GetWeekEndingDate()", "#" + date.fromisoformat(wk).strftime("%m/%d/%Y").lstrip("0").replace("/0", "/") + "#")])},
+                  {"sql": "DELETE * FROM tblCheckWeeklyRatesSearchHoldingUpdate"},
+                  {"q": "AppendContractSalesmanID", "sql": sql_of("qryCheckWeeklyRatesSearchHoldingUpdate_AppendContractSalesmanID")},
+                  {"q": "UpdateContractFullName(Update)", "sql": sql_of("qryCheckWeeklyRatesSearchHoldingUpdate_UpdateContractFullName")},
+                  {"q": "UpdateContractFullName", "sql": sql_of("qryCheckWeeklyRatesSearchHolding_UpdateContractFullName")},
+                  {"q": "UpdateSalesmanID", "sql": sql_of("qryCheckWeeklyRatesSearchHolding_UpdateSalesmanID")},
+                  {"q": "Update", "sql": sql_of("qryCheckWeeklyRatesSearchHolding_Update")},
+                  {"q": "UpdateMisc(Round for RoundToLarger)", "sql": sql_of("qryCheckWeeklyRatesSearchHolding_UpdateMisc", [("RoundToLarger(", "Round(")])}],
+        "dump": ["tblCheckWeeklyRatesSearchHolding"]}
+    out = run("rates", spec)
+    acc = arr(out["tblCheckWeeklyRatesSearchHolding"])
+    web = api(f"/api/tracking/check-weekly-rates?week={wk}")["rows"]
+    diffs = []
+    key = lambda r: (r["CustomerID"], r["EmployeeID"], r["PayrollCoOnSiteID"])  # noqa: E731
+    wmap = {key(r): r for r in web}
+    for a in acc:
+        w = wmap.get(key(a))
+        if w is None:
+            diffs.append(f"{key(a)} missing on the website")
+            continue
+        for fld in ("CustomerBusName", "EmFirstName", "EmLastName", "GradeChange", "Grade", "ContractSalesmanFullName", "PayrollCoOnSiteInitials", "AssignmentUserName"):
+            if (a.get(fld) or None) != (w.get(fld) or w.get({"CustomerBusName": "CustomerBusName"}.get(fld, fld)) or None):
+                diffs.append(f"{key(a)} {fld}: Access {a.get(fld)!r} website {w.get(fld)!r}")
+        for fld in ("PayRate", "BillRate", "Margin", "CoExpHealthInsPerHr", "CoExpTravelPerHr", "CoExpVacationPerHr", "CoExpOther3PerHr", "CoExpSchoolingPerHr", "CoExpToolsPerHr", "CoExpSpare1PerHr", "CoExpSpare2PerHr", "CoExpParkingPerHr", "SickTime", "MarginDollars"):
+            if not close(a.get(fld), w.get(fld), 0.0051 if fld == "MarginDollars" else 1e-6):
+                diffs.append(f"{key(a)} {fld}: Access {a.get(fld)} website {w.get(fld)}")
+        if (a.get("SalesmanID") or None) != (w.get("SalesmanID") or None):
+            diffs.append(f"{key(a)} SalesmanID: Access {a.get('SalesmanID')} website {w.get('SalesmanID')}")
+    for k in set(wmap) - {key(a) for a in acc}:
+        diffs.append(f"{k} only on the website")
+    order_acc = [key(a) for a in acc]
+    order_web = [key(r) for r in web]
+    report("Check Weekly Rates", len(acc), len(web), diffs, f"(week {wk}; staff {staff}; MarginDollars rounding in Access = Round(), the office uses RoundToLarger: ties only)")
+    RES["Check Weekly Rates"]["order_same_as_access_insertion_order"] = order_acc == order_web
+
+
+# ============================================================================ week / month numbering of Employee Hours By Week / Month (Access Format(...,'ww',...)) over every date 2015-2030
+def weeknums():
+    from datetime import timedelta
+    ds = [date(2015, 1, 1) + timedelta(days=i) for i in range((date(2030, 12, 31) - date(2015, 1, 1)).days + 1)]
+    spec = {"tables": [{"name": "tblDates", "cols": [["D", "t"], ["Y", "l"], ["FW", "l"], ["WeekNum", "s"], ["MonthNum", "s"], ["Quarter", "s"]], "rows": [[d.isoformat() + " 00:00:00", d.year, 0, None, None, None] for d in ds]}],
+            "steps": [{"sql": "UPDATE tblDates SET FW = Weekday(DateSerial(Y, 1, 1))"},
+                      {"sql": "UPDATE tblDates SET WeekNum = Right('00' & Format([D],'ww',[FW]),2), MonthNum = Format([D],'mm'), Quarter = Format([D],'q')"}], "dump": ["tblDates"]}
+    out = run("weeknums", spec)
+    diffs = []
+    for a in arr(out["tblDates"]):
+        d = date.fromisoformat(str(a["D"])[:10])
+        mine = (f"{(d - date(d.year, 1, 1)).days // 7 + 1:02d}", f"{d.month:02d}", str((d.month - 1) // 3 + 1))
+        if (a["WeekNum"], a["MonthNum"], a["Quarter"]) != mine:
+            diffs.append(f"{d}: Access week/month/quarter {a['WeekNum']}/{a['MonthNum']}/{a['Quarter']} website formula {mine}")
+    report("Week / month / quarter numbering (Hours By Week / Month)", len(arr(out["tblDates"])), len(ds), diffs, "(Access Format(date,'ww',Weekday(Jan 1)) over 2015-2030 vs the website's (day of year - 1) // 7 + 1)")
+
+
+# ============================================================================ Employee Hours By Week (the NumData chain run in Access, year of the data)
+def hoursweek():
+    Y = max(api("/api/tracking/employee-hours?kind=month&year=2026")["years"])
+    tt = q("SELECT EmployeeID, PayrollCoOnSiteID, substr(WeekEndingDate,1,10), ExpenseTypeID, SatHours, SunHours, MonHours, TueHours, WedHours, ThuHours, FriHours FROM tblTracking")
+    E = [["EmployeeID", "l"], ["PayrollCoOnSiteID", "l"], ["WeekEndingDate", "t"]] + [[f"Day{i}Hours", "d"] for i in (6, 5, 4, 3, 2, 1, 0)] + [[f"Day{i}Date", "t"] for i in (6, 5, 4, 3, 2, 1, 0)]
+    N = [["EmployeeID", "l"], ["PayrollCoOnSiteID", "l"], ["HoursDate", "t"], ["Hours", "d"], ["YearNum", "l"], ["WeekNum", "s"], ["FirstOfWeek", "t"], ["MonthNum", "s"], ["Quarter", "s"]]
+    sums = ", ".join(f"Sum(Nz([{d}],0)) AS Day{i}Hours" for d, i in (("SatHours", 6), ("SunHours", 5), ("MonHours", 4), ("TueHours", 3), ("WedHours", 2), ("ThuHours", 1), ("FriHours", 0)))
+    first_dow = (date(Y, 1, 1).weekday() + 1) % 7 + 1          # Access Weekday(): Sunday = 1
+    steps = [{"def": "qryTracking_WeekEndingDate", "sql": sql_of("qryTracking_WeekEndingDate")},
+             {"sql": f"INSERT INTO tblEmployeeHoursByWeekEndingDate (EmployeeID, PayrollCoOnSiteID, WeekEndingDate, Day6Hours, Day5Hours, Day4Hours, Day3Hours, Day2Hours, Day1Hours, Day0Hours) SELECT EmployeeID, PayrollCoOnSiteID, WeekEndingDate, {sums} FROM qryTracking_WeekEndingDate GROUP BY EmployeeID, PayrollCoOnSiteID, WeekEndingDate HAVING WeekEndingDate Between #12/1/{Y - 1}# And #1/31/{Y + 1}#"},
+             {"q": "qryEmployeeHoursByWeekEndingDate_Update", "sql": sql_of("qryEmployeeHoursByWeekEndingDate_Update")}]
+    for i in range(7):
+        steps.append({"sql": f"INSERT INTO tblEmployeeHoursByWeekNumData (EmployeeID, PayrollCoOnSiteID, HoursDate, Hours) SELECT EmployeeID, PayrollCoOnSiteID, Day{i}Date, Day{i}Hours FROM tblEmployeeHoursByWeekEndingDate WHERE Day{i}Hours>0"})
+    steps += [{"sql": f"UPDATE tblEmployeeHoursByWeekNumData SET YearNum = Year([HoursDate]), WeekNum = Right('00' & Format([HoursDate],'ww',{first_dow}),2)"},
+              {"sql": f"DELETE FROM tblEmployeeHoursByWeekNumData WHERE YearNum<>{Y}"},
+              {"sql": "UPDATE tblEmployeeHoursByWeekNumData SET MonthNum = Format([HoursDate],'mm'), Quarter = Format([HoursDate],'q')"}]
+    spec = {"tables": [{"name": "tblTracking", "cols": [["EmployeeID", "l"], ["PayrollCoOnSiteID", "l"], ["WeekEndingDate", "t"], ["ExpenseTypeID", "l"]] + [[h, "d"] for h in ("SatHours", "SunHours", "MonHours", "TueHours", "WedHours", "ThuHours", "FriHours")], "rows": tt},
+                       {"name": "tblEmployeeHoursByWeekEndingDate", "cols": E, "rows": []}, {"name": "tblEmployeeHoursByWeekNumData", "cols": N, "rows": []}],
+            "steps": steps, "dump": ["tblEmployeeHoursByWeekNumData"]}
+    out = run("hoursweek", spec)
+    acc = arr(out["tblEmployeeHoursByWeekNumData"])
+    bywk, days = {}, {}
+    for a in acc:
+        k = (a["EmployeeID"], a["PayrollCoOnSiteID"])
+        bywk[(k, a["WeekNum"])] = bywk.get((k, a["WeekNum"]), 0) + float(a["Hours"])
+        days[k] = days.get(k, 0) + 1
+    web = api(f"/api/tracking/employee-hours?kind=week&year={Y}&hours_type=Total%20Hours")["rows"]
+    diffs = []
+    wmap = {(r["EmployeeID"], r["PayrollCoOnSiteID"]): r for r in web}
+    for k in {k for (k, _w) in bywk}:
+        w = wmap.get(k)
+        if w is None:
+            diffs.append(f"{k} missing on the website")
+            continue
+        for wn in range(1, 54):
+            av = bywk.get((k, f"{wn:02d}"))
+            if not close(av, w[f"WeekHours{wn:02d}"], 1e-6):
+                diffs.append(f"{k} week {wn:02d}: Access {av} website {w[f'WeekHours{wn:02d}']}")
+        if days[k] != w["DaysOnSite"]:
+            diffs.append(f"{k} DaysOnSite: Access {days[k]} website {w['DaysOnSite']}")
+    for k in set(wmap) - {k for (k, _w) in bywk}:
+        diffs.append(f"{k} only on the website")
+    report("Employee Hours By Week", len({k for (k, _w) in bywk}), len(web), diffs, f"(year {Y}, Total Hours: Access ran the day / week-number data chain; the Regular-Hours cap, WorkDays and the filters are VBA and were not run in Access)")
+
+
+# ============================================================================ Invoices by Week / Margin by Week (the Sum / margin SELECTs in Access)
+def invmargin():
+    from datetime import timedelta
+    start = q("SELECT substr(WeekEndingDate,1,10), SUM(InvoiceAmount) FROM tblTracking GROUP BY 1 HAVING SUM(InvoiceAmount) > 0 ORDER BY 1 DESC LIMIT 1")[0][0]
+    end = (date.fromisoformat(start) - timedelta(days=7 * 13)).isoformat()
+    tt = q("SELECT CustomerID, substr(WeekEndingDate,1,10), InvoiceAmount, WccTrackingProfit FROM tblTracking")
+    f = lambda s: "#" + str(int(s[5:7])) + "/" + str(int(s[8:10])) + "/" + s[:4] + "#"  # noqa: E731
+    spec = {"tables": [{"name": "tblTracking", "cols": [["CustomerID", "l"], ["WeekEndingDate", "t"], ["InvoiceAmount", "d"], ["WccTrackingProfit", "d"]], "rows": tt}],
+            "steps": [{"def": "qInv", "sql": f"SELECT CustomerID, WeekEndingDate, Sum(InvoiceAmount) AS Amt FROM tblTracking WHERE WeekEndingDate Between {f(end)} And {f(start)} GROUP BY CustomerID, WeekEndingDate"},
+                      {"def": "qMar", "sql": f"SELECT CustomerID, WeekEndingDate, IIf(Sum(InvoiceAmount)=0,Null,Sum(WccTrackingProfit)/Sum(InvoiceAmount)) AS Margin FROM tblTracking WHERE WeekEndingDate Between {f(end)} And {f(start)} GROUP BY CustomerID, WeekEndingDate"}],
+            "dump": ["qInv", "qMar"]}
+    out = run("invmargin", spec)
+    inv = {r["CustomerID"]: r for r in api(f"/api/tracking/invoices-by-week?start={start}&end={end}")["rows"]}
+    mar = {r["CustomerID"]: r for r in api(f"/api/tracking/margin-by-week?start={start}&end={end}")["rows"]}
+    wk = api(f"/api/tracking/invoices-by-week?start={start}")["weeks"]
+    idx = {str(w)[:10]: i for i, w in enumerate(wk, 1)}
+    d1, d2, seen, mseen = [], [], {}, {}
+    for a in arr(out["qInv"]):
+        seen.setdefault(a["CustomerID"], {})[idx.get(str(a["WeekEndingDate"])[:10])] = float(a["Amt"] or 0)
+    for cid, byw in seen.items():
+        tot, w = sum(byw.values()), inv.get(cid)
+        if tot == 0:
+            if w:
+                d1.append(f"cust {cid}: website shows a row with total {w['WeekInvoicesTotal']} but Access total is 0")
+            continue
+        if w is None:
+            d1.append(f"cust {cid}: missing on the website (Access total {tot})")
+            continue
+        for i in range(1, 15):
+            if not close(byw.get(i), w[f"WeekInvoices{i:02d}"], 0.00006):
+                d1.append(f"cust {cid} week {i}: Access {byw.get(i)} website {w[f'WeekInvoices{i:02d}']}")
+    report("Invoices by Week", len([c for c, b in seen.items() if sum(b.values())]), len(inv), d1, f"(start {start}; Access ran the Sum(InvoiceAmount) per customer-week SELECT; the 4-decimal RoundToLarger is VBA)")
+    for a in arr(out["qMar"]):
+        mseen.setdefault(a["CustomerID"], {})[idx.get(str(a["WeekEndingDate"])[:10])] = a["Margin"]
+    for cid, byw in mseen.items():
+        w = mar.get(cid)
+        if byw.get(1) is None:
+            if w:
+                d2.append(f"cust {cid}: week-1 margin Null in Access but the website lists the customer")
+            continue
+        if w is None:
+            d2.append(f"cust {cid}: missing on the website")
+            continue
+        for i in range(1, 15):
+            if not close(byw.get(i), w[f"WeekMargin{i:02d}"], 0.00006):
+                d2.append(f"cust {cid} week {i}: Access {byw.get(i)} website {w[f'WeekMargin{i:02d}']}")
+    report("Margin by Week", len([c for c, b in mseen.items() if b.get(1) is not None]), len(mar), d2, f"(start {start}; Access ran the IIf(Sum(Invoice)=0, Null, Sum(Profit)/Sum(Invoice)) SELECT)")
+
+
+if __name__ == "__main__":
+    for fn in (yearly, review, fulltime, rates, weeknums, hoursweek, invmargin):
+        if len(sys.argv) > 1 and fn.__name__ not in sys.argv[1:]:
+            continue
+        try:
+            fn()
+        except Exception as e:  # noqa: BLE001
+            print("FAILED", fn.__name__, repr(e)[:400])
+    (HERE / "r45_cmp_result.json").write_text(json.dumps(RES, indent=1, default=str), encoding="utf-8")
