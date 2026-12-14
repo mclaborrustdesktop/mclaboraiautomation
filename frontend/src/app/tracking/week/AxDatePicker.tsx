@@ -36,7 +36,7 @@ export const usText = (d: Date) => `${d.getMonth() + 1}/${d.getDate()}/${d.getFu
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const same = (a: Date | null, b: Date) => !!a && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-function Calendar({ anchor, value, onPick, onClose }: { anchor: HTMLElement; value: Date | null; onPick: (d: Date) => void; onClose: () => void }) {
+function Calendar({ anchor, value, onPick, onClose, takeFocus }: { anchor: HTMLElement; value: Date | null; onPick: (d: Date) => void; onClose: () => void; takeFocus: boolean }) {
   const today = new Date();
   const start = value ?? today;
   const [view, setView] = useState({ y: start.getFullYear(), m: start.getMonth() });
@@ -55,7 +55,7 @@ function Calendar({ anchor, value, onPick, onClose }: { anchor: HTMLElement; val
     document.addEventListener("mousedown", off);
     return () => document.removeEventListener("mousedown", off);
   }, [anchor, onClose]);
-  useEffect(() => { ref.current?.focus(); }, []);
+  useEffect(() => { if (takeFocus) ref.current?.focus(); }, [takeFocus]);   // opened with the mouse, the focus stays in the field so typing keeps working (as in Access)
 
   const go = (dm: number) => setView((v) => { const d = new Date(v.y, v.m + dm, 1); return { y: d.getFullYear(), m: d.getMonth() }; });
   const move = (days: number) => setFocus((f) => { const d = new Date(f.getFullYear(), f.getMonth(), f.getDate() + days); setView({ y: d.getFullYear(), m: d.getMonth() }); return d; });
@@ -124,6 +124,7 @@ export function AxDateInput({ name, title, value, readOnly, onChange, onCommit, 
   name: string; title?: string; value: string; readOnly?: boolean; onChange: (v: string) => void; onCommit?: () => void; style: CSSProperties;
 }) {
   const [open, setOpen] = useState(false);
+  const [viaKey, setViaKey] = useState(false);     // opened with F4 / Alt+Down: the calendar takes the focus for arrow-key navigation
   const [focused, setFocused] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const inp = useRef<HTMLInputElement>(null);
@@ -139,21 +140,21 @@ export function AxDateInput({ name, title, value, readOnly, onChange, onCommit, 
     <div ref={wrap} data-ax-date={name} style={{ position, left, top, width, height, boxSizing: "border-box" } as CSSProperties}>
       <input ref={inp} data-ax={name} aria-label={name} title={title} type="text" value={value} readOnly={readOnly} autoComplete="off"
              onChange={(e) => onChange(e.target.value)} onFocus={() => setFocused(true)}
-             onClick={() => { if (!readOnly) setOpen(true); }}
+             onClick={() => { if (!readOnly) { setViaKey(false); setOpen(true); } }}
              onBlur={() => { setFocused(false); if (!open) onCommit?.(); }}
              onKeyDown={(e) => {
                if (e.key === "Enter") { setOpen(false); onCommit?.(); }
                else if (e.key === "Escape") setOpen(false);
-               else if (e.key === "F4" || (e.altKey && e.key === "ArrowDown")) { e.preventDefault(); if (!readOnly) setOpen(true); }
+               else if (e.key === "F4" || (e.altKey && e.key === "ArrowDown")) { e.preventDefault(); if (!readOnly) { setViaKey(true); setOpen(true); } }
                else if (e.key === "Tab") setOpen(false);
              }}
              style={{ ...inner, position: "static", width: "100%", height: "100%", boxSizing: "border-box", paddingRight: readOnly ? undefined : 20 } as CSSProperties} />
       {!readOnly && (focused || open) && (
         <button type="button" data-ax-cal-icon={name} aria-label={`Open calendar for ${name}`} tabIndex={-1}
-                onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen((o) => !o)}
+                onMouseDown={(e) => e.preventDefault()} onClick={() => { setViaKey(false); setOpen((o) => !o); }}
                 style={{ position: "absolute", right: 1, top: 1, bottom: 1, width: 18, border: 0, background: "#f0f0f0", cursor: "pointer", fontSize: 11, lineHeight: 1, padding: 0 }}>▦</button>
       )}
-      {open && wrap.current && <Calendar anchor={wrap.current} value={parseDateText(value)} onPick={pick} onClose={() => { setOpen(false); inp.current?.focus(); }} />}
+      {open && wrap.current && <Calendar takeFocus={viaKey} anchor={wrap.current} value={parseDateText(value)} onPick={pick} onClose={() => { setOpen(false); inp.current?.focus(); }} />}
     </div>
   );
 }

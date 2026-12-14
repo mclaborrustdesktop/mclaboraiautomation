@@ -101,6 +101,14 @@ with sync_playwright() as p:
         pg.keyboard.press("Tab")
         pg.wait_for_timeout(200)
         check("Tab leaves the field and closes the calendar", cal.count() == 0)
+        # real key presses after a mouse click: the focus stays in the field (the calendar must not take it), so typing the date works
+        field.click(); cal.wait_for(timeout=5000)
+        pg.keyboard.press("Control+A")
+        pg.keyboard.type("12/09/2026", delay=40)
+        check("after clicking the field, the typed characters land in the field (focus stays there)", field.input_value() == "12/09/2026" and cal.count() == 1, field.input_value())
+        pg.keyboard.press("Enter")
+        pg.wait_for_timeout(1500)
+        check("Enter confirms the typed date, snaps it to Friday 12/11/2026 and closes the calendar", field.input_value() == "12/11/2026" and cal.count() == 0, field.input_value())
         # keyboard inside the calendar: Alt+Down opens, arrows move, Enter picks
         field.focus(); field.press("Alt+ArrowDown")
         cal.wait_for(timeout=5000)
