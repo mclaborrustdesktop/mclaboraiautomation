@@ -1,0 +1,962 @@
+[
+ {
+  "form": "frmActiveCustomersSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "17 rows after the new request"
+ },
+ {
+  "form": "frmActiveCustomersSearch",
+  "button": "cmdWeekEndingDateRefresh",
+  "ok": true,
+  "detail": "17 rows after the new request"
+ },
+ {
+  "form": "frmActiveCustomersSearch",
+  "button": "tglView01",
+  "ok": true,
+  "detail": "3 columns (0 not listed in the view), saved view View 01: 3"
+ },
+ {
+  "form": "frmActiveCustomersSearch",
+  "button": "tglView02",
+  "ok": true,
+  "detail": "no office view View 02: design layout, 3 columns"
+ },
+ {
+  "form": "frmActiveCustomersSearch",
+  "button": "tglView03",
+  "ok": true,
+  "detail": "no office view View 03: design layout, 3 columns"
+ },
+ {
+  "form": "frmActiveCustomersSearch",
+  "button": "tglView04",
+  "ok": true,
+  "detail": "no office view View 04: design layout, 3 columns"
+ },
+ {
+  "form": "frmActiveCustomersSearch",
+  "button": "tglView05",
+  "ok": true,
+  "detail": "no office view View 05: design layout, 3 columns"
+ },
+ {
+  "form": "frmActiveCustomersSearch",
+  "button": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 2"
+ },
+ {
+  "form": "frmActiveCustomersSearch",
+  "button": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 1"
+ },
+ {
+  "form": "frmActiveCustomersSearch",
+  "button": "cmdExportView",
+  "ok": true,
+  "detail": "21 sheet rows for 17 grid rows (+ header / preamble 3)"
+ },
+ {
+  "form": "frmActiveCustomersSearch",
+  "button": "cmdZero",
+  "ok": true,
+  "detail": "17 rows after Zero"
+ },
+ {
+  "form": "frmActiveCustomersSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Active Customers'"
+ },
+ {
+  "form": "frmActiveCustomersSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmWCCOnSiteSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "26 rows after the new request"
+ },
+ {
+  "form": "frmWCCOnSiteSearch",
+  "button": "cmdWeekEndingDateRefresh",
+  "ok": true,
+  "detail": "26 rows after the new request"
+ },
+ {
+  "form": "frmWCCOnSiteSearch",
+  "button": "tglView01",
+  "ok": true,
+  "detail": "2 columns (0 not listed in the view), saved view View 01: 2"
+ },
+ {
+  "form": "frmWCCOnSiteSearch",
+  "button": "tglView02",
+  "ok": true,
+  "detail": "no office view View 02: design layout, 2 columns"
+ },
+ {
+  "form": "frmWCCOnSiteSearch",
+  "button": "tglView03",
+  "ok": true,
+  "detail": "no office view View 03: design layout, 2 columns"
+ },
+ {
+  "form": "frmWCCOnSiteSearch",
+  "button": "tglView04",
+  "ok": true,
+  "detail": "no office view View 04: design layout, 2 columns"
+ },
+ {
+  "form": "frmWCCOnSiteSearch",
+  "button": "tglView05",
+  "ok": true,
+  "detail": "no office view View 05: design layout, 2 columns"
+ },
+ {
+  "form": "frmWCCOnSiteSearch",
+  "button": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 2"
+ },
+ {
+  "form": "frmWCCOnSiteSearch",
+  "button": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 1"
+ },
+ {
+  "form": "frmWCCOnSiteSearch",
+  "button": "cmdExportView",
+  "ok": true,
+  "detail": "30 sheet rows for 26 grid rows (+ header / preamble 3)"
+ },
+ {
+  "form": "frmWCCOnSiteSearch",
+  "button": "cmdZero",
+  "ok": true,
+  "detail": "0 rows after Zero"
+ },
+ {
+  "form": "frmWCCOnSiteSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'WCC On Site'"
+ },
+ {
+  "form": "frmWCCOnSiteSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmCheckWeeklyRatesSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "67 rows after the new request"
+ },
+ {
+  "form": "frmCheckWeeklyRatesSearch",
+  "button": "cmdWeekEndingDateRefresh",
+  "ok": true,
+  "detail": "67 rows after the new request"
+ },
+ {
+  "form": "frmCheckWeeklyRatesSearch",
+  "button": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 2"
+ },
+ {
+  "form": "frmCheckWeeklyRatesSearch",
+  "button": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 1"
+ },
+ {
+  "form": "frmCheckWeeklyRatesSearch",
+  "button": "cmdClearFilters",
+  "ok": true,
+  "detail": "67 -> 0 -> 67"
+ },
+ {
+  "form": "frmCheckWeeklyRatesSearch",
+  "button": "cmdZero",
+  "ok": true,
+  "detail": "67 rows after Zero"
+ },
+ {
+  "form": "frmCheckWeeklyRatesSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Check Weekly Rates'"
+ },
+ {
+  "form": "frmCheckWeeklyRatesSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmInvoicesByWeekSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "27 rows after the new request"
+ },
+ {
+  "form": "frmInvoicesByWeekSearch",
+  "button": "cmdWeekEndingDateRefresh",
+  "ok": true,
+  "detail": "27 rows after the new request"
+ },
+ {
+  "form": "frmInvoicesByWeekSearch",
+  "button": "cmdExportView",
+  "ok": true,
+  "detail": "32 sheet rows for 27 grid rows (+ header / preamble 4)"
+ },
+ {
+  "form": "frmInvoicesByWeekSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Invoices By Week Report'"
+ },
+ {
+  "form": "frmInvoicesByWeekSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmMarginByWeekSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "17 rows after the new request"
+ },
+ {
+  "form": "frmMarginByWeekSearch",
+  "button": "cmdWeekEndingDateRefresh",
+  "ok": true,
+  "detail": "17 rows after the new request"
+ },
+ {
+  "form": "frmMarginByWeekSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Margin by Week Report'"
+ },
+ {
+  "form": "frmMarginByWeekSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmEmployeeHoursByWeekSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "338 rows after the new request"
+ },
+ {
+  "form": "frmEmployeeHoursByWeekSearch",
+  "button": "cmdRunFilter1",
+  "ok": true,
+  "detail": "338 rows after the new request"
+ },
+ {
+  "form": "frmEmployeeHoursByWeekSearch",
+  "button": "cmdRunFilter2",
+  "ok": true,
+  "detail": "338 rows after the new request"
+ },
+ {
+  "form": "frmEmployeeHoursByWeekSearch",
+  "button": "cmdZero",
+  "ok": true,
+  "detail": "0 rows after Zero"
+ },
+ {
+  "form": "frmEmployeeHoursByWeekSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Employee Hours By Week Report'"
+ },
+ {
+  "form": "frmEmployeeHoursByWeekSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmEmployeeHoursByMonthSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "338 rows after the new request"
+ },
+ {
+  "form": "frmEmployeeHoursByMonthSearch",
+  "button": "cmdRunFilter1",
+  "ok": true,
+  "detail": "338 rows after the new request"
+ },
+ {
+  "form": "frmEmployeeHoursByMonthSearch",
+  "button": "cmdRunFilter2",
+  "ok": true,
+  "detail": "338 rows after the new request"
+ },
+ {
+  "form": "frmEmployeeHoursByMonthSearch",
+  "button": "cmdZero",
+  "ok": true,
+  "detail": "0 rows after Zero"
+ },
+ {
+  "form": "frmEmployeeHoursByMonthSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Employee Hours By Month Report'"
+ },
+ {
+  "form": "frmEmployeeHoursByMonthSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmYearlyRevenueSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "64 rows after the new request"
+ },
+ {
+  "form": "frmYearlyRevenueSearch",
+  "button": "tglView01",
+  "ok": true,
+  "detail": "12 columns (0 not listed in the view), saved view View 01: 12"
+ },
+ {
+  "form": "frmYearlyRevenueSearch",
+  "button": "tglView02",
+  "ok": true,
+  "detail": "no office view View 02: design layout, 12 columns"
+ },
+ {
+  "form": "frmYearlyRevenueSearch",
+  "button": "tglView03",
+  "ok": true,
+  "detail": "no office view View 03: design layout, 12 columns"
+ },
+ {
+  "form": "frmYearlyRevenueSearch",
+  "button": "tglView04",
+  "ok": true,
+  "detail": "no office view View 04: design layout, 12 columns"
+ },
+ {
+  "form": "frmYearlyRevenueSearch",
+  "button": "tglView05",
+  "ok": true,
+  "detail": "no office view View 05: design layout, 12 columns"
+ },
+ {
+  "form": "frmYearlyRevenueSearch",
+  "button": "tglView06",
+  "ok": true,
+  "detail": "no office view View 06: design layout, 12 columns"
+ },
+ {
+  "form": "frmYearlyRevenueSearch",
+  "button": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 2"
+ },
+ {
+  "form": "frmYearlyRevenueSearch",
+  "button": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 1"
+ },
+ {
+  "form": "frmYearlyRevenueSearch",
+  "button": "cmdExportView",
+  "ok": true,
+  "detail": "67 sheet rows for 64 grid rows (+ header / preamble 2)"
+ },
+ {
+  "form": "frmYearlyRevenueSearch",
+  "button": "cmdClearFilters",
+  "ok": true,
+  "detail": "64 -> 0 -> 64"
+ },
+ {
+  "form": "frmYearlyRevenueSearch",
+  "button": "cmdZero",
+  "ok": true,
+  "detail": "64 rows after Zero"
+ },
+ {
+  "form": "frmYearlyRevenueSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Yearly Revenue'"
+ },
+ {
+  "form": "frmYearlyRevenueSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmEmployeeReviewSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "34 rows after the new request"
+ },
+ {
+  "form": "frmEmployeeReviewSearch",
+  "button": "tglView01",
+  "ok": true,
+  "detail": "15 columns (0 not listed in the view), saved view View 01: 15"
+ },
+ {
+  "form": "frmEmployeeReviewSearch",
+  "button": "tglView02",
+  "ok": true,
+  "detail": "no office view View 02: design layout, 15 columns"
+ },
+ {
+  "form": "frmEmployeeReviewSearch",
+  "button": "tglView03",
+  "ok": true,
+  "detail": "no office view View 03: design layout, 15 columns"
+ },
+ {
+  "form": "frmEmployeeReviewSearch",
+  "button": "tglView04",
+  "ok": true,
+  "detail": "no office view View 04: design layout, 15 columns"
+ },
+ {
+  "form": "frmEmployeeReviewSearch",
+  "button": "tglView05",
+  "ok": true,
+  "detail": "no office view View 05: design layout, 15 columns"
+ },
+ {
+  "form": "frmEmployeeReviewSearch",
+  "button": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 2"
+ },
+ {
+  "form": "frmEmployeeReviewSearch",
+  "button": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 1"
+ },
+ {
+  "form": "frmEmployeeReviewSearch",
+  "button": "cmdExportView",
+  "ok": true,
+  "detail": "37 sheet rows for 34 grid rows (+ header / preamble 2)"
+ },
+ {
+  "form": "frmEmployeeReviewSearch",
+  "button": "cmdClearFilters",
+  "ok": true,
+  "detail": "34 -> 0 -> 34"
+ },
+ {
+  "form": "frmEmployeeReviewSearch",
+  "button": "cmdZero",
+  "ok": true,
+  "detail": "34 rows after Zero"
+ },
+ {
+  "form": "frmEmployeeReviewSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Employee Review Search'"
+ },
+ {
+  "form": "frmEmployeeReviewSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "345 rows after the new request"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "cmdRunFilter1",
+  "ok": true,
+  "detail": "345 rows after the new request"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView01",
+  "ok": true,
+  "detail": "27 columns (0 not listed in the view), saved view View 01: 27"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView02",
+  "ok": true,
+  "detail": "no office view View 02: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView03",
+  "ok": true,
+  "detail": "no office view View 03: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView04",
+  "ok": true,
+  "detail": "no office view View 04: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView05",
+  "ok": true,
+  "detail": "no office view View 05: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView06",
+  "ok": true,
+  "detail": "no office view View 06: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView07",
+  "ok": true,
+  "detail": "no office view View 07: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView08",
+  "ok": true,
+  "detail": "no office view View 08: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView09",
+  "ok": true,
+  "detail": "no office view View 09: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView10",
+  "ok": true,
+  "detail": "no office view View 10: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView11",
+  "ok": true,
+  "detail": "no office view View 11: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView12",
+  "ok": true,
+  "detail": "no office view View 12: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView13",
+  "ok": true,
+  "detail": "no office view View 13: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView14",
+  "ok": true,
+  "detail": "no office view View 14: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView15",
+  "ok": true,
+  "detail": "no office view View 15: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView16",
+  "ok": true,
+  "detail": "no office view View 16: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView17",
+  "ok": true,
+  "detail": "no office view View 17: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView18",
+  "ok": true,
+  "detail": "no office view View 18: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView19",
+  "ok": true,
+  "detail": "no office view View 19: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView20",
+  "ok": true,
+  "detail": "no office view View 20: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView21",
+  "ok": true,
+  "detail": "no office view View 21: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView22",
+  "ok": true,
+  "detail": "no office view View 22: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView23",
+  "ok": true,
+  "detail": "no office view View 23: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "tglView24",
+  "ok": true,
+  "detail": "no office view View 24: design layout, 27 columns"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 2"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 1"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "cmdExportView",
+  "ok": true,
+  "detail": "348 sheet rows for 345 grid rows (+ header / preamble 2)"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Sick Hours Report - All'"
+ },
+ {
+  "form": "frmSickHoursSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "25 rows after the new request"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "tglView13",
+  "ok": true,
+  "detail": "18 columns (4 not listed in the view), saved view View 13: 14"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "tglView14",
+  "ok": true,
+  "detail": "no office view View 14: design layout, 27 columns"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "tglView15",
+  "ok": true,
+  "detail": "no office view View 15: design layout, 27 columns"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "tglView16",
+  "ok": true,
+  "detail": "no office view View 16: design layout, 27 columns"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "tglView17",
+  "ok": true,
+  "detail": "no office view View 17: design layout, 27 columns"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "tglView18",
+  "ok": true,
+  "detail": "no office view View 18: design layout, 27 columns"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 32"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 31"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Deleted Employees'"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "50 rows after the new request"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 32"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 31"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Email Addresses'"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "67 rows after the new request"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 32"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 31"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Attendance'"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "50 rows after the new request"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 32"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 31"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Smart Phone'"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "54 rows after the new request"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 32"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 31"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Employee Licenses'"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmFullTimeEmployeesByMonthSearch",
+  "button": "cmdRefresh",
+  "ok": true,
+  "detail": "12 rows after the new request"
+ },
+ {
+  "form": "frmFullTimeEmployeesByMonthSearch",
+  "button": "cmdRunFilter1",
+  "ok": true,
+  "detail": "12 rows after the new request"
+ },
+ {
+  "form": "frmFullTimeEmployeesByMonthSearch",
+  "button": "tglView01",
+  "ok": true,
+  "detail": "9 columns (0 not listed in the view), saved view View 01: 9"
+ },
+ {
+  "form": "frmFullTimeEmployeesByMonthSearch",
+  "button": "tglView02",
+  "ok": true,
+  "detail": "9 columns (0 not listed in the view), saved view View 02: 9"
+ },
+ {
+  "form": "frmFullTimeEmployeesByMonthSearch",
+  "button": "tglView03",
+  "ok": true,
+  "detail": "9 columns (0 not listed in the view), saved view View 03: 9"
+ },
+ {
+  "form": "frmFullTimeEmployeesByMonthSearch",
+  "button": "tglView04",
+  "ok": true,
+  "detail": "9 columns (0 not listed in the view), saved view View 04: 9"
+ },
+ {
+  "form": "frmFullTimeEmployeesByMonthSearch",
+  "button": "tglView05",
+  "ok": true,
+  "detail": "9 columns (0 not listed in the view), saved view View 05: 9"
+ },
+ {
+  "form": "frmFullTimeEmployeesByMonthSearch",
+  "button": "tglView06",
+  "ok": true,
+  "detail": "9 columns (0 not listed in the view), saved view View 06: 9"
+ },
+ {
+  "form": "frmFullTimeEmployeesByMonthSearch",
+  "button": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 7"
+ },
+ {
+  "form": "frmFullTimeEmployeesByMonthSearch",
+  "button": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 6"
+ },
+ {
+  "form": "frmFullTimeEmployeesByMonthSearch",
+  "button": "cmdExportView",
+  "ok": true,
+  "detail": "15 sheet rows for 12 grid rows (+ header / preamble 2)"
+ },
+ {
+  "form": "frmFullTimeEmployeesByMonthSearch",
+  "button": "cmdZero",
+  "ok": true,
+  "detail": "0 rows after Zero"
+ },
+ {
+  "form": "frmFullTimeEmployeesByMonthSearch",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Full-Time Employees by Month'"
+ },
+ {
+  "form": "frmFullTimeEmployeesByMonthSearch",
+  "button": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmEmployeeReviewSearch",
+  "button": "txtEmployeeNotesHistory",
+  "ok": true,
+  "detail": "3 notes shown of 3"
+ },
+ {
+  "form": "frmEmployeeReviewSearch",
+  "button": "txtReviewRequests",
+  "ok": true,
+  "detail": "1 review notes shown"
+ }
+]

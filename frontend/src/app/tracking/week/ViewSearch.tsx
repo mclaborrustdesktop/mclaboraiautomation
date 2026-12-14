@@ -27,8 +27,8 @@ const CFG = {
 } as const;
 const OFFICE_ONLY = "Restricted health information: its source column is not in the approved website mirror - never read, shown empty.";
 
-export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask }: { kind: ViewKind; onClose: () => void; msg: (t: string) => void;
-  onGoTo?: (to: { type: "customer" | "employee"; id: number }) => void; onNotes?: (employeeId: number) => void;
+export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, reloadTick }: { kind: ViewKind; onClose: () => void; msg: (t: string) => void;
+  onGoTo?: (to: { type: "customer" | "employee"; id: number }) => void; onNotes?: (employeeId: number, history: boolean) => void; reloadTick?: number;
   ask?: (a: { title: string; text: string; onYes: () => void; onNo?: () => void }) => void }) {
   const C = CFG[kind];
   const det = C.hold.sections.find((s) => s.kind === "Section")!;
@@ -70,6 +70,8 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask }:
   }, [kind, weeksAssigned, year, msg]);
   useEffect(() => { if (C.autoLoad) void fetchRows(false); else api.fullTimeByMonth(new Date().getFullYear()).then((d) => { setYears(d.years ?? []); setPcos(d.payroll_cos ?? []); }).catch(() => {});   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => { if (reloadTick) void fetchRows(weeksAssigned); // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadTick]);
   const loadViews = useCallback(() => { api.datasheetViews(C.holdName).then(setViews).catch(() => {}); }, [C.holdName]);
   useEffect(() => { loadViews(); }, [loadViews]);
   useEffect(() => {
@@ -140,7 +142,7 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask }:
     if (kind === "Yearly Revenue" && c.src === "CustBusName") onGoTo?.({ type: "customer", id: Number(r.CustomerID) });                       // txtCustBusName_DblClick
     if (kind === "Employee Review Search") {
       if (c.src === "EmFirstName") onGoTo?.({ type: "employee", id: Number(r.EmployeeID) });                                                     // txtEmFirstName_DblClick
-      if (c.src === "ReviewRequests") onNotes?.(Number(r.EmployeeID));                                                                           // txtReviewRequests_DblClick
+      if (c.src === "ReviewRequests") onNotes?.(Number(r.EmployeeID), false);                                                                           // txtReviewRequests_DblClick
     }
   };
   const grid = (
@@ -153,7 +155,7 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask }:
               <td className="axf-sel">{cur === r.key ? "▶" : ""}</td>
               {vis.map((c) => { const v = r[c.src];
                 if (kind === "Employee Review Search" && c.src === "EmployeeNotesHistory")        // txtEmployeeNotesHistory_Click: the employee's notes
-                  return <td key={c.ctl} data-col={c.ctl} style={{ width: c.w, maxWidth: c.w }}><button type="button" className="axf-link" aria-label="Notes" onClick={() => onNotes?.(Number(r.EmployeeID))}
+                  return <td key={c.ctl} data-col={c.ctl} style={{ width: c.w, maxWidth: c.w }}><button type="button" className="axf-link" aria-label="Notes" onClick={() => onNotes?.(Number(r.EmployeeID), true)}
                     style={{ all: "unset", cursor: "pointer", color: "#0000ee", textDecoration: "underline" }}>{String(v ?? "")}</button></td>;
                 return (<td key={c.ctl} data-col={c.ctl} onDoubleClick={() => dbl(c, r)} title={c.src === "EmployeePayrollCoOnSiteHealthInsuranceNotes" ? OFFICE_ONLY : undefined}
                   style={{ width: c.w, maxWidth: c.w, overflow: "hidden", whiteSpace: "nowrap", textAlign: typeof v === "number" ? "right" : undefined }}>

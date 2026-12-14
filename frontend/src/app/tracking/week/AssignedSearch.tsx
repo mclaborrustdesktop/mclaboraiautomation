@@ -218,7 +218,7 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
   const loadViews = useCallback(() => { api.datasheetViews(HOLD_FORM).then(setViews).catch(() => {}); }, []);
   useEffect(() => { loadViews(); }, [loadViews]);
   useEffect(() => {
-    api.datasheetView(HOLD_FORM, viewName).then((c) => { setLayout((prev) => applySavedView(prev ?? designLayout(HOLD), c)); setViewDraft(viewName); }).catch(() => setLayout(null));
+    api.datasheetView(HOLD_FORM, viewName).then((c) => { setLayout((prev) => applySavedView(prev ?? designLayout(HOLD), c)); setViewDraft(viewName); }).catch(() => { setLayout(designLayout(HOLD)); setViewDraft(viewName); });
   }, [viewName]);
   const cols = useMemo(() => (layout ?? []).filter((c) => !c.hidden && HOLD_CTL.has(c.column)).sort((a, b) => a.order - b.order).map((c) => {
     const ctl = HOLD_CTL.get(c.column)!;

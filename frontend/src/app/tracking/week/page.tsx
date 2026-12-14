@@ -216,6 +216,8 @@ function WeekScreen() {
   const [eos, setEos] = useState<{ week: string; visible: boolean } | null>(null);   // frmEmployeesOnSitePerWeekSearch
   const [wpr, setWpr] = useState<{ week: string } | null>(null);                      // frmWCCPayrollReportByCustomerSearch
   const [crs, setCrs] = useState<{ week: string; visible: boolean } | null>(null);   // frmContractReportSearch ("Contract Report")
+  const [notesCall, setNotesCall] = useState<"frmTrackingEditHolding" | "frmEmployeeReviewSearchHolding" | "frmEmployeeReviewSearchHolding_All">("frmTrackingEditHolding");   // frmEmployeeNotesEdit OpenArgs "<calling form>:<EmployeeID>"
+  const [vwsTick, setVwsTick] = useState(0);
   const [vws, setVws] = useState<{ kind: ViewKind } | null>(null);   // frmFullTimeEmployeesByMonthSearch / frmYearlyRevenueSearch / frmEmployeeReviewSearch (ViewSearch)
   const [hrp, setHrp] = useState<{ kind: HoursReportKind } | null>(null);   // frmEmployeeHoursByWeekSearch / ...ByMonthSearch (HoursReport)
   const [rps, setRps] = useState<{ kind: ReportKind } | null>(null);   // frmInvoicesByWeekSearch / frmMarginByWeekSearch / ... (ReportSearch)
@@ -2414,8 +2416,10 @@ function WeekScreen() {
           onOpenTracking={(cid) => { setSent(null); setWeek(sent.week); setCustomerId(cid); setProjectId(""); }} />
       )}
       {notesFor != null && (
-        <EmployeeNotesEdit employeeId={notesFor} callingForm="frmTrackingEditHolding" screenCustomerId={customerId === "" ? null : Number(customerId)}
-          screenWeek={week} msg={setMsg} ask={setAsk} onClose={(edited) => { setNotesFor(null); if (edited) load(week, customerId, projectId); }} />
+        <div style={{ position: "relative", zIndex: 1700 }}>   {/* the modal notes form opens ON TOP of the search window that called it */}
+        <EmployeeNotesEdit key={`${notesFor}|${notesCall}`} employeeId={notesFor} callingForm={notesCall} screenCustomerId={customerId === "" ? null : Number(customerId)}
+          screenWeek={week} msg={setMsg} ask={setAsk} onClose={(edited) => { setNotesFor(null); if (edited) { if (notesCall === "frmTrackingEditHolding") load(week, customerId, projectId); else setVwsTick((n) => n + 1); } setNotesCall("frmTrackingEditHolding"); }} />
+        </div>
       )}
       {xfer && customerId !== "" && (
         <TransferForm week={week} customerId={Number(customerId)} customers={customers} msg={setMsg} onClose={() => setXfer(false)}
@@ -2435,7 +2439,7 @@ function WeekScreen() {
             setAes((a) => a && { ...a, visible: false }); setWeek(w); setCustomerId(cid); setProjectId("");
           }} />
       )}
-      {vws && <ViewSearch key={vws.kind} kind={vws.kind} onClose={() => setVws(null)} msg={setMsg} ask={setAsk} onNotes={(id) => setNotesFor(id)}
+      {vws && <ViewSearch key={vws.kind} kind={vws.kind} onClose={() => setVws(null)} msg={setMsg} ask={setAsk} reloadTick={vwsTick} onNotes={(id, history) => { setNotesCall(history ? "frmEmployeeReviewSearchHolding_All" : "frmEmployeeReviewSearchHolding"); setNotesFor(id); }}
         onGoTo={(to) => window.open(to.type === "customer" ? `/customers/${to.id}` : `/employees/${to.id}`, "_blank")} />}
       {hrp && <HoursReport key={hrp.kind} kind={hrp.kind} onClose={() => setHrp(null)} msg={setMsg} onGoTo={(id) => window.open(`/employees/${id}`, "_blank")} />}
       {rps && <ReportSearch key={rps.kind} kind={rps.kind} onClose={() => setRps(null)} msg={setMsg}

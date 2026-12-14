@@ -148,7 +148,7 @@ export default function ReportSearch({ kind, onClose, onGoTo, msg }: { kind: Rep
   const binds: Record<string, Bind | undefined> = {
     cmdAction: { hidden: true }, tglReportDateChangeLockStartEnd: { hidden: true },
     cmdCancel: { onClick: onClose },
-    cmdHelp: { onClick: () => openHelp(kind) },
+    cmdHelp: { onClick: () => openHelp(kind === "Invoices by Week Report" ? "Invoices By Week Report" : kind) },
     cmdRefresh: { onClick: doRefresh }, cmdWeekEndingDateRefresh: { onClick: doRefresh },
     cmdExportView: { onClick: exportView },
     cmdSaveView: { onClick: () => saveView() },

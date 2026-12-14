@@ -27,11 +27,11 @@ const body = (d: Draft) => ({ type_id: d.type_id ? Number(d.type_id) : null, not
   schedule: d.schedule || null, complete: d.complete || null });
 
 export default function EmployeeNotesEdit({ employeeId, callingForm, screenCustomerId, screenWeek, onClose, msg, ask }: {
-  employeeId: number; callingForm: "frmTrackingEditHolding" | "frmAssignedEmployeeSearchHolding"; screenCustomerId?: number | null; screenWeek?: string;
+  employeeId: number; callingForm: "frmTrackingEditHolding" | "frmAssignedEmployeeSearchHolding" | "frmEmployeeReviewSearchHolding" | "frmEmployeeReviewSearchHolding_All"; screenCustomerId?: number | null; screenWeek?: string;
   onClose: (edited: boolean) => void; msg: (t: string) => void; ask: (a: { title: string; text: string; onYes: () => void; onNo?: () => void }) => void;
 }) {
   const [data, setData] = useState<Awaited<ReturnType<typeof api.employeeNotes>> | null>(null);
-  const [filter, setFilter] = useState(1000);                 // fraFilterNoteTypeID
+  const [filter, setFilter] = useState(callingForm === "frmEmployeeReviewSearchHolding" ? 7 : 1000);   // fraFilterNoteTypeID: Form_Load - the Review Search opens the review notes (type 7), everything else all
   const [showReview, setShowReview] = useState(false);        // fraShowReviewColumns
   const [showDone, setShowDone] = useState(true);             // fraShowCompletedReviews
   const [drafts, setDrafts] = useState<Record<number, Draft>>({});
