@@ -594,3 +594,12 @@ Production write-back stays OFF; nothing was pushed or deployed; no SQL permissi
 | Report Menu | Blocked (payroll reports) | tblEmployeeAdjustments |
 | UI Report | Blocked | tblPullDownUnemploymentRequestContacts, ...Reasons, ...ReasonCont* |
 | Weekly Customer Margin Report | Blocked | tblCustomer.ExcludeFromMarginReport; tblTracking.SiteStateCityID, SiteName |
+
+## Round 38 status (2026-12-14) - operational preparation, nothing activated
+
+| Item | State |
+|---|---|
+| Twice-daily export + Railway sync | Prepared for approval (this-week-twice-daily-sync-approval-package.md); no task registered, no upload made; count reconciliation added for the upload path (needs the next release) |
+| Sick / Vacation Hours columns | Authorization sheet ready (this-week-sick-vacation-approval-sheet.md), 12 columns, NOT approved |
+| PDF-capable backend | Real Railway build verified after a libatomic1 fix (deploy/railway/PDF-RENDERER.md); NOT deployed; production still uses the existing image |
+| Unchanged and still open | 15 partial controls, blocked WCC Payroll / Sales report (five field groups), 49 message menu entries, 8 blocked class A forms (unapproved tables), 36 class B entries |

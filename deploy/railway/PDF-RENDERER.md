@@ -55,3 +55,18 @@ Steps after Ray approves (each is a production configuration change, none was ma
 2. On success, set the same on the production backend service and redeploy; check `/api/health` and run a report print.
 3. Rollback: remove the variable (or set it back to `deploy/railway/backend.Dockerfile`) and redeploy; no data is touched.
 Watch: image +300-400 MB; about 250 MB extra memory while a report prints (WEB_WORKERS=2: plan 500 MB).
+
+## Real Railway build verification (2026-12-14) - the image builds and renders; ONE defect was found and fixed
+
+Method: a throwaway Railway service (`pdf-image-check`, demo data, no public domain, no production variables) built the Dockerfile from the repository folder; it was deleted afterwards.
+The live backend and frontend were not touched (deployment IDs unchanged: backend edb1adc9..., frontend c17c79d2...).
+
+1. First build FAILED at the Playwright step: `libatomic.so.1: cannot open shared object file` (exit 127) - Playwright's bundled Node driver needs libatomic1, which python:3.12-slim-bookworm does not provide.
+   Fix (committed locally, `deploy/railway/backend-pdf.Dockerfile`): `apt-get install libatomic1` before `pip install -r requirements-pdf.txt` / `playwright install --with-deps chromium`.
+2. Second build SUCCEEDED, including the build-time print check ("PDF renderer OK" as the non-root app user).
+3. Runtime check inside the Railway container (`tools/pdf-check/railway_pdfcheck.py`, the same Dockerfile layers with only the CMD replaced): `pdf.available = True`; one invoice PDF 31,594 bytes, 1 page, 2.6 s (first, cold);
+   three invoices 40,809 bytes, 5 pages, 1.1 s; the invoice, schedule and timesheet reports printed to valid PDFs (31,594 / 27,866 / 30,946 bytes). All start with `%PDF-`.
+4. Not measured: the final image size, and Chromium's memory on the production plan; the check ran in a demo-data service, not against production data.
+
+The release that would use it is prepared and NOT deployed: set `RAILWAY_DOCKERFILE_PATH=deploy/railway/backend-pdf.Dockerfile` on the production backend service (a configuration change that needs your approval),
+redeploy, verify `/api/health` and one invoice PDF via Invoice Search > Save to Single PDF, rollback = remove the variable and redeploy.

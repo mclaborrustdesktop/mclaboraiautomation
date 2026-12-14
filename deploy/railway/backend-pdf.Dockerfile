@@ -21,7 +21,10 @@ RUN pip install -r requirements.txt
 
 # --- PDF block 1: Playwright and its Chromium build with the system libraries Chromium needs (fonts included),
 #     installed as root into /ms-playwright so the non-root app user can run it read-only.
-RUN pip install -r requirements-pdf.txt \
+# libatomic1: Playwright's bundled Node driver needs it and python:3.12-slim does not ship it (found by the first real Railway build, 2026-12-14:
+# "libatomic.so.1: cannot open shared object file", exit 127). Installed first so `playwright install --with-deps` can run at all.
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 && rm -rf /var/lib/apt/lists/* \
+    && pip install -r requirements-pdf.txt \
     && python -m playwright install --with-deps chromium \
     && apt-get install -y --no-install-recommends fonts-liberation fonts-crosextra-carlito \
     && rm -rf /var/lib/apt/lists/* \

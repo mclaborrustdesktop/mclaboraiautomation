@@ -302,6 +302,13 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
             removed = _delete_rows_missing_from_export(source, target, rep)
             rep["deleted"] += removed
         state.set_meta("last_export_id", source.export_id)
+        # Reconciliation after the load (the agent path does the same with `--verify`): every table's source count must equal the mirror's count. A difference does
+        # not undo the load, but it is recorded as a warning in the status, the run log and the upload log so it cannot pass unnoticed.
+        problems = reconcile_counts(rep, target.engine)
+        rep["integrity_problems"] = problems
+        if problems:
+            rep["warnings"] = list(rep.get("warnings") or []) + [f"INTEGRITY: {p}" for p in problems[:20]]
+            record(None, "process", "warning", export_id, detail="count reconciliation: " + "; ".join(problems[:10]))
         try:   # single numbers the office computed instead of sending the records (e.g. the Health Ins alarm count)
             from . import webstore
 
@@ -312,7 +319,7 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
         search_service.clear_vocab_cache()
         final = _write_status(folder, state="done", finished_at=datetime.utcnow().isoformat(timespec="seconds"), mode=rep["mode"], tables=rep["tables"],
                               upserted=rep["upserted"], deleted=rep["deleted"], unchanged=rep["unchanged"], source_rows=rep["source_rows"],
-                              seconds=rep["seconds"], warnings=rep["warnings"])
+                              seconds=rep["seconds"], warnings=rep["warnings"], integrity_problems=rep["integrity_problems"])
         record(None, "process", "ok", export_id, detail=f"{rep['mode']}: {rep['upserted']} upserted, {rep['deleted']} deleted, {rep['unchanged']} unchanged, {rep['seconds']:.0f} s")
         return final
     except syncagent.NothingNew as exc:
@@ -328,6 +335,16 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
             source.close()
         _release_processing_lock()
         _prune(keep=10)
+
+
+def reconcile_counts(rep: dict, engine) -> list[str]:
+    """Row counts of what the export said (per table) against the mirror after the load; [] = every table matches."""
+    from . import syncagent, syncmirror
+
+    try:
+        return syncagent.compare_counts(rep, {"counts": syncmirror.row_counts(engine)})
+    except Exception as exc:  # noqa: BLE001 - the check must never fail a data load
+        return [f"the count check itself failed: {type(exc).__name__}: {str(exc)[:120]}"]
 
 
 def _delete_rows_missing_from_export(source, target, rep: dict[str, Any]) -> int:

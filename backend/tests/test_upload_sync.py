@@ -99,6 +99,7 @@ def test_a_full_upload_is_validated_processed_and_cleaned_up(client, upload_env,
     final = uploadsync.process(eid, engine=mirror_engine)   # what the background thread does (run inline here)
     assert final["state"] == "done", final
     assert final["tables"] == len(syncspec.approved_tables()) and final["mode"] == "full" and final["warnings"] == []
+    assert final["integrity_problems"] == []                      # the post-load count reconciliation found every table equal
     for table in ("tblEmployee", "tblCustomer", "tblProject", "tblTracking"):
         with mirror_engine.connect() as conn:
             n = conn.execute(text(f"SELECT COUNT(*) FROM [{table}]")).scalar()
@@ -110,6 +111,18 @@ def test_a_full_upload_is_validated_processed_and_cleaned_up(client, upload_env,
     assert runs and runs[0]["status"] == "success" and runs[0]["source"] == "LIVE-HOST/McLabor via Access export"
     actions = [e["action"] for e in uploadsync.log_entries(200)]
     assert "file" in actions and "manifest" in actions and "process" in actions
+
+
+def test_count_reconciliation_names_every_difference(client, upload_env, source_url, mirror_engine):
+    folder = write_export(upload_env / "exp", source_url)
+    eid, _ = _upload(client, folder)
+    final = uploadsync.process(eid, engine=mirror_engine)
+    assert final["state"] == "done" and final["integrity_problems"] == []
+    rep = {"per_table": {"tblEmployee": {"source_rows": _count(source_url, "tblEmployee") + 7}, "tblNoSuchTable": {"source_rows": 3}}}
+    problems = uploadsync.reconcile_counts(rep, mirror_engine)
+    assert any(p.startswith("tblEmployee: source") and "website" in p for p in problems)
+    assert any(p.startswith("tblNoSuchTable: the website has no such table") for p in problems)
+    assert any("the agent did not read that table" in p for p in problems)      # the other approved tables hold rows the report does not list
 
 
 def test_the_same_export_again_is_nothing_new(client, upload_env, source_url, mirror_engine):
