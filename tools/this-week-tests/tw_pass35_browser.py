@@ -151,6 +151,12 @@ with sync_playwright() as p:
         t, m = msgbox()
         check("View Invoices without a selection says 'Please select some invoices using the Select column.'", m == "Please select some invoices using the Select column.", m)
         w.locator('td[role=checkbox]').first.click()
+        with pg.context.expect_page(timeout=20000) as pi:
+            w.locator('[data-ax="cmdViewInvoices"]').first.click()
+        pop = pi.value
+        pop.wait_for_load_state()
+        check("View Invoices (read-only) opens the invoice report for the selected week", len(pop.content()) > 500 and "Invoice" in pop.content(), len(pop.content()))
+        pop.close()
         w.locator('[data-ax="cmdEmailInvoices"]').first.click()
         t, m = msgbox()
         check("E-mail Invoices with a selection is refused: write-back OFF, nothing sent", "write-back is OFF" in m and "Nothing was changed" in m, m[:90])

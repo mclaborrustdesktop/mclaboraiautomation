@@ -204,10 +204,26 @@ export default function HoursSearch({ kind, assignDate, thisWeekCustomerId, onCl
     </div>
   );
   const viewOptions = [{ value: "", label: "" }, ...views.map((v) => ({ value: v.view, label: v.view }))];
-  const customerOnly = (verb: string, then: () => void) => {   // the checks every invoice button makes first (cmdViewInvoices_Click ...)
-    if (!custId) { msg("Please select a Customer before trying to " + verb + " Invoices."); return; }
+  const customerOnly = (verb: string, then: () => void, needCustomer = true) => {   // the checks every invoice button makes first (cmdViewInvoices_Click ...)
+    if (needCustomer && !custId) { msg("Please select a Customer before trying to " + verb + " Invoices."); return; }
     if (!select.size) { msg("Please select some invoices using the Select column."); return; }
     then();
+  };
+  // View / Print / Save to PDF run in READ-ONLY mode: rptInvoice (or rptInvoiceByJob) for the selected customer weeks, rendered by the server from tblTracking / tblCustomerWeeks.
+  // Nothing is written to the office database and nothing is e-mailed. PDF needs the server's Chromium renderer (a clear message when it has none).
+  const showInvoices = async (mode: "view" | "print" | "pdf") => {
+    const items = rows.filter((r) => select.has(r.key)).map((r) => `${r.CustomerID}:${String(r.WeekEndingDate).slice(0, 10)}`).join(",");
+    try {
+      const { blob, filename } = await downloadFile(`/api/tracking/invoice-search/invoices?items=${encodeURIComponent(items)}&by_job=${totalByJob}&mode=${mode}`);
+      if (mode === "pdf") {
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename || "Invoices.pdf"; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+      } else {
+        const url = URL.createObjectURL(new Blob([await blob.text()], { type: "text/html" }));
+        window.open(url, "_blank");
+        setTimeout(() => URL.revokeObjectURL(url), 120_000);
+      }
+    } catch (e) { msg(describeError(e)); }
   };
   const disabledAction = (what: string) => msg(`${what} is not available on the website: production write-back is OFF, so invoices cannot be marked as sent or e-mailed, and the invoice PDF renderer is not enabled. `
     + "Nothing was changed.");
@@ -246,10 +262,10 @@ export default function HoursSearch({ kind, assignDate, thisWeekCustomerId, onCl
     txtNoteForEmail: inv && custId ? { shown: true, input: { value: noteMail, onChange: setNoteMail } } : { hidden: true },
     txtInvoiceNote: inv && custId ? { shown: true, value: String(rows[0]?.InvoiceNote ?? "") } : { hidden: true },
     chkTotalByJobInvoice: inv && custId ? { shown: true, checked: totalByJob, onCheck: () => setTotalByJob((v) => !v), onClick: () => setTotalByJob((v) => !v) } : { hidden: true },
-    cmdViewInvoices: inv && custId ? { shown: true, onClick: () => customerOnly("view", () => disabledAction("Viewing the invoice report")) } : { hidden: true },
+    cmdViewInvoices: inv && custId ? { shown: true, onClick: () => customerOnly("view", () => void showInvoices("view")) } : { hidden: true },
     cmdEmailInvoices: inv && custId ? { shown: true, onClick: () => customerOnly("e-mail", () => disabledAction("E-mailing invoices")) } : { hidden: true },
-    cmdPrintInvoices: inv ? { shown: true, onClick: () => customerOnly("print", () => disabledAction("Printing invoices")) } : { hidden: true },
-    cmdSaveInvoicesToSinglePDF: inv ? { shown: true, onClick: () => customerOnly("save", () => disabledAction("Saving invoices to a PDF")) } : { hidden: true },
+    cmdPrintInvoices: inv ? { shown: true, onClick: () => customerOnly("print", () => void showInvoices("print"), false) } : { hidden: true },
+    cmdSaveInvoicesToSinglePDF: inv ? { shown: true, onClick: () => customerOnly("save", () => void showInvoices("pdf"), false) } : { hidden: true },
     cmdInvoicePaymentsSearch: inv ? { shown: true, onClick: () => window.open("/accounts-receivable", "_blank") } : { hidden: true },   // frmInvoicePaymentsSearch: the Accounts Receivable module
     chkPrintAddress: inv ? { shown: true } : { hidden: true },
     cmdClearSelect: { onClick: () => setSelect(new Set()) },

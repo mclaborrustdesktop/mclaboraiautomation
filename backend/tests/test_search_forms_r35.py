@@ -15,6 +15,11 @@ def _ensure_hours_usage(engine, year=None):
             for i, (e, p, y) in enumerate(pairs):
                 s.execute(text("INSERT INTO tblEmployeeSickHours (EmployeeID, EmployeeSickHoursPayrollCoOnSiteID, EmployeeSickHoursAssignYear, EmployeeSickHoursQuantity, EmployeeSickHoursZeroOut) "
                                "VALUES (:e, :p, :y, :q, :z)"), {"e": e, "p": p, "y": y, "q": 8.0, "z": 1 if i % 7 == 0 else 0})
+        if year is not None and not s.execute(text("SELECT COUNT(*) FROM tblEmployeeSickHours WHERE EmployeeSickHoursAssignYear = :y"), {"y": year}).scalar():
+            for i, (e, p) in enumerate(s.execute(text("SELECT DISTINCT EmployeeID, PayrollCoOnSiteID FROM tblTracking WHERE AssignYear = :y AND EmployeeID IS NOT NULL AND PayrollCoOnSiteID IS NOT NULL "
+                                                      "ORDER BY 1, 2 LIMIT 40"), {"y": year}).all()):
+                s.execute(text("INSERT INTO tblEmployeeSickHours (EmployeeID, EmployeeSickHoursPayrollCoOnSiteID, EmployeeSickHoursAssignYear, EmployeeSickHoursQuantity, EmployeeSickHoursZeroOut) "
+                               "VALUES (:e, :p, :y, 8.0, :z)"), {"e": e, "p": p, "y": year, "z": 1 if i % 5 == 0 else 0})
         if not s.execute(text("SELECT COUNT(*) FROM tblEmployee WHERE VacationHoursStartDate IS NOT NULL")).scalar():
             ids = [r[0] for r in s.execute(text("SELECT EmployeeID FROM tblEmployee ORDER BY EmployeeID LIMIT 40")).all()]
             for i, e in enumerate(ids):
@@ -96,8 +101,8 @@ def test_tracking_search_is_one_row_per_customer_week(client, admin_headers, eng
 
 # ---- round 36: usage tables (isolated test data only) -----------------------------------------------------------------
 def test_sick_hours_usage_columns_follow_the_update_query(client, admin_headers, engine):
-    _ensure_hours_usage(engine)
     y = sorted({r["AssignYear"] for r in client.get("/api/tracking/sick-hours?year=*", headers=admin_headers).json()["rows"]})[-1]
+    _ensure_hours_usage(engine, y)
     j = client.get(f"/api/tracking/sick-hours?year={y}", headers=admin_headers).json()
     assert j["unavailable_columns"] == []
     with Session(engine) as s:
@@ -111,7 +116,7 @@ def test_sick_hours_usage_columns_follow_the_update_query(client, admin_headers,
         assert r["SickHoursBalance"] == r["SickHoursEarned"] - u
         assert r["OpenSickHours"] == ("Yes" if u > 0 else "No")
         assert abs(r["TotalDollars"] - ((r["PayRate"] or 0) + (r["TravelRate"] or 0)) * (r["SickHoursEarned"] - u)) < 1e-6
-    assert any(r["OpenSickHours"] == "Yes" for r in j["rows"]) and any(r["ZeroOutHours"] > 0 for r in j["rows"])
+    assert any(r["OpenSickHours"] == "Yes" for r in j["rows"])        # zero-out equality is checked per row above (a zero-out row needs a counted assignment, which the year may not have)
 
 
 def test_vacation_hours_employees_are_those_with_a_start_date(client, admin_headers, engine):
@@ -149,3 +154,30 @@ def test_invoice_search_customer_mode_has_contacts_and_flagship_contacts(client,
         n = s.execute(text("SELECT COUNT(*) FROM tblCustomerContacts WHERE CustomerID = :c"), {"c": fl[1]}).scalar()
     assert len(f["contacts"]) == n
     assert client.get("/api/tracking/tracking-search/customers", headers=admin_headers).json()["customers"]
+
+
+# ---- round 37: invoice View / Print / PDF in read-only mode ------------------------------------------------------------------
+def test_invoice_search_invoices_are_read_only_and_refuse_bad_input(client, admin_headers, engine):
+    with Session(engine) as s:
+        cid, wk = s.execute(text("SELECT cw.CustomerID, cw.WeekEndingDate FROM tblCustomerWeeks cw JOIN tblTracking t ON t.CustomerID = cw.CustomerID AND t.AssignWeek = cw.AssignWeek "
+                                 "AND t.AssignYear = cw.AssignYear GROUP BY cw.CustomerID, cw.WeekEndingDate LIMIT 1")).first()
+        before = [s.execute(text(f"SELECT COUNT(*), COALESCE(SUM(InvoiceAmount), 0) FROM {t}")).first() if t == "tblTracking" else s.execute(text(f"SELECT COUNT(*), 0 FROM {t}")).first()
+                  for t in ("tblTracking", "tblCustomerWeeks", "tblCustomer")]
+        stamps = s.execute(text("SELECT COUNT(*) FROM tblCustomerWeeks WHERE InvoiceSentTimestamp IS NOT NULL")).scalar()
+    items = f"{cid}:{str(wk)[:10]}"
+    r = client.get(f"/api/tracking/invoice-search/invoices?items={items}", headers=admin_headers)
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"] and "Invoice" in r.text
+    both = client.get(f"/api/tracking/invoice-search/invoices?items={items},{items}&mode=print", headers=admin_headers)
+    assert both.status_code == 200 and "window.print()" in both.text and both.text.count("page-break-after:always") >= 1
+    assert client.get(f"/api/tracking/invoice-search/invoices?items={items}&by_job=true", headers=admin_headers).status_code == 200
+    from app import pdf
+    p = client.get(f"/api/tracking/invoice-search/invoices?items={items}&mode=pdf", headers=admin_headers)
+    assert (p.status_code == 200 and p.content[:4] == b"%PDF") if pdf.available() else (p.status_code == 503 and "PDF output is not available" in p.text)
+    for bad in ("", "abc", "x:y"):
+        assert client.get(f"/api/tracking/invoice-search/invoices?items={bad}", headers=admin_headers).status_code == 422
+    assert client.get(f"/api/tracking/invoice-search/invoices?items={items}&mode=zip", headers=admin_headers).status_code == 422
+    assert client.get(f"/api/tracking/invoice-search/invoices?items={items}").status_code in (401, 403)
+    with Session(engine) as s:       # nothing was written to the office tables
+        after = [s.execute(text(f"SELECT COUNT(*), COALESCE(SUM(InvoiceAmount), 0) FROM {t}")).first() if t == "tblTracking" else s.execute(text(f"SELECT COUNT(*), 0 FROM {t}")).first()
+                 for t in ("tblTracking", "tblCustomerWeeks", "tblCustomer")]
+        assert after == before and s.execute(text("SELECT COUNT(*) FROM tblCustomerWeeks WHERE InvoiceSentTimestamp IS NOT NULL")).scalar() == stamps

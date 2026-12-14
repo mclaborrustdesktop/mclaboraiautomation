@@ -4938,6 +4938,55 @@ def tracking_search_customers(db: Session = Depends(get_db), user: m.OfficeStaff
     return {"customers": sf.invoice_customers(db)}
 
 
+@router.get("/invoice-search/invoices")
+def invoice_search_invoices(items: str, by_job: bool = False, mode: str = "view", db: Session = Depends(get_db),
+                            user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmIAndTSearch cmdViewInvoices / cmdPrintInvoices / cmdSaveInvoicesToSinglePDF in READ-ONLY mode: rptInvoice (or rptInvoiceByJob) for the selected customer weeks
+    (items = "customerId:weekEnding,..."), one document with a page break between invoices. Nothing is written to the office database and nothing is e-mailed
+    (Access's own commands only read tblTracking / tblCustomerWeeks and fill local holding tables). mode: view = the report; print = the report that opens the print
+    dialog; pdf = the report as one PDF (needs the Chromium renderer: 503 with the reason when the server has none)."""
+    import re
+
+    from fastapi.responses import Response
+
+    from .. import report_data as rd
+    from ..access_reports import render
+
+    if mode not in ("view", "print", "pdf"):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown mode")
+    pairs = []
+    for it in [x for x in items.split(",") if x.strip()][:200]:
+        try:
+            cid, wk = it.split(":", 1)
+            pairs.append((int(cid), week_ending(date.fromisoformat(wk[:10]))))
+        except ValueError:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please select some invoices using the Select column.")
+    if not pairs:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please select some invoices using the Select column.")
+    if mode == "pdf":
+        from .. import pdf
+
+        if not pdf.available():
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, pdf.MISSING)
+    report = rd.invoice_report(db, "rptInvoiceByJob" if by_job else "rptInvoice")
+    pages = []
+    for cid, we in sorted(pairs, key=lambda p: (p[1], p[0])):
+        aw, ay = access_week_year(we)
+        pages.append(render(report, rd.invoice_rows(db, cid, aw, ay, by_job), title="Invoice"))
+    bodies = [re.search(r"<body[^>]*>(.*)</body>", h, re.S | re.I) for h in pages]
+    if all(bodies):
+        html = re.sub(r"<body[^>]*>.*</body>", lambda _m: "<body>" + '<div style="page-break-after:always"></div>'.join(b.group(1) for b in bodies) + "</body>",
+                      pages[0], count=1, flags=re.S | re.I)
+    else:
+        html = "".join(pages)
+    audit.record(user, "report.view", "tblTracking", pairs[0][0], None, {"report": "invoice-search", "invoices": len(pairs), "mode": mode}, summary="Viewed invoices")
+    if mode == "pdf":
+        return Response(pdf.html_to_pdf(html), media_type="application/pdf", headers={"Content-Disposition": 'attachment; filename="Invoices.pdf"'})
+    if mode == "print":
+        html = html.replace("</body>", "<script>window.addEventListener('load',function(){window.print();});</script></body>", 1)
+    return HTMLResponse(html)
+
+
 @router.get("/vacation-hours")
 def vacation_hours_rows(year: str = "*", payroll_co_id: int = 0, db: Session = Depends(get_db),
                         user: m.OfficeStaff = Depends(require_feature("tracking.view"))):

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { FCtl, FForm } from "./access-forms";
 import type { Bind } from "./AccessHeader";
+import { AxDateInput, isDateField } from "./AxDatePicker";
 
 const ALIGN: Record<string, CSSProperties["textAlign"]> = { "1": "left", "2": "center", "3": "right" };
 const FONT = "Calibri, Carlito, 'Segoe UI', Arial, sans-serif";
@@ -189,6 +190,9 @@ function FormCtl({ c, f, b }: { c: FCtl; f: FForm; b?: Bind }) {
       if (b?.node) return <div data-ax={c.n} title={title} style={{ ...st, ...sunk, padding: 0 }}>{b.node}</div>;   // e.g. a rich text box
       if (b?.input) {
         const inp = b.input;
+        if (inp.type !== "date" && isDateField(c.n, c.fmt))   // Access's date picker (Show Date Picker = For dates)
+          return <AxDateInput name={c.n} title={title} value={inp.value} readOnly={c.locked && !inp.onChange} onChange={inp.onChange} onCommit={inp.onCommit}
+                              style={{ ...st, ...sunk, background: "#fff" }} />;
         return <input data-ax={c.n} aria-label={c.n} title={title} type={inp.type ?? "text"} value={inp.value}
                       readOnly={c.locked && !b.input.onChange} onChange={(e) => inp.onChange(e.target.value)} onBlur={inp.onCommit}
                       onKeyDown={(e) => { if (e.key === "Enter") inp.onCommit?.(); }} style={{ ...st, ...sunk, background: "#fff" }} />;

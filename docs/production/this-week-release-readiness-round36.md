@@ -41,3 +41,40 @@ See the final report of this round; commands: backend `pytest`, `vitest run`, `n
 4. Enabling invoice View / Print / E-mail / Save-to-PDF: needs write-back (invoice sent marks) and the PDF-capable image.
 5. Employee e-mail address visibility (Email Addresses list) - confirm it should stay visible under the shared password.
 6. Scope of the 36 class B entries, the five WCC field groups, the export schedule and a fresh export (stale since 2026-12-10).
+
+---
+## Update 2026-12-14 - final verification of the deployment candidate (rounds 33-36 + date picker + read-only invoices)
+
+NOT PUSHED, NOT DEPLOYED. The exact candidate commit is given in the final report of this round (git log of the repository).
+
+### Test totals (local, isolated data)
+| Suite | Result |
+|---|---|
+| Backend (`pytest`, complete) | 449 passed |
+| Frontend unit tests (vitest) | 13 passed |
+| Production build (`next build`) | compiled successfully |
+| Browser: earlier chain (pass 14, 13, 12, parity, 3-11, views, audit_silent, last/next week, emp search, columns) | every suite passes; none failed |
+| Browser: pass34 (assigned-search modes) / pass35 (Sick Hours, Tracking Search, Invoice Search, Vacation) / pass36 (date picker) | 17/17, 21/21, 23/23 |
+| tw_pass13 (now in the repository), repeated on one database and under heavy CPU load | 29/29 each time |
+| Database audit (`audit_db.py`) | 39/39 |
+| Real-data rehearsal (production mode on the 85-table mirror) | 107 routes, 0 server errors, writes refused (423 x 124) |
+| Approved schema | 85 tables / 958 columns, files byte-identical to the live commit; no unapproved table or column in the schema |
+
+### Parity against Access (round 37)
+Access query logic (the office's exported SQL, form references replaced by the literal values) was run in a LOCAL Access file filled with the isolated test data
+(tools/access-parity/): Sick Hours 345 / 345 rows with 0 differences in hours, earned, used, zero-out, prior year and days worked; Tracking Search By Week 17 / 17 customer weeks with 0 differences.
+Not run in Access: Vacation Hours (backend test against SQL only), invoice contacts, the date picker's pixel appearance (the Access popup is a native control and cannot be captured; dimensions and layout follow its standard calendar).
+
+### Safe failure on real data (verified in the rehearsal)
+Sick Hours: usage / balance / dollar columns empty (8 columns named), Vacation Hours: closed with the message naming the missing columns (0 rows), Tracking Search / Invoice Search / contacts: work from approved columns; the demo database keeps everything available.
+
+### Invoice View / Print / PDF without write-back
+Investigated and built: Access's own commands only read tblTracking / tblCustomerWeeks and fill LOCAL holding tables, so the website renders rptInvoice / rptInvoiceByJob on the server (read-only)
+- View: opens the report; Print: the same report with the browser print dialog; Save to Single PDF: needs the Chromium renderer, which the current Railway image does not have: it answers 503 with the reason (deploying the PDF-capable image is a separate decision).
+- E-mail stays refused (no e-mail is sent, no invoice is marked sent). Address pages (rptAddressPage) are not rendered. Nothing is written to SQL (a test compares row counts and sent stamps before / after).
+
+### Remaining deployment blockers (decisions, not defects)
+1. Your authorization to push and deploy.
+2. The 12 columns for Sick / Vacation Hours on real data; tables for the 8 remaining class A forms.
+3. PDF-capable image (for Save-to-PDF; View and Print work without it).
+4. E-mail address visibility confirmation; class B scope; fresh export (data stale since 2026-12-10).

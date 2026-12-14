@@ -6,6 +6,7 @@
  * control shows only the controls of the active page, like Access. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AxCtl, HEADER_CTLS, HEADER_H, HEADER_W } from "./access-layout";
+import { AxDateInput, isDateField } from "./AxDatePicker";
 
 export type Bind = {
   onClick?: () => void;
@@ -166,6 +167,9 @@ export function AccessHeader({ binds, page, onPage, headerBg }: {
         const common: CSSProperties = { ...st, ...font(c, b), background: bg, ...SUNKEN, padding: "0 3px", textAlign: ALIGN[c.ta ?? "1"] };
         if (b?.input) {
           const inp = b.input;
+          if (inp.type !== "date" && isDateField(c.n, (c as { fmt?: string }).fmt))   // Access's date picker (txtAssignDate, ...)
+            return <AxDateInput key={c.n} name={c.n} title={title} value={inp.value} onChange={inp.onChange} onCommit={inp.onCommit}
+                                style={{ ...common, background: c.bs === 0 ? "#ffffff" : bg }} />;
           return (
             <input key={c.n} data-ax={c.n} title={title} type={inp.type ?? "text"} value={inp.value} aria-label={c.n}
                    onChange={(e) => inp.onChange(e.target.value)} onBlur={inp.onCommit}
