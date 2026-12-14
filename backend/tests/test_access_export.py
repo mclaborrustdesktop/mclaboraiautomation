@@ -66,7 +66,7 @@ def write_export(folder: Path, source_url: str, *, when: datetime | None = None,
                              "columns": columns, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "bytes": path.stat().st_size}
             total += len(rows)
     manifest = {"format": "mclabor-access-export/1", "export_id": f"{stamp}-STAFF-PC", "exported_at": when.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "pc": "STAFF-PC", "access_file": "MLS.accdb", "server": "<live-host-ip>", "server_name": "LIVE-HOST", "database": "McLabor",
+                "pc": "STAFF-PC", "access_file": "MLS.accdb", "server": "<live-host-ip>", "server_name": "LIVE-HOST", "server_reported": "LIVE-HOST\\SQLEXPRESS", "database_reported": "McLabor", "database": "McLabor",
                 "driver": "SQL Server Native Client 11.0", "source_label": "LIVE-HOST/McLabor via Access export", "spec_hash": "test",
                 "partial": partial, "row_total": total, "duplicate_keys_total": 0, "seconds": 0.1, "tables": tables}
     if latest_activity == "auto":      # the newest assignment time stamp the real utility reads from the database behind the links

@@ -148,6 +148,11 @@ class Settings(BaseSettings):
     sync_max_shrink_pct: int = 10
     sync_max_shrink_rows: int = 100
     sync_accept_export_id: str | None = None
+    # The traceable authorization an exceptional export needs (all three, or nothing is accepted): the export id, who authorized it, and why (at least 20 characters).
+    sync_accept_by: str | None = None
+    sync_accept_reason: str | None = None
+    # A table that is allowed to carry duplicate keys (first row wins) may carry at most this share of them.
+    sync_max_duplicate_pct: float = 1.0
     # The authorized production write-back (prepared, OFF by default): WRITEBACK_QUEUE=true makes the
     # search-only site QUEUE an administrator's tracking edits (webstore.WebWriteQueue) instead of
     # refusing them; the office applier tool (tools/office-writeback) applies them to the office SQL

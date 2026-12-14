@@ -238,20 +238,83 @@ def test_unexpected_deletions_and_an_emptied_table_prevent_activation(client, up
     assert _mirror_counts(mirror_engine) == before
 
 
-def test_duplicates_outside_the_known_table_prevent_activation_unless_that_export_is_accepted(client, upload_env, source_url, mirror_engine, monkeypatch):
-    folder = write_export(upload_env / "dup", source_url)
-    _rewrite_manifest(folder, lambda m: m["tables"]["tblCustomer"].update(duplicate_keys=4))
+def _dup_first_row(table_name, count=2):
+    """tweak for write_export: the first `count` rows of the table are written twice (real duplicate primary keys in the file)."""
+    def tweak(t, rows, cols):
+        return (rows + rows[:count] if t == table_name else rows), cols
+    return tweak
+
+
+def test_duplicate_primary_keys_are_never_loaded_silently_nor_overridable(client, upload_env, source_url, mirror_engine, monkeypatch):
+    # duplicates in the file that the manifest does not declare: the export is not what it claims to be
+    folder = write_export(upload_env / "d1", source_url, tweak=_dup_first_row("tblCustomer"))
     eid, _ = _upload(client, folder)
     final = uploadsync.process(eid, engine=mirror_engine)
-    assert final["state"] == "rejected" and any(p.startswith("tblCustomer: 4 duplicate") for p in final["problems"])
+    assert final["state"] == "rejected" and any("manifest declares 0" in p for p in final["problems"]), final["problems"]
+    # declared honestly, but the table is not known to carry duplicates: refused, and a complete authorization does not change that
+    folder = write_export(upload_env / "d2", source_url, tweak=_dup_first_row("tblCustomer"))
+    _rewrite_manifest(folder, lambda m: m["tables"]["tblCustomer"].update(duplicate_keys=2))
+    eid, _ = _upload(client, folder)
+    monkeypatch.setattr(settings, "sync_accept_export_id", eid)
+    monkeypatch.setattr(settings, "sync_accept_by", "Ray")
+    monkeypatch.setattr(settings, "sync_accept_reason", "testing that duplicates are never accepted")
+    final = uploadsync.process(eid, engine=mirror_engine)
+    assert final["state"] == "rejected" and any("not known to carry duplicates" in p for p in final["problems"]), final["problems"]
     assert sum(max(0, n) for n in _mirror_counts(mirror_engine).values()) == 0
-    # an administrator names exactly this export: the soft rule is accepted and the load goes through (and says so)
-    folder2 = write_export(upload_env / "dup2", source_url)
-    _rewrite_manifest(folder2, lambda m: m["tables"]["tblCustomer"].update(duplicate_keys=4))
+
+
+def test_a_known_duplicate_table_loads_first_row_wins_and_says_so(client, upload_env, source_url, mirror_engine):
+    folder = write_export(upload_env / "d3", source_url, tweak=_dup_first_row("tblEmployeeB"))
+    _rewrite_manifest(folder, lambda m: m["tables"]["tblEmployeeB"].update(duplicate_keys=2))
+    eid, _ = _upload(client, folder)
+    final = uploadsync.process(eid, engine=mirror_engine)
+    assert final["state"] == "done", final
+    assert any(w.startswith("NOTE: tblEmployeeB: 2 duplicate primary key") and "FIRST row" in w for w in final["warnings"]), final["warnings"]
+    assert _mirror_counts(mirror_engine)["tblEmployeeB"] == _count(source_url, "tblEmployeeB")     # each key once
+
+
+def test_a_row_without_a_primary_key_or_unreadable_is_refused(client, upload_env, source_url, mirror_engine):
+    def tweak(t, rows, cols):
+        if t == "tblProject":
+            rows = [dict(r) for r in rows]
+            rows[0][syncspec.primary_key("tblProject")] = None
+        return rows, cols
+    folder = write_export(upload_env / "pk", source_url, tweak=tweak)
+    eid, _ = _upload(client, folder)
+    final = uploadsync.process(eid, engine=mirror_engine)
+    assert final["state"] == "rejected" and any("without a valid primary key" in p for p in final["problems"]), final["problems"]
+
+
+def test_an_exceptional_export_needs_a_complete_recorded_authorization(client, upload_env, source_url, mirror_engine, monkeypatch):
+    _load_good(client, upload_env, source_url, mirror_engine)
+    before = _mirror_counts(mirror_engine)
+    shrunk = lambda t, rows, cols: (rows[: len(rows) // 3] if t == "tblTracking" else rows, cols)   # noqa: E731
+    folder = write_export(upload_env / "ex", source_url, tweak=shrunk)
+    eid, _ = _upload(client, folder)
+    # the id alone, or id + name without a reason, is not an authorization
+    def attempt():
+        if (uploadsync.read_status(eid) or {}).get("state") == "rejected":
+            _upload(client, folder)
+        return uploadsync.process(eid, engine=mirror_engine)["state"]
+    monkeypatch.setattr(settings, "sync_accept_export_id", eid)
+    assert attempt() == "rejected"
+    monkeypatch.setattr(settings, "sync_accept_by", "Ray")
+    assert attempt() == "rejected"
+    monkeypatch.setattr(settings, "sync_accept_reason", "short")
+    assert attempt() == "rejected"
+    assert _mirror_counts(mirror_engine) == before
+    # the export id, who, and a real reason: accepted for exactly this export, and the acceptance is traceable
+    monkeypatch.setattr(settings, "sync_accept_reason", "tracking rows were purged on purpose by the office on 2026-12-14")
+    eid_again, r = _upload(client, folder)          # the staff PC sends the same export again (a rejected export may be resent)
+    assert eid_again == eid and r.status_code == 200, r.text
+    final = uploadsync.process(eid, engine=mirror_engine)
+    assert final["state"] == "done" and any("ACCEPTED by Ray" in w for w in final["warnings"]), final
+    log = uploadsync.log_entries(200)
+    assert any(e["action"] == "override" and e["export_id"] == eid and "Ray" in (e["detail"] or "") and "purged on purpose" in (e["detail"] or "") for e in log)
+    # a DIFFERENT export is not covered by that authorization
+    folder2 = write_export(upload_env / "ex2", source_url, tweak=lambda t, rows, cols: (rows[: len(rows) // 5] if t == "tblTracking" else rows, cols))
     eid2, _ = _upload(client, folder2)
-    monkeypatch.setattr(settings, "sync_accept_export_id", eid2)
-    final2 = uploadsync.process(eid2, engine=mirror_engine)
-    assert final2["state"] == "done" and any("ACCEPTED by an administrator" in w for w in final2["warnings"])
+    assert uploadsync.process(eid2, engine=mirror_engine)["state"] == "rejected"
 
 
 def test_an_outdated_local_snapshot_exported_today_is_refused(client, upload_env, source_url, mirror_engine):
@@ -277,6 +340,18 @@ def test_going_back_in_time_and_the_wrong_server_are_refused(client, upload_env,
     eid, _ = _upload(client, folder)
     final = uploadsync.process(eid, engine=mirror_engine)
     assert final["state"] == "rejected" and any("not the authorized 'SOMEWHERE-ELSE'" in p for p in final["problems"])
+    # the pinned server, but the SQL Server itself answers as another one (a restored copy announced under the live name): refused
+    monkeypatch.setattr(settings, "sync_expected_server", "LIVE-HOST")
+    folder = write_export(upload_env / "srv2", source_url)
+    _rewrite_manifest(folder, lambda m: m.update(server_reported="COMP-27\\SQLEXPRESS"))
+    eid, _ = _upload(client, folder)
+    final = uploadsync.process(eid, engine=mirror_engine)
+    assert final["state"] == "rejected" and any("answers as 'comp-27'" in p and "restored copy" in p for p in final["problems"]), final["problems"]
+    # an export without the SQL Server's own answer (an old exporter) is refused as soon as a server is pinned
+    folder = write_export(upload_env / "srv3", source_url)
+    _rewrite_manifest(folder, lambda m: m.pop("server_reported"))
+    eid, _ = _upload(client, folder)
+    assert any("no verified server identity" in p for p in uploadsync.process(eid, engine=mirror_engine)["problems"])
 
 
 def test_a_failed_post_load_check_rolls_the_whole_load_back(client, upload_env, source_url, mirror_engine, monkeypatch):

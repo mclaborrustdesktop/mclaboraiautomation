@@ -614,3 +614,17 @@ Production write-back stays OFF; nothing was pushed or deployed; no SQL permissi
 | PDF-capable backend | Memory and rendering measured on a real Railway build; NOT deployed |
 | Sick / Vacation Hours columns | still pending your explicit approval |
 | Unchanged | 15 partial controls, blocked WCC report, 49 message menu entries, 8 blocked class A forms, 36 class B entries |
+
+## Round 40 status (2026-12-14) - source verification and sync hardening (local, not released)
+
+| Item | State |
+|---|---|
+| Source of the website's data | VERIFIED: a copy on COMP-27 (restored 2026-12-06 11:52 from a SERVER-1 backup taken 2026-12-06 11:00); not the live server; 8 days behind. See this-week-sync-source-verification-2026-12-14.md |
+| Live source (SERVER-1) and the staff PC whose Access links point to it | NOT inspected: not reachable / not identified from this PC. BLOCKER for a current mirror |
+| Railway pins (SYNC_EXPECTED_SOURCE / SYNC_EXPECTED_SERVER) | NOT changed; to be set only after the live source is verified and you authorize it |
+| Overrides | Tightened: duplicate keys and integrity violations are never overridable; exceptions need export id + who + reason and are logged |
+| Last known good mirror / no partial data | Verified on PostgreSQL 16 (tests/test_staged_load_postgres.py) |
+| Benchmark | Real 85-table export measured on this PC (125 s, 122.7 MB; pre-flight 24 s; first load 30.5 min; unchanged run 96 s); HTTPS upload and staff-PC export NOT measured |
+| Schedule | NOT activated |
+| PDF-capable backend | prepared and measured; NOT deployed |
+| Unchanged | 15 partial controls, blocked WCC report, 49 message menu entries, 8 blocked class A forms, 36 class B entries; Sick / Vacation columns pending your approval |

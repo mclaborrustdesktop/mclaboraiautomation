@@ -100,3 +100,27 @@ Not measured: the real export on a staff PC (needs the live source through Acces
 
 ### D. Activation order (revised, nothing done)
 1. Release (backend with the staging gates). 2. Set `SYNC_EXPECTED_SOURCE` / `SYNC_EXPECTED_SERVER` to the live server (decision above). 3. One manual export + upload from the staff PC: it must either load (counts match Access) or be rejected with readable reasons. 4. Time that first run. 5. Only then `3-Schedule-exports.cmd`.
+
+---
+## Update 2026-12-14 (round 40): overrides tightened, server identity proof, atomic visibility on PostgreSQL
+
+STILL NOT ACTIVATED; nothing deployed. See also `this-week-sync-source-verification-2026-12-14.md` (the current source is a December 6 COPY on COMP-27, not the live server).
+
+### Review of the validation overrides (replaces the round 39 rules)
+| Rule | Now |
+|---|---|
+| Primary-key duplicates in any table except the known one (tblEmployeeB) | HARD refusal. Never overridable, not even with a complete authorization. Duplicates are counted from the files themselves, not trusted from the manifest |
+| Manifest says one thing, the files another (duplicate count, row count, row total) | HARD refusal |
+| Duplicates in tblEmployeeB (a known quirk of the office data) | allowed only up to 1 % of the table (`SYNC_MAX_DUPLICATE_PCT`); the FIRST row of each key is loaded, and every load records a visible `NOTE:` with the count and example keys in the status, the load warnings and the upload log: never silent |
+| A row that cannot be read or has no valid integer primary key | HARD refusal (integrity violation) |
+| Wrong server / source label; the SQL Server does not answer as the pinned server; an export without the SQL Server's own answer once a server is pinned | HARD refusal |
+| Missing table, incomplete file, checksum / size / column-set differences, post-load count mismatch | HARD refusal (the load is rolled back) |
+| Soft rules: unexpected deletions (empty or shrunk table), outdated copy (no / old "latest activity", going back in time) | refused; may be accepted for ONE named export only with a COMPLETE recorded authorization: `SYNC_ACCEPT_EXPORT_ID`, `SYNC_ACCEPT_BY` (who) and `SYNC_ACCEPT_REASON` (why, at least 20 characters). Any of the three missing = not accepted. The acceptance is written to the upload log (action `override`: who, why, every problem accepted) and to the load's warnings (`ACCEPTED by ...`); a different export is not covered |
+How an authorized exception is loaded: a rejected export can be resent unchanged (same export id) after the three variables are set on Railway (a production setting: separate authorization each time); the staff PC's uploader prints the refusal reasons and exits 3.
+Foreign keys: the mirror deliberately has none (the office data contains orphan references that Access never enforced), so orphan references are not treated as errors; primary keys are.
+
+### The export now proves WHICH SQL Server it read
+`Export-ApprovedTables.ps1` asks the server behind the links `SELECT @@SERVERNAME, DB_NAME()` over the link's own connection (credentials stay inside it) and stores the answer as `server_reported` / `database_reported` in the manifest, next to the link's `SERVER=` text. Tested on this PC: the answer was `COMP-27\SQLEXPRESS` / `McLabor` and the utility warned that the newest record (2026-12-04) is more than 7 days old.
+
+### Last known good mirror, and no partial data for users - verified on PostgreSQL 16
+`tests/test_staged_load_postgres.py` loads through the real upload path into PostgreSQL with a second, independent connection playing "a user": while the new export has been fully applied inside the loader's transaction, the user still reads the OLD rows and counts; after the commit every changed value is the new one; for a load that fails validation after being fully applied the user's view and the table counts are exactly the previous dataset (a value that only the failed load contained is nowhere in the table), and no run is left marked "success".

@@ -114,7 +114,7 @@ Say "Export from the links of '$(Split-Path -Leaf $AccessFile)' on $pc, expectin
 
 $db = $engine.OpenDatabase($AccessFile, $false, $true)   # shared, READ-ONLY: staff can keep working; nothing in the file changes
 $manifestTables = [ordered]@{}
-$server = $null; $database = $null; $driver = $null
+$server = $null; $database = $null; $driver = $null; $firstConnect = $null
 $totalRows = 0; $totalDup = 0
 $sw = [Diagnostics.Stopwatch]::StartNew()
 try {
@@ -127,6 +127,7 @@ try {
         $srv = if ($connect -match '(?i)SERVER=([^;]+)') { $matches[1] } else { '' }
         $dbn = if ($connect -match '(?i)DATABASE=([^;]+)') { $matches[1] } else { '' }
         $drv = if ($connect -match '(?i)DRIVER=([^;]+)') { $matches[1] } else { '' }
+        if (-not $firstConnect) { $firstConnect = $connect }      # kept ONLY in memory for the identity probe below (never logged or shown)
         Remove-Variable connect                                   # never kept, logged or shown
         if ($srv.ToLower() -ne $ExpectServer.ToLower()) { throw "'$name' is linked to SERVER=$srv, not the expected $ExpectServer. Nothing exported." }
         if ($dbn.ToLower() -ne $ExpectDatabase.ToLower()) { throw "'$name' is linked to DATABASE=$dbn, not the expected $ExpectDatabase. Nothing exported." }
@@ -170,7 +171,20 @@ try {
         $v = $rsL.Fields.Item(0).Value; if ($v -ne $null -and $v -isnot [DBNull]) { $latest = ([DateTime]$v).ToString("yyyy-MM-dd'T'HH:mm:ss") }
         $rsL.Close()
     } catch { Say "  (freshness probe on tblTracking not possible: $($_.Exception.Message))" }
-    Say "Database behind the links: SERVER=$server DATABASE=$database; latest assignment time stamp: $(if ($latest) { $latest } else { 'unknown' })"
+    # Identity probe: ask the SQL Server behind the links WHO IT IS (a pass-through query over the link's own connection; the credentials stay inside the connection and are never read).
+    # The link text only says where Access was pointed; @@SERVERNAME is what answered. The website compares it with the authorized server.
+    $reported = $null; $reportedDb = $null
+    try {
+        $qd = $db.CreateQueryDef('')
+        $qd.Connect = $firstConnect
+        $qd.SQL = 'SELECT @@SERVERNAME AS srv, DB_NAME() AS dbn'
+        $qd.ReturnsRecords = $true
+        $rsI = $qd.OpenRecordset(4, 4)
+        $reported = [string]$rsI.Fields.Item(0).Value; $reportedDb = [string]$rsI.Fields.Item(1).Value
+        $rsI.Close(); $qd.Close()
+    } catch { Say "  (identity probe not possible: $($_.Exception.Message))" }
+    $firstConnect = $null
+    Say "Database behind the links: SERVER=$server DATABASE=$database; the SQL Server answers as '$reported' / '$reportedDb'; latest assignment time stamp: $(if ($latest) { $latest } else { 'unknown' })"
     # Office summaries: single numbers computed HERE, on the office PC, and sent instead of the records behind them.
     # health_insurance_alarm = DCount("EmployeeID", "qryEmployeeHealthInsuranceAlarm"), the test the This Week screen makes
     # for its Health Ins label. Only the count leaves this PC; no health record is exported.
@@ -192,7 +206,7 @@ else { try { $ip = [Net.IPAddress]::Parse($server); $serverName = ([Net.Dns]::Ge
 $label = "$serverName/$database via Access export"
 $manifest = [ordered]@{
     format = 'mclabor-access-export/1'; export_id = "$stamp-$pc"; exported_at = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
-    pc = $pc; access_file = (Split-Path -Leaf $AccessFile); server = $server; server_name = $serverName; database = $database; driver = $driver
+    pc = $pc; access_file = (Split-Path -Leaf $AccessFile); server = $server; server_name = $serverName; database = $database; driver = $driver; server_reported = $reported; database_reported = $reportedDb
     source_label = $label; latest_activity = $latest; spec_hash = $spec.spec_hash; partial = [bool]($Tables -or $Limit -gt 0); row_total = $totalRows; duplicate_keys_total = $totalDup
     seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1); summaries = $summaries; tables = $manifestTables
 }

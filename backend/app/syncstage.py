@@ -24,7 +24,8 @@ from typing import Any
 from .config import settings
 
 HARD = "hard"     # never overridable
-SOFT = "soft"     # an administrator may accept one named export
+SOFT = "soft"     # may be accepted for ONE named export by a recorded authorization (id + who + why)
+NOTE = "note"     # does not block; recorded in the load's warnings so it is never silent
 
 
 class Problem(str):
@@ -38,13 +39,38 @@ class Problem(str):
         return o
 
 
-def _count_lines(path: Path) -> int:
-    n = 0
+def _scan(path: Path, pk: str) -> dict[str, Any]:
+    """One pass over a table file: rows, unreadable rows, rows without a valid integer primary key, and REAL duplicate keys (not just what the manifest says)."""
+    import json
+
+    seen: set[int] = set()
+    n = bad_json = bad_key = dup = 0
+    examples: list[int] = []
     with gzip.open(path, "rt", encoding="utf-8") as f:
         for line in f:
-            if line.strip():
-                n += 1
-    return n
+            if not line.strip():
+                continue
+            n += 1
+            try:
+                row = json.loads(line)
+            except ValueError:
+                bad_json += 1
+                continue
+            try:
+                key = row[pk] if isinstance(row, dict) else None
+                if key is None or isinstance(key, bool):
+                    raise ValueError
+                key = int(key)
+            except (ValueError, TypeError, KeyError):
+                bad_key += 1
+                continue
+            if key in seen:
+                dup += 1
+                if len(examples) < 3:
+                    examples.append(key)
+            else:
+                seen.add(key)
+    return {"rows": n, "bad_json": bad_json, "bad_key": bad_key, "duplicates": dup, "examples": examples}
 
 
 def _parse_time(v: Any) -> datetime | None:
@@ -68,32 +94,50 @@ def preflight(src, mirror_counts: dict[str, int], last_loaded_activity: str | No
     problems: list[Problem] = []
     now = now or datetime.now(timezone.utc)
 
-    # --- completeness / row counts
+    # --- completeness / row counts, readable rows, valid primary keys, REAL duplicate keys (counted from the files, compared with the manifest)
+    from . import syncspec
+
     total = 0
+    allowed = allowed_duplicate_tables()
+    actual_dups: dict[str, int] = {}
     for table, info in m["tables"].items():
         path = folder / info["file"]
         if not path.exists():
             problems.append(Problem(f"{table}: the table file is missing from the export (incomplete export)"))
             continue
-        n = _count_lines(path)
+        sc = _scan(path, info.get("key") or syncspec.primary_key(table))
+        n = sc["rows"]
         total += n
+        actual_dups[table] = sc["duplicates"]
         if n != int(info.get("rows", -1)):
             problems.append(Problem(f"{table}: the file holds {n:,} rows but the manifest announces {int(info.get('rows', -1)):,} (row-count mismatch: incomplete or altered export)"))
+        if sc["bad_json"] or sc["bad_key"]:
+            problems.append(Problem(f"{table}: {sc['bad_json']:,} unreadable row(s) and {sc['bad_key']:,} row(s) without a valid primary key (integrity violation)"))
+        declared = int(info.get("duplicate_keys") or 0)
+        if sc["duplicates"] != declared:
+            problems.append(Problem(f"{table}: the file holds {sc['duplicates']:,} duplicate key(s) but the manifest declares {declared:,} (the export is not what it claims to be)"))
+        if sc["duplicates"]:
+            if table not in allowed:
+                problems.append(Problem(f"{table}: {sc['duplicates']:,} duplicate primary key(s), e.g. {sc['examples']} (this table is not known to carry duplicates; duplicates are never loaded silently)"))
+            elif sc["duplicates"] > max(1, n * float(settings.sync_max_duplicate_pct) / 100.0):
+                problems.append(Problem(f"{table}: {sc['duplicates']:,} duplicate primary keys is more than {settings.sync_max_duplicate_pct:g} % of its {n:,} rows"))
+            else:
+                problems.append(Problem(f"{table}: {sc['duplicates']:,} duplicate primary key(s), e.g. {sc['examples']}: the FIRST row of each key is loaded, the others are skipped (known quirk of this table)", NOTE))
     if m.get("row_total") is not None and int(m["row_total"]) != total:
         problems.append(Problem(f"the manifest announces {int(m['row_total']):,} rows in total but the files hold {total:,}"))
 
-    # --- duplicate records
-    allowed = allowed_duplicate_tables()
-    for table, info in m["tables"].items():
-        dup = int(info.get("duplicate_keys") or 0)
-        if dup and table not in allowed:
-            problems.append(Problem(f"{table}: {dup:,} duplicate key(s) in the export (only {', '.join(sorted(allowed)) or 'no table'} is known to carry duplicates)", SOFT))
-
     # --- authority of the source: the announced server / label, and a current (not outdated) database
     if settings.sync_expected_server:
+        want = settings.sync_expected_server.strip().lower()
         got = str(m.get("server_name") or m.get("server") or "").strip().lower()
-        if got != settings.sync_expected_server.strip().lower():
+        if got != want:
             problems.append(Problem(f"the export comes from server '{got or 'unknown'}', not the authorized '{settings.sync_expected_server}'"))
+        # the link text only says where Access was pointed; @@SERVERNAME is what the SQL Server itself answered (instance name after the backslash is ignored)
+        reported = str(m.get("server_reported") or "").strip().lower().split("\\")[0]
+        if not reported:
+            problems.append(Problem("the export carries no verified server identity (the SQL Server's own answer); update the staff PC's export utility"))
+        elif reported != want:
+            problems.append(Problem(f"the SQL Server behind the export answers as '{reported}', not the authorized '{settings.sync_expected_server}': it is another server or a restored copy"))
     if settings.sync_expected_source and src.label.strip().lower() != settings.sync_expected_source.strip().lower():
         problems.append(Problem(f"the export announces the source '{src.label}', not the authorized '{settings.sync_expected_source}'"))
     la = _parse_time(m.get("latest_activity"))
@@ -124,10 +168,20 @@ def preflight(src, mirror_counts: dict[str, int], last_loaded_activity: str | No
     return problems
 
 
+def override_authorization(export_id: str) -> dict[str, str] | None:
+    """The recorded authorization for ONE exceptional export: its id, who authorized it and why. Anything missing = no authorization."""
+    if not settings.sync_accept_export_id or settings.sync_accept_export_id.strip() != export_id:
+        return None
+    by, why = (settings.sync_accept_by or "").strip(), (settings.sync_accept_reason or "").strip()
+    if not by or len(why) < 20:
+        return None
+    return {"export_id": export_id, "authorized_by": by, "reason": why}
+
+
 def blocking(problems: list[Problem], export_id: str) -> list[Problem]:
-    """Problems that stop the load: all hard ones, and the soft ones unless an administrator accepted exactly this export."""
-    accepted = bool(settings.sync_accept_export_id) and settings.sync_accept_export_id.strip() == export_id
-    return [p for p in problems if p.kind == HARD or not accepted]
+    """Problems that stop the load: all hard ones, and the soft ones unless this exact export carries a complete, recorded authorization. Notes never block."""
+    accepted = override_authorization(export_id) is not None
+    return [p for p in problems if p.kind == HARD or (p.kind == SOFT and not accepted)]
 
 
 class TxEngine:

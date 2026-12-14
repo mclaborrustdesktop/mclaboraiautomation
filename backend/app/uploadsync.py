@@ -149,7 +149,10 @@ def store_file(export_id: str, table: str, stream: BinaryIO, declared_length: in
         raise ValueError(f"file larger than {settings.upload_max_file_mb} MB")
     folder = _folder(export_id)
     st = read_status(export_id)
-    if st and st.get("state") not in (None, "receiving"):
+    if st and st.get("state") == "rejected":
+        # a rejected export may be sent again unchanged (same export id): that is how an export that an administrator has since authorized is loaded
+        _write_status(folder, state="receiving", resent_after_rejection=True)
+    elif st and st.get("state") not in (None, "receiving"):
         raise ValueError(f"upload {export_id} is already {st.get('state')}; start a new export")
     (folder / "tables").mkdir(parents=True, exist_ok=True)
     total = sum(f.stat().st_size for f in (folder / "tables").glob("*.jsonl.gz"))
@@ -314,7 +317,11 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
             return _write_status(folder, state="rejected", finished_at=datetime.utcnow().isoformat(timespec="seconds"), phase="pre-flight",
                                  error=f"The export was NOT loaded; the website keeps its current data. {len(stop)} problem(s): " + " | ".join(stop[:6])[:600],
                                  problems=[str(p) for p in stop[:30]])
-        soft_accepted = [str(p) for p in problems if p not in stop]
+        soft_accepted = [str(p) for p in problems if p not in stop and p.kind == syncstage.SOFT]
+        notes = [str(p) for p in problems if p.kind == syncstage.NOTE]
+        auth = syncstage.override_authorization(export_id) if soft_accepted else None
+        if soft_accepted and auth:
+            record(None, "override", "ok", export_id, detail=f"accepted by {auth['authorized_by']}: {auth['reason']} | problems accepted: " + "; ".join(soft_accepted)[:600])
         # ---- gate 2: the load runs in ONE transaction; the mirror changes only if the post-load checks pass
         load_started = datetime.utcnow() - timedelta(seconds=2)
         conn = mirror_engine.connect()
@@ -341,7 +348,10 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
         committed = True
         rep["integrity_problems"] = []
         if soft_accepted:
-            rep["warnings"] = list(rep.get("warnings") or []) + [f"ACCEPTED by an administrator: {p}" for p in soft_accepted]
+            rep["warnings"] = list(rep.get("warnings") or []) + [f"ACCEPTED by {auth['authorized_by']} ({auth['reason']}): {p}" for p in soft_accepted]
+        if notes:
+            rep["warnings"] = list(rep.get("warnings") or []) + [f"NOTE: {p}" for p in notes]
+            record(None, "process", "warning", export_id, detail="; ".join(notes)[:600])
         state.set_meta("last_export_id", source.export_id)
         if source.manifest.get("latest_activity"):
             state.set_meta("last_latest_activity", str(source.manifest["latest_activity"]))
