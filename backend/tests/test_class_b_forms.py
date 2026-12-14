@@ -185,3 +185,69 @@ def test_employee_hours_by_week_caps_regular_hours_and_filters(client, admin_hea
     assert all((r[f"WeekHours{i:02d}"] or 0) == 0 or r[f"WeekHours{i:02d}"] >= 30 for r in ge for i in range(1, 54))
     q1 = client.get(base + "&hours_type=Total Hours&quarter=Q1", headers=admin_headers).json()["rows"]
     assert sum(r["WeekHoursTotal"] for r in q1) <= sum(r["WeekHoursTotal"] for r in tot) + 1e-9
+
+
+def test_full_time_employees_by_month_counts_match_independent_sql(client, admin_headers, engine):
+    y = client.get("/api/tracking/employee-hours?kind=month&year=2026", headers=admin_headers).json()["years"][0]
+    j = client.get(f"/api/tracking/full-time-employees-by-month?year={y}", headers=admin_headers).json()
+    assert j["rows"] and not j.get("blocked")
+    month = client.get(f"/api/tracking/employee-hours?kind=month&year={y}&hours_type=Total Hours", headers=admin_headers).json()["rows"]
+    with Session(engine) as s:
+        excl = {r[0] for r in s.execute(text("SELECT EmployeeID FROM tblEmployeeB WHERE EmployeeExcludeFromReports = 1")).all()}
+    for r in j["rows"]:
+        mo = int(r["MonthNum"])
+        hrs = [x[f"MonthHours{mo:02d}"] for x in month if x["PayrollCoOnSiteID"] == r["PayrollCoOnSiteID"] and x["EmployeeID"] not in excl and x[f"MonthHours{mo:02d}"]]
+        ft = [h for h in hrs if h >= 130]
+        pt = [h for h in hrs if h < 130]
+        assert (r["Employees"] or 0) == len(hrs) and (r["EmployeesFullTime"] or 0) == len(ft) and (r["EmployeesPartTime"] or 0) == len(pt)
+        assert (r["PartTimeHours"] or 0) == sum(pt)
+        assert r["EmployeesFullTimeEquivalent"] == (int(sum(pt) // 130) if pt else None)
+        assert r["TotalEmployeesFullTime"] == len(ft) + int(sum(pt) // 130)
+    keys = [(r["YearNum"], (r["PayrollCoOnSiteInitials"] or "").lower(), r["MonthNum"]) for r in j["rows"]]
+    assert keys == sorted(keys)
+
+
+def test_yearly_revenue_matches_independent_sql(client, admin_headers, engine):
+    j = client.get("/api/tracking/yearly-revenue", headers=admin_headers).json()
+    assert j["years"] and j["captions"][-1] == f"YTD {j['years'][-1]}"
+    with Session(engine) as s:
+        n_cust = s.execute(text("SELECT COUNT(*) FROM tblCustomer")).scalar()
+        exp = {}
+        for cid, ay, tot in s.execute(text("SELECT CustomerID, AssignYear, SUM(InvoiceAmount) FROM tblTracking GROUP BY CustomerID, AssignYear")).all():
+            if ay in j["years"]:
+                exp.setdefault(cid, {})[ay] = tot
+        since = dict(s.execute(text("SELECT CustomerID, MIN(substr(WeekEndingDate,1,10)) FROM tblCustomerWeeks GROUP BY CustomerID")).all())
+    assert len(j["rows"]) == n_cust                                  # every customer, with or without revenue
+    for r in j["rows"]:
+        e = exp.get(r["CustomerID"], {})
+        for i, y in enumerate(j["years"], 1):
+            assert (r[f"Revenue{i:02d}"] or 0) == (e.get(y) or 0) or abs((r[f"Revenue{i:02d}"] or 0) - (e.get(y) or 0)) < 0.005
+        for i in range(len(j["years"]) + 1, 17):
+            assert r[f"Revenue{i:02d}"] is None
+        tot = sum(e.get(y) or 0 for y in j["years"])
+        assert (r["RevenueTotal"] is None) == (tot == 0) and (tot == 0 or abs(r["RevenueTotal"] - tot) < 0.005)
+        assert (str(r["CustomerSince"]) if r["CustomerSince"] else None) == since.get(r["CustomerID"])
+    names = [(r["CustBusName"] or "").lower() for r in j["rows"]]
+    assert names == sorted(names)
+
+
+def test_employee_reviews_groups_match_independent_sql(client, admin_headers, engine):
+    j = client.get("/api/tracking/employee-reviews", headers=admin_headers).json()
+    with Session(engine) as s:
+        notes = s.execute(text("SELECT EmployeeID, EmployeeNoteReviewRequestDate, EmployeeNoteReviewScheduleDate, EmployeeNoteReviewCompleteDate FROM tblEmployeeNotes WHERE EmployeeNoteTypeID = 7")).all()
+        allc = dict(s.execute(text("SELECT EmployeeID, COUNT(*) FROM tblEmployeeNotes GROUP BY EmployeeID")).all())
+    groups = {}
+    for e, rq, sc, cd in notes:
+        gn = 99999999 if cd is None else int(str(cd)[:10].replace("-", ""))
+        groups.setdefault((e, gn), []).append((rq, sc))
+    assert len(j["rows"]) == len(groups) > 0
+    for r in j["rows"]:
+        g = groups[(r["EmployeeID"], r["GroupNum"])]
+        assert (r["ReviewRequests"] or 0) == sum(1 for rq, _ in g if rq is not None)
+        assert r["EmployeeNotesCount"] == allc[r["EmployeeID"]] and r["EmployeeNotesHistory"] == "Notes"
+        assert (r["ReviewCompleteDate"] is None) == (r["GroupNum"] == 99999999)
+        assert r["EmployeePayrollCoOnSiteHealthInsuranceNotes"] is None and r["FirstWeekAssigned"] is None
+    keys = [(r["FullName"].lower(), r["GroupNum"]) for r in j["rows"]]
+    assert keys == sorted(keys)
+    w = client.get("/api/tracking/employee-reviews?weeks_assigned=true", headers=admin_headers).json()["rows"]
+    assert any(r["FirstWeekAssigned"] and r["LastWeekAssigned"] >= r["FirstWeekAssigned"] for r in w)

@@ -5017,6 +5017,32 @@ def employee_hours_rows(kind: str, year: int, quarter: str | None = None, start:
             "payroll_cos": [{"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials} for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()]}
 
 
+@router.get("/full-time-employees-by-month")
+def full_time_employees_by_month_rows(year: int, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmFullTimeEmployeesByMonthSearch: per payroll company and month of the year, the employees with 130 or more hours (full time), the part-time hours and their full-time equivalent."""
+    from .. import report_forms as rf
+
+    out = rf.full_time_employees_by_month(db, year)
+    return {**out, "years": rf.hours_years(db),
+            "payroll_cos": [{"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials} for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()]}
+
+
+@router.get("/yearly-revenue")
+def yearly_revenue_rows(db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmYearlyRevenueSearch ("Yearly Revenue"): invoiced revenue per customer and year over the last 15 years."""
+    from .. import report_forms as rf
+
+    return rf.yearly_revenue(db)
+
+
+@router.get("/employee-reviews")
+def employee_review_rows(weeks_assigned: bool = False, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmEmployeeReviewSearch ("Employee Review Search"): review requests / schedule / completion per employee (employee notes of type 7)."""
+    from .. import report_forms as rf
+
+    return {"rows": rf.employee_reviews(db, weeks_assigned)}
+
+
 @router.get("/check-weekly-rates")
 def check_weekly_rates_rows(week: date | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmCheckWeeklyRatesSearch ("Check Weekly Rates"): the week's assignments with pay / bill rates, margin, company expenses and the salesmen."""

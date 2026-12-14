@@ -307,6 +307,10 @@ export const api = {
     for (const k of ["quarter", "start", "end", "hours_type", "work_hours"] as const) if (p[k]) q.set(k, p[k] as string);
     return request<{ rows: Record<string, unknown>[]; years: number[]; payroll_cos: { id: number; initials: string | null }[] }>(`/api/tracking/employee-hours?${q}`);
   },
+  /** frmYearlyRevenueSearch / frmEmployeeReviewSearch / frmFullTimeEmployeesByMonthSearch */
+  yearlyRevenue: () => request<{ rows: Record<string, unknown>[]; years: number[]; captions: string[]; message: string | null }>(`/api/tracking/yearly-revenue`),
+  employeeReviews: (weeksAssigned: boolean) => request<{ rows: Record<string, unknown>[] }>(`/api/tracking/employee-reviews?weeks_assigned=${weeksAssigned}`),
+  fullTimeByMonth: (year: number) => request<{ rows: Record<string, unknown>[]; blocked?: string; years: number[]; payroll_cos: { id: number; initials: string | null }[] }>(`/api/tracking/full-time-employees-by-month?year=${year}`),
   /** frmCheckWeeklyRatesSearch */
   checkWeeklyRates: (week: string) => request<{ rows: Record<string, unknown>[]; week_ending: string; salesmen: { id: number; name: string }[]; payroll_cos: { id: number; initials: string | null }[] }>(
     `/api/tracking/check-weekly-rates?week=${week}`),

@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from . import models as m
@@ -214,4 +214,148 @@ def employee_hours(db: Session, kind: str, year: int, quarter: str | None = None
             row[f"{P}{i:02d}"] = cols.get(i)
         rows.append(row)
     rows.sort(key=lambda r: ((r["EmFirstName"] or "").lower(), (r["EmLastName"] or "").lower(), (r["EmMiddle"] or "").lower(), (r["PayrollCoOnSiteInitials"] or "").lower()))
+    return rows
+
+
+# ------------------------------------------------------------------------------------------------ batch D: frmFullTimeEmployeesByMonthSearch
+FULL_TIME_HOURS = 130
+
+
+def full_time_employees_by_month(db: Session, year: int) -> dict:
+    """FillFullTimeEmployeesByMonthSearchHolding: the per-day hours of the year (tblTracking, ExpenseTypeID Null; employees on tblEmployeeExcludeFromReports removed -
+    EmployeeExcludeFromReports_Fill / _DeleteData) summed per employee / payroll company / month; per payroll company and month: Employees = count, EmployeesFullTime = count with
+    >= 130 hours, EmployeesPartTime = count < 130, PartTimeHours = their hours, EmployeesFullTimeEquivalent = Int(PartTimeHours / 130), TotalEmployeesFullTime = FT + FTE. A row exists for
+    every (payroll company, month) pair seen in the year's data. Sorted YearNum, PayrollCoOnSiteInitials, MonthNum.
+    tblEmployeeB.EmployeeExcludeFromReports is NOT an approved column: on real data the report is blocked (`blocked` is set) instead of counting excluded employees."""
+    if m.EmployeeBRow is None:
+        return {"rows": [], "blocked": "Full-Time Employees by Month removes the employees marked Exclude From Reports (tblEmployeeExcludeFromReports <- tblEmployeeB.EmployeeExcludeFromReports), which is not an approved column. "
+                                        "Counting them would give different numbers than Access, so the report stays closed until that column is approved."}
+    excluded = {e for (e,) in db.execute(select(m.EmployeeBRow.EmployeeID).where(m.EmployeeBRow.EmployeeExcludeFromReports.is_(True))).all()}
+    T = m.Tracking
+    fields = (("SatHours", 6), ("SunHours", 5), ("MonHours", 4), ("TueHours", 3), ("WedHours", 2), ("ThuHours", 1), ("FriHours", 0))
+    agg: dict = defaultdict(lambda: [0.0] * 7)
+    for r in db.execute(select(T.EmployeeID, T.PayrollCoOnSiteID, T.WeekEndingDate, *[getattr(T, f) for f, _ in fields])
+                        .where(T.ExpenseTypeID.is_(None), T.WeekEndingDate.between(date(year - 1, 12, 1), date(year + 1, 1, 31)))).all():
+        if r[0] in excluded:
+            continue
+        a = agg[(r[0], r[1], _d(r[2]))]
+        for i in range(7):
+            a[i] += float(r[3 + i] or 0)
+    per: dict = defaultdict(float)                       # (employee, payco, month) -> hours
+    for (emp, pco, we), hrs in agg.items():
+        for (f, back), h in zip(fields, hrs):
+            d = we - timedelta(days=back)
+            if h > 0 and d.year == year:
+                per[(emp, pco, d.month)] += h
+    months = sorted({k[2] for k in per})
+    pcos = sorted({k[1] for k in per}, key=lambda x: (x is None, x))
+    pc = {p.PullDownPayrollCoOnSiteID: p for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()}
+    import calendar
+
+    rows = []
+    for pco in pcos:
+        for mo in months:
+            hrs = [h for (e, p, mm), h in per.items() if p == pco and mm == mo]
+            ft = [h for h in hrs if h >= FULL_TIME_HOURS]
+            pt = [h for h in hrs if h < FULL_TIME_HOURS]
+            pth = sum(pt) if pt else None
+            fte = None if pth is None else int(pth // FULL_TIME_HOURS)
+            p = pc.get(pco)
+            rows.append({"key": f"{year}|{pco}|{mo:02d}", "YearNum": year, "PayrollCoOnSiteID": pco, "MonthNum": f"{mo:02d}", "MonthDesc": calendar.month_name[mo],
+                         "PayrollCoOnSiteInitials": p.PullDownPayrollCoOnSiteInitials if p else None, "PayrollCoOnSiteColorID": getattr(p, "PullDownPayrollCoOnSiteColorID", None) if p else None,
+                         "Employees": len(hrs) or None, "EmployeesFullTime": len(ft) or None, "EmployeesPartTime": len(pt) or None, "PartTimeHours": pth,
+                         "EmployeesFullTimeEquivalent": fte, "TotalEmployeesFullTime": (len(ft) or 0) + (fte or 0)})
+    rows.sort(key=lambda r: (r["YearNum"], (r["PayrollCoOnSiteInitials"] or "").lower(), r["MonthNum"]))
+    return {"rows": rows}
+
+
+# ------------------------------------------------------------------------------------------------ batch D: frmYearlyRevenueSearch
+YEARLY_MAX_YEARS = 15
+
+
+def yearly_revenue(db: Session, today: date | None = None) -> dict:
+    """FillYearlyRevenueSearchHolding: one row per tblCustomer (customer data, customer type, salesman "First Last"); the revenue crosstab = Sum(tblTracking.InvoiceAmount) per customer and
+    AssignYear for the years Year(Date) - 15 .. Year(Date) that exist in the data; the n-th year (ascending) fills Revenue{n}, the last one is captioned "YTD <year>"; RevenueTotal =
+    the Nz sum of the columns (Null when 0); CustomerSince / LastWeekEndingDate = first / last tblCustomerWeeks week; FirstWeekEndingDate = first tblTracking week with hours;
+    CustEntryDate = CustEntryTimestamp. With no tracking data in the range the holding keeps just the customers and Access says "There was no Tracking data in the date range."."""
+    today = today or date.today()
+    T = m.Tracking
+    lo, hi = today.year - YEARLY_MAX_YEARS, today.year
+    sums: dict = defaultdict(lambda: defaultdict(lambda: None))
+    years: set = set()
+    for cid, ay, tot in db.execute(select(T.CustomerID, T.AssignYear, func.sum(T.InvoiceAmount)).where(T.AssignYear.between(lo, hi)).group_by(T.CustomerID, T.AssignYear)).all():
+        years.add(ay)
+        sums[cid][ay] = None if tot is None else float(tot)
+    years_sorted = sorted(y for y in years if y is not None)
+    cw = {cid: (mn, mx) for cid, mn, mx in db.execute(select(m.CustomerWeek.CustomerID, func.min(m.CustomerWeek.WeekEndingDate), func.max(m.CustomerWeek.WeekEndingDate)).group_by(m.CustomerWeek.CustomerID)).all()}
+    hours = or_(*[func.coalesce(getattr(T, f), 0) > 0 for f in ("SatHours", "SunHours", "MonHours", "TueHours", "WedHours", "ThuHours", "FriHours")])
+    first = {cid: mn for cid, mn in db.execute(select(T.CustomerID, func.min(T.WeekEndingDate)).where(hours).group_by(T.CustomerID)).all()}
+    types = {t.PullDownCustomerTypeID: t.PullDownCustomerType for t in db.execute(select(m.PullDownCustomerType)).scalars()}
+    sm = {s.PullDownSalesmanID: f"{s.PullDownSalesmanFName or ''} {s.PullDownSalesmanLName or ''}" for s in db.execute(select(m.PullDownSalesman)).scalars()}
+    rows = []
+    for c in db.execute(select(m.Customer)).scalars():
+        row = {"key": str(c.CustomerID), "CustomerID": c.CustomerID, "CustBusName": c.CustBusName, "Street": c.Street, "City": c.City, "State": c.State,
+               "CustomerTypeID": c.CustomerTypeID, "CustomerType": types.get(c.CustomerTypeID), "SalesmanID": c.SalesmanID, "Salesman": sm.get(c.SalesmanID),
+               "CustomerSince": _d(cw[c.CustomerID][0]) if c.CustomerID in cw else None, "LastWeekEndingDate": _d(cw[c.CustomerID][1]) if c.CustomerID in cw else None,
+               "FirstWeekEndingDate": _d(first[c.CustomerID]) if c.CustomerID in first else None, "CustEntryDate": c.CustEntryTimestamp}
+        total = 0.0
+        for n in range(1, YEARLY_MAX_YEARS + 2):
+            v = sums[c.CustomerID].get(years_sorted[n - 1]) if c.CustomerID in sums and n <= len(years_sorted) else None
+            row[f"Revenue{n:02d}"] = v
+            total += v or 0
+        row["RevenueTotal"] = total or None
+        rows.append(row)
+    rows.sort(key=lambda r: (r["CustBusName"] or "").lower())
+    caps = [f"YTD {y}" if i == len(years_sorted) - 1 else str(y) for i, y in enumerate(years_sorted)]
+    return {"rows": rows, "years": years_sorted, "captions": caps, "message": None if years_sorted else "There was no Tracking data in the date range."}
+
+
+# ------------------------------------------------------------------------------------------------ batch D: frmEmployeeReviewSearch
+def employee_reviews(db: Session, weeks_assigned: bool = False) -> list[dict]:
+    """qryEmployeeReviewSearchHolding_Append + the _Update queries: one row per employee and review GROUP (employee notes of type 7; GroupNum = the review complete date as yyyymmdd, 99999999 while not
+    completed). ReviewRequests = count of the group's notes with a request date; ReviewRequestDate / ReviewScheduleDate = the group's latest dates; the user names (and the review type of the
+    request) come from the note carrying that date; EmployeeNotesCount = all of the employee's notes; FullName = "First Last"; EmployeeNotesHistory = "Notes". FirstWeekAssigned / LastWeekAssigned
+    stay empty until the Access button "First and Last Weeks Assigned" (cmdFirstAndLastWeeksAssigned: min / max tblTracking.WeekEndingDate with TotalHours > 0). The health insurance notes
+    column is restricted health information and is never read. Sorted FullName, GroupNum."""
+    N = m.EmployeeNote
+    notes = db.execute(select(N).where(N.EmployeeNoteTypeID == 7).order_by(N.EmployeeNoteID)).scalars().all()
+    allcount = {e: c for e, c in db.execute(select(N.EmployeeID, func.count(N.EmployeeNoteID)).group_by(N.EmployeeID)).all()}
+    types = {t.PullDownEmployeeReviewTypeID: t.PullDownEmployeeReviewType for t in db.execute(select(m.PullDownEmployeeReviewType)).scalars()}
+    emp = {e.EmployeeID: e for e in db.execute(select(m.Employee).where(m.Employee.EmployeeID.in_({n.EmployeeID for n in notes} or {-1}))).scalars()}
+    groups: dict = {}
+    for n in notes:
+        cd = _d(n.EmployeeNoteReviewCompleteDate)
+        gn = 99999999 if cd is None else int(cd.strftime("%Y%m%d"))
+        groups.setdefault((n.EmployeeID, gn), []).append(n)
+    first_last: dict = {}
+    if weeks_assigned:
+        T = m.Tracking
+        for e, mn, mx in db.execute(select(T.EmployeeID, func.min(T.WeekEndingDate), func.max(T.WeekEndingDate)).where(T.TotalHours > 0).group_by(T.EmployeeID)).all():
+            first_last[e] = (_d(mn), _d(mx))
+
+    def latest(ns, attr):
+        vals = [getattr(n, attr) for n in ns if getattr(n, attr) is not None]
+        return max(vals) if vals else None
+
+    rows = []
+    for (eid, gn), ns in groups.items():
+        e = emp.get(eid)
+        if e is None:                                      # INNER JOIN tblEmployee
+            continue
+        rq, sc = latest(ns, "EmployeeNoteReviewRequestDate"), latest(ns, "EmployeeNoteReviewScheduleDate")
+        cd = _d(ns[0].EmployeeNoteReviewCompleteDate)
+        rq_note = [n for n in ns if rq is not None and n.EmployeeNoteReviewRequestDate == rq]
+        sc_note = [n for n in ns if sc is not None and n.EmployeeNoteReviewScheduleDate == sc]
+        cd_note = [n for n in ns if cd is not None and _d(n.EmployeeNoteReviewCompleteDate) == cd]
+        fl = first_last.get(eid, (None, None))
+        rows.append({"key": f"{eid}|{gn}", "EmployeeID": eid, "EmFirstName": e.EmFirstName, "EmMiddle": e.EmMiddle, "EmLastName": e.EmLastName, "GroupNum": gn,
+                     "FullName": f"{e.EmFirstName or ''} {e.EmLastName or ''}",
+                     "ReviewRequests": sum(1 for n in ns if n.EmployeeNoteReviewRequestDate is not None) or None,
+                     "ReviewRequestDate": _d(rq), "ReviewRequestDateUserName": rq_note[-1].EmployeeNoteUserName if rq_note else None,
+                     "ReviewType": types.get(rq_note[-1].EmployeeNoteReviewTypeID) if rq_note else None,
+                     "ReviewScheduleDate": _d(sc), "ReviewScheduleDateUserName": sc_note[-1].EmployeeNoteUserName if sc_note else None,
+                     "ReviewCompleteDate": cd, "ReviewCompleteDateUserName": cd_note[-1].EmployeeNoteUserName if cd_note else None,
+                     "EmployeePayrollCoOnSiteHealthInsuranceNotes": None, "EmployeeNotesCount": allcount.get(eid), "EmployeeNotesHistory": "Notes",
+                     "FirstWeekAssigned": fl[0], "LastWeekAssigned": fl[1]})
+    rows.sort(key=lambda r: (r["FullName"].lower(), r["GroupNum"]))
     return rows
