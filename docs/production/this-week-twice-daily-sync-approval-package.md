@@ -56,3 +56,47 @@ Gaps that remain (decision for you): there is no push notification. The stalenes
 - Which staff PC runs it (it must be on at 05:30 and 12:00) and whether its Access links point at the live server.
 - Whether the e-mail / Teams alert on stale data is wanted.
 - The 85-table export has not yet been run against the live server from a staff PC (the 2026-12-10 copy was loaded by hand); the first run is the test in step 2-3.
+
+---
+## Update 2026-12-14 (round 39): staging and validation, source authority, benchmark
+
+STILL NOT ACTIVATED. The following was built and tested locally (backend `app/syncstage.py`, `app/uploadsync.py`; 42 sync tests pass); it runs live only after an approved release.
+
+### A. Staging and validation: an invalid export cannot replace the active mirror
+1. **Pre-flight (nothing is written).** The uploaded export is read as a staged dataset and judged before any change to the mirror:
+
+| Check | Refuses when | Can an administrator accept it? |
+|---|---|---|
+| Completeness / row counts | a table file is missing, a file holds a different number of rows than the manifest announces, the manifest's row total does not add up | never |
+| Checksum, size, column set, approved tables only | (already existed) | never |
+| Source identity | the announced server (`SYNC_EXPECTED_SERVER`) or source label (`SYNC_EXPECTED_SOURCE`) is not the pinned one | never |
+| Duplicate records | duplicate keys in any table except the known one (`SYNC_ALLOWED_DUPLICATE_TABLES`, default tblEmployeeB) | only that exact export, by naming its id in `SYNC_ACCEPT_EXPORT_ID` |
+| Outdated copy | no "latest activity" time stamp, or the newest record is more than 120 h (`SYNC_MAX_DATA_AGE_HOURS`) older than the export (a snapshot exported today is still a snapshot), or older than the data already on the website (no going back in time) | same |
+| Unexpected deletions | a table is EMPTY while the website holds rows, or drops by more than 10 % and 100 rows (`SYNC_MAX_SHRINK_PCT`, `SYNC_MAX_SHRINK_ROWS`) against the mirror | same |
+
+A refused upload ends as state `rejected` with every reason listed; the uploader prints them and exits 3; the upload log records it; the mirror and the banner's last-success time are untouched.
+
+2. **Transactional load.** The load runs inside ONE database transaction. PostgreSQL readers keep seeing the old data until it commits, so the new dataset becomes active in one step or not at all.
+3. **Post-load validation before the commit.** Every approved table must be present and equal in count to the export (missing tables, row-count mismatches), and no deletion may have been held back as implausible. Any failure = rollback: the mirror is exactly as before, the agent's remembered state is discarded with it, and the run records that the load wrote as "success" are turned into "failed" so the banner cannot show fresh data.
+4. Tests (`test_upload_sync.py`): row-count mismatch, emptied and shrunk tables, duplicates (rejected, then accepted for one named export), an outdated snapshot, going back in time, a wrong server, a forced post-load failure that leaves the mirror empty and the state unchanged, and a normal commit.
+
+### B. Is the export source the authorized CURRENT office database? NOT YET: this is the first blocker
+- The live website's pin today is `SYNC_EXPECTED_SOURCE = COMP-27/McLabor via Access export`. COMP-27 is this office PC's restored COPY of the McLabor database (the November 13 snapshot), not the live server. The data on the site (2026-12-10) came from that source.
+- So today the website would accept (and a schedule would repeat) a copy of an outdated snapshot. With the new gates an old snapshot is also refused by its age, but the PIN itself must change.
+- Needed from you / the office (none of it was changed): (1) the live SQL Server's identity (the name the staff PC's Access links use in `SERVER=`, and the utility's `-ExpectServer`), (2) set on Railway `SYNC_EXPECTED_SOURCE=<live server name>/McLabor via Access export` and `SYNC_EXPECTED_SERVER=<live server name>`, (3) the staff PC whose Access file links to that server runs the first export by hand; the manifest's `server_name` and `latest_activity` prove which database it read.
+- The exporter already stops when the links point to a different `SERVER=` than `-ExpectServer`, and warns when the newest record is more than 7 days old; the website now enforces the age rule itself.
+
+### C. Benchmark (synthetic data, 85 tables, 866,523 rows, local PostgreSQL 16 on this Windows PC; `tools/sync/benchmark_staged_load.py`)
+| Step | Result |
+|---|---|
+| Export files (equivalent to the staff PC writing them) | 60.6 s, 49.6 MB |
+| Pre-flight on the staged export | 3.7 s |
+| First (full) load in one transaction | 1,358 s = 22.6 min; 866,523 rows |
+| Count reconciliation | 0.2 s |
+| Daily load, 1 % of tracking / employee rows changed (1,790 rows) | 52.6 s total (3.6 s pre-flight, 48.9 s load, 0.1 s reconcile) |
+| Memory of the benchmark process | peak about 956 MB, reached while generating and writing the export; the load itself added no higher peak |
+
+Not measured: the real export on a staff PC (needs the live source through Access; the 33-table export took 39.6 s / 49 MB on 2026-11-28), the upload over the internet, the first load on Railway's PostgreSQL (a different machine from this PC), and memory on the Railway backend while it loads (the load runs in the web process; the first full load is the heavy case: schedule it outside office hours). The mirror already holds the 2026-12-10 copy, so normal runs are the daily kind.
+
+### D. Activation order (revised, nothing done)
+1. Release (backend with the staging gates). 2. Set `SYNC_EXPECTED_SOURCE` / `SYNC_EXPECTED_SERVER` to the live server (decision above). 3. One manual export + upload from the staff PC: it must either load (counts match Access) or be rejected with readable reasons. 4. Time that first run. 5. Only then `3-Schedule-exports.cmd`.

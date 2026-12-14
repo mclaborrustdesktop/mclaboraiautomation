@@ -90,6 +90,7 @@ while ((Get-Date) -lt $deadline) {
         'done' { Write-Output ("WEBSITE LOADED: {0} run, {1:n0} rows changed, {2:n0} removed, {3:n0} unchanged, {4:n0} s" -f $st.mode, $st.upserted, $st.deleted, $st.unchanged, $st.seconds); exit 0 }
         'nothing_new' { Write-Output "WEBSITE UNCHANGED: this export holds exactly what the website already has ($($st.detail))."; exit 0 }
         'failed' { throw "the website could not load the export: $($st.error)" }
+        'rejected' { Write-Output "WEBSITE REJECTED THE EXPORT ($($st.phase)): the website kept its current data. $($st.error)"; if ($st.problems) { $st.problems | ForEach-Object { Write-Output "  - $_" } }; exit 3 }
         default { Write-Output "  ... $($st.state) ($([int]$sw.Elapsed.TotalSeconds) s)" }
     }
 }

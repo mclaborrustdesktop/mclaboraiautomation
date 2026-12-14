@@ -7,7 +7,7 @@ size, age, not partial) and loads them into its own mirror with the same code th
 ExportSource), then deletes the files. Every request is written to the upload log (sync_upload_log) with the caller's
 address and outcome; wrong keys are counted per address and locked out.
 
-States of an upload (status.json in its folder): receiving -> validating -> processing -> done | nothing_new | failed.
+States of an upload (status.json in its folder): receiving -> validating -> processing -> done | nothing_new | failed | rejected (the staging gates of app/syncstage.py refused it; the mirror is unchanged).
 """
 from __future__ import annotations
 
@@ -289,26 +289,62 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
             shutil.rmtree(folder / "tables", ignore_errors=True)
             _release_processing_lock()
             _prune(keep=10)
-    state = syncagent.State(upload_dir() / "state.db")
-    target = syncagent.DirectTarget(engine=engine or app_engine)
+    from . import syncstage
+
+    real_state = upload_dir() / "state.db"
+    work_state = upload_dir() / f"state-{export_id}.work.db"      # the agent's remembered state of THIS load; it replaces the real one only after the commit
+    if real_state.exists():
+        shutil.copyfile(real_state, work_state)
+    state = syncagent.State(work_state)
+    mirror_engine = engine or app_engine
+    target = syncagent.DirectTarget(engine=mirror_engine)
     source = None
+    conn = None
+    committed = False
     try:
         source = syncagent.ExportSource(folder, max_age_hours=float(settings.upload_max_age_hours))
         target.bootstrap()
-        rep = syncagent.run(source, target, state)
+        # ---- gate 1: pre-flight on the staged export. Nothing has been written to the mirror yet.
+        from . import syncmirror as _sm
+
+        problems = syncstage.preflight(source, _sm.row_counts(mirror_engine), state.get_meta("last_latest_activity"))
+        stop = syncstage.blocking(problems, export_id)
+        if stop:
+            record(None, "process", "rejected", export_id, detail="; ".join(stop[:10]))
+            return _write_status(folder, state="rejected", finished_at=datetime.utcnow().isoformat(timespec="seconds"), phase="pre-flight",
+                                 error=f"The export was NOT loaded; the website keeps its current data. {len(stop)} problem(s): " + " | ".join(stop[:6])[:600],
+                                 problems=[str(p) for p in stop[:30]])
+        soft_accepted = [str(p) for p in problems if p not in stop]
+        # ---- gate 2: the load runs in ONE transaction; the mirror changes only if the post-load checks pass
+        load_started = datetime.utcnow() - timedelta(seconds=2)
+        conn = mirror_engine.connect()
+        tx = conn.begin()
+        txt = syncagent.DirectTarget(engine=syncstage.TxEngine(conn))
+        rep = syncagent.run(source, txt, state, allow_mass_delete=bool(soft_accepted))
         if rep["mode"] == "full":
             # A fresh state cannot know what disappeared since the mirror was last loaded; the export is complete by
             # construction, so anything in the mirror that is not in the export is removed now.
-            removed = _delete_rows_missing_from_export(source, target, rep)
+            removed = _delete_rows_missing_from_export(source, txt, rep)
             rep["deleted"] += removed
+        post = reconcile_counts(rep, syncstage.TxEngine(conn))
+        if rep.get("skipped_deletions") and not soft_accepted:
+            post.append(f"{rep['skipped_deletions']} deletion(s) were held back as implausible (unexpected deletions)")
+        if post:
+            tx.rollback()
+            tx = None
+            _fail_runs_since(load_started, "rolled back after validation: " + "; ".join(post[:3]))
+            record(None, "process", "rejected", export_id, detail="post-load validation: " + "; ".join(post[:10]))
+            return _write_status(folder, state="rejected", finished_at=datetime.utcnow().isoformat(timespec="seconds"), phase="post-load",
+                                 error="The export failed validation after a trial load and was rolled back; the website keeps its current data: " + " | ".join(post[:6])[:600],
+                                 problems=post[:30])
+        tx.commit()
+        committed = True
+        rep["integrity_problems"] = []
+        if soft_accepted:
+            rep["warnings"] = list(rep.get("warnings") or []) + [f"ACCEPTED by an administrator: {p}" for p in soft_accepted]
         state.set_meta("last_export_id", source.export_id)
-        # Reconciliation after the load (the agent path does the same with `--verify`): every table's source count must equal the mirror's count. A difference does
-        # not undo the load, but it is recorded as a warning in the status, the run log and the upload log so it cannot pass unnoticed.
-        problems = reconcile_counts(rep, target.engine)
-        rep["integrity_problems"] = problems
-        if problems:
-            rep["warnings"] = list(rep.get("warnings") or []) + [f"INTEGRITY: {p}" for p in problems[:20]]
-            record(None, "process", "warning", export_id, detail="count reconciliation: " + "; ".join(problems[:10]))
+        if source.manifest.get("latest_activity"):
+            state.set_meta("last_latest_activity", str(source.manifest["latest_activity"]))
         try:   # single numbers the office computed instead of sending the records (e.g. the Health Ins alarm count)
             from . import webstore
 
@@ -326,15 +362,43 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
         record(None, "process", "ok", export_id, detail=f"nothing new: {exc}")
         return _write_status(folder, state="nothing_new", finished_at=datetime.utcnow().isoformat(timespec="seconds"), detail=str(exc)[:400])
     except Exception as exc:  # noqa: BLE001
+        try:
+            if conn is not None and not committed:
+                conn.rollback()                 # nothing of this load stays in the mirror
+        except Exception:  # noqa: BLE001
+            pass
         record(None, "process", "failed", export_id, detail=f"{type(exc).__name__}: {exc}")
         return _write_status(folder, state="failed", finished_at=datetime.utcnow().isoformat(timespec="seconds"), error=f"{type(exc).__name__}: {str(exc)[:300]}")
     finally:
         shutil.rmtree(folder / "tables", ignore_errors=True)   # the data files never stay on the website's disk
         state.close()
+        try:
+            if conn is not None:
+                if not committed:
+                    conn.rollback()
+                conn.close()
+        except Exception:  # noqa: BLE001
+            pass
+        try:   # the remembered state follows the mirror: kept only when the load was committed (or nothing new was found)
+            if committed:
+                os.replace(work_state, real_state)
+            else:
+                work_state.unlink(missing_ok=True)
+        except OSError:
+            pass
         if source is not None:
             source.close()
         _release_processing_lock()
         _prune(keep=10)
+
+
+def _fail_runs_since(since: datetime, why: str) -> None:
+    """The load was rolled back: the run records the agent wrote as successful must not stay 'success' (the banner would show fresh data)."""
+    from . import syncmirror
+
+    for r in syncmirror.recent_runs(6):
+        if r["status"] == "success" and r["started_at"] and r["started_at"] >= since:
+            syncmirror.finish_run(r["id"], "failed", error=why[:480])
 
 
 def reconcile_counts(rep: dict, engine) -> list[str]:

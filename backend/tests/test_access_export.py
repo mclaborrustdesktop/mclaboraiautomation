@@ -38,7 +38,7 @@ def source_url(tmp_path_factory):
     return url
 
 
-def write_export(folder: Path, source_url: str, *, when: datetime | None = None, tweak=None, partial: bool = False) -> Path:
+def write_export(folder: Path, source_url: str, *, when: datetime | None = None, tweak=None, partial: bool = False, latest_activity: str | None = "auto") -> Path:
     """Write <folder>/export-<stamp>/ like the PowerShell utility does, and point latest.txt at it. ``tweak(table, rows,
     columns)`` may alter one table's rows/columns before writing (to build the refused cases)."""
     when = when or datetime.now(timezone.utc)
@@ -69,6 +69,10 @@ def write_export(folder: Path, source_url: str, *, when: datetime | None = None,
                 "pc": "STAFF-PC", "access_file": "MLS.accdb", "server": "<live-host-ip>", "server_name": "LIVE-HOST", "database": "McLabor",
                 "driver": "SQL Server Native Client 11.0", "source_label": "LIVE-HOST/McLabor via Access export", "spec_hash": "test",
                 "partial": partial, "row_total": total, "duplicate_keys_total": 0, "seconds": 0.1, "tables": tables}
+    if latest_activity == "auto":      # the newest assignment time stamp the real utility reads from the database behind the links
+        manifest["latest_activity"] = (when - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%S")
+    elif latest_activity:
+        manifest["latest_activity"] = latest_activity
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     (folder / "latest.txt").write_text(out.name, encoding="ascii")
     return out

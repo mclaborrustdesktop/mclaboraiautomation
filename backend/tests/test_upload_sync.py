@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import gzip
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -189,3 +190,109 @@ def test_the_access_log_is_for_administrators_only(client, upload_env, admin_hea
     assert client.get("/api/sync/uploads").status_code in (401, 403)
     r = client.get("/api/sync/uploads", headers=admin_headers)
     assert r.status_code == 200 and "items" in r.json()
+
+
+# ---- staging and validation: an invalid export can never replace the active mirror -----------------------------------------------------------------
+def _mirror_counts(engine) -> dict:
+    return syncmirror.row_counts(engine)
+
+
+def _rewrite_manifest(folder: Path, fn) -> None:
+    p = folder / "manifest.json"
+    m = json.loads(p.read_text(encoding="utf-8"))
+    fn(m)
+    p.write_text(json.dumps(m), encoding="utf-8")
+
+
+def _load_good(client, upload_env, source_url, mirror_engine, **kw):
+    folder = write_export(upload_env / "good", source_url, **kw)
+    eid, r = _upload(client, folder)
+    assert r.status_code == 200, r.text
+    final = uploadsync.process(eid, engine=mirror_engine)
+    assert final["state"] == "done", final
+    return folder, final
+
+
+def test_a_row_count_mismatch_is_rejected_before_anything_is_written(client, upload_env, source_url, mirror_engine):
+    _, _ = _load_good(client, upload_env, source_url, mirror_engine)
+    before = _mirror_counts(mirror_engine)
+    folder = write_export(upload_env / "bad", source_url)
+    _rewrite_manifest(folder, lambda m: m["tables"]["tblEmployee"].update(rows=m["tables"]["tblEmployee"]["rows"] + 5))   # the file still matches its checksum
+    eid, r = _upload(client, folder)
+    assert r.status_code == 200
+    final = uploadsync.process(eid, engine=mirror_engine)
+    assert final["state"] == "rejected" and final["phase"] == "pre-flight"
+    assert any("row-count mismatch" in p and p.startswith("tblEmployee") for p in final["problems"]), final
+    assert _mirror_counts(mirror_engine) == before                                   # the active mirror is untouched
+
+
+def test_unexpected_deletions_and_an_emptied_table_prevent_activation(client, upload_env, source_url, mirror_engine):
+    _load_good(client, upload_env, source_url, mirror_engine)
+    before = _mirror_counts(mirror_engine)
+    folder = write_export(upload_env / "shrunk", source_url, tweak=lambda t, rows, cols: (rows[: len(rows) // 3] if t == "tblTracking" else [] if t == "tblCustomerContacts" else rows, cols))
+    eid, _ = _upload(client, folder)
+    final = uploadsync.process(eid, engine=mirror_engine)
+    assert final["state"] == "rejected"
+    assert any(p.startswith("tblTracking") and "unexpected deletions" in p for p in final["problems"]), final["problems"]
+    assert any(p.startswith("tblCustomerContacts") and "EMPTY" in p for p in final["problems"]), final["problems"]
+    assert _mirror_counts(mirror_engine) == before
+
+
+def test_duplicates_outside_the_known_table_prevent_activation_unless_that_export_is_accepted(client, upload_env, source_url, mirror_engine, monkeypatch):
+    folder = write_export(upload_env / "dup", source_url)
+    _rewrite_manifest(folder, lambda m: m["tables"]["tblCustomer"].update(duplicate_keys=4))
+    eid, _ = _upload(client, folder)
+    final = uploadsync.process(eid, engine=mirror_engine)
+    assert final["state"] == "rejected" and any(p.startswith("tblCustomer: 4 duplicate") for p in final["problems"])
+    assert sum(max(0, n) for n in _mirror_counts(mirror_engine).values()) == 0
+    # an administrator names exactly this export: the soft rule is accepted and the load goes through (and says so)
+    folder2 = write_export(upload_env / "dup2", source_url)
+    _rewrite_manifest(folder2, lambda m: m["tables"]["tblCustomer"].update(duplicate_keys=4))
+    eid2, _ = _upload(client, folder2)
+    monkeypatch.setattr(settings, "sync_accept_export_id", eid2)
+    final2 = uploadsync.process(eid2, engine=mirror_engine)
+    assert final2["state"] == "done" and any("ACCEPTED by an administrator" in w for w in final2["warnings"])
+
+
+def test_an_outdated_local_snapshot_exported_today_is_refused(client, upload_env, source_url, mirror_engine):
+    old = (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%S")
+    folder = write_export(upload_env / "snap", source_url, latest_activity=old)
+    eid, _ = _upload(client, folder)
+    final = uploadsync.process(eid, engine=mirror_engine)
+    assert final["state"] == "rejected" and any("outdated copy" in p for p in final["problems"]), final
+    assert sum(max(0, n) for n in _mirror_counts(mirror_engine).values()) == 0
+    folder = write_export(upload_env / "nots", source_url, latest_activity=None)         # no time stamp at all
+    eid, _ = _upload(client, folder)
+    assert any("no 'latest activity'" in p for p in uploadsync.process(eid, engine=mirror_engine)["problems"])
+
+
+def test_going_back_in_time_and_the_wrong_server_are_refused(client, upload_env, source_url, mirror_engine, monkeypatch):
+    _load_good(client, upload_env, source_url, mirror_engine)
+    older = (datetime.now(timezone.utc) - timedelta(hours=40)).strftime("%Y-%m-%dT%H:%M:%S")
+    folder = write_export(upload_env / "older", source_url, latest_activity=older)
+    eid, _ = _upload(client, folder)
+    assert any("older than the data already on the website" in p for p in uploadsync.process(eid, engine=mirror_engine)["problems"])
+    monkeypatch.setattr(settings, "sync_expected_server", "SOMEWHERE-ELSE")
+    folder = write_export(upload_env / "srv", source_url)
+    eid, _ = _upload(client, folder)
+    final = uploadsync.process(eid, engine=mirror_engine)
+    assert final["state"] == "rejected" and any("not the authorized 'SOMEWHERE-ELSE'" in p for p in final["problems"])
+
+
+def test_a_failed_post_load_check_rolls_the_whole_load_back(client, upload_env, source_url, mirror_engine, monkeypatch):
+    folder = write_export(upload_env / "rb", source_url)
+    eid, _ = _upload(client, folder)
+    monkeypatch.setattr(uploadsync, "reconcile_counts", lambda rep, eng: ["tblEmployee: source 1, website 2 (forced for the test)"])
+    final = uploadsync.process(eid, engine=mirror_engine)
+    assert final["state"] == "rejected" and final["phase"] == "post-load"
+    assert sum(max(0, n) for n in _mirror_counts(mirror_engine).values()) == 0            # nothing of the trial load stayed in the mirror
+    assert not (Path(settings.sync_upload_dir) / "state.db").exists()                      # the agent's remembered state did not advance
+    assert all(r["status"] != "success" for r in syncmirror.recent_runs(5))                # no run is left claiming success (the banner stays honest)
+    monkeypatch.undo()
+
+
+def test_a_valid_export_is_committed_and_remembered(client, upload_env, source_url, mirror_engine):
+    folder, final = _load_good(client, upload_env, source_url, mirror_engine)
+    assert final["integrity_problems"] == [] and (Path(settings.sync_upload_dir) / "state.db").exists()
+    assert not list(Path(settings.sync_upload_dir).glob("state-*.work.db"))                # no work file left behind
+    assert sum(max(0, n) for n in _mirror_counts(mirror_engine).values()) > 0

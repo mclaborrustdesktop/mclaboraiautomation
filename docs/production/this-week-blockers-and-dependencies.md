@@ -603,3 +603,14 @@ Production write-back stays OFF; nothing was pushed or deployed; no SQL permissi
 | Sick / Vacation Hours columns | Authorization sheet ready (this-week-sick-vacation-approval-sheet.md), 12 columns, NOT approved |
 | PDF-capable backend | Real Railway build verified after a libatomic1 fix (deploy/railway/PDF-RENDERER.md); NOT deployed; production still uses the existing image |
 | Unchanged and still open | 15 partial controls, blocked WCC Payroll / Sales report (five field groups), 49 message menu entries, 8 blocked class A forms (unapproved tables), 36 class B entries |
+
+## Round 39 status (2026-12-14) - synchronization safety
+
+| Item | State |
+|---|---|
+| Staging and validation of uploads (pre-flight, one-transaction load, post-load reconciliation, rollback) | Built and tested locally; NOT released |
+| Authorized current source | BLOCKER: the live pin is COMP-27 (this PC's November snapshot); the live server identity and the Railway variables must be set by you / the office |
+| Benchmark | Synthetic 85-table benchmark done (first load 22.6 min, daily 53 s locally); the real staff-PC export and the Railway load are not measured |
+| PDF-capable backend | Memory and rendering measured on a real Railway build; NOT deployed |
+| Sick / Vacation Hours columns | still pending your explicit approval |
+| Unchanged | 15 partial controls, blocked WCC report, 49 message menu entries, 8 blocked class A forms, 36 class B entries |

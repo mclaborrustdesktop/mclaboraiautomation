@@ -139,6 +139,15 @@ class Settings(BaseSettings):
     upload_max_age_hours: int = 36
     # The website warns when the last successful sync is older than this (twice-daily runs: 14 hours).
     sync_stale_hours: int = 14
+    # Staging and validation of an uploaded export (app/syncstage.py): an export whose newest record is older than this (hours) before the export itself looks
+    # like an outdated copy; the authorized server name; the tables that are known to carry duplicate keys; the largest allowed drop of a table against the mirror;
+    # and the id of ONE export an administrator accepted despite a soft refusal.
+    sync_max_data_age_hours: int = 120
+    sync_expected_server: str | None = None
+    sync_allowed_duplicate_tables: str = "tblEmployeeB"
+    sync_max_shrink_pct: int = 10
+    sync_max_shrink_rows: int = 100
+    sync_accept_export_id: str | None = None
     # The authorized production write-back (prepared, OFF by default): WRITEBACK_QUEUE=true makes the
     # search-only site QUEUE an administrator's tracking edits (webstore.WebWriteQueue) instead of
     # refusing them; the office applier tool (tools/office-writeback) applies them to the office SQL

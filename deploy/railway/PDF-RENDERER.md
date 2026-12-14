@@ -70,3 +70,25 @@ The live backend and frontend were not touched (deployment IDs unchanged: backen
 
 The release that would use it is prepared and NOT deployed: set `RAILWAY_DOCKERFILE_PATH=deploy/railway/backend-pdf.Dockerfile` on the production backend service (a configuration change that needs your approval),
 redeploy, verify `/api/health` and one invoice PDF via Invoice Search > Save to Single PDF, rollback = remove the variable and redeploy.
+
+## Production preparation (2026-12-14, round 39): measured on a second real Railway build (throwaway service, deleted again)
+
+Built with the fixed Dockerfile; inside the container the app was started with uvicorn using the image's own settings (1 worker, demo data) and real HTTP requests rendered PDFs.
+
+| Measurement | Result |
+|---|---|
+| App alone, 1 worker, after start | 160 MB resident; cgroup 179 MB; /api/health 200 (the image's HEALTHCHECK call) |
+| Cold first PDF (Chromium start) | 14.4 s |
+| Warm renders | 1 invoice about 1 s; 5 invoices (9 pages) 2.0 s; 15 invoices (29 pages) 1.3 s |
+| 12 sequential renders | 11.9 s (about 1 s each) |
+| 3 simultaneous renders | 3.6 s: they queue behind the renderer lock, all succeed |
+| Peak memory while rendering | resident set of all processes about 714 MB (this over-counts shared pages); cgroup peak 579 MB |
+| Plan sizing | 2 web workers (about 160 MB each) plus one Chromium (about 400 MB) is about 750 - 850 MB at peak; the container needs at least 1 GB, 2 GB is comfortable |
+
+Rendering tests: 1, 5 and 15 invoices as one PDF (valid `%PDF-`, page counts as expected), the invoice / schedule / timesheet reports, concurrent requests.
+Not measured: the image size; the plan's actual memory limit (the test container showed the host's 24 GB cgroup, not the plan's).
+
+Rollback compatibility: the PDF image is the live image plus Playwright, Chromium and fonts; it runs the same application code and the same start command, and touches no data or schema. Without the Chromium layers the same code answers 503 "PDF output is not available on this server" (View and Print keep working), so switching back and forth is safe in both directions.
+
+Release steps (need your approval): (1) set `RAILWAY_DOCKERFILE_PATH=deploy/railway/backend-pdf.Dockerfile` on the production backend; (2) redeploy; (3) check `/api/health` and one Save-to-PDF in Invoice Search; (4) watch memory for one day.
+Rollback: remove the variable and redeploy.
