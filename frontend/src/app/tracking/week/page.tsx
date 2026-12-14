@@ -26,6 +26,7 @@ import { FORMS } from "./access-forms";
 import AssignedSearch, { type AesMode } from "./AssignedSearch";
 import HoursSearch, { type HoursKind } from "./HoursSearch";
 import WeekSearch, { type WeekKind } from "./WeekSearch";
+import ReportSearch, { type ReportKind } from "./ReportSearch";
 import ContractSearch from "./ContractSearch";
 import SentForm, { type SentKind } from "./SentForms";
 import OnSiteSearch from "./OnSiteSearch";
@@ -213,6 +214,7 @@ function WeekScreen() {
   const [eos, setEos] = useState<{ week: string; visible: boolean } | null>(null);   // frmEmployeesOnSitePerWeekSearch
   const [wpr, setWpr] = useState<{ week: string } | null>(null);                      // frmWCCPayrollReportByCustomerSearch
   const [crs, setCrs] = useState<{ week: string; visible: boolean } | null>(null);   // frmContractReportSearch ("Contract Report")
+  const [rps, setRps] = useState<{ kind: ReportKind } | null>(null);   // frmInvoicesByWeekSearch / frmMarginByWeekSearch / ... (ReportSearch)
   const [wks, setWks] = useState<{ kind: WeekKind; date: string } | null>(null);   // frmActiveCustomersSearch / frmWCCOnSiteSearch
   const [hrs, setHrs] = useState<{ kind: HoursKind; date: string } | null>(null);   // frmSickHoursSearch / frmIAndTSearch
   const openAes = (mode: AesMode) => setAes((a) => a && a.mode === mode ? { ...a, visible: true } : { mode, date: week, visible: true });
@@ -1160,6 +1162,8 @@ function WeekScreen() {
     "Resume or Work History": "'Resume or Work History' reads tblEmployee.ResumeOrWorkHistory and ResumeOrWorkHistoryNotes. They are not approved for the website, so this list is not available here.",
   };
   const runMenuFunction = (title: string, item: string, fn: string) => {
+    if (/OpenAForm\(\s*"frmInvoicesByWeekSearch"/.test(fn)) { setRps({ kind: "Invoices by Week Report" }); return; }
+    if (/OpenAForm\(\s*"frmMarginByWeekSearch"/.test(fn)) { setRps({ kind: "Margin by Week Report" }); return; }
     if (/OpenAForm\(\s*"frmActiveCustomersSearch"/.test(fn)) { setWks({ kind: "Active Customers", date: week }); return; }
     if (/OpenAForm\(\s*"frmWCCOnSiteSearch"/.test(fn)) { setWks({ kind: "WCC On Site", date: week }); return; }
     if (/OpenAForm\(\s*"frmSickHoursSearch"/.test(fn)) { setHrs({ kind: "Sick Hours Report - All", date: week }); return; }
@@ -2421,6 +2425,8 @@ function WeekScreen() {
             setAes((a) => a && { ...a, visible: false }); setWeek(w); setCustomerId(cid); setProjectId("");
           }} />
       )}
+      {rps && <ReportSearch key={rps.kind} kind={rps.kind} onClose={() => setRps(null)} msg={setMsg}
+        onGoTo={(k, id) => { if (k === "customer") window.open(`/customers/${id}`, "_blank"); else window.open(`/employees/${id}`, "_blank"); }} />}
       {wks && <WeekSearch key={`${wks.kind}|${wks.date}`} kind={wks.kind} week={wks.date} onClose={() => setWks(null)} msg={setMsg} />}
       {hrs && (
         <HoursSearch key={`${hrs.kind}|${hrs.date}`} kind={hrs.kind} assignDate={hrs.date} thisWeekCustomerId={customerId ? Number(customerId) : null} onClose={() => setHrs(null)} msg={setMsg} ask={setAsk}

@@ -58078,5 +58078,2225 @@
   "CHidden": true,
   "ColumnLabel": "WCCOnSiteSearchHoldingID",
   "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustBusName",
+  "COrder": 3,
+  "CWidth": 3990,
+  "CHidden": false,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustomerID",
+  "COrder": 2,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "CustomerID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustomerType",
+  "COrder": 4,
+  "CWidth": 3015,
+  "CHidden": false,
+  "ColumnLabel": "Customer Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSalesman",
+  "COrder": 5,
+  "CWidth": 810,
+  "CHidden": false,
+  "ColumnLabel": "Sales",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare1",
+  "COrder": 20,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare10",
+  "COrder": 28,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare2",
+  "COrder": 21,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare3",
+  "COrder": 22,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare4",
+  "COrder": 23,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare5",
+  "COrder": 29,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare6",
+  "COrder": 24,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare7",
+  "COrder": 25,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare8",
+  "COrder": 26,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare9",
+  "COrder": 27,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekInvoices01",
+  "COrder": 6,
+  "CWidth": 1335,
+  "CHidden": false,
+  "ColumnLabel": "7/19/2019",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekInvoices02",
+  "COrder": 7,
+  "CWidth": 1335,
+  "CHidden": false,
+  "ColumnLabel": "7/12/2019",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekInvoices03",
+  "COrder": 8,
+  "CWidth": 1230,
+  "CHidden": false,
+  "ColumnLabel": "7/5/2019",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekInvoices04",
+  "COrder": 9,
+  "CWidth": 1335,
+  "CHidden": false,
+  "ColumnLabel": "6/28/2019",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekInvoices05",
+  "COrder": 10,
+  "CWidth": 1335,
+  "CHidden": false,
+  "ColumnLabel": "6/21/2019",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekInvoices06",
+  "COrder": 11,
+  "CWidth": 1335,
+  "CHidden": false,
+  "ColumnLabel": "6/14/2019",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekInvoices07",
+  "COrder": 12,
+  "CWidth": 1230,
+  "CHidden": false,
+  "ColumnLabel": "6/7/2019",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekInvoices08",
+  "COrder": 13,
+  "CWidth": 1335,
+  "CHidden": false,
+  "ColumnLabel": "5/31/2019",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekInvoices09",
+  "COrder": 14,
+  "CWidth": 1335,
+  "CHidden": false,
+  "ColumnLabel": "5/24/2019",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekInvoices10",
+  "COrder": 15,
+  "CWidth": 1335,
+  "CHidden": false,
+  "ColumnLabel": "5/17/2019",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekInvoices11",
+  "COrder": 16,
+  "CWidth": 1335,
+  "CHidden": false,
+  "ColumnLabel": "5/10/2019",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekInvoices12",
+  "COrder": 17,
+  "CWidth": 1230,
+  "CHidden": false,
+  "ColumnLabel": "5/3/2019",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekInvoices13",
+  "COrder": 18,
+  "CWidth": 1335,
+  "CHidden": false,
+  "ColumnLabel": "4/26/2019",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmInvoicesByWeekSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekInvoices14",
+  "COrder": 19,
+  "CWidth": 1335,
+  "CHidden": false,
+  "ColumnLabel": "4/19/2019",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmployees",
+  "COrder": 7,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmployeesFullTime",
+  "COrder": 9,
+  "CWidth": 2370,
+  "CHidden": false,
+  "ColumnLabel": "Full-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmployeesFullTimeEquivalent",
+  "COrder": 14,
+  "CWidth": 1800,
+  "CHidden": false,
+  "ColumnLabel": "FTE Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmployeesPartTime",
+  "COrder": 10,
+  "CWidth": 2400,
+  "CHidden": false,
+  "ColumnLabel": "Part-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtMonthDesc",
+  "COrder": 6,
+  "CWidth": 1215,
+  "CHidden": false,
+  "ColumnLabel": "Month",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtPartTimeHours",
+  "COrder": 12,
+  "CWidth": 1920,
+  "CHidden": false,
+  "ColumnLabel": "Part-Time Hours",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtPayrollCoOnSiteColorID",
+  "COrder": 5,
+  "CWidth": 2625,
+  "CHidden": true,
+  "ColumnLabel": "PayrollCoOnSiteColorID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtPayrollCoOnSiteInitials",
+  "COrder": 3,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Payroll Co",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare1",
+  "COrder": 4,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare2",
+  "COrder": 8,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare3",
+  "COrder": 11,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare4",
+  "COrder": 13,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare5",
+  "COrder": 15,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTotalEmployeesFullTime",
+  "COrder": 16,
+  "CWidth": 2880,
+  "CHidden": false,
+  "ColumnLabel": "Total Full-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtYearNum",
+  "COrder": 2,
+  "CWidth": 1275,
+  "CHidden": false,
+  "ColumnLabel": "Year",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtEmployees",
+  "COrder": 7,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtEmployeesFullTime",
+  "COrder": 9,
+  "CWidth": 2370,
+  "CHidden": false,
+  "ColumnLabel": "Full-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtEmployeesFullTimeEquivalent",
+  "COrder": 14,
+  "CWidth": 1800,
+  "CHidden": false,
+  "ColumnLabel": "FTE Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtEmployeesPartTime",
+  "COrder": 10,
+  "CWidth": 2400,
+  "CHidden": false,
+  "ColumnLabel": "Part-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtMonthDesc",
+  "COrder": 6,
+  "CWidth": 1215,
+  "CHidden": false,
+  "ColumnLabel": "Month",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtPartTimeHours",
+  "COrder": 12,
+  "CWidth": 1920,
+  "CHidden": false,
+  "ColumnLabel": "Part-Time Hours",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtPayrollCoOnSiteColorID",
+  "COrder": 5,
+  "CWidth": 2625,
+  "CHidden": true,
+  "ColumnLabel": "PayrollCoOnSiteColorID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtPayrollCoOnSiteInitials",
+  "COrder": 3,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Payroll Co",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare1",
+  "COrder": 4,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare2",
+  "COrder": 8,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare3",
+  "COrder": 11,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare4",
+  "COrder": 13,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare5",
+  "COrder": 15,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtTotalEmployeesFullTime",
+  "COrder": 16,
+  "CWidth": 2880,
+  "CHidden": false,
+  "ColumnLabel": "Total Full-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtYearNum",
+  "COrder": 2,
+  "CWidth": 1275,
+  "CHidden": false,
+  "ColumnLabel": "Year",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtEmployees",
+  "COrder": 7,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtEmployeesFullTime",
+  "COrder": 9,
+  "CWidth": 2370,
+  "CHidden": false,
+  "ColumnLabel": "Full-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtEmployeesFullTimeEquivalent",
+  "COrder": 14,
+  "CWidth": 1800,
+  "CHidden": false,
+  "ColumnLabel": "FTE Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtEmployeesPartTime",
+  "COrder": 10,
+  "CWidth": 2400,
+  "CHidden": false,
+  "ColumnLabel": "Part-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtMonthDesc",
+  "COrder": 6,
+  "CWidth": 1215,
+  "CHidden": false,
+  "ColumnLabel": "Month",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtPartTimeHours",
+  "COrder": 12,
+  "CWidth": 1920,
+  "CHidden": false,
+  "ColumnLabel": "Part-Time Hours",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtPayrollCoOnSiteColorID",
+  "COrder": 5,
+  "CWidth": 2625,
+  "CHidden": true,
+  "ColumnLabel": "PayrollCoOnSiteColorID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtPayrollCoOnSiteInitials",
+  "COrder": 3,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Payroll Co",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare1",
+  "COrder": 4,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare2",
+  "COrder": 8,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare3",
+  "COrder": 11,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare4",
+  "COrder": 13,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare5",
+  "COrder": 15,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtTotalEmployeesFullTime",
+  "COrder": 16,
+  "CWidth": 2880,
+  "CHidden": false,
+  "ColumnLabel": "Total Full-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtYearNum",
+  "COrder": 2,
+  "CWidth": 1275,
+  "CHidden": false,
+  "ColumnLabel": "Year",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtEmployees",
+  "COrder": 7,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtEmployeesFullTime",
+  "COrder": 9,
+  "CWidth": 2370,
+  "CHidden": false,
+  "ColumnLabel": "Full-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtEmployeesFullTimeEquivalent",
+  "COrder": 14,
+  "CWidth": 1800,
+  "CHidden": false,
+  "ColumnLabel": "FTE Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtEmployeesPartTime",
+  "COrder": 10,
+  "CWidth": 2400,
+  "CHidden": false,
+  "ColumnLabel": "Part-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtMonthDesc",
+  "COrder": 6,
+  "CWidth": 1215,
+  "CHidden": false,
+  "ColumnLabel": "Month",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtPartTimeHours",
+  "COrder": 12,
+  "CWidth": 1920,
+  "CHidden": false,
+  "ColumnLabel": "Part-Time Hours",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtPayrollCoOnSiteColorID",
+  "COrder": 5,
+  "CWidth": 2625,
+  "CHidden": true,
+  "ColumnLabel": "PayrollCoOnSiteColorID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtPayrollCoOnSiteInitials",
+  "COrder": 3,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Payroll Co",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare1",
+  "COrder": 4,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare2",
+  "COrder": 8,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare3",
+  "COrder": 11,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare4",
+  "COrder": 13,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare5",
+  "COrder": 15,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtTotalEmployeesFullTime",
+  "COrder": 16,
+  "CWidth": 2880,
+  "CHidden": false,
+  "ColumnLabel": "Total Full-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtYearNum",
+  "COrder": 2,
+  "CWidth": 1275,
+  "CHidden": false,
+  "ColumnLabel": "Year",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtEmployees",
+  "COrder": 7,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtEmployeesFullTime",
+  "COrder": 9,
+  "CWidth": 2370,
+  "CHidden": false,
+  "ColumnLabel": "Full-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtEmployeesFullTimeEquivalent",
+  "COrder": 14,
+  "CWidth": 1800,
+  "CHidden": false,
+  "ColumnLabel": "FTE Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtEmployeesPartTime",
+  "COrder": 10,
+  "CWidth": 2400,
+  "CHidden": false,
+  "ColumnLabel": "Part-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtMonthDesc",
+  "COrder": 6,
+  "CWidth": 1215,
+  "CHidden": false,
+  "ColumnLabel": "Month",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtPartTimeHours",
+  "COrder": 12,
+  "CWidth": 1920,
+  "CHidden": false,
+  "ColumnLabel": "Part-Time Hours",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtPayrollCoOnSiteColorID",
+  "COrder": 5,
+  "CWidth": 2625,
+  "CHidden": true,
+  "ColumnLabel": "PayrollCoOnSiteColorID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtPayrollCoOnSiteInitials",
+  "COrder": 3,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Payroll Co",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare1",
+  "COrder": 4,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare2",
+  "COrder": 8,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare3",
+  "COrder": 11,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare4",
+  "COrder": 13,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare5",
+  "COrder": 15,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtTotalEmployeesFullTime",
+  "COrder": 16,
+  "CWidth": 2880,
+  "CHidden": false,
+  "ColumnLabel": "Total Full-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtYearNum",
+  "COrder": 2,
+  "CWidth": 1275,
+  "CHidden": false,
+  "ColumnLabel": "Year",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtEmployees",
+  "COrder": 7,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtEmployeesFullTime",
+  "COrder": 9,
+  "CWidth": 2370,
+  "CHidden": false,
+  "ColumnLabel": "Full-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtEmployeesFullTimeEquivalent",
+  "COrder": 14,
+  "CWidth": 1800,
+  "CHidden": false,
+  "ColumnLabel": "FTE Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtEmployeesPartTime",
+  "COrder": 10,
+  "CWidth": 2400,
+  "CHidden": false,
+  "ColumnLabel": "Part-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtMonthDesc",
+  "COrder": 6,
+  "CWidth": 1215,
+  "CHidden": false,
+  "ColumnLabel": "Month",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtPartTimeHours",
+  "COrder": 12,
+  "CWidth": 1920,
+  "CHidden": false,
+  "ColumnLabel": "Part-Time Hours",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtPayrollCoOnSiteColorID",
+  "COrder": 5,
+  "CWidth": 2625,
+  "CHidden": true,
+  "ColumnLabel": "PayrollCoOnSiteColorID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtPayrollCoOnSiteInitials",
+  "COrder": 3,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Payroll Co",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtSpare1",
+  "COrder": 4,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtSpare2",
+  "COrder": 8,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtSpare3",
+  "COrder": 11,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtSpare4",
+  "COrder": 13,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtSpare5",
+  "COrder": 15,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtTotalEmployeesFullTime",
+  "COrder": 16,
+  "CWidth": 2880,
+  "CHidden": false,
+  "ColumnLabel": "Total Full-Time Employees",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmFullTimeEmployeesByMonthSearchHolding",
+  "ViewName": "View 06",
+  "ColumnName": "txtYearNum",
+  "COrder": 2,
+  "CWidth": 1275,
+  "CHidden": false,
+  "ColumnLabel": "Year",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 1020,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 2,
+  "CWidth": 1425,
+  "CHidden": false,
+  "ColumnLabel": "First Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmLastName",
+  "COrder": 4,
+  "CWidth": 1380,
+  "CHidden": false,
+  "ColumnLabel": "Last Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 3,
+  "CWidth": 660,
+  "CHidden": false,
+  "ColumnLabel": "MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmployeeID",
+  "COrder": 15,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "EmployeeID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmployeeNotesHistory",
+  "COrder": 24,
+  "CWidth": 1425,
+  "CHidden": false,
+  "ColumnLabel": "Emp Notes",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmployeePayrollCoOnSiteHealthInsuranceNotes",
+  "COrder": 23,
+  "CWidth": 1890,
+  "CHidden": false,
+  "ColumnLabel": "Health Ins Notes",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtFirstWeekAssigned",
+  "COrder": 21,
+  "CWidth": 2295,
+  "CHidden": false,
+  "ColumnLabel": "First Week Assigned",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtFullName",
+  "COrder": 19,
+  "CWidth": 1950,
+  "CHidden": true,
+  "ColumnLabel": "FullName",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtGroupNum",
+  "COrder": 18,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "GroupNum",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtLastWeekAssigned",
+  "COrder": 22,
+  "CWidth": 2250,
+  "CHidden": false,
+  "ColumnLabel": "Last Week Assigned",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtReviewCompleteDate",
+  "COrder": 17,
+  "CWidth": 1815,
+  "CHidden": false,
+  "ColumnLabel": "Complete Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtReviewCompleteDateUserName",
+  "COrder": 20,
+  "CWidth": 2280,
+  "CHidden": false,
+  "ColumnLabel": "Complete Date User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtReviewRequestDate",
+  "COrder": 9,
+  "CWidth": 1785,
+  "CHidden": false,
+  "ColumnLabel": "Latest Request",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtReviewRequestDateUserName",
+  "COrder": 10,
+  "CWidth": 2250,
+  "CHidden": false,
+  "ColumnLabel": "Latest Request User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtReviewRequests",
+  "COrder": 7,
+  "CWidth": 2010,
+  "CHidden": false,
+  "ColumnLabel": "Review Requests",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtReviewScheduleDate",
+  "COrder": 11,
+  "CWidth": 2355,
+  "CHidden": false,
+  "ColumnLabel": "Latest Schedule Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtReviewScheduleDateUserName",
+  "COrder": 16,
+  "CWidth": 2820,
+  "CHidden": false,
+  "ColumnLabel": "Latest Schedule Date User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtReviewType",
+  "COrder": 8,
+  "CWidth": 2205,
+  "CHidden": false,
+  "ColumnLabel": "Latest Review Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare1",
+  "COrder": 5,
+  "CWidth": 465,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare2",
+  "COrder": 12,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare3",
+  "COrder": 13,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare4",
+  "COrder": 14,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmEmployeeReviewSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare5",
+  "COrder": 6,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCity",
+  "COrder": 5,
+  "CWidth": 1515,
+  "CHidden": false,
+  "ColumnLabel": "City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustBusName",
+  "COrder": 3,
+  "CWidth": 5265,
+  "CHidden": false,
+  "ColumnLabel": "CustBusName",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustEntryDate",
+  "COrder": 10,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Entry Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustomerID",
+  "COrder": 2,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "CustomerID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustomerSince",
+  "COrder": 7,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Cu Since",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustomerType",
+  "COrder": 8,
+  "CWidth": 2970,
+  "CHidden": false,
+  "ColumnLabel": "Cust Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtFirstWeekEndingDate",
+  "COrder": 11,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "First Week Ending",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtLastWeekEndingDate",
+  "COrder": 12,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Last Week Ending",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue01",
+  "COrder": 13,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "2010",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue02",
+  "COrder": 14,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "2011",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue03",
+  "COrder": 15,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "2012",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue04",
+  "COrder": 16,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "2013",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue05",
+  "COrder": 17,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "2014",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue06",
+  "COrder": 18,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "2015",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue07",
+  "COrder": 19,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "2016",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue08",
+  "COrder": 20,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "2017",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue09",
+  "COrder": 21,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "2018",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue10",
+  "COrder": 22,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "2019",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue11",
+  "COrder": 23,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "2020",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue12",
+  "COrder": 24,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "2021",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue13",
+  "COrder": 25,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "2022",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue14",
+  "COrder": 26,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "2023",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue15",
+  "COrder": 32,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "2024",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenue16",
+  "COrder": 33,
+  "CWidth": 1658,
+  "CHidden": false,
+  "ColumnLabel": "YTD 2025",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtRevenueTotal",
+  "COrder": 34,
+  "CWidth": 1920,
+  "CHidden": false,
+  "ColumnLabel": "Total",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSalesman",
+  "COrder": 9,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "S Admin",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare1",
+  "COrder": 27,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare2",
+  "COrder": 28,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare3",
+  "COrder": 29,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare4",
+  "COrder": 30,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare5",
+  "COrder": 31,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtState",
+  "COrder": 6,
+  "CWidth": 900,
+  "CHidden": false,
+  "ColumnLabel": "State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmYearlyRevenueSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtStreet",
+  "COrder": 4,
+  "CWidth": 3045,
+  "CHidden": false,
+  "ColumnLabel": "Street",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "cboSalesmanID",
+  "COrder": 7,
+  "CWidth": 2880,
+  "CHidden": false,
+  "ColumnLabel": "Salesman (Master Control)",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 1020,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtAssignmentTimestamp",
+  "COrder": 38,
+  "CWidth": 2595,
+  "CHidden": false,
+  "ColumnLabel": "Assignment Timestamp",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtAssignmentUserName",
+  "COrder": 37,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Assignment User Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtAssignWeek",
+  "COrder": 4,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "Assign Week",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtAssignYear",
+  "COrder": 5,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "Assign Year",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtBillRate",
+  "COrder": 14,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Bill Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtCoExpHealthInsPerHr",
+  "COrder": 19,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Health Ins",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtCoExpParkingPerHr",
+  "COrder": 36,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Parking Per Hr",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtCoExpSchoolingPerHr",
+  "COrder": 32,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Schooling Per Hr",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtCoExpSpare1PerHr",
+  "COrder": 34,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Spare 1 Per Hr",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtCoExpSpare2PerHr",
+  "COrder": 35,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Spare 2 Per Hr",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtCoExpToolsPerHr",
+  "COrder": 33,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Tools Per Hr",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtCoExpTravelPerHr",
+  "COrder": 21,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Travel/Hr",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtCoExpVacationPerHr",
+  "COrder": 23,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Vac/Hr",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtContractSalesmanFullName",
+  "COrder": 6,
+  "CWidth": 2130,
+  "CHidden": false,
+  "ColumnLabel": "Contract Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtCustomerBusName",
+  "COrder": 3,
+  "CWidth": 4080,
+  "CHidden": false,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 9,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "First Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtEmLastName",
+  "COrder": 11,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Last Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 10,
+  "CWidth": 1110,
+  "CHidden": false,
+  "ColumnLabel": "MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtGrade",
+  "COrder": 16,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "Grade",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtGradeChange",
+  "COrder": 13,
+  "CWidth": 1425,
+  "CHidden": false,
+  "ColumnLabel": "Grade",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtMargin",
+  "COrder": 15,
+  "CWidth": 1065,
+  "CHidden": false,
+  "ColumnLabel": "Margin",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtMarginDollars",
+  "COrder": 17,
+  "CWidth": 1215,
+  "CHidden": false,
+  "ColumnLabel": "Margin $",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtPayRate",
+  "COrder": 12,
+  "CWidth": 1215,
+  "CHidden": false,
+  "ColumnLabel": "Pay Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtPayrollCoOnSiteColorID",
+  "COrder": 39,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "PayrollCoOnSiteColorID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtPayrollCoOnSiteInitials",
+  "COrder": 2,
+  "CWidth": 660,
+  "CHidden": false,
+  "ColumnLabel": "Payroll Co",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtSickTime",
+  "COrder": 30,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Sick Time",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtSpare1",
+  "COrder": 18,
+  "CWidth": 450,
+  "CHidden": false,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtSpare10",
+  "COrder": 29,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtSpare2",
+  "COrder": 20,
+  "CWidth": 450,
+  "CHidden": false,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtSpare3",
+  "COrder": 22,
+  "CWidth": 450,
+  "CHidden": false,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtSpare4",
+  "COrder": 24,
+  "CWidth": 450,
+  "CHidden": false,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtSpare5",
+  "COrder": 31,
+  "CWidth": 450,
+  "CHidden": false,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtSpare6",
+  "COrder": 25,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtSpare7",
+  "COrder": 26,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtSpare8",
+  "COrder": 27,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtSpare9",
+  "COrder": 28,
+  "CWidth": 450,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmCheckWeeklyRatesSearchHolding",
+  "ViewName": "01 Default Check Weekly Rates",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 8,
+  "CWidth": 2115,
+  "CHidden": false,
+  "ColumnLabel": "Week Ending Date",
+  "ViewNote": null
  }
 ]

@@ -43,3 +43,54 @@ def test_wcc_on_site_counts_assignments_per_wcc(client, admin_headers, engine):
     descs = [r["WCCDesc"] for r in j["rows"] if r["WCCDesc"] is not None]
     assert descs == sorted(descs, key=str.lower)                               # the form's default sort: WCCDesc
     assert client.get("/api/tracking/wcc-on-site", headers=admin_headers).status_code == 200
+
+
+def _start_week(engine):
+    with Session(engine) as s:
+        # the newest week that has billed amounts (future assignment weeks carry zero invoice amounts and would give an empty report in Access as well)
+        return str(s.execute(text("SELECT MAX(w) FROM (SELECT substr(WeekEndingDate, 1, 10) AS w, SUM(InvoiceAmount) AS t FROM tblTracking GROUP BY w) WHERE t > 0")).scalar())
+
+
+def test_invoices_by_week_follow_the_access_fill(client, admin_headers, engine):
+    start = _start_week(engine)
+    j = client.get(f"/api/tracking/invoices-by-week?start={start}", headers=admin_headers).json()
+    weeks = [str(w)[:10] for w in j["weeks"]]
+    assert len(weeks) == 14 and weeks[0] == start and weeks[1] == (date.fromisoformat(start) - timedelta(days=7)).isoformat()      # column 1 = the Start (latest) week
+    with Session(engine) as s:
+        raw = s.execute(text("SELECT CustomerID, substr(WeekEndingDate, 1, 10), SUM(InvoiceAmount) FROM tblTracking WHERE substr(WeekEndingDate, 1, 10) BETWEEN :a AND :b "
+                             "GROUP BY CustomerID, substr(WeekEndingDate, 1, 10)"), {"a": weeks[-1], "b": weeks[0]}).all()
+        names = {r[0]: r[1] for r in s.execute(text("SELECT CustomerID, CustBusName FROM tblCustomer")).all()}
+    exp: dict = {}
+    for cid, we, tot in raw:
+        exp.setdefault(cid, {})[we] = round(float(tot or 0) + 1e-9, 4)
+    exp = {c: v for c, v in exp.items() if c in names and sum(v.values()) != 0}
+    got = {r["CustomerID"]: r for r in j["rows"]}
+    assert j["rows"] and set(got) == set(exp)                                    # the customers with a non-zero total, nobody else
+    for cid, r in got.items():
+        for n, w in enumerate(weeks, 1):
+            assert (r[f"WeekInvoices{n:02d}"] or 0) == (exp[cid].get(w) or 0) or abs((r[f"WeekInvoices{n:02d}"] or 0) - exp[cid].get(w, 0)) < 1e-3
+        assert abs(r["WeekInvoicesTotal"] - sum(v for v in exp[cid].values())) < 1e-2
+    n = [r["CustBusName"].lower() for r in j["rows"]]
+    assert n == sorted(n)                                                         # default sort CustBusName
+    assert any(r["Salesman"] for r in j["rows"]) and any(r["CustomerType"] for r in j["rows"])
+
+
+def test_margin_by_week_keeps_only_customers_with_a_week_one_margin(client, admin_headers, engine):
+    start = _start_week(engine)
+    j = client.get(f"/api/tracking/margin-by-week?start={start}", headers=admin_headers).json()
+    weeks = [str(w)[:10] for w in j["weeks"]]
+    with Session(engine) as s:
+        raw = s.execute(text("SELECT CustomerID, substr(WeekEndingDate, 1, 10), SUM(InvoiceAmount), SUM(WccTrackingProfit) FROM tblTracking "
+                             "WHERE substr(WeekEndingDate, 1, 10) BETWEEN :a AND :b GROUP BY CustomerID, substr(WeekEndingDate, 1, 10)"), {"a": weeks[-1], "b": weeks[0]}).all()
+    exp: dict = {}
+    for cid, we, inv, prof in raw:
+        exp.setdefault(cid, {})[we] = None if not inv else float(prof or 0) / float(inv)
+    keep = {c for c, v in exp.items() if v.get(weeks[0]) is not None}
+    got = {r["CustomerID"]: r for r in j["rows"]}
+    assert got and set(got) == {c for c in keep if c in got} and len(got) >= 1
+    assert all(c in keep for c in got)
+    for cid, r in got.items():
+        assert abs(r["WeekMargin01"] - exp[cid][weeks[0]]) < 1e-3
+        for n, w in enumerate(weeks, 1):
+            e = exp[cid].get(w)
+            assert (r[f"WeekMargin{n:02d}"] is None) == (e is None) and (e is None or abs(r[f"WeekMargin{n:02d}"] - e) < 1e-3)

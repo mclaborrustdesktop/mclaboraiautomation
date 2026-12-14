@@ -4789,7 +4789,7 @@ def transfer_employees(body: TransferBody, db: Session = Depends(get_db), user: 
             "per_diem": per_diem or None}
 
 
-VIEW_FORMS = {"frmActiveCustomersSearchHolding", "frmWCCOnSiteSearchHolding", "frmVacationHoursSearchHolding", "frmSickHoursSearchHolding", "frmIAndTSearchHolding", "frmTrackingEditHolding", "frmAssignedEmployeeSearchHolding", "frmEmployeesOnSitePerWeekSearchHolding", "frmWCCPayrollReportByCustomerSearchHolding",
+VIEW_FORMS = {"frmInvoicesByWeekSearchHolding", "frmMarginByWeekSearchHolding", "frmEmployeeHoursByWeekSearchHolding", "frmEmployeeHoursByMonthSearchHolding", "frmFullTimeEmployeesByMonthSearchHolding", "frmEmployeeReviewSearchHolding", "frmYearlyRevenueSearchHolding", "frmCheckWeeklyRatesSearchHolding", "frmActiveCustomersSearchHolding", "frmWCCOnSiteSearchHolding", "frmVacationHoursSearchHolding", "frmSickHoursSearchHolding", "frmIAndTSearchHolding", "frmTrackingEditHolding", "frmAssignedEmployeeSearchHolding", "frmEmployeesOnSitePerWeekSearchHolding", "frmWCCPayrollReportByCustomerSearchHolding",
               "frmContractReportSearchHolding", "frmEmployeeAssignmentSearchHolding",
               "frmEmployeeMenuSearchHolding", "frmEditSalesmanReportHolding"}
 
@@ -4985,6 +4985,24 @@ def invoice_search_invoices(items: str, by_job: bool = False, mode: str = "view"
     if mode == "print":
         html = html.replace("</body>", "<script>window.addEventListener('load',function(){window.print();});</script></body>", 1)
     return HTMLResponse(html)
+
+
+@router.get("/invoices-by-week")
+def invoices_by_week_rows(start: date, end: date | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmInvoicesByWeekSearch: 14 week columns ending with Start Week Ending (snapped to its Friday)."""
+    from .. import report_forms as rf
+
+    s = week_ending(start)
+    return {"rows": rf.invoices_by_week(db, s, week_ending(end) if end else None), "start": s, "weeks": rf.week_columns(s)}
+
+
+@router.get("/margin-by-week")
+def margin_by_week_rows(start: date, end: date | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmMarginByWeekSearch: 14 week columns ending with Start Week Ending (snapped to its Friday)."""
+    from .. import report_forms as rf
+
+    s = week_ending(start)
+    return {"rows": rf.margin_by_week(db, s, week_ending(end) if end else None), "start": s, "weeks": rf.week_columns(s)}
 
 
 @router.get("/active-customers")
