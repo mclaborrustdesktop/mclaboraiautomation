@@ -128,3 +128,60 @@ def test_check_weekly_rates_salesman_change_updates_customer_and_later_weeks_in_
     assert later and all(x[0] == sid for x in later) and out.json()["customer_weeks_updated"] == len(later)
     assert any(x[0] != sid for x in earlier) or not earlier                 # earlier weeks are untouched
     assert client.post("/api/tracking/check-weekly-rates/salesman", headers=admin_headers, json={"customer_id": r["CustomerID"], "week_ending": week, "salesman_id": 999999}).status_code == 422
+
+
+def _hours_expected(engine, year):
+    """Independent SQL: per employee/payco the sum of positive day hours (per week-ending, per day) of the year, no filters."""
+    from datetime import date as D, timedelta as TD
+    tot = {}
+    with Session(engine) as s:
+        rs = s.execute(text("SELECT EmployeeID, PayrollCoOnSiteID, substr(WeekEndingDate,1,10), SatHours,SunHours,MonHours,TueHours,WedHours,ThuHours,FriHours FROM tblTracking WHERE ExpenseTypeID IS NULL")).all()
+    agg = {}
+    for r in rs:
+        a = agg.setdefault((r[0], r[1], r[2]), [0.0] * 7)
+        for i in range(7):
+            a[i] += float(r[3 + i] or 0)
+    for (e, p, we), h in agg.items():
+        for back, v in zip((6, 5, 4, 3, 2, 1, 0), h):
+            d = D.fromisoformat(we) - TD(days=back)
+            if v > 0 and d.year == year:
+                tot[(e, p)] = tot.get((e, p), 0) + v
+    return tot
+
+
+def test_employee_hours_by_month_matches_independent_sql(client, admin_headers, engine):
+    years = client.get("/api/tracking/employee-hours?kind=month&year=2026", headers=admin_headers).json()["years"]
+    assert years
+    for y in years[:2]:
+        j = client.get(f"/api/tracking/employee-hours?kind=month&year={y}", headers=admin_headers).json()
+        exp = {k: v for k, v in _hours_expected(engine, y).items() if v}
+        got = {(r["EmployeeID"], r["PayrollCoOnSiteID"]): r for r in j["rows"]}
+        assert set(got) == set(exp)
+        for k, r in got.items():
+            assert abs(r["MonthHoursTotal"] - exp[k]) < 1e-6 and abs(sum(r[f"MonthHours{i:02d}"] or 0 for i in range(1, 13)) - exp[k]) < 1e-6
+            assert r["DaysOnSite"] >= 1 and r["WorkDays"] == int(exp[k] // 8)
+        keys = [((r["EmFirstName"] or "").lower(), (r["EmLastName"] or "").lower()) for r in j["rows"]]
+        assert keys == sorted(keys)
+
+
+def test_employee_hours_by_week_caps_regular_hours_and_filters(client, admin_headers, engine):
+    y = client.get("/api/tracking/employee-hours?kind=week&year=2026", headers=admin_headers).json()["years"][0]
+    base = f"/api/tracking/employee-hours?kind=week&year={y}"
+    tot = client.get(base + "&hours_type=Total Hours", headers=admin_headers).json()["rows"]
+    reg = client.get(base + "&hours_type=Regular Hours", headers=admin_headers).json()["rows"]
+    assert tot and "WeekHours53" in tot[0]
+    assert all((r[f"WeekHours{i:02d}"] or 0) <= 40 for r in reg for i in range(1, 54))
+    rt = {r["key"]: r for r in tot}
+    exp = _hours_expected(engine, y)
+    for r in tot:
+        assert abs(r["WeekHoursTotal"] - exp[(r["EmployeeID"], r["PayrollCoOnSiteID"])]) < 1e-6
+    for r in reg:
+        t = rt[r["key"]]
+        assert r["DaysOnSite"] == t["DaysOnSite"]
+        assert r["WorkDays"] == int(sum(min(t[f"WeekHours{i:02d}"] or 0, 40) for i in range(1, 54)) // 8)
+    lt = client.get(base + "&hours_type=Total Hours&work_hours=Less than 30", headers=admin_headers).json()["rows"]
+    ge = client.get(base + "&hours_type=Total Hours&work_hours=30 or More", headers=admin_headers).json()["rows"]
+    assert all((r[f"WeekHours{i:02d}"] or 0) < 30 for r in lt for i in range(1, 54))
+    assert all((r[f"WeekHours{i:02d}"] or 0) == 0 or r[f"WeekHours{i:02d}"] >= 30 for r in ge for i in range(1, 54))
+    q1 = client.get(base + "&hours_type=Total Hours&quarter=Q1", headers=admin_headers).json()["rows"]
+    assert sum(r["WeekHoursTotal"] for r in q1) <= sum(r["WeekHoursTotal"] for r in tot) + 1e-9

@@ -301,6 +301,12 @@ export const api = {
   /** Class B report forms: frmInvoicesByWeekSearch, frmMarginByWeekSearch (14 week columns) */
   invoicesByWeek: (start: string, end: string) => request<{ rows: Record<string, unknown>[]; weeks: string[] }>(`/api/tracking/invoices-by-week?start=${start}&end=${end}`),
   marginByWeek: (start: string, end: string) => request<{ rows: Record<string, unknown>[]; weeks: string[] }>(`/api/tracking/margin-by-week?start=${start}&end=${end}`),
+  /** frmEmployeeHoursByWeekSearch / frmEmployeeHoursByMonthSearch */
+  employeeHours: (kind: "week" | "month", p: { year: number; quarter?: string; start?: string; end?: string; hours_type?: string; work_hours?: string }) => {
+    const q = new URLSearchParams({ kind, year: String(p.year) });
+    for (const k of ["quarter", "start", "end", "hours_type", "work_hours"] as const) if (p[k]) q.set(k, p[k] as string);
+    return request<{ rows: Record<string, unknown>[]; years: number[]; payroll_cos: { id: number; initials: string | null }[] }>(`/api/tracking/employee-hours?${q}`);
+  },
   /** frmCheckWeeklyRatesSearch */
   checkWeeklyRates: (week: string) => request<{ rows: Record<string, unknown>[]; week_ending: string; salesmen: { id: number; name: string }[]; payroll_cos: { id: number; initials: string | null }[] }>(
     `/api/tracking/check-weekly-rates?week=${week}`),

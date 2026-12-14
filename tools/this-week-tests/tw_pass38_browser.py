@@ -151,6 +151,58 @@ with sync_playwright() as p:
         w.locator(f'tr[data-key="{r0["key"]}"] td[data-col="txtWeekEndingDate"]').first.dblclick()
         pg.wait_for_timeout(1500)
         check("double-click on the week ending returns to This Week on that customer (txtWeekEndingDate_DblClick)", win("Check Weekly Rates").count() == 0, pg.url)
+
+        # ---- batch C: Employee Hours By Week / By Month
+        for item, kind, pre, ncols in (("Employee Hours By Week Report", "week", "WeekHours", 53), ("Employee Hours By Month Report", "month", "MonthHours", 12)):
+            pg.locator('select[data-ax="cboAdmin"]').first.select_option(label=item.replace(' ', ' '))
+            w = win(item)
+            w.wait_for(timeout=15000)
+            pg.wait_for_timeout(1200)
+            check(f"{item}: opens with no data, red 'run filter 1' square, Year = this year", rows_of(w).count() == 0 and w.locator('select[data-ax="cboYearNumFilter"]').first.input_value() == str(date.today().year)
+                  and w.locator('[data-ax="shpRunFilter1"]').count() == 1)
+            years = api(f"/api/tracking/employee-hours?kind={kind}&year={date.today().year}")["years"]
+            yr = years[0]
+            w.locator('select[data-ax="cboYearNumFilter"]').first.select_option(value="0")
+            w.locator('[data-ax="cmdRunFilter1"]').first.click()
+            check(f"{item}: Run Filter 1 with <Select Year> says 'Please select a Year filter.'", msgbox() == "Please select a Year filter.")
+            w.locator('select[data-ax="cboYearNumFilter"]').first.select_option(value=str(yr))
+            w.locator('[data-ax="cmdRunFilter1"]').first.click()
+            pg.wait_for_timeout(2500)
+            ht = "Regular Hours" if kind == "week" else "Total Hours"
+            ex = api(f"/api/tracking/employee-hours?kind={kind}&year={yr}&hours_type={ht.replace(' ', '%20')}")["rows"]
+            check(f"{item}: Run Filter 1 loads one row per employee / payroll company ({ht})", ex and rows_of(w).count() == len(ex), (rows_of(w).count(), len(ex)))
+            names = [t.strip() for t in w.locator('td[data-col="txtEmFirstName"]').all_inner_texts()]
+            check(f"{item}: ordered by first name, last name, middle, payroll co (the form's OrderBy)", [n.lower() for n in names] == sorted(n.lower() for n in names), names[:3])
+            heads = [h.strip() for h in w.locator("thead th").all_inner_texts()]
+            check(f"{item}: short column captions (01, 02, ...)", "01" in heads and f"{ncols:02d}" in heads, heads[:10])
+            w.locator('input[data-ax="Option14"], input[aria-label="Option14"]').first.click()
+            pg.wait_for_timeout(300)
+            heads = [h.strip() for h in w.locator("thead th").all_inner_texts()]
+            want = "01 January" if kind == "month" else "02 01/08" if date.today().year else ""
+            check(f"{item}: Show Dates = the date captions ({want})", want in heads, heads[:12])
+            w.locator('input[aria-label="Option12"]').first.click()
+            r0 = ex[0]
+            tot = w.locator(f'tr[data-key="{r0["key"]}"] td[data-col="txt{pre}Total"]').first.inner_text().strip().replace(",", "")
+            check(f"{item}: the Total column = the API total", abs(float(tot) - r0[f"{pre}Total"]) < 0.06, (tot, r0[f"{pre}Total"]))
+            w.locator('input[data-ax="txtSearchFor"]').fill(names[0][:2])
+            pg.wait_for_timeout(300)
+            wantn = sum(1 for r in ex if names[0][:2].lower() in str(r["EmFirstName"]).lower() or names[0][:2].lower() in str(r["EmLastName"]).lower())
+            check(f"{item}: the name search filters first / last name", rows_of(w).count() == wantn > 0, (rows_of(w).count(), wantn))
+            w.locator('input[data-ax="txtSearchFor"]').fill("")
+            sel = "13" if kind == "week" else "03 March"
+            w.locator(f'select[data-ax="{"cboWeekFilter" if kind == "week" else "cboMonthFilter"}"]').first.select_option(label=sel)
+            pg.wait_for_timeout(300)
+            heads = [h.strip() for h in w.locator("thead th").all_inner_texts()]
+            check(f"{item}: choosing one {kind} shows only that column and hides the totals", sum(1 for h in heads if h[:2].isdigit()) == 1 and "Total" not in " ".join(heads), heads[:8])
+            w.locator('select[data-ax="' + ("cboWeekFilter" if kind == "week" else "cboMonthFilter") + '"]').first.select_option(index=0)
+            w.locator('select[data-ax="cboWorkDaysFilter"]').first.select_option(label="130 Days or More")
+            pg.wait_for_timeout(300)
+            check(f"{item}: Work Days >= 130 keeps the matching rows", rows_of(w).count() == sum(1 for r in ex if r["WorkDays"] >= 130), (rows_of(w).count(), sum(1 for r in ex if r["WorkDays"] >= 130)))
+            w.locator('[data-ax="cmdZero"]').first.click()
+            pg.wait_for_timeout(500)
+            check(f"{item}: Zero clears the grid and resets the filters", rows_of(w).count() == 0 and w.locator('select[data-ax="cboWorkDaysFilter"]').first.input_value() == "<Work Days>")
+            w.locator('[data-ax="cmdCancel"]').first.click()
+            pg.wait_for_timeout(300)
         check("No page errors", not errors, errors[:2])
     finally:
         b.close()

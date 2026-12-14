@@ -146,3 +146,72 @@ def set_customer_salesman(db: Session, customer_id: int, week_end: date, salesma
             n += 1
     db.flush()
     return {"customer_weeks_updated": n}
+
+
+# ------------------------------------------------------------------------------------------------ batch C: Employee Hours By Week / By Month
+def hours_years(db: Session) -> list[int]:
+    """cboYearNumFilter: SELECT DISTINCT AssignYear FROM tblCustomerWeeks (descending, after "<Select Year>")."""
+    return sorted({y for (y,) in db.execute(select(m.CustomerWeek.AssignYear).distinct()).all() if y}, reverse=True)
+
+
+def employee_hours(db: Session, kind: str, year: int, quarter: str | None = None, start: date | None = None, end: date | None = None,
+                   hours_type: str = "Regular Hours", work_hours: str | None = None) -> list[dict]:
+    """FillEmployeeHoursByWeekNumData + FillEmployeeHoursByWeekSearchHolding (kind="week", 53 week columns) / ...ByMonth... (kind="month", 12 columns).
+    tblTracking rows with ExpenseTypeID Is Null are summed per employee / payroll company / week-ending, day by day (Sat..Fri = week ending - 6..0); a day counts when its hours are > 0
+    and its date lies in the year; WeekNum = the Access "ww" week with the weekday of Jan 1 as first day of week, MonthNum / Quarter from the date. The filters (quarter, start / end
+    date on the day) restrict the rows summed; "Regular Hours" caps each week's sum at 40 (weeks only); WorkDays = Int(total / 8) after the cap; DaysOnSite = count of day rows;
+    Work Hours "Less than 30" / "30 or More" zero the weeks on the other side of 30 (weeks only) AFTER those two; a row whose columns total 0 is dropped.
+    The payroll-company permission join is not applied (shared website access). Names are read from tblEmployee."""
+    T = m.Tracking
+    fields = (("SatHours", 6), ("SunHours", 5), ("MonHours", 4), ("TueHours", 3), ("WedHours", 2), ("ThuHours", 1), ("FriHours", 0))
+    jan1 = date(year, 1, 1)
+    lo, hi = date(year - 1, 12, 1), date(year + 1, 1, 31)
+    per: dict = defaultdict(lambda: defaultdict(float))
+    days: dict = defaultdict(int)
+    q = select(T.EmployeeID, T.PayrollCoOnSiteID, T.WeekEndingDate, *[getattr(T, f) for f, _ in fields]).where(T.ExpenseTypeID.is_(None), T.WeekEndingDate.between(lo, hi))
+    agg: dict = defaultdict(lambda: [0.0] * 7)
+    for r in db.execute(q).all():
+        a = agg[(r[0], r[1], _d(r[2]))]
+        for i in range(7):
+            a[i] += float(r[3 + i] or 0)
+    for (emp, pco, we), hrs in agg.items():
+        for (f, back), h in zip(fields, hrs):
+            if h <= 0:
+                continue
+            d = we - timedelta(days=back)
+            if d.year != year:
+                continue
+            if quarter and quarter not in ("<Quarter>", "") and (d.month - 1) // 3 + 1 != int(quarter[-1]):
+                continue
+            if (start and d < start) or (end and d > end):
+                continue
+            col = ((d - jan1).days // 7 + 1) if kind == "week" else d.month
+            per[(emp, pco)][col] += h
+            days[(emp, pco)] += 1
+    n = 53 if kind == "week" else 12
+    P = "WeekHours" if kind == "week" else "MonthHours"
+    names = {e.EmployeeID: e for e in db.execute(select(m.Employee).where(m.Employee.EmployeeID.in_({k[0] for k in per} or {-1}))).scalars()}
+    pcs = {p.PullDownPayrollCoOnSiteID: p for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()}
+    rows = []
+    for (emp, pco), cols in per.items():
+        cols = dict(cols)
+        if kind == "week" and hours_type == "Regular Hours":
+            cols = {k: min(v, 40.0) for k, v in cols.items()}
+        work_days = int(sum(cols.values()) // 8)
+        if kind == "week" and work_hours == "Less than 30":
+            cols = {k: (0.0 if v >= 30 else v) for k, v in cols.items()}
+        elif kind == "week" and work_hours == "30 or More":
+            cols = {k: (0.0 if v < 30 else v) for k, v in cols.items()}
+        total = sum(cols.values())
+        if total == 0:
+            continue
+        e, p = names.get(emp), pcs.get(pco)
+        row = {"key": f"{emp}|{pco}", "EmployeeID": emp, "PayrollCoOnSiteID": pco, "EmFirstName": e.EmFirstName if e else None, "EmLastName": e.EmLastName if e else None,
+               "EmMiddle": e.EmMiddle if e else None, "PayrollCoOnSiteInitials": p.PullDownPayrollCoOnSiteInitials if p else None,
+               "PayrollCoOnSiteColorID": getattr(p, "PullDownPayrollCoOnSiteColorID", None) if p else None, "WorkDays": work_days, "DaysOnSite": days[(emp, pco)],
+               f"{P}Total": total}
+        for i in range(1, n + 1):
+            row[f"{P}{i:02d}"] = cols.get(i)
+        rows.append(row)
+    rows.sort(key=lambda r: ((r["EmFirstName"] or "").lower(), (r["EmLastName"] or "").lower(), (r["EmMiddle"] or "").lower(), (r["PayrollCoOnSiteInitials"] or "").lower()))
+    return rows

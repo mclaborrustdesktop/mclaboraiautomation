@@ -5005,6 +5005,18 @@ def margin_by_week_rows(start: date, end: date | None = None, db: Session = Depe
     return {"rows": rf.margin_by_week(db, s, week_ending(end) if end else None), "start": s, "weeks": rf.week_columns(s)}
 
 
+@router.get("/employee-hours")
+def employee_hours_rows(kind: str, year: int, quarter: str | None = None, start: date | None = None, end: date | None = None, hours_type: str = "Regular Hours",
+                        work_hours: str | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmEmployeeHoursByWeekSearch / frmEmployeeHoursByMonthSearch (kind = week | month): hours per employee and payroll company by week of the year / month."""
+    from .. import report_forms as rf
+
+    if kind not in ("week", "month"):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "kind must be week or month")
+    return {"rows": rf.employee_hours(db, kind, year, quarter, start, end, hours_type, work_hours), "years": rf.hours_years(db),
+            "payroll_cos": [{"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials} for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()]}
+
+
 @router.get("/check-weekly-rates")
 def check_weekly_rates_rows(week: date | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmCheckWeeklyRatesSearch ("Check Weekly Rates"): the week's assignments with pay / bill rates, margin, company expenses and the salesmen."""
