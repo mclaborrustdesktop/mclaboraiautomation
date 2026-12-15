@@ -4792,7 +4792,7 @@ def transfer_employees(body: TransferBody, db: Session = Depends(get_db), user: 
             "per_diem": per_diem or None}
 
 
-VIEW_FORMS = {"frmMultipleJobsPerEmployeeSearchHolding", "frmInvoicesByWeekSearchHolding", "frmMarginByWeekSearchHolding", "frmEmployeeHoursByWeekSearchHolding", "frmEmployeeHoursByMonthSearchHolding", "frmFullTimeEmployeesByMonthSearchHolding", "frmEmployeeReviewSearchHolding", "frmYearlyRevenueSearchHolding", "frmCheckWeeklyRatesSearchHolding", "frmActiveCustomersSearchHolding", "frmWCCOnSiteSearchHolding", "frmVacationHoursSearchHolding", "frmSickHoursSearchHolding", "frmIAndTSearchHolding", "frmTrackingEditHolding", "frmAssignedEmployeeSearchHolding", "frmEmployeesOnSitePerWeekSearchHolding", "frmWCCPayrollReportByCustomerSearchHolding",
+VIEW_FORMS = {"frmProjectSearchHolding", "frmMultipleJobsPerEmployeeSearchHolding", "frmInvoicesByWeekSearchHolding", "frmMarginByWeekSearchHolding", "frmEmployeeHoursByWeekSearchHolding", "frmEmployeeHoursByMonthSearchHolding", "frmFullTimeEmployeesByMonthSearchHolding", "frmEmployeeReviewSearchHolding", "frmYearlyRevenueSearchHolding", "frmCheckWeeklyRatesSearchHolding", "frmActiveCustomersSearchHolding", "frmWCCOnSiteSearchHolding", "frmVacationHoursSearchHolding", "frmSickHoursSearchHolding", "frmIAndTSearchHolding", "frmTrackingEditHolding", "frmAssignedEmployeeSearchHolding", "frmEmployeesOnSitePerWeekSearchHolding", "frmWCCPayrollReportByCustomerSearchHolding",
               "frmContractReportSearchHolding", "frmEmployeeAssignmentSearchHolding",
               "frmEmployeeMenuSearchHolding", "frmEditSalesmanReportHolding"}
 
@@ -5063,6 +5063,15 @@ def multiple_jobs_rows(week: date | None = None, db: Session = Depends(get_db), 
 
     we = week_ending(week or date.today())
     return {"rows": rf.multiple_jobs(db, we), "week_ending": we}
+
+
+@router.get("/project-search/current-jobs")
+def project_search_current_jobs(week: date | None = None, all_weeks: bool = False, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmProjectSearch ("Current Jobs"): the jobs worked in the week (Form_Load's filter) or in every week (Clear Filters)."""
+    from .. import report_forms as rf
+
+    we = None if all_weeks else week_ending(week or date.today())
+    return {"rows": rf.current_jobs(db, we), "week_ending": we, "unavailable": list(rf.PROJECT_UNAPPROVED)}
 
 
 @router.get("/check-weekly-rates")
@@ -6122,6 +6131,23 @@ def assigned_search_mls_report(keys: str | None = None, db: Session = Depends(ge
         wanted = set(keys.split(","))
         rows = [r for r in rows if r["key"] in wanted]
     return HTMLResponse(render(Report(Report.load("rptJobAppProblemsMLS")), rows, title="MLS Job App Problems"))
+
+
+@router.get("/assigned-search/deleted-report", response_class=HTMLResponse)
+def assigned_search_deleted_report(week: date | None = None, current_week_vs: str | None = None, keys: str | None = None, db: Session = Depends(get_db),
+                                   user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """cmdReport_Click (Deleted Employees / Deleted Employees Tracking): rptDeletedEmployees over the datasheet's filtered rows (its record source is tblAssignedEmployeeSearchHolding)."""
+    from .. import assigned_modes as am
+    from ..access_reports import Report, render
+
+    we = week_ending(week or date.today())
+    vs = current_week_vs if current_week_vs in am.CURRENT_WEEK_VS else am.CURRENT_WEEK_VS[0]
+    start, end = am.weeks_from_current_week_vs(we, vs)
+    rows = am.rows_for(db, "Deleted Employees Tracking", week_end=we, work_date=None, start=start, end=end)
+    if keys is not None:
+        wanted = set(keys.split(","))
+        rows = [r for r in rows if str(r["key"]) in wanted]
+    return HTMLResponse(render(Report(Report.load("rptDeletedEmployees")), rows, title="Deleted Employees"))
 
 
 REPORT_NAMES = {"invoice", "schedule", "timesheet", "verify"}

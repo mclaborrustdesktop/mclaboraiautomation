@@ -414,3 +414,45 @@ def multiple_jobs(db: Session, week_end: date) -> list[dict]:
         for r in rs_sorted[1:]:
             r["NotMostRecent"] = "X"
     return out
+
+
+# ------------------------------------------------------------------------------------------------ round 47: frmProjectSearch ("Current Jobs")
+PROJECT_UNAPPROVED = ("ARateNote", "BRateNote", "CRateNote", "CustomerCertMailNumber", "GCCertMailNumber", "OwnerCertMailNumber", "DateNoticeWasSent")
+
+
+def current_jobs(db: Session, week_end: date | None) -> list[dict]:
+    """qryProjectSearchHolding_CurrentJobs / _AppendCurrentJobs (mode "Current Jobs"): DISTINCT job x week rows of tblTracking for the week, joined to the customer week (salesman name), the job
+    (status, expense type, foreman, site city / state) and the customer (tblTracking.CustomerBusName is read from tblCustomer). The A / B / C rate notes, the certified-mail numbers and
+    DateNoticeWasSent (tblProject / tblProjectGeneralContractors / tblProjectOwners columns that are not approved) are empty - never zero - and listed in `unavailable`."""
+    T = m.Tracking
+    q = select(T).where(T.ProjectID.is_not(None))
+    if week_end is not None:                            # the form opens filtered to the week (Filter = "WeekEndingDate = #..#"); Clear Filters shows every week (week_end = None)
+        q = q.where(T.WeekEndingDate == week_end)
+    pairs = {(t.ProjectID, t.CustomerID, t.AssignYear, t.AssignWeek, t.WeekEndingDate) for t in db.execute(q).scalars()}
+    pr = {p.ProjectID: p for p in db.execute(select(m.Project).where(m.Project.ProjectID.in_({k[0] for k in pairs} or {-1}))).scalars()}
+    cu = {c.CustomerID: c for c in db.execute(select(m.Customer).where(m.Customer.CustomerID.in_({k[1] for k in pairs} or {-1}))).scalars()}
+    cw = {(w.CustomerID, w.AssignYear, w.AssignWeek): w for w in db.execute(select(m.CustomerWeek).where(m.CustomerWeek.CustomerID.in_(set(cu) or {-1}))).scalars()}
+    sal = {s.PullDownSalesmanID: s for s in db.execute(select(m.PullDownSalesman)).scalars()}
+    st = {s.PullDownProjStatusID: s.PullDownProjStatus for s in db.execute(select(m.PullDownProjStatus)).scalars()}
+    ex = {e.PullDownExpenseTypeID: e.PullDownExpenseType for e in db.execute(select(m.PullDownExpenseType)).scalars()}
+    fm = {f.CustomerForemanID: f for f in db.execute(select(m.CustomerForeman)).scalars()}
+    city = {c.PullDownStateCityID: c for c in db.execute(select(m.PullDownStateCity)).scalars()}
+    states = {s.PullDownStateID: s.PullDownState for s in db.execute(select(m.PullDownState)).scalars()}
+    rows = []
+    for pid, cid, ay, aw, we in pairs:
+        w = cw.get((cid, ay, aw))
+        if w is None:                                   # INNER JOIN tblCustomerWeeks (WeekEndingDate + CustomerID)
+            continue
+        p, c = pr.get(pid), cu.get(cid)
+        if p is None:
+            continue
+        s_, f, ct = sal.get(w.CustomerWeekSalesmanID), fm.get(p.SiteForemanID), city.get(p.SiteStateCityID)
+        rows.append({"key": f"{pid}|{_d(we)}", "ProjectID": pid, "CustomerID": cid, "CustBusName": c.CustBusName if c else None,
+                     "Salesman": f"{s_.PullDownSalesmanFName or ''} {s_.PullDownSalesmanLName or ''}" if s_ else None, "PullDownProjStatus": st.get(p.ProjStatusID),
+                     "SiteName": p.SiteName, "SiteStreet": p.SiteStreet, "SiteCity": ct.City if ct else None, "PullDownState": states.get(ct.StateID) if ct else None,
+                     "SiteForemanName": f.CustomerForeman if f else None, "SiteForemanPhone": f.CustomerForemanPhone if f else None, "ProjStartTime": p.ProjStartTime, "ProjNote": p.ProjNote,
+                     "ProjOfficeNote": p.ProjOfficeNote, "StartDate": _d(p.StartDate), "EndDate": _d(p.EndDate), "OCIPJob": p.OCIPJob, "RateJob": p.RateJob, "ShiftDifferential": p.ShiftDifferential,
+                     "JobBeingManned": p.JobBeingManned, "ARateQty": p.ARateQty, "BRateQty": p.BRateQty, "CRateQty": p.CRateQty, "PullDownExpenseType": ex.get(p.ExpenseTypeID),
+                     "ExpensePayRate": p.ExpensePayRate, "ExpenseBillRate": p.ExpenseBillRate, "WeekEndingDate": _d(we), **{k: None for k in PROJECT_UNAPPROVED}})
+    rows.sort(key=lambda r: ((r["CustBusName"] or "").lower(), str(r["WeekEndingDate"]), (r["SiteName"] or "").lower()))
+    return rows

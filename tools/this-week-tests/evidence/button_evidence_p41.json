@@ -77,9 +77,10 @@
   "form": "frmIAndTSearch",
   "mode": "Invoice Search",
   "button": "cmdInvoicePaymentsSearch",
-  "case": "cmdInvoicePaymentsSearch",
+  "case": "cmdInvoicePaymentsSearch (blocked)",
   "ok": true,
-  "detail": "opened http://localhost:3000/accounts-receivable: the Accounts Receivable report page, not a customer-specific frmCustomerInvoicePaymentsSearch",
-  "limitation": true
+  "detail": "'Invoice Payments Search': Invoice Payments Search lists the customer's payments and deposits (tblCustomerPayments, tblDeposits, tblPullD",
+  "blocked": true,
+  "category": "Pending owner approval"
  }
 ]

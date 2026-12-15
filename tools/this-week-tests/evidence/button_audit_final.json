@@ -1973,10 +1973,10 @@
   "expected": "report, filters, closes, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "Access shows it in the Deleted Employees and MLS Job App Problems modes (rptDeletedEmployees / rptJobAppProblemsMLS preview); the website has no report button there",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "rptJobAppProblemsMLS is exported (report engine ready); rptDeletedEmployees still has to be exported",
+  "actual": "asserted in: Deleted Employees",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -3419,11 +3419,11 @@
   "expected": "opens frmCustomerInvoicePaymentsSearch, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "asserted in: Invoice Search; the website states the limitation",
-  "state": "PARTIAL",
-  "category": "Implementation limitation",
-  "gap": "opened http://localhost:3000/accounts-receivable: the Accounts Receivable report page, not a customer-specific frmCustomerInvoicePaymentsSearch",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the website states it: 'Invoice Payments Search': Invoice Payments Search lists the customer's payments and deposits (tblCustomerPayments, tblDeposits, tblPullD",
+  "state": "BLOCKED",
+  "category": "Pending owner approval",
+  "gap": "owner approval / write-back",
+  "access_parity": "n/a"
  },
  {
   "form": "frmWebsiteApplication",
@@ -3532,11 +3532,11 @@
   "expected": "opens frmAssignedEmployeeSearch, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3549,11 +3549,11 @@
   "expected": "opens frmFormLetterEmployee, queries, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3566,11 +3566,11 @@
   "expected": "opens frmJobApplication, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3583,11 +3583,11 @@
   "expected": "queries, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3600,11 +3600,11 @@
   "expected": "opens frmEmployeeSearch3, prompts, refreshes",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3617,11 +3617,11 @@
   "expected": "prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3634,11 +3634,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3651,11 +3651,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3668,11 +3668,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3685,11 +3685,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3702,11 +3702,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3719,11 +3719,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3736,11 +3736,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3753,11 +3753,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3770,11 +3770,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3787,11 +3787,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3804,11 +3804,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3821,11 +3821,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3838,11 +3838,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3855,11 +3855,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3872,11 +3872,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3889,11 +3889,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3906,11 +3906,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3923,11 +3923,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3940,11 +3940,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3957,11 +3957,11 @@
   "expected": "opens frmJobApplicationT_R, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3974,11 +3974,11 @@
   "expected": "prompts, refreshes",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -3991,11 +3991,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -4008,11 +4008,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -4025,10 +4025,10 @@
   "expected": "queries / writes, prompts, refreshes",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
   "state": "BLOCKED",
   "category": "Disabled write-back",
-  "gap": "writes data: production write-back is disabled",
+  "gap": "writes data: production write-back is disabled; also the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
   "access_parity": "n/a"
  },
  {
@@ -4042,11 +4042,11 @@
   "expected": "opens frmEmployeeOnUnemploymentNotesEdit, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -4059,11 +4059,11 @@
   "expected": "opens frmEmployeePostEmployeeAsAvailableNotesEdit, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -4076,11 +4076,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -4093,11 +4093,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -4110,11 +4110,11 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -4127,11 +4127,11 @@
   "expected": "prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -4144,11 +4144,11 @@
   "expected": "prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -4161,11 +4161,11 @@
   "expected": "prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -4178,11 +4178,11 @@
   "expected": "prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -4195,10 +4195,10 @@
   "expected": "opens frmAddNewPlaceholder, queries / writes, prompts",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
   "state": "BLOCKED",
   "category": "Disabled write-back",
-  "gap": "writes data: production write-back is disabled",
+  "gap": "writes data: production write-back is disabled; also the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
   "access_parity": "n/a"
  },
  {
@@ -4212,10 +4212,10 @@
   "expected": "opens frmAddNewEmployee, queries / writes, prompts",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
   "state": "BLOCKED",
   "category": "Disabled write-back",
-  "gap": "writes data: production write-back is disabled",
+  "gap": "writes data: production write-back is disabled; also the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
   "access_parity": "n/a"
  },
  {
@@ -4229,11 +4229,11 @@
   "expected": "queries, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -4246,11 +4246,11 @@
   "expected": "prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -4263,10 +4263,10 @@
   "expected": "opens frmAddNewEmployeeSUB, queries / writes, prompts",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
   "state": "BLOCKED",
   "category": "Disabled write-back",
-  "gap": "writes data: production write-back is disabled",
+  "gap": "writes data: production write-back is disabled; also the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
   "access_parity": "n/a"
  },
  {
@@ -4280,11 +4280,11 @@
   "expected": "prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmEmployeeDataEntry",
@@ -4297,11 +4297,11 @@
   "expected": "prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
+  "state": "BLOCKED",
+  "category": "Intentional security restriction",
+  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "access_parity": "n/a"
  },
  {
   "form": "frmWebsiteApplicationHSG",
@@ -11355,10 +11355,10 @@
   "expected": "closes, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -11371,10 +11371,10 @@
   "expected": "closes, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -11387,10 +11387,10 @@
   "expected": "prompts, refreshes",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -11403,11 +11403,11 @@
   "expected": "queries / writes, prompts, refreshes",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "BLOCKED",
-  "category": "Disabled write-back",
-  "gap": "writes data: production write-back is disabled",
-  "access_parity": "n/a"
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
+  "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
   "form": "frmProjectSearch",
@@ -11419,11 +11419,11 @@
   "expected": "filters, queries / writes, prompts, refreshes",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "BLOCKED",
-  "category": "Disabled write-back",
-  "gap": "writes data: production write-back is disabled",
-  "access_parity": "n/a"
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
+  "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
   "form": "frmProjectSearch",
@@ -11435,11 +11435,11 @@
   "expected": "opens frmPostAJob, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
-  "access_parity": "from the exported VBA / queries; not run in Access"
+  "actual": "the website states it: Post a Job",
+  "state": "BLOCKED",
+  "category": "Disabled write-back",
+  "gap": "owner approval / write-back",
+  "access_parity": "n/a"
  },
  {
   "form": "frmProjectSearch",
@@ -11451,10 +11451,10 @@
   "expected": "prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -11467,11 +11467,11 @@
   "expected": "export, filters, prompts",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "BLOCKED",
-  "category": "Disabled write-back",
-  "gap": "writes data: production write-back is disabled",
-  "access_parity": "n/a"
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
+  "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
   "form": "frmProjectSearch",
@@ -11483,10 +11483,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -11499,11 +11499,11 @@
   "expected": "queries / writes, prompts",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "BLOCKED",
-  "category": "Disabled write-back",
-  "gap": "writes data: production write-back is disabled",
-  "access_parity": "n/a"
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
+  "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
   "form": "frmProjectSearch",
@@ -11515,11 +11515,11 @@
   "expected": "queries / writes, prompts, refreshes",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "BLOCKED",
-  "category": "Disabled write-back",
-  "gap": "writes data: production write-back is disabled",
-  "access_parity": "n/a"
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
+  "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
   "form": "frmProjectSearch",
@@ -11531,10 +11531,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -11547,10 +11547,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -11563,10 +11563,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -11579,10 +11579,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -11595,10 +11595,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -11611,10 +11611,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -11627,10 +11627,10 @@
   "expected": "filters, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own page; the Access form is not mirrored",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "the Access form is not mirrored; a website control with the same function was not asserted",
+  "actual": "asserted in: Current Jobs",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {

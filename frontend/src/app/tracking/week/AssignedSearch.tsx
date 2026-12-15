@@ -243,10 +243,12 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
     const rs = await load(a, b, true);
     if (rs) setFilterFrom({ base: rs });
   };
-  const report = async () => {   // cmdReport_Click (MLS): rptJobAppProblemsMLS with the form filter
+  const report = async () => {   // cmdReport_Click: MLS Job App Problems -> rptJobAppProblemsMLS, Deleted Employees -> rptDeletedEmployees, both with the form filter
     try {
       const keys = filter ? shown.map((r) => r.key).join(",") : undefined;
-      const { blob } = await downloadFile(`/api/tracking/assigned-search/mls-report${keys !== undefined ? `?keys=${encodeURIComponent(keys)}` : ""}`);
+      const path = deleted ? `/api/tracking/assigned-search/deleted-report?week=${assignDate}&current_week_vs=${encodeURIComponent(weekVs)}${keys !== undefined ? `&keys=${encodeURIComponent(keys)}` : ""}`
+        : `/api/tracking/assigned-search/mls-report${keys !== undefined ? `?keys=${encodeURIComponent(keys)}` : ""}`;
+      const { blob } = await downloadFile(path);
       const url = URL.createObjectURL(new Blob([await blob.text()], { type: "text/html" }));
       window.open(url, "_blank");
       setTimeout(() => URL.revokeObjectURL(url), 120_000);
@@ -478,7 +480,7 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
     cboGoToViewColumn: { options: goToOptions, selected: goTo, onSelect: (v) => { setGoTo(v); if (v) goToColumn(v); } },
     cmdHelp: { onClick: () => openHelp("Assigned Employee Search") },
     cmdTextVerifyOnJob: { hidden: true, onClick: textVerify },
-    cmdReport: { shown: mode === "MLS Job App Problems", onClick: report },
+    cmdReport: { shown: mode === "MLS Job App Problems" || deleted, onClick: report },
     // Job App Problems: fraWeekEndingDate (Last / This / Next Week)
     fraWeekEndingDate: { shown: mode === "Job App Problems" },
     Toggle20: { checked: weekSel === 1, onClick: () => { setWeekSel(1); weekFilter(1, thisWeek); } },

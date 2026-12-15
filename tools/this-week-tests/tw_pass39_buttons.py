@@ -58,6 +58,7 @@ CASES = [
     dict(item="Tracking Search", form="frmIAndTSearch", hold="frmIAndTSearchHolding", prep=None, endpoint="/tracking-search", pre=2, help="Tracking Search", refresh=["cmdRefresh"], search=None),
     dict(item="T Sheets HL Tracking", btn="cmdTSheetsHL", title="T Sheets Linked", form="frmAssignedEmployeeSearch", hold="frmAssignedEmployeeSearchHolding", prep=None, endpoint="/assigned-search", pre=3, help="T Sheets HL Tracking", refresh=["cmdRefresh", "cmdQuickRefresh", "cmdWeekEndingDateRefresh"], search=None),
     dict(item="Job App Problems", btn="cmdJobAppProblems", title="Job App Problems", form="frmAssignedEmployeeSearch", hold="frmAssignedEmployeeSearchHolding", prep=None, endpoint="/assigned-search", pre=3, help="Job App Problems", refresh=["cmdRefresh"], search=None),
+    dict(item="Current Jobs", form="frmProjectSearch", hold="frmProjectSearchHolding", prep=None, endpoint="/project-search/current-jobs", pre=2, help="Job Search", refresh=["cmdRefresh"], search="txtSearchFor"),
     dict(item="Full-Time Employees by Month", form="frmFullTimeEmployeesByMonthSearch", hold="frmFullTimeEmployeesByMonthSearchHolding", prep="year", endpoint="/full-time-employees-by-month", pre=2, help="Full-Time Employees by Month", refresh=["cmdRefresh", "cmdRunFilter1"], search=None),
 ]
 NB = " "
@@ -92,8 +93,8 @@ with sync_playwright() as p:
         has = lambda n: w.locator(f'[data-ax="{n}"]').count() > 0 and w.locator(f'[data-ax="{n}"]').first.is_visible()  # noqa: E731
         rows_ = lambda: w.locator("tbody tr[data-key]").count()  # noqa: E731
 
-        def ev(button, ok, detail=""):
-            EVID.append({"form": form, "mode": item, "button": button, "ok": bool(ok), "detail": str(detail)[:160]})
+        def ev(button, ok, detail="", **kw):
+            EVID.append({"form": form, "mode": item, "button": button.split(" ")[0], "case": button, "ok": bool(ok), "detail": str(detail)[:160], **kw})
             check(f"{item}: {button}", ok, detail)
 
         def prepare():
@@ -258,6 +259,40 @@ with sync_playwright() as p:
             w.locator('[data-ax="cmdRunFilter2"]').first.click()
             pg.wait_for_timeout(1500)
             ev("cmdRunFilter2", any("quarter=Q1" in u for u in seen), f"{len(seen)} request(s); quarter=Q1 sent: {any('quarter=Q1' in u for u in seen)}")
+        # ---- Report (Deleted Employees modes): rptDeletedEmployees over the datasheet's rows, opened in a new window
+        if form == "frmAssignedEmployeeSearch" and item == "Deleted Employees" and has("cmdReport"):
+            first = [r["EmFirstName"] for r in api(f"/api/tracking/assigned-search/mode?mode=Deleted%20Employees%20Tracking&week={api('/api/tracking/edit-screen')['week_ending']}&current_week_vs=Last%20Week")["rows"][:3]]
+            with ctx.expect_page(timeout=20000) as pr:
+                w.locator('[data-ax="cmdReport"]').first.click()
+            rp = pr.value
+            rp.wait_for_load_state()
+            html = rp.content()
+            ev("cmdReport", len(html) > 500 and bool(first) and all(f in html for f in first), f"the report opened ({len(html)} bytes) with the grid's employees {first}")
+            rp.close()
+        # ---- Current Jobs (frmProjectSearch): the job-name search, Post a Job (a write: stated), the hidden view toggles / Delete Post / rate-report browse
+        if form == "frmProjectSearch":
+            allr = rows_()
+            nm = [t.strip() for t in w.locator('td[data-col="txtSiteName"]').all_inner_texts()]
+            if nm:
+                w.locator('input[data-ax="txtSearchForJob"]').fill(nm[0][:4])
+                pg.wait_for_timeout(300)
+                want = sum(1 for x in nm if nm[0][:4].lower() in x.lower())
+                ev("txtSearchForJob", rows_() == want > 0, f"{rows_()} rows for '{nm[0][:4]}' (SiteName Like), expected {want}")
+                w.locator('[data-ax="cmdClearFilters"]').first.click()
+                pg.wait_for_timeout(300)
+                ev("cmdClearFilters (both boxes)", rows_() == allr and w.locator('input[data-ax="txtSearchForJob"]').input_value() == "", f"{allr} rows again")
+            w.locator('[data-ax="cmdPostAJob"]').first.click()
+            d = pg.locator('[role=alertdialog]')
+            d.first.wait_for(timeout=5000)
+            title = d.first.locator(".axs-dialogtitle").inner_text().strip()
+            d.first.get_by_role("button", name="OK").click()
+            pg.wait_for_timeout(300)
+            ev("cmdPostAJob (blocked: write)", title == "Post a Job", title, blocked=True, category="Disabled write-back")
+            ev("cmdDeletePost", not has("cmdDeletePost"), "hidden by Form_Load (cmdDeletePost.Visible = False)")
+            ev("cmdHLinkRateReportBrowse", not has("cmdHLinkRateReportBrowse"), "hidden by Form_Load")
+            ev("cmdAction", not has("cmdAction"), "hidden like the Access form (design Visible = False)")
+            for n_ in range(1, 7):
+                ev(f"tglView0{n_}", not has(f"tglView0{n_}"), "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)")
         # ---- the OK button (cmdAction): the REAL Access forms have cmdAction.Visible = False in their design (r45_visual.ps1 dump) - Yearly Revenue hides it in Form_Load - so it must not be on the website either
         if form in {"frmActiveCustomersSearch", "frmWCCOnSiteSearch", "frmCheckWeeklyRatesSearch", "frmEmployeeReviewSearch", "frmFullTimeEmployeesByMonthSearch", "frmInvoicesByWeekSearch",
                     "frmMarginByWeekSearch", "frmEmployeeHoursByWeekSearch", "frmEmployeeHoursByMonthSearch", "frmYearlyRevenueSearch"}:

@@ -1,0 +1,307 @@
+{
+ "name": "rptDeletedEmployees",
+ "record_source": "SELECT tblAssignedEmployeeSearchHolding.CustomerBusName, tblAssignedEmployeeSearchHolding.Salesman, tblAssignedEmployeeSearchHolding.SiteName, tblAssignedEmployeeSearchHolding.EmLastName, tblAssignedEmployeeSearchHolding.EmFirstName, tblAssignedEmployeeSearchHolding.EmMobilePhone, tblAssignedEmployeeSearchHolding.WeekEndingDate FROM tblAssignedEmployeeSearchHolding;",
+ "width": 960,
+ "groups": [
+  {
+   "source": "CustomerBusName",
+   "header": false,
+   "footer": true,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  },
+  {
+   "source": "EmFirstName",
+   "header": false,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  },
+  {
+   "source": "EmFirstName",
+   "header": false,
+   "footer": false,
+   "desc": false,
+   "group_on": null,
+   "interval": null
+  }
+ ],
+ "sections": [
+  {
+   "kind": "FormHeader",
+   "name": "ReportHeader",
+   "h": 44,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "Label",
+     "x": 0,
+     "y": 0,
+     "w": 384,
+     "h": 40,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "Label0",
+     "Caption": "Deleted Employees",
+     "FontSize": "20",
+     "TextAlign": "1"
+    }
+   ]
+  },
+  {
+   "kind": "PageHeader",
+   "name": "PageHeaderSection",
+   "h": 32,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "Label",
+     "x": 0,
+     "y": 8,
+     "w": 236,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label1",
+     "Caption": "Customer",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 240,
+     "y": 8,
+     "w": 120,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label2",
+     "Caption": "Salesman",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 364,
+     "y": 8,
+     "w": 192,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label3",
+     "Caption": "Job",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 560,
+     "y": 8,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label4",
+     "Caption": "Em Last Name",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 660,
+     "y": 8,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label5",
+     "Caption": "Em First Name",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 760,
+     "y": 8,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label6",
+     "Caption": "Cell",
+     "FontWeight": "700"
+    },
+    {
+     "t": "Label",
+     "x": 860,
+     "y": 8,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Label7",
+     "Caption": "Week Ending",
+     "FontWeight": "700"
+    }
+   ]
+  },
+  {
+   "kind": "Section",
+   "name": "Detail",
+   "h": 24,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 0,
+     "y": 0,
+     "w": 236,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "CustomerBusName",
+     "ControlSource": "CustomerBusName",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 240,
+     "y": 0,
+     "w": 120,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "Salesman",
+     "ControlSource": "Salesman",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 364,
+     "y": 0,
+     "w": 192,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "SiteName",
+     "ControlSource": "SiteName",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 560,
+     "y": 0,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "EmLastName",
+     "ControlSource": "EmLastName",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 660,
+     "y": 0,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "EmFirstName",
+     "ControlSource": "EmFirstName",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 760,
+     "y": 0,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "EmMobilePhone",
+     "ControlSource": "EmMobilePhone",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    },
+    {
+     "t": "TextBox",
+     "x": 860,
+     "y": 0,
+     "w": 96,
+     "h": 24,
+     "fore": "#000000",
+     "Name": "WeekEndingDate",
+     "ControlSource": "WeekEndingDate",
+     "Format": "m/d/yyyy",
+     "CanGrow": "NotDefault",
+     "OldBorderStyle": "0"
+    }
+   ]
+  },
+  {
+   "kind": "BreakFooter",
+   "name": "GroupFooter1",
+   "h": 16,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": true,
+   "back": null,
+   "controls": []
+  },
+  {
+   "kind": "PageFooter",
+   "name": "PageFooterSection",
+   "h": 28,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": [
+    {
+     "t": "TextBox",
+     "x": 716,
+     "y": 8,
+     "w": 240,
+     "h": 20,
+     "fore": "#000000",
+     "border": "#000000",
+     "Name": "Text49",
+     "ControlSource": "=\"Page \" & [Page] & \" of \" & [Pages]",
+     "TextAlign": "3",
+     "BackStyle": "0",
+     "OldBorderStyle": "0"
+    }
+   ]
+  },
+  {
+   "kind": "FormFooter",
+   "name": "ReportFooter",
+   "h": 0,
+   "visible": true,
+   "level": 0,
+   "force_new_page": 0,
+   "can_grow": false,
+   "back": null,
+   "controls": []
+  }
+ ],
+ "defaults": {
+  "Label": {
+   "FontSize": "11",
+   "FontName": "Calibri",
+   "BackStyle": "0",
+   "fore": "#7f7f7f",
+   "border": "#7f7f7f"
+  },
+  "TextBox": {
+   "FontSize": "11",
+   "FontName": "Calibri",
+   "fore": "#404040",
+   "border": "#a6a6a6"
+  }
+ }
+}

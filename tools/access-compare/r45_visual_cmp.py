@@ -13,7 +13,7 @@ FE = "http://localhost:3000"
 ITEM = {"frmActiveCustomersSearch": "Active Customers", "frmWCCOnSiteSearch": "WCC On Site", "frmCheckWeeklyRatesSearch": "Check Weekly Rates", "frmInvoicesByWeekSearch": "Invoices by Week Report",
         "frmMarginByWeekSearch": "Margin by Week Report", "frmEmployeeHoursByWeekSearch": "Employee Hours By Week Report", "frmEmployeeHoursByMonthSearch": "Employee Hours By Month Report",
         "frmYearlyRevenueSearch": "Yearly Revenue", "frmEmployeeReviewSearch": "Employee Review Search", "frmFullTimeEmployeesByMonthSearch": "Full-Time Employees by Month",
-        "frmMultipleJobsPerEmployeeSearch": "Multiple Jobs per Employee", "frmSickHoursSearch": "Sick Hours Report - All", "frmIAndTSearch": "Tracking Search", "frmAssignedEmployeeSearch": ("T Sheets HL Tracking", "cmdTSheetsHL", "T Sheets Linked")}
+        "frmMultipleJobsPerEmployeeSearch": "Multiple Jobs per Employee", "frmProjectSearch": "Current Jobs", "frmSickHoursSearch": "Sick Hours Report - All", "frmIAndTSearch": "Tracking Search", "frmAssignedEmployeeSearch": ("T Sheets HL Tracking", "cmdTSheetsHL", "T Sheets Linked")}
 NB = " "
 out = {}
 with sync_playwright() as p:

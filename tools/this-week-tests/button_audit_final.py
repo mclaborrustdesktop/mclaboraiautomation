@@ -50,7 +50,7 @@ BLOCK = {
     "Placeholders": (FIELDS, "same as Assignments", "same"),
     "Referral Agencies": (FIELDS, "same as Assignments", "same"),
 }
-PAGE_FORMS = {"frmEmployeeDataEntry", "frmProjectSearch"}
+PAGE_FORMS = {"frmEmployeeDataEntry"}
 PERMISSION = {True: "tracking.edit + production write-back enabled (refused 423 while the site is search-only)", False: "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions"}
 
 U = {}
@@ -70,7 +70,6 @@ for (form, btn), u in U.items():
     gap = ""
     ovr = {("frmAssignedEmployeeSearch", b): (BLOCKED_, FIELDS, "shown by Access only in the Directions mode (ShowfraViewNameToggles 7, 12), which is blocked", "see Directions") for b in ("tglView07", "tglView08", "tglView09", "tglView10", "tglView11", "tglView12")}
     ovr[("frmAssignedEmployeeSearch", "cmdTextVerifyOnJob")] = (BLOCKED_, FIELDS, "Access shows it in the Attendance mode and texts the employees' text-message addresses; those carrier / text-address columns are not in the approved mirror and the action sends texts", "approval of the text-address columns (personal contact data) and write-back")
-    ovr[("frmAssignedEmployeeSearch", "cmdReport")] = (NOTIMPL_, LIMIT, "Access shows it in the Deleted Employees and MLS Job App Problems modes (rptDeletedEmployees / rptJobAppProblemsMLS preview); the website has no report button there", "rptJobAppProblemsMLS is exported (report engine ready); rptDeletedEmployees still has to be exported")
     if (form, btn) in ovr:
         state, cat, actual, gap = ovr[(form, btn)]
         out.append({"form": form, "button": btn, "caption": u["caption"], "entries": entries, "expected": u["does"], "writes": u["writes"], "permission": PERMISSION[bool(u["writes"])],
@@ -84,9 +83,13 @@ for (form, btn), u in U.items():
         state, actual, gap = "BLOCKED", f"the entry answers with its restriction message; no data: {why}", unblock
     elif form in PAGE_FORMS:
         wr = u["writes"]
-        state, cat = ("BLOCKED", WRITE) if wr else ("NOT IMPLEMENTED", LIMIT)
-        actual = "the entry opens the website's own page; the Access form is not mirrored"
-        gap = "writes data: production write-back is disabled" if wr else "the Access form is not mirrored; a website control with the same function was not asserted"
+        EDE = "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)"
+        state, cat = ("BLOCKED", WRITE) if wr else ("BLOCKED", SEC)
+        actual = "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)"
+        gap = ("writes data: production write-back is disabled; also " if wr else "") + EDE
+    elif ok_modes and not bad_modes and any(e.get("blocked") for e in ev):
+        be = next(e for e in ev if e.get("blocked"))
+        state, cat, actual, gap = "BLOCKED", be.get("category", APPROVAL), f"the website states it: {be['detail']}", "owner approval / write-back"
     elif ok_modes and not bad_modes and any(e.get("limitation") for e in ev):
         state, cat = "PARTIAL", (WRITE if btn == "cmdEmailInvoices" else LIMIT)
         actual = f"asserted in: {', '.join(ok_modes)}; the website states the limitation"

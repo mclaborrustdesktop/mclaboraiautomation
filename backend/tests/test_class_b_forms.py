@@ -351,3 +351,51 @@ def test_multiple_jobs_per_employee_matches_independent_sql(client, admin_header
         assert client.get("/api/tracking/multiple-jobs?week=2024-01-05", headers=admin_headers).json()["rows"] == []
     finally:
         cleanup()
+
+
+def test_assigned_search_reports_render_the_datasheet_rows(client, admin_headers, engine):
+    """cmdReport_Click of frmAssignedEmployeeSearch: rptDeletedEmployees (Deleted Employees modes) and rptJobAppProblemsMLS (MLS Job App Problems) over the grid's rows."""
+    wk = _start_week(engine)
+    rows = client.get(f"/api/tracking/assigned-search/mode?mode=Deleted%20Employees%20Tracking&week={wk}&current_week_vs=Last%2012%20Months", headers=admin_headers).json()["rows"]
+    html = client.get(f"/api/tracking/assigned-search/deleted-report?week={wk}&current_week_vs=Last%2012%20Months", headers=admin_headers)
+    assert html.status_code == 200 and "text/html" in html.headers["content-type"]
+    if rows:
+        assert all(r["EmFirstName"] in html.text for r in rows[:5])
+        one = str(rows[0]["key"])
+        only = client.get(f"/api/tracking/assigned-search/deleted-report?week={wk}&current_week_vs=Last%2012%20Months&keys={one}", headers=admin_headers).text
+        assert len(only) < len(html.text) or len(rows) == 1                              # the form's filter limits the report to the filtered rows
+    none = client.get(f"/api/tracking/assigned-search/deleted-report?week={wk}&keys=-1", headers=admin_headers)
+    assert none.status_code == 200 and "<html" in none.text.lower()
+    mls = client.get("/api/tracking/assigned-search/mls-report", headers=admin_headers)
+    assert mls.status_code == 200 and "text/html" in mls.headers["content-type"]
+
+
+def test_current_jobs_match_independent_sql(client, admin_headers, engine):
+    wk = _start_week(engine)
+    j = client.get(f"/api/tracking/project-search/current-jobs?week={wk}", headers=admin_headers).json()
+    with Session(engine) as s:
+        exp = s.execute(text("""SELECT DISTINCT t.ProjectID, c.CustBusName, p.SiteName, p.SiteStreet, ps.PullDownProjStatus, et.PullDownExpenseType, f.CustomerForeman, sc.City, st.PullDownState,
+                (sm.PullDownSalesmanFName || ' ' || sm.PullDownSalesmanLName)
+            FROM tblTracking t JOIN tblProject p ON p.ProjectID = t.ProjectID
+            JOIN tblCustomerWeeks w ON w.CustomerID = t.CustomerID AND w.AssignYear = t.AssignYear AND w.AssignWeek = t.AssignWeek
+            LEFT JOIN tblCustomer c ON c.CustomerID = t.CustomerID LEFT JOIN tblPullDownProjStatus ps ON ps.PullDownProjStatusID = p.ProjStatusID
+            LEFT JOIN tblPullDownExpenseTypes et ON et.PullDownExpenseTypeID = p.ExpenseTypeID LEFT JOIN tblCustomerForeman f ON f.CustomerForemanID = p.SiteForemanID
+            LEFT JOIN tblPullDownStateCities sc ON sc.PullDownStateCityID = p.SiteStateCityID LEFT JOIN tblPullDownStates st ON st.PullDownStateID = sc.StateID
+            LEFT JOIN tblPullDownSalesman sm ON sm.PullDownSalesmanID = w.CustomerWeekSalesmanID
+            WHERE substr(t.WeekEndingDate, 1, 10) = :w AND t.ProjectID IS NOT NULL"""), {"w": wk}).all()
+    assert exp and len(j["rows"]) == len(exp)
+    got = {r["ProjectID"]: r for r in j["rows"]}
+    for pid, cust, site, street, status, expt, foreman, city, state, sman in exp:
+        r = got[pid]
+        assert (r["CustBusName"], r["SiteName"], r["SiteStreet"], r["PullDownProjStatus"], r["PullDownExpenseType"], r["SiteForemanName"], r["SiteCity"], r["PullDownState"], r["Salesman"]) == (
+            cust, site, street, status, expt, foreman, city, state, sman)
+    assert all(r[k] is None for r in j["rows"] for k in j["unavailable"])           # the unapproved columns are empty, never invented
+    keys = [((r["CustBusName"] or "").lower(), str(r["WeekEndingDate"]), (r["SiteName"] or "").lower()) for r in j["rows"]]
+    assert keys == sorted(keys)
+
+
+def test_current_jobs_all_weeks_is_the_union_of_the_weeks(client, admin_headers, engine):
+    wk = _start_week(engine)
+    one = client.get(f"/api/tracking/project-search/current-jobs?week={wk}", headers=admin_headers).json()["rows"]
+    allw = client.get("/api/tracking/project-search/current-jobs?all_weeks=true", headers=admin_headers).json()["rows"]
+    assert len(allw) > len(one) and {r["key"] for r in one} <= {r["key"] for r in allw}

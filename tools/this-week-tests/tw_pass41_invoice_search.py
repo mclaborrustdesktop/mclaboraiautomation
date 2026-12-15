@@ -96,13 +96,10 @@ with sync_playwright() as p:
             d.first.get_by_role("button").first.click()
     ev("cmdSaveInvoicesToSinglePDF (1 selected)", bool(got["file"] and got["file"].lower().endswith(".pdf")) or bool(got["msg"]), f"download={got['file']} message={str(got['msg'])[:90]}",
        limitation=not got["file"])
-    # Invoice Payments Search: frmCustomerInvoicePaymentsSearch for the customer
-    with ctx.expect_page(timeout=15000) as pj:
-        w.locator('[data-ax="cmdInvoicePaymentsSearch"]').first.click()
-    pay = pj.value
-    pay.wait_for_load_state()
-    ev("cmdInvoicePaymentsSearch", "accounts-receivable" in pay.url, f"opened {pay.url}: the Accounts Receivable report page, not a customer-specific frmCustomerInvoicePaymentsSearch", limitation=True)
-    pay.close()
+    # Invoice Payments Search: frmCustomerInvoicePaymentsSearch reads tblCustomerPayments / tblDeposits / tblPullDownAccounts (not approved): the website says so, it does not open a substitute page
+    w.locator('[data-ax="cmdInvoicePaymentsSearch"]').first.click()
+    t, m = msgbox()
+    ev("cmdInvoicePaymentsSearch (blocked)", t == "Invoice Payments Search" and "tblCustomerPayments" in m and "not approved" in m and len(ctx.pages) == 1, f"{t!r}: {m[:110]}", blocked=True, category="Pending owner approval")
     check("No page errors", not errors, errors[:2])
     b.close()
 out = pathlib.Path(__file__).resolve().parent / "evidence"

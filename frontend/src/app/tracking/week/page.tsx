@@ -1171,6 +1171,7 @@ function WeekScreen() {
   };
   const runMenuFunction = (title: string, item: string, fn: string) => {
     if (/OpenAForm\(\s*"frmMultipleJobsPerEmployeeSearch"/.test(fn)) { setMjb({ date: week }); return; }
+    if (/OpenAForm\(\s*"frmProjectSearch"\s*,\s*Null\s*,\s*"Current Jobs Tracking"/.test(fn)) { setVws({ kind: "Current Jobs" }); return; }
     if (/OpenAForm\(\s*"frmFullTimeEmployeesByMonthSearch"/.test(fn)) { setVws({ kind: "Full-Time Employees by Month" }); return; }
     if (/OpenAForm\(\s*"frmYearlyRevenueSearch"/.test(fn)) { setVws({ kind: "Yearly Revenue" }); return; }
     if (/OpenAForm\(\s*"frmEmployeeReviewSearch"/.test(fn)) { setVws({ kind: "Employee Review Search" }); return; }
@@ -2443,7 +2444,7 @@ function WeekScreen() {
           }} />
       )}
       {mjb && <MultipleJobs key={mjb.date} week={mjb.date} onClose={() => setMjb(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} ask={setAsk} />}
-      {vws && <ViewSearch key={vws.kind} kind={vws.kind} onClose={() => setVws(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} ask={setAsk} reloadTick={vwsTick} onNotes={(id, history) => { setNotesCall(history ? "frmEmployeeReviewSearchHolding_All" : "frmEmployeeReviewSearchHolding"); setNotesFor(id); }}
+      {vws && <ViewSearch key={vws.kind} kind={vws.kind} week={week} onClose={() => setVws(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} ask={setAsk} reloadTick={vwsTick} onNotes={(id, history) => { setNotesCall(history ? "frmEmployeeReviewSearchHolding_All" : "frmEmployeeReviewSearchHolding"); setNotesFor(id); }}
         onGoTo={(to) => window.open(to.type === "customer" ? `/customers/${to.id}` : `/employees/${to.id}`, "_blank")} />}
       {hrp && <HoursReport key={hrp.kind} kind={hrp.kind} onClose={() => setHrp(null)} msg={setMsg} onGoTo={(id) => window.open(`/employees/${id}`, "_blank")} />}
       {rps && <ReportSearch key={rps.kind} kind={rps.kind} onClose={() => setRps(null)} msg={setMsg}

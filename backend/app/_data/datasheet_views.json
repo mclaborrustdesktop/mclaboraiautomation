@@ -61298,5 +61298,5255 @@
   "CHidden": false,
   "ColumnLabel": "Week Ending",
   "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "chkJobBeingManned",
+  "COrder": 39,
+  "CWidth": 2115,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "chkOCIPJob",
+  "COrder": 24,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "chkRateJob",
+  "COrder": 25,
+  "CWidth": 1200,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "chkShiftDifferential",
+  "COrder": 26,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtActionSelect",
+  "COrder": 5,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtARateNote",
+  "COrder": 15,
+  "CWidth": 2640,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtARateQty",
+  "COrder": 27,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtBRateNote",
+  "COrder": 30,
+  "CWidth": 3180,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtBRateQty",
+  "COrder": 28,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtCRateNote",
+  "COrder": 31,
+  "CWidth": 3180,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtCRateQty",
+  "COrder": 29,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtCustBusName",
+  "COrder": 1,
+  "CWidth": 3180,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtCustomerCertMailNumber",
+  "COrder": 35,
+  "CWidth": 2355,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtDateNoticeWasSent",
+  "COrder": 38,
+  "CWidth": 2415,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtEmCity",
+  "COrder": 20,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 17,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtEmLastName",
+  "COrder": 18,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 19,
+  "CWidth": 990,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtEmMobilePhone",
+  "COrder": 22,
+  "CWidth": 2055,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtEmState",
+  "COrder": 21,
+  "CWidth": 1230,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtEndDate",
+  "COrder": 23,
+  "CWidth": 1140,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtExpenseBillRate",
+  "COrder": 34,
+  "CWidth": 2010,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtExpensePayRate",
+  "COrder": 33,
+  "CWidth": 2040,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtGCCertMailNumber",
+  "COrder": 36,
+  "CWidth": 3210,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtOwnerCertMailNumber",
+  "COrder": 37,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtProjNote",
+  "COrder": 14,
+  "CWidth": 4965,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtProjOfficeNote",
+  "COrder": 16,
+  "CWidth": 3765,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtProjStartTime",
+  "COrder": 11,
+  "CWidth": 960,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtPullDownExpenseType",
+  "COrder": 32,
+  "CWidth": 1695,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtPullDownProjStatus",
+  "COrder": 2,
+  "CWidth": 1350,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtPullDownState",
+  "COrder": 8,
+  "CWidth": 810,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtSalesman",
+  "COrder": 3,
+  "CWidth": 1710,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtSiteCity",
+  "COrder": 7,
+  "CWidth": 1620,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtSiteForemanName",
+  "COrder": 9,
+  "CWidth": 1455,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtSiteForemanPhone",
+  "COrder": 10,
+  "CWidth": 1500,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtSiteName",
+  "COrder": 4,
+  "CWidth": 2430,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtSiteStreet",
+  "COrder": 6,
+  "CWidth": 2085,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtStartDate",
+  "COrder": 12,
+  "CWidth": 1230,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 13,
+  "CWidth": -1,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "chkJobBeingManned",
+  "COrder": 39,
+  "CWidth": 2115,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "chkOCIPJob",
+  "COrder": 24,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "chkRateJob",
+  "COrder": 25,
+  "CWidth": 1200,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "chkShiftDifferential",
+  "COrder": 26,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtActionSelect",
+  "COrder": 5,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtARateNote",
+  "COrder": 15,
+  "CWidth": 2640,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtARateQty",
+  "COrder": 27,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtBRateNote",
+  "COrder": 30,
+  "CWidth": 3180,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtBRateQty",
+  "COrder": 28,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtCRateNote",
+  "COrder": 31,
+  "CWidth": 3180,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtCRateQty",
+  "COrder": 29,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtCustBusName",
+  "COrder": 1,
+  "CWidth": 3180,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtCustomerCertMailNumber",
+  "COrder": 35,
+  "CWidth": 2355,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtDateNoticeWasSent",
+  "COrder": 38,
+  "CWidth": 2415,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtEmCity",
+  "COrder": 20,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 17,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtEmLastName",
+  "COrder": 18,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 19,
+  "CWidth": 990,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtEmMobilePhone",
+  "COrder": 22,
+  "CWidth": 2055,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtEmState",
+  "COrder": 21,
+  "CWidth": 1230,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtEndDate",
+  "COrder": 23,
+  "CWidth": 1140,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtExpenseBillRate",
+  "COrder": 34,
+  "CWidth": 2010,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtExpensePayRate",
+  "COrder": 33,
+  "CWidth": 2040,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtGCCertMailNumber",
+  "COrder": 36,
+  "CWidth": 3210,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtOwnerCertMailNumber",
+  "COrder": 37,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtProjNote",
+  "COrder": 14,
+  "CWidth": 4965,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtProjOfficeNote",
+  "COrder": 16,
+  "CWidth": 3765,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtProjStartTime",
+  "COrder": 11,
+  "CWidth": 960,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtPullDownExpenseType",
+  "COrder": 32,
+  "CWidth": 1695,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtPullDownProjStatus",
+  "COrder": 2,
+  "CWidth": 1350,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtPullDownState",
+  "COrder": 8,
+  "CWidth": 810,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtSalesman",
+  "COrder": 3,
+  "CWidth": 1710,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtSiteCity",
+  "COrder": 7,
+  "CWidth": 1620,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtSiteForemanName",
+  "COrder": 9,
+  "CWidth": 1455,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtSiteForemanPhone",
+  "COrder": 10,
+  "CWidth": 1500,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtSiteName",
+  "COrder": 4,
+  "CWidth": 2430,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtSiteStreet",
+  "COrder": 6,
+  "CWidth": 2085,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtStartDate",
+  "COrder": 12,
+  "CWidth": 1230,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default All Jobs",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 13,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "chkJobBeingManned",
+  "COrder": 38,
+  "CWidth": 2115,
+  "CHidden": true,
+  "ColumnLabel": "Job Being Manned",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "chkOCIPJob",
+  "COrder": 23,
+  "CWidth": 2955,
+  "CHidden": false,
+  "ColumnLabel": "OCIP Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "chkRateJob",
+  "COrder": 24,
+  "CWidth": 1200,
+  "CHidden": true,
+  "ColumnLabel": "Rate Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "chkShiftDifferential",
+  "COrder": 25,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": "Shift Differential",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtActionSelect",
+  "COrder": 5,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtARateNote",
+  "COrder": 14,
+  "CWidth": 2640,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtARateQty",
+  "COrder": 26,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtBRateNote",
+  "COrder": 29,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtBRateQty",
+  "COrder": 27,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtCRateNote",
+  "COrder": 30,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtCRateQty",
+  "COrder": 28,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtCustBusName",
+  "COrder": 1,
+  "CWidth": 3180,
+  "CHidden": false,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtCustomerCertMailNumber",
+  "COrder": 34,
+  "CWidth": 2355,
+  "CHidden": true,
+  "ColumnLabel": "Customer Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtDateNoticeWasSent",
+  "COrder": 37,
+  "CWidth": 2415,
+  "CHidden": true,
+  "ColumnLabel": "Date Notice Was Sent",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtEmCity",
+  "COrder": 19,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 16,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em First",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtEmLastName",
+  "COrder": 17,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em Last",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 18,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Em MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtEmMobilePhone",
+  "COrder": 21,
+  "CWidth": 2055,
+  "CHidden": true,
+  "ColumnLabel": "Em Mobile Phone",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtEmState",
+  "COrder": 20,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "Em State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtEndDate",
+  "COrder": 22,
+  "CWidth": 1140,
+  "CHidden": true,
+  "ColumnLabel": "End Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtExpenseBillRate",
+  "COrder": 33,
+  "CWidth": 2010,
+  "CHidden": true,
+  "ColumnLabel": "Expense Bill Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtExpensePayRate",
+  "COrder": 32,
+  "CWidth": 2040,
+  "CHidden": true,
+  "ColumnLabel": "Expense Pay Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtGCCertMailNumber",
+  "COrder": 35,
+  "CWidth": 3210,
+  "CHidden": true,
+  "ColumnLabel": "General Contractor Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtHLinkRateReport",
+  "COrder": 40,
+  "CWidth": 1515,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtHLinkRateReportTimestamp",
+  "COrder": 42,
+  "CWidth": 2595,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report Timestamp",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtHLinkRateReportUserName",
+  "COrder": 41,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtOwnerCertMailNumber",
+  "COrder": 36,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Owner Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtProjNote",
+  "COrder": 13,
+  "CWidth": 4965,
+  "CHidden": true,
+  "ColumnLabel": "Special Job Instructions",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtProjOfficeNote",
+  "COrder": 15,
+  "CWidth": 3765,
+  "CHidden": true,
+  "ColumnLabel": "Office Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtProjStartTime",
+  "COrder": 11,
+  "CWidth": 960,
+  "CHidden": true,
+  "ColumnLabel": "Start Time",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtPullDownExpenseType",
+  "COrder": 31,
+  "CWidth": 1695,
+  "CHidden": true,
+  "ColumnLabel": "Expense Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtPullDownProjStatus",
+  "COrder": 2,
+  "CWidth": 1350,
+  "CHidden": true,
+  "ColumnLabel": "Job Status",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtPullDownState",
+  "COrder": 8,
+  "CWidth": 810,
+  "CHidden": false,
+  "ColumnLabel": "State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtSalesman",
+  "COrder": 3,
+  "CWidth": 1710,
+  "CHidden": false,
+  "ColumnLabel": "Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtSiteCity",
+  "COrder": 7,
+  "CWidth": 1620,
+  "CHidden": false,
+  "ColumnLabel": "City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtSiteForemanName",
+  "COrder": 9,
+  "CWidth": 1455,
+  "CHidden": true,
+  "ColumnLabel": "Foreman Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtSiteForemanPhone",
+  "COrder": 10,
+  "CWidth": 1500,
+  "CHidden": true,
+  "ColumnLabel": "Cell#",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtSiteName",
+  "COrder": 4,
+  "CWidth": 2430,
+  "CHidden": false,
+  "ColumnLabel": "Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtSiteStreet",
+  "COrder": 6,
+  "CWidth": 2085,
+  "CHidden": false,
+  "ColumnLabel": "Street",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtStartDate",
+  "COrder": 12,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "Start Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default OCIP Jobs",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 39,
+  "CWidth": 1635,
+  "CHidden": false,
+  "ColumnLabel": "Week Ending",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "chkJobBeingManned",
+  "COrder": 38,
+  "CWidth": 2115,
+  "CHidden": true,
+  "ColumnLabel": "Job Being Manned",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "chkOCIPJob",
+  "COrder": 23,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "OCIP Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "chkRateJob",
+  "COrder": 24,
+  "CWidth": 2895,
+  "CHidden": false,
+  "ColumnLabel": "Rate Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "chkShiftDifferential",
+  "COrder": 25,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": "Shift Differential",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtActionSelect",
+  "COrder": 5,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtARateNote",
+  "COrder": 14,
+  "CWidth": 2640,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtARateQty",
+  "COrder": 26,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtBRateNote",
+  "COrder": 29,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtBRateQty",
+  "COrder": 27,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtCRateNote",
+  "COrder": 30,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtCRateQty",
+  "COrder": 28,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtCustBusName",
+  "COrder": 1,
+  "CWidth": 3180,
+  "CHidden": false,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtCustomerCertMailNumber",
+  "COrder": 34,
+  "CWidth": 2355,
+  "CHidden": true,
+  "ColumnLabel": "Customer Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtDateNoticeWasSent",
+  "COrder": 37,
+  "CWidth": 2415,
+  "CHidden": true,
+  "ColumnLabel": "Date Notice Was Sent",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtEmCity",
+  "COrder": 19,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 16,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em First",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtEmLastName",
+  "COrder": 17,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em Last",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 18,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Em MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtEmMobilePhone",
+  "COrder": 21,
+  "CWidth": 2055,
+  "CHidden": true,
+  "ColumnLabel": "Em Mobile Phone",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtEmState",
+  "COrder": 20,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "Em State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtEndDate",
+  "COrder": 22,
+  "CWidth": 1140,
+  "CHidden": true,
+  "ColumnLabel": "End Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtExpenseBillRate",
+  "COrder": 33,
+  "CWidth": 2010,
+  "CHidden": true,
+  "ColumnLabel": "Expense Bill Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtExpensePayRate",
+  "COrder": 32,
+  "CWidth": 2040,
+  "CHidden": true,
+  "ColumnLabel": "Expense Pay Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtGCCertMailNumber",
+  "COrder": 35,
+  "CWidth": 3210,
+  "CHidden": true,
+  "ColumnLabel": "General Contractor Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtHLinkRateReport",
+  "COrder": 40,
+  "CWidth": 1515,
+  "CHidden": false,
+  "ColumnLabel": "Rate Report",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtHLinkRateReportTimestamp",
+  "COrder": 42,
+  "CWidth": 2595,
+  "CHidden": false,
+  "ColumnLabel": "Rate Report Timestamp",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtHLinkRateReportUserName",
+  "COrder": 41,
+  "CWidth": 1980,
+  "CHidden": false,
+  "ColumnLabel": "Rate Report User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtOwnerCertMailNumber",
+  "COrder": 36,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Owner Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtProjNote",
+  "COrder": 13,
+  "CWidth": 4965,
+  "CHidden": true,
+  "ColumnLabel": "Special Job Instructions",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtProjOfficeNote",
+  "COrder": 15,
+  "CWidth": 3765,
+  "CHidden": true,
+  "ColumnLabel": "Office Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtProjStartTime",
+  "COrder": 11,
+  "CWidth": 960,
+  "CHidden": true,
+  "ColumnLabel": "Start Time",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtPullDownExpenseType",
+  "COrder": 31,
+  "CWidth": 1695,
+  "CHidden": true,
+  "ColumnLabel": "Expense Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtPullDownProjStatus",
+  "COrder": 2,
+  "CWidth": 1350,
+  "CHidden": true,
+  "ColumnLabel": "Job Status",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtPullDownState",
+  "COrder": 8,
+  "CWidth": 810,
+  "CHidden": false,
+  "ColumnLabel": "State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtSalesman",
+  "COrder": 3,
+  "CWidth": 1710,
+  "CHidden": false,
+  "ColumnLabel": "Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtSiteCity",
+  "COrder": 7,
+  "CWidth": 1620,
+  "CHidden": false,
+  "ColumnLabel": "City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtSiteForemanName",
+  "COrder": 9,
+  "CWidth": 1455,
+  "CHidden": true,
+  "ColumnLabel": "Foreman Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtSiteForemanPhone",
+  "COrder": 10,
+  "CWidth": 1500,
+  "CHidden": true,
+  "ColumnLabel": "Cell#",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtSiteName",
+  "COrder": 4,
+  "CWidth": 2430,
+  "CHidden": false,
+  "ColumnLabel": "Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtSiteStreet",
+  "COrder": 6,
+  "CWidth": 2085,
+  "CHidden": false,
+  "ColumnLabel": "Street",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtStartDate",
+  "COrder": 12,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "Start Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Rate Jobs",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 39,
+  "CWidth": 1635,
+  "CHidden": false,
+  "ColumnLabel": "Week Ending",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "chkJobBeingManned",
+  "COrder": 38,
+  "CWidth": 2115,
+  "CHidden": true,
+  "ColumnLabel": "Job Being Manned",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "chkOCIPJob",
+  "COrder": 23,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "OCIP Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "chkRateJob",
+  "COrder": 24,
+  "CWidth": 2895,
+  "CHidden": true,
+  "ColumnLabel": "Rate Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "chkShiftDifferential",
+  "COrder": 25,
+  "CWidth": 2820,
+  "CHidden": false,
+  "ColumnLabel": "Shift Differential",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtActionSelect",
+  "COrder": 5,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtARateNote",
+  "COrder": 14,
+  "CWidth": 2640,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtARateQty",
+  "COrder": 26,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtBRateNote",
+  "COrder": 29,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtBRateQty",
+  "COrder": 27,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtCRateNote",
+  "COrder": 30,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtCRateQty",
+  "COrder": 28,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtCustBusName",
+  "COrder": 1,
+  "CWidth": 3180,
+  "CHidden": false,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtCustomerCertMailNumber",
+  "COrder": 34,
+  "CWidth": 2355,
+  "CHidden": true,
+  "ColumnLabel": "Customer Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtDateNoticeWasSent",
+  "COrder": 37,
+  "CWidth": 2415,
+  "CHidden": true,
+  "ColumnLabel": "Date Notice Was Sent",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtEmCity",
+  "COrder": 19,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 16,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em First",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtEmLastName",
+  "COrder": 17,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em Last",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 18,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Em MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtEmMobilePhone",
+  "COrder": 21,
+  "CWidth": 2055,
+  "CHidden": true,
+  "ColumnLabel": "Em Mobile Phone",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtEmState",
+  "COrder": 20,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "Em State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtEndDate",
+  "COrder": 22,
+  "CWidth": 1140,
+  "CHidden": true,
+  "ColumnLabel": "End Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtExpenseBillRate",
+  "COrder": 33,
+  "CWidth": 2010,
+  "CHidden": true,
+  "ColumnLabel": "Expense Bill Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtExpensePayRate",
+  "COrder": 32,
+  "CWidth": 2040,
+  "CHidden": true,
+  "ColumnLabel": "Expense Pay Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtGCCertMailNumber",
+  "COrder": 35,
+  "CWidth": 3210,
+  "CHidden": true,
+  "ColumnLabel": "General Contractor Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtHLinkRateReport",
+  "COrder": 40,
+  "CWidth": 1515,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtHLinkRateReportTimestamp",
+  "COrder": 42,
+  "CWidth": 2595,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report Timestamp",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtHLinkRateReportUserName",
+  "COrder": 41,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtOwnerCertMailNumber",
+  "COrder": 36,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Owner Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtProjNote",
+  "COrder": 13,
+  "CWidth": 4965,
+  "CHidden": true,
+  "ColumnLabel": "Special Job Instructions",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtProjOfficeNote",
+  "COrder": 15,
+  "CWidth": 3765,
+  "CHidden": true,
+  "ColumnLabel": "Office Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtProjStartTime",
+  "COrder": 11,
+  "CWidth": 960,
+  "CHidden": true,
+  "ColumnLabel": "Start Time",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtPullDownExpenseType",
+  "COrder": 31,
+  "CWidth": 1695,
+  "CHidden": true,
+  "ColumnLabel": "Expense Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtPullDownProjStatus",
+  "COrder": 2,
+  "CWidth": 1350,
+  "CHidden": true,
+  "ColumnLabel": "Job Status",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtPullDownState",
+  "COrder": 8,
+  "CWidth": 810,
+  "CHidden": false,
+  "ColumnLabel": "State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtSalesman",
+  "COrder": 3,
+  "CWidth": 1710,
+  "CHidden": false,
+  "ColumnLabel": "Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtSiteCity",
+  "COrder": 7,
+  "CWidth": 1620,
+  "CHidden": false,
+  "ColumnLabel": "City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtSiteForemanName",
+  "COrder": 9,
+  "CWidth": 1455,
+  "CHidden": true,
+  "ColumnLabel": "Foreman Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtSiteForemanPhone",
+  "COrder": 10,
+  "CWidth": 1500,
+  "CHidden": true,
+  "ColumnLabel": "Cell#",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtSiteName",
+  "COrder": 4,
+  "CWidth": 2430,
+  "CHidden": false,
+  "ColumnLabel": "Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtSiteStreet",
+  "COrder": 6,
+  "CWidth": 2085,
+  "CHidden": false,
+  "ColumnLabel": "Street",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtStartDate",
+  "COrder": 12,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "Start Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "01 Default Shift Differential Jobs",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 39,
+  "CWidth": 1635,
+  "CHidden": false,
+  "ColumnLabel": "Week Ending",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "chkJobBeingManned",
+  "COrder": 31,
+  "CWidth": 2115,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "chkOCIPJob",
+  "COrder": 15,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "chkRateJob",
+  "COrder": 16,
+  "CWidth": 1200,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "chkShiftDifferential",
+  "COrder": 17,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtARateNote",
+  "COrder": 21,
+  "CWidth": 3180,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtARateQty",
+  "COrder": 18,
+  "CWidth": -1,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtBRateNote",
+  "COrder": 22,
+  "CWidth": 3180,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtBRateQty",
+  "COrder": 19,
+  "CWidth": -1,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtCRateNote",
+  "COrder": 23,
+  "CWidth": 3180,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtCRateQty",
+  "COrder": 20,
+  "CWidth": -1,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtCustBusName",
+  "COrder": 2,
+  "CWidth": 2250,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtCustomerCertMailNumber",
+  "COrder": 27,
+  "CWidth": 2355,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtDateNoticeWasSent",
+  "COrder": 30,
+  "CWidth": 2415,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtEndDate",
+  "COrder": 14,
+  "CWidth": 1140,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtExpenseBillRate",
+  "COrder": 26,
+  "CWidth": 2010,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtExpensePayRate",
+  "COrder": 25,
+  "CWidth": 2040,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtGCCertMailNumber",
+  "COrder": 28,
+  "CWidth": 3210,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtOwnerCertMailNumber",
+  "COrder": 29,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtProjNote",
+  "COrder": 12,
+  "CWidth": 2580,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtProjOfficeNote",
+  "COrder": 13,
+  "CWidth": 2445,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtProjStartTime",
+  "COrder": 10,
+  "CWidth": 960,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtPullDownExpenseType",
+  "COrder": 24,
+  "CWidth": 1695,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtPullDownProjStatus",
+  "COrder": 3,
+  "CWidth": 1350,
+  "CHidden": true,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtPullDownState",
+  "COrder": 7,
+  "CWidth": 870,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtSiteCity",
+  "COrder": 6,
+  "CWidth": 1620,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtSiteForemanName",
+  "COrder": 8,
+  "CWidth": 1455,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtSiteForemanPhone",
+  "COrder": 9,
+  "CWidth": 1500,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtSiteName",
+  "COrder": 4,
+  "CWidth": 2430,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtSiteStreet",
+  "COrder": 5,
+  "CWidth": 2085,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "02 Open Job",
+  "ColumnName": "txtStartDate",
+  "COrder": 11,
+  "CWidth": 1230,
+  "CHidden": false,
+  "ColumnLabel": null,
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "chkJobBeingManned",
+  "COrder": 38,
+  "CWidth": 2115,
+  "CHidden": true,
+  "ColumnLabel": "Job Being Manned",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "chkOCIPJob",
+  "COrder": 23,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "OCIP Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "chkRateJob",
+  "COrder": 24,
+  "CWidth": 1200,
+  "CHidden": true,
+  "ColumnLabel": "Rate Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "chkShiftDifferential",
+  "COrder": 25,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": "Shift Differential",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 405,
+  "CHidden": false,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtAgeOfJob",
+  "COrder": 48,
+  "CWidth": 945,
+  "CHidden": false,
+  "ColumnLabel": "Age of Job (days)",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtARateNote",
+  "COrder": 14,
+  "CWidth": 2640,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtARateQty",
+  "COrder": 26,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtBRateNote",
+  "COrder": 29,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtBRateQty",
+  "COrder": 27,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCRateNote",
+  "COrder": 30,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCRateQty",
+  "COrder": 28,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustBusName",
+  "COrder": 2,
+  "CWidth": 3180,
+  "CHidden": false,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustomerCertMailNumber",
+  "COrder": 34,
+  "CWidth": 2355,
+  "CHidden": true,
+  "ColumnLabel": "Customer Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustomerType",
+  "COrder": 4,
+  "CWidth": 1560,
+  "CHidden": false,
+  "ColumnLabel": "Customer Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtDateNoticeWasSent",
+  "COrder": 37,
+  "CWidth": 2415,
+  "CHidden": true,
+  "ColumnLabel": "Date Notice Was Sent",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmCity",
+  "COrder": 19,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 16,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em First",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmLastName",
+  "COrder": 17,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em Last",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 18,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Em MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmMobilePhone",
+  "COrder": 21,
+  "CWidth": 2055,
+  "CHidden": true,
+  "ColumnLabel": "Em Mobile Phone",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmState",
+  "COrder": 20,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "Em State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEndDate",
+  "COrder": 22,
+  "CWidth": 1140,
+  "CHidden": true,
+  "ColumnLabel": "End Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtExpenseBillRate",
+  "COrder": 33,
+  "CWidth": 2010,
+  "CHidden": true,
+  "ColumnLabel": "Expense Bill Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtExpensePayRate",
+  "COrder": 32,
+  "CWidth": 2040,
+  "CHidden": true,
+  "ColumnLabel": "Expense Pay Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtGCCertMailNumber",
+  "COrder": 35,
+  "CWidth": 3210,
+  "CHidden": true,
+  "ColumnLabel": "General Contractor Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtHLinkRateReport",
+  "COrder": 39,
+  "CWidth": 1515,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtHLinkRateReportTimestamp",
+  "COrder": 41,
+  "CWidth": 2595,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report Timestamp",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtHLinkRateReportUserName",
+  "COrder": 40,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtJobHistory",
+  "COrder": 47,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Job History",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtOwnerCertMailNumber",
+  "COrder": 36,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Owner Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtPostType",
+  "COrder": 46,
+  "CWidth": 1320,
+  "CHidden": false,
+  "ColumnLabel": "Post Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtProjectEntryTimestamp",
+  "COrder": 45,
+  "CWidth": 1380,
+  "CHidden": false,
+  "ColumnLabel": "Entry Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtProjectEntryUserName",
+  "COrder": 44,
+  "CWidth": 1365,
+  "CHidden": false,
+  "ColumnLabel": "Entry User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtProjNote",
+  "COrder": 13,
+  "CWidth": 3705,
+  "CHidden": false,
+  "ColumnLabel": "Special Job Instructions",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtProjOfficeNote",
+  "COrder": 15,
+  "CWidth": 3705,
+  "CHidden": false,
+  "ColumnLabel": "Office Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtProjStartTime",
+  "COrder": 12,
+  "CWidth": 960,
+  "CHidden": true,
+  "ColumnLabel": "Start Time",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtPullDownExpenseType",
+  "COrder": 31,
+  "CWidth": 1695,
+  "CHidden": true,
+  "ColumnLabel": "Expense Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtPullDownProjStatus",
+  "COrder": 3,
+  "CWidth": 1350,
+  "CHidden": true,
+  "ColumnLabel": "Job Status",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtPullDownState",
+  "COrder": 9,
+  "CWidth": 810,
+  "CHidden": false,
+  "ColumnLabel": "State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSalesman",
+  "COrder": 5,
+  "CWidth": 1710,
+  "CHidden": false,
+  "ColumnLabel": "Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSiteCity",
+  "COrder": 8,
+  "CWidth": 1620,
+  "CHidden": false,
+  "ColumnLabel": "City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSiteForemanName",
+  "COrder": 10,
+  "CWidth": 1455,
+  "CHidden": true,
+  "ColumnLabel": "Foreman Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSiteForemanPhone",
+  "COrder": 11,
+  "CWidth": 1500,
+  "CHidden": true,
+  "ColumnLabel": "Cell#",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSiteName",
+  "COrder": 6,
+  "CWidth": 2085,
+  "CHidden": false,
+  "ColumnLabel": "Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSiteStreet",
+  "COrder": 7,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Street",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare1",
+  "COrder": 49,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare10",
+  "COrder": 58,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare2",
+  "COrder": 50,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare3",
+  "COrder": 51,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare4",
+  "COrder": 52,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare5",
+  "COrder": 53,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare6",
+  "COrder": 54,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare7",
+  "COrder": 55,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare8",
+  "COrder": 56,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare9",
+  "COrder": 57,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtStartDate",
+  "COrder": 43,
+  "CWidth": 1230,
+  "CHidden": false,
+  "ColumnLabel": "Start Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 42,
+  "CWidth": 1635,
+  "CHidden": false,
+  "ColumnLabel": "Week Ending",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "chkJobBeingManned",
+  "COrder": 38,
+  "CWidth": 2115,
+  "CHidden": true,
+  "ColumnLabel": "Job Being Manned",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "chkOCIPJob",
+  "COrder": 23,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "OCIP Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "chkRateJob",
+  "COrder": 24,
+  "CWidth": 1200,
+  "CHidden": true,
+  "ColumnLabel": "Rate Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "chkShiftDifferential",
+  "COrder": 25,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": "Shift Differential",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 405,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtAgeOfJob",
+  "COrder": 48,
+  "CWidth": 945,
+  "CHidden": true,
+  "ColumnLabel": "Age of Job (days)",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtARateNote",
+  "COrder": 14,
+  "CWidth": 2640,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtARateQty",
+  "COrder": 26,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtBRateNote",
+  "COrder": 29,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtBRateQty",
+  "COrder": 27,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtCRateNote",
+  "COrder": 30,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtCRateQty",
+  "COrder": 28,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtCustBusName",
+  "COrder": 2,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtCustomerCertMailNumber",
+  "COrder": 34,
+  "CWidth": 2355,
+  "CHidden": true,
+  "ColumnLabel": "Customer Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtCustomerType",
+  "COrder": 4,
+  "CWidth": 1560,
+  "CHidden": true,
+  "ColumnLabel": "Customer Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtDateNoticeWasSent",
+  "COrder": 37,
+  "CWidth": 2415,
+  "CHidden": true,
+  "ColumnLabel": "Date Notice Was Sent",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtEmCity",
+  "COrder": 19,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 16,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em First",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtEmLastName",
+  "COrder": 17,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em Last",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 18,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Em MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtEmMobilePhone",
+  "COrder": 21,
+  "CWidth": 2055,
+  "CHidden": true,
+  "ColumnLabel": "Em Mobile Phone",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtEmState",
+  "COrder": 20,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "Em State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtEndDate",
+  "COrder": 22,
+  "CWidth": 1140,
+  "CHidden": true,
+  "ColumnLabel": "End Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtExpenseBillRate",
+  "COrder": 33,
+  "CWidth": 2010,
+  "CHidden": true,
+  "ColumnLabel": "Expense Bill Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtExpensePayRate",
+  "COrder": 32,
+  "CWidth": 2040,
+  "CHidden": true,
+  "ColumnLabel": "Expense Pay Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtGCCertMailNumber",
+  "COrder": 35,
+  "CWidth": 3210,
+  "CHidden": true,
+  "ColumnLabel": "General Contractor Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtHLinkRateReport",
+  "COrder": 39,
+  "CWidth": 1515,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtHLinkRateReportTimestamp",
+  "COrder": 41,
+  "CWidth": 2595,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report Timestamp",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtHLinkRateReportUserName",
+  "COrder": 40,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtJobHistory",
+  "COrder": 47,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Job History",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtOwnerCertMailNumber",
+  "COrder": 36,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Owner Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtPostType",
+  "COrder": 46,
+  "CWidth": 1320,
+  "CHidden": true,
+  "ColumnLabel": "Post Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtProjectEntryTimestamp",
+  "COrder": 45,
+  "CWidth": 1380,
+  "CHidden": true,
+  "ColumnLabel": "Entry Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtProjectEntryUserName",
+  "COrder": 44,
+  "CWidth": 1365,
+  "CHidden": true,
+  "ColumnLabel": "Entry User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtProjNote",
+  "COrder": 13,
+  "CWidth": 3705,
+  "CHidden": true,
+  "ColumnLabel": "Special Job Instructions",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtProjOfficeNote",
+  "COrder": 15,
+  "CWidth": 3705,
+  "CHidden": true,
+  "ColumnLabel": "Office Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtProjStartTime",
+  "COrder": 12,
+  "CWidth": 960,
+  "CHidden": true,
+  "ColumnLabel": "Start Time",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtPullDownExpenseType",
+  "COrder": 31,
+  "CWidth": 1695,
+  "CHidden": true,
+  "ColumnLabel": "Expense Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtPullDownProjStatus",
+  "COrder": 3,
+  "CWidth": 1350,
+  "CHidden": true,
+  "ColumnLabel": "Job Status",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtPullDownState",
+  "COrder": 9,
+  "CWidth": 810,
+  "CHidden": true,
+  "ColumnLabel": "State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSalesman",
+  "COrder": 5,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSiteCity",
+  "COrder": 8,
+  "CWidth": 1620,
+  "CHidden": true,
+  "ColumnLabel": "City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSiteForemanName",
+  "COrder": 10,
+  "CWidth": 4110,
+  "CHidden": false,
+  "ColumnLabel": "Foreman Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSiteForemanPhone",
+  "COrder": 11,
+  "CWidth": 5415,
+  "CHidden": false,
+  "ColumnLabel": "Cell#",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSiteName",
+  "COrder": 6,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSiteStreet",
+  "COrder": 7,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Street",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare1",
+  "COrder": 49,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare10",
+  "COrder": 58,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare2",
+  "COrder": 50,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare3",
+  "COrder": 51,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare4",
+  "COrder": 52,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare5",
+  "COrder": 53,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare6",
+  "COrder": 54,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare7",
+  "COrder": 55,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare8",
+  "COrder": 56,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare9",
+  "COrder": 57,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtStartDate",
+  "COrder": 43,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "Start Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 42,
+  "CWidth": 1635,
+  "CHidden": true,
+  "ColumnLabel": "Week Ending",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "chkJobBeingManned",
+  "COrder": 38,
+  "CWidth": 2115,
+  "CHidden": true,
+  "ColumnLabel": "Job Being Manned",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "chkOCIPJob",
+  "COrder": 23,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "OCIP Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "chkRateJob",
+  "COrder": 24,
+  "CWidth": 1200,
+  "CHidden": true,
+  "ColumnLabel": "Rate Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "chkShiftDifferential",
+  "COrder": 25,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": "Shift Differential",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 405,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtAgeOfJob",
+  "COrder": 48,
+  "CWidth": 945,
+  "CHidden": true,
+  "ColumnLabel": "Age of Job (days)",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtARateNote",
+  "COrder": 14,
+  "CWidth": 2640,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtARateQty",
+  "COrder": 26,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtBRateNote",
+  "COrder": 29,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtBRateQty",
+  "COrder": 27,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtCRateNote",
+  "COrder": 30,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtCRateQty",
+  "COrder": 28,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtCustBusName",
+  "COrder": 2,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtCustomerCertMailNumber",
+  "COrder": 34,
+  "CWidth": 2355,
+  "CHidden": true,
+  "ColumnLabel": "Customer Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtCustomerType",
+  "COrder": 4,
+  "CWidth": 1560,
+  "CHidden": true,
+  "ColumnLabel": "Customer Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtDateNoticeWasSent",
+  "COrder": 37,
+  "CWidth": 2415,
+  "CHidden": true,
+  "ColumnLabel": "Date Notice Was Sent",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtEmCity",
+  "COrder": 19,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 16,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em First",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtEmLastName",
+  "COrder": 17,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em Last",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 18,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Em MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtEmMobilePhone",
+  "COrder": 21,
+  "CWidth": 2055,
+  "CHidden": true,
+  "ColumnLabel": "Em Mobile Phone",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtEmState",
+  "COrder": 20,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "Em State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtEndDate",
+  "COrder": 22,
+  "CWidth": 1140,
+  "CHidden": true,
+  "ColumnLabel": "End Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtExpenseBillRate",
+  "COrder": 33,
+  "CWidth": 2010,
+  "CHidden": true,
+  "ColumnLabel": "Expense Bill Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtExpensePayRate",
+  "COrder": 32,
+  "CWidth": 2040,
+  "CHidden": true,
+  "ColumnLabel": "Expense Pay Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtGCCertMailNumber",
+  "COrder": 35,
+  "CWidth": 3210,
+  "CHidden": true,
+  "ColumnLabel": "General Contractor Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtHLinkRateReport",
+  "COrder": 39,
+  "CWidth": 1515,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtHLinkRateReportTimestamp",
+  "COrder": 41,
+  "CWidth": 2595,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report Timestamp",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtHLinkRateReportUserName",
+  "COrder": 40,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtJobHistory",
+  "COrder": 47,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Job History",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtOwnerCertMailNumber",
+  "COrder": 36,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Owner Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtPostType",
+  "COrder": 46,
+  "CWidth": 1320,
+  "CHidden": true,
+  "ColumnLabel": "Post Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtProjectEntryTimestamp",
+  "COrder": 45,
+  "CWidth": 1380,
+  "CHidden": true,
+  "ColumnLabel": "Entry Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtProjectEntryUserName",
+  "COrder": 44,
+  "CWidth": 1365,
+  "CHidden": true,
+  "ColumnLabel": "Entry User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtProjNote",
+  "COrder": 13,
+  "CWidth": 3705,
+  "CHidden": true,
+  "ColumnLabel": "Special Job Instructions",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtProjOfficeNote",
+  "COrder": 15,
+  "CWidth": 3705,
+  "CHidden": true,
+  "ColumnLabel": "Office Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtProjStartTime",
+  "COrder": 12,
+  "CWidth": 7545,
+  "CHidden": false,
+  "ColumnLabel": "Start Time",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtPullDownExpenseType",
+  "COrder": 31,
+  "CWidth": 1695,
+  "CHidden": true,
+  "ColumnLabel": "Expense Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtPullDownProjStatus",
+  "COrder": 3,
+  "CWidth": 1350,
+  "CHidden": true,
+  "ColumnLabel": "Job Status",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtPullDownState",
+  "COrder": 9,
+  "CWidth": 810,
+  "CHidden": true,
+  "ColumnLabel": "State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSalesman",
+  "COrder": 5,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSiteCity",
+  "COrder": 8,
+  "CWidth": 1620,
+  "CHidden": true,
+  "ColumnLabel": "City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSiteForemanName",
+  "COrder": 10,
+  "CWidth": 4110,
+  "CHidden": true,
+  "ColumnLabel": "Foreman Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSiteForemanPhone",
+  "COrder": 11,
+  "CWidth": 5415,
+  "CHidden": true,
+  "ColumnLabel": "Cell#",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSiteName",
+  "COrder": 6,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSiteStreet",
+  "COrder": 7,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Street",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare1",
+  "COrder": 49,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare10",
+  "COrder": 58,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare2",
+  "COrder": 50,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare3",
+  "COrder": 51,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare4",
+  "COrder": 52,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare5",
+  "COrder": 53,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare6",
+  "COrder": 54,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare7",
+  "COrder": 55,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare8",
+  "COrder": 56,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare9",
+  "COrder": 57,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtStartDate",
+  "COrder": 43,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "Start Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 42,
+  "CWidth": 1635,
+  "CHidden": true,
+  "ColumnLabel": "Week Ending",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "chkJobBeingManned",
+  "COrder": 38,
+  "CWidth": 2115,
+  "CHidden": true,
+  "ColumnLabel": "Job Being Manned",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "chkOCIPJob",
+  "COrder": 23,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "OCIP Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "chkRateJob",
+  "COrder": 24,
+  "CWidth": 1200,
+  "CHidden": true,
+  "ColumnLabel": "Rate Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "chkShiftDifferential",
+  "COrder": 25,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": "Shift Differential",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 405,
+  "CHidden": true,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtAgeOfJob",
+  "COrder": 48,
+  "CWidth": 945,
+  "CHidden": true,
+  "ColumnLabel": "Age of Job (days)",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtARateNote",
+  "COrder": 14,
+  "CWidth": 2640,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtARateQty",
+  "COrder": 26,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtBRateNote",
+  "COrder": 29,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtBRateQty",
+  "COrder": 27,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtCRateNote",
+  "COrder": 30,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtCRateQty",
+  "COrder": 28,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtCustBusName",
+  "COrder": 2,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtCustomerCertMailNumber",
+  "COrder": 34,
+  "CWidth": 2355,
+  "CHidden": true,
+  "ColumnLabel": "Customer Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtCustomerType",
+  "COrder": 4,
+  "CWidth": 1560,
+  "CHidden": true,
+  "ColumnLabel": "Customer Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtDateNoticeWasSent",
+  "COrder": 37,
+  "CWidth": 2415,
+  "CHidden": true,
+  "ColumnLabel": "Date Notice Was Sent",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtEmCity",
+  "COrder": 19,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 16,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em First",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtEmLastName",
+  "COrder": 17,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em Last",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 18,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Em MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtEmMobilePhone",
+  "COrder": 21,
+  "CWidth": 2055,
+  "CHidden": true,
+  "ColumnLabel": "Em Mobile Phone",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtEmState",
+  "COrder": 20,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "Em State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtEndDate",
+  "COrder": 22,
+  "CWidth": 1140,
+  "CHidden": true,
+  "ColumnLabel": "End Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtExpenseBillRate",
+  "COrder": 33,
+  "CWidth": 2010,
+  "CHidden": true,
+  "ColumnLabel": "Expense Bill Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtExpensePayRate",
+  "COrder": 32,
+  "CWidth": 2040,
+  "CHidden": true,
+  "ColumnLabel": "Expense Pay Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtGCCertMailNumber",
+  "COrder": 35,
+  "CWidth": 3210,
+  "CHidden": true,
+  "ColumnLabel": "General Contractor Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtHLinkRateReport",
+  "COrder": 39,
+  "CWidth": 1515,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtHLinkRateReportTimestamp",
+  "COrder": 41,
+  "CWidth": 2595,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report Timestamp",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtHLinkRateReportUserName",
+  "COrder": 40,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtJobHistory",
+  "COrder": 47,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Job History",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtOwnerCertMailNumber",
+  "COrder": 36,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Owner Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtPostType",
+  "COrder": 46,
+  "CWidth": 1320,
+  "CHidden": true,
+  "ColumnLabel": "Post Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtProjectEntryTimestamp",
+  "COrder": 45,
+  "CWidth": 1380,
+  "CHidden": true,
+  "ColumnLabel": "Entry Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtProjectEntryUserName",
+  "COrder": 44,
+  "CWidth": 1365,
+  "CHidden": true,
+  "ColumnLabel": "Entry User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtProjNote",
+  "COrder": 13,
+  "CWidth": 27855,
+  "CHidden": false,
+  "ColumnLabel": "Special Job Instructions",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtProjOfficeNote",
+  "COrder": 15,
+  "CWidth": 3705,
+  "CHidden": true,
+  "ColumnLabel": "Office Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtProjStartTime",
+  "COrder": 12,
+  "CWidth": 960,
+  "CHidden": true,
+  "ColumnLabel": "Start Time",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtPullDownExpenseType",
+  "COrder": 31,
+  "CWidth": 1695,
+  "CHidden": true,
+  "ColumnLabel": "Expense Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtPullDownProjStatus",
+  "COrder": 3,
+  "CWidth": 1350,
+  "CHidden": true,
+  "ColumnLabel": "Job Status",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtPullDownState",
+  "COrder": 9,
+  "CWidth": 810,
+  "CHidden": true,
+  "ColumnLabel": "State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSalesman",
+  "COrder": 5,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSiteCity",
+  "COrder": 8,
+  "CWidth": 1620,
+  "CHidden": true,
+  "ColumnLabel": "City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSiteForemanName",
+  "COrder": 10,
+  "CWidth": 1455,
+  "CHidden": true,
+  "ColumnLabel": "Foreman Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSiteForemanPhone",
+  "COrder": 11,
+  "CWidth": 1500,
+  "CHidden": true,
+  "ColumnLabel": "Cell#",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSiteName",
+  "COrder": 6,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSiteStreet",
+  "COrder": 7,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Street",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare1",
+  "COrder": 49,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare10",
+  "COrder": 58,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare2",
+  "COrder": 50,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare3",
+  "COrder": 51,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare4",
+  "COrder": 52,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare5",
+  "COrder": 53,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare6",
+  "COrder": 54,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare7",
+  "COrder": 55,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare8",
+  "COrder": 56,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare9",
+  "COrder": 57,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtStartDate",
+  "COrder": 43,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "Start Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 42,
+  "CWidth": 1635,
+  "CHidden": true,
+  "ColumnLabel": "Week Ending",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "chkJobBeingManned",
+  "COrder": 38,
+  "CWidth": 2115,
+  "CHidden": true,
+  "ColumnLabel": "Job Being Manned",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "chkOCIPJob",
+  "COrder": 23,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "OCIP Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "chkRateJob",
+  "COrder": 24,
+  "CWidth": 1200,
+  "CHidden": true,
+  "ColumnLabel": "Rate Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "chkShiftDifferential",
+  "COrder": 25,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": "Shift Differential",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 405,
+  "CHidden": false,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtAgeOfJob",
+  "COrder": 48,
+  "CWidth": 945,
+  "CHidden": true,
+  "ColumnLabel": "Age of Job (days)",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtARateNote",
+  "COrder": 14,
+  "CWidth": 2640,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtARateQty",
+  "COrder": 26,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "A Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtBRateNote",
+  "COrder": 29,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtBRateQty",
+  "COrder": 27,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "B Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtCRateNote",
+  "COrder": 30,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtCRateQty",
+  "COrder": 28,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "C Rate Qty",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtCustBusName",
+  "COrder": 2,
+  "CWidth": 3180,
+  "CHidden": true,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtCustomerCertMailNumber",
+  "COrder": 34,
+  "CWidth": 2355,
+  "CHidden": true,
+  "ColumnLabel": "Customer Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtCustomerType",
+  "COrder": 4,
+  "CWidth": 1560,
+  "CHidden": true,
+  "ColumnLabel": "Customer Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtDateNoticeWasSent",
+  "COrder": 37,
+  "CWidth": 2415,
+  "CHidden": true,
+  "ColumnLabel": "Date Notice Was Sent",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtEmCity",
+  "COrder": 19,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 16,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em First",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtEmLastName",
+  "COrder": 17,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Em Last",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 18,
+  "CWidth": 990,
+  "CHidden": true,
+  "ColumnLabel": "Em MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtEmMobilePhone",
+  "COrder": 21,
+  "CWidth": 2055,
+  "CHidden": true,
+  "ColumnLabel": "Em Mobile Phone",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtEmState",
+  "COrder": 20,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "Em State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtEndDate",
+  "COrder": 22,
+  "CWidth": 1140,
+  "CHidden": true,
+  "ColumnLabel": "End Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtExpenseBillRate",
+  "COrder": 33,
+  "CWidth": 2010,
+  "CHidden": true,
+  "ColumnLabel": "Expense Bill Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtExpensePayRate",
+  "COrder": 32,
+  "CWidth": 2040,
+  "CHidden": true,
+  "ColumnLabel": "Expense Pay Rate",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtGCCertMailNumber",
+  "COrder": 35,
+  "CWidth": 3210,
+  "CHidden": true,
+  "ColumnLabel": "General Contractor Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtHLinkRateReport",
+  "COrder": 39,
+  "CWidth": 1515,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtHLinkRateReportTimestamp",
+  "COrder": 41,
+  "CWidth": 2595,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report Timestamp",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtHLinkRateReportUserName",
+  "COrder": 40,
+  "CWidth": 1980,
+  "CHidden": true,
+  "ColumnLabel": "Rate Report User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtJobHistory",
+  "COrder": 47,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": "Job History",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtOwnerCertMailNumber",
+  "COrder": 36,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Owner Cert Mail #",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtPostType",
+  "COrder": 46,
+  "CWidth": 1320,
+  "CHidden": true,
+  "ColumnLabel": "Post Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtProjectEntryTimestamp",
+  "COrder": 45,
+  "CWidth": 1380,
+  "CHidden": true,
+  "ColumnLabel": "Entry Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtProjectEntryUserName",
+  "COrder": 44,
+  "CWidth": 1365,
+  "CHidden": true,
+  "ColumnLabel": "Entry User",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtProjNote",
+  "COrder": 13,
+  "CWidth": 3705,
+  "CHidden": true,
+  "ColumnLabel": "Special Job Instructions",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtProjOfficeNote",
+  "COrder": 15,
+  "CWidth": 27420,
+  "CHidden": false,
+  "ColumnLabel": "Office Note",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtProjStartTime",
+  "COrder": 12,
+  "CWidth": 960,
+  "CHidden": true,
+  "ColumnLabel": "Start Time",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtPullDownExpenseType",
+  "COrder": 31,
+  "CWidth": 1695,
+  "CHidden": true,
+  "ColumnLabel": "Expense Type",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtPullDownProjStatus",
+  "COrder": 3,
+  "CWidth": 1350,
+  "CHidden": true,
+  "ColumnLabel": "Job Status",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtPullDownState",
+  "COrder": 9,
+  "CWidth": 810,
+  "CHidden": true,
+  "ColumnLabel": "State",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSalesman",
+  "COrder": 5,
+  "CWidth": 1710,
+  "CHidden": true,
+  "ColumnLabel": "Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSiteCity",
+  "COrder": 8,
+  "CWidth": 1620,
+  "CHidden": true,
+  "ColumnLabel": "City",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSiteForemanName",
+  "COrder": 10,
+  "CWidth": 4110,
+  "CHidden": true,
+  "ColumnLabel": "Foreman Name",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSiteForemanPhone",
+  "COrder": 11,
+  "CWidth": 5415,
+  "CHidden": true,
+  "ColumnLabel": "Cell#",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSiteName",
+  "COrder": 6,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSiteStreet",
+  "COrder": 7,
+  "CWidth": 2085,
+  "CHidden": true,
+  "ColumnLabel": "Street",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare1",
+  "COrder": 49,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare10",
+  "COrder": 58,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare2",
+  "COrder": 50,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare3",
+  "COrder": 51,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare4",
+  "COrder": 52,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare5",
+  "COrder": 53,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare6",
+  "COrder": 54,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare7",
+  "COrder": 55,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare8",
+  "COrder": 56,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare9",
+  "COrder": 57,
+  "CWidth": 1440,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtStartDate",
+  "COrder": 43,
+  "CWidth": 1230,
+  "CHidden": true,
+  "ColumnLabel": "Start Date",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmProjectSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 42,
+  "CWidth": 1635,
+  "CHidden": true,
+  "ColumnLabel": "Week Ending",
+  "ViewNote": null
  }
 ]

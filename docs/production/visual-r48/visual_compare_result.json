@@ -1,0 +1,25 @@
+{
+ "frmProjectSearch": {
+  "controls_access_visible": 29,
+  "matched": 21,
+  "mismatched": [],
+  "not_drawn_at_open": [
+   "cmdDeletePost",
+   "fraViewName",
+   "tglView01",
+   "tglView02",
+   "tglView03",
+   "tglView04",
+   "tglView05",
+   "tglView06"
+  ],
+  "window_access_inside_px": [
+   1349,
+   580
+  ],
+  "window_website_px": [
+   1826,
+   768
+  ]
+ }
+}

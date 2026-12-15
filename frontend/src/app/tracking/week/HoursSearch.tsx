@@ -268,7 +268,8 @@ export default function HoursSearch({ kind, assignDate, thisWeekCustomerId, onCl
     cmdEmailInvoices: inv && custId ? { shown: true, onClick: () => customerOnly("e-mail", () => disabledAction("E-mailing invoices")) } : { hidden: true },
     cmdPrintInvoices: inv ? { shown: true, onClick: () => customerOnly("print", () => void showInvoices("print"), false) } : { hidden: true },
     cmdSaveInvoicesToSinglePDF: inv ? { shown: true, onClick: () => customerOnly("save", () => void showInvoices("pdf"), false) } : { hidden: true },
-    cmdInvoicePaymentsSearch: inv ? { shown: true, onClick: () => window.open("/accounts-receivable", "_blank") } : { hidden: true },   // frmInvoicePaymentsSearch: the Accounts Receivable module
+    cmdInvoicePaymentsSearch: inv ? { shown: true, onClick: () => msg("Invoice Payments Search lists the customer's payments and deposits (tblCustomerPayments, tblDeposits, tblPullDownAccounts and the payment notes), which the website is not approved to read. "
+      + "The Accounts Receivable report shows the customer's open invoice balances.", "Invoice Payments Search") } : { hidden: true },   // frmCustomerInvoicePaymentsSearch: blocked (payment tables not approved)
     chkPrintAddress: inv ? { shown: true } : { hidden: true },
     cmdClearSelect: { onClick: () => setSelect(new Set()) },
     cmdSelectAll: { onClick: () => setSelect(new Set(shown.map((r) => r.key))) },   // cmdSelectAll_Click: ActionSelect = 'X' for the filtered rows

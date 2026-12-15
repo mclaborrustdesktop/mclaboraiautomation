@@ -27,13 +27,13 @@ Sources: the Access front end `2026 12-05 MLS 5-46-4` as exported from the priva
 | Visible menu entries BLOCKED by unavailable / restricted data | 37 | 71 | 52.1 % |
 | Visible menu entries NOT BUILT although approved data exists | 0 | 71 | 0.0 % |
 | Visible menu entries still PLACEHOLDER (message only) | 0 | 71 | 0.0 % |
-| Destination-form buttons on BUILT forms (VERIFIED / PARTIAL entries) | 281 | 771 | 36.4 % |  (built = the form exists; each button's own test coverage is per suite, not per button)
+| Destination-form buttons on BUILT forms (VERIFIED / PARTIAL entries) | 301 | 771 | 39.0 % |  (built = the form exists; each button's own test coverage is per suite, not per button)
 
 **Visual parity (design-exact, not pixel-compared)**
 | Measure | Numerator | Denominator | % |
 |---|---|---|---|
 | Main screen: controls positioned from the Access geometry | 245 | 245 | 100.0 % (the form is drawn from its export; fidelity of fonts / colours not pixel-compared) |
-| Visible menu entries whose window is DESIGN-EXACT | 22 | 71 | 31.0 % |
+| Visible menu entries whose window is DESIGN-EXACT | 23 | 71 | 32.4 % |
 
 ### What the numbers do NOT say
 The main-screen 'VERIFIED' count was established against the VBA behavior with browser suites and database audits on isolated data, not by running Access side by side; only the two items under 'Compared in Access' were executed in Access. Nothing here is 100 % Access parity.
@@ -73,7 +73,7 @@ The 15 partial and 1 blocked controls are listed in `this-week-parity-report.md`
 | Permits Search | frmCustomerPermitsSearch | - | HIDDEN | not visible in the Access launcher |
 | Employees in Tracking | - | - | VERIFIED (website page) | opens the website's own page, not the Access form layout |
 | Invoice Search | - | - | PARTIAL | customer / week lists, contacts, notes built; PDF needs the Chromium image, e-mail refused (write-back OFF) |
-| Current Jobs | frmProjectSearch | 20 | VERIFIED (website page) | opens the website's own page, not the Access form layout |
+| Current Jobs | frmProjectSearch | 20 | VERIFIED |  |
 | Job Search | - | - | HIDDEN | not visible in the Access launcher |
 | Phone Number Search | frmPhoneNumberSearch | 16 | BLOCKED | tblEmployeeReferences; tblInsuranceCompanies; tblInsuranceCompanyClaimsAdjusters; tblProjectAccidentReports |
 
