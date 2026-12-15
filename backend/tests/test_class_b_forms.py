@@ -45,10 +45,19 @@ def test_wcc_on_site_counts_assignments_per_wcc(client, admin_headers, engine):
     assert client.get("/api/tracking/wcc-on-site", headers=admin_headers).status_code == 200
 
 
+def _year(client, headers):
+    """the newest year up to today that has hours (other test modules create assignments in far-future years)"""
+    from datetime import date as _d
+
+    return max(y for y in client.get("/api/tracking/employee-hours?kind=month&year=2026", headers=headers).json()["years"] if y <= _d.today().year)
+
+
 def _start_week(engine):
     with Session(engine) as s:
-        # the newest week that has billed amounts (future assignment weeks carry zero invoice amounts and would give an empty report in Access as well)
-        return str(s.execute(text("SELECT MAX(w) FROM (SELECT substr(WeekEndingDate, 1, 10) AS w, SUM(InvoiceAmount) AS t FROM tblTracking GROUP BY w) WHERE t > 0")).scalar())
+        # the newest real week that has billed amounts: future assignment weeks carry zero invoice amounts, and rows without a payroll company (rows other test modules create in
+        # far-future weeks) are outside qryPayrollCoOnSitePermissions' INNER JOIN, so they would give an empty report in Access as well
+        return str(s.execute(text("SELECT MAX(w) FROM (SELECT substr(WeekEndingDate, 1, 10) AS w, SUM(InvoiceAmount) AS t FROM tblTracking WHERE PayrollCoOnSiteID IS NOT NULL "
+                                  "AND substr(WeekEndingDate, 1, 10) <= date('now', '+14 day') GROUP BY w) WHERE t > 0")).scalar())
 
 
 def test_invoices_by_week_follow_the_access_fill(client, admin_headers, engine):
@@ -135,7 +144,8 @@ def _hours_expected(engine, year):
     from datetime import date as D, timedelta as TD
     tot = {}
     with Session(engine) as s:
-        rs = s.execute(text("SELECT EmployeeID, PayrollCoOnSiteID, substr(WeekEndingDate,1,10), SatHours,SunHours,MonHours,TueHours,WedHours,ThuHours,FriHours FROM tblTracking WHERE ExpenseTypeID IS NULL")).all()
+        rs = s.execute(text("SELECT EmployeeID, PayrollCoOnSiteID, substr(WeekEndingDate,1,10), SatHours,SunHours,MonHours,TueHours,WedHours,ThuHours,FriHours FROM tblTracking WHERE ExpenseTypeID IS NULL "
+                             "AND PayrollCoOnSiteID IN (SELECT PayrollCoOnSiteID FROM tblPayrollCoOnSitePermissions WHERE OfficeStaffID = 1)")).all()   # the INNER JOIN qryPayrollCoOnSitePermissions of the ADMIN staff member
     agg = {}
     for r in rs:
         a = agg.setdefault((r[0], r[1], r[2]), [0.0] * 7)
@@ -165,7 +175,7 @@ def test_employee_hours_by_month_matches_independent_sql(client, admin_headers, 
 
 
 def test_employee_hours_by_week_caps_regular_hours_and_filters(client, admin_headers, engine):
-    y = client.get("/api/tracking/employee-hours?kind=week&year=2026", headers=admin_headers).json()["years"][0]
+    y = _year(client, admin_headers)
     base = f"/api/tracking/employee-hours?kind=week&year={y}"
     tot = client.get(base + "&hours_type=Total Hours", headers=admin_headers).json()["rows"]
     reg = client.get(base + "&hours_type=Regular Hours", headers=admin_headers).json()["rows"]
@@ -188,7 +198,7 @@ def test_employee_hours_by_week_caps_regular_hours_and_filters(client, admin_hea
 
 
 def test_full_time_employees_by_month_counts_match_independent_sql(client, admin_headers, engine):
-    y = client.get("/api/tracking/employee-hours?kind=month&year=2026", headers=admin_headers).json()["years"][0]
+    y = _year(client, admin_headers)
     j = client.get(f"/api/tracking/full-time-employees-by-month?year={y}", headers=admin_headers).json()
     assert j["rows"] and not j.get("blocked")
     month = client.get(f"/api/tracking/employee-hours?kind=month&year={y}&hours_type=Total Hours", headers=admin_headers).json()["rows"]
@@ -254,25 +264,37 @@ def test_employee_reviews_groups_match_independent_sql(client, admin_headers, en
 
 
 def test_payroll_company_permissions_limit_the_hours_rates_and_full_time_forms(client, admin_headers, engine):
-    """qryPayrollCoOnSitePermissions: only the payroll companies in the signed-in staff member's tblPayrollCoOnSitePermissions reach these screens; no rows = no data."""
+    """qryPayrollCoOnSitePermissions: only the payroll companies in the signed-in staff member's tblPayrollCoOnSitePermissions reach these screens; no rows = no data.
+    The session-shared test database is restored in `finally`, even when an assertion fails."""
     week = _start_week(engine)
-    y = client.get("/api/tracking/employee-hours?kind=month&year=2026", headers=admin_headers).json()["years"][0]
+    y = _year(client, admin_headers)
     base = {"rates": f"/api/tracking/check-weekly-rates?week={week}", "hours": f"/api/tracking/employee-hours?kind=month&year={y}", "ft": f"/api/tracking/full-time-employees-by-month?year={y}"}
     full = {k: client.get(u, headers=admin_headers).json() for k, u in base.items()}
     assert all(full[k]["rows"] for k in full)
     with Session(engine) as s:
-        me = s.execute(text("SELECT DISTINCT OfficeStaffID FROM tblPayrollCoOnSitePermissions")).scalars().all()
-        who = client.get("/api/auth/me", headers=admin_headers).json() if False else None
-        # drop one payroll company from every permission row, then all of them, and compare
-        s.execute(text("DELETE FROM tblPayrollCoOnSitePermissions WHERE PayrollCoOnSiteID = 2"))
-        s.commit()
-    cut = {k: client.get(u, headers=admin_headers).json() for k, u in base.items()}
-    for k in full:
-        assert all(r["PayrollCoOnSiteID"] != 2 for r in cut[k]["rows"])
-        assert {r["PayrollCoOnSiteID"] for r in full[k]["rows"]} - {2} == {r["PayrollCoOnSiteID"] for r in cut[k]["rows"]}
-    assert 2 not in {p["id"] for p in cut["hours"]["payroll_cos"]} and 2 not in {p["id"] for p in cut["rates"]["payroll_cos"]}
+        saved = [tuple(r) for r in s.execute(text("SELECT PayrollCoOnSitePermissionID, OfficeStaffID, PayrollCoOnSiteID FROM tblPayrollCoOnSitePermissions")).all()]
+    assert saved
+    try:
+        with Session(engine) as s:   # drop one payroll company from every permission row
+            s.execute(text("DELETE FROM tblPayrollCoOnSitePermissions WHERE PayrollCoOnSiteID = 2"))
+            s.commit()
+        cut = {k: client.get(u, headers=admin_headers).json() for k, u in base.items()}
+        for k in full:
+            assert all(r["PayrollCoOnSiteID"] != 2 for r in cut[k]["rows"])
+            assert {r["PayrollCoOnSiteID"] for r in full[k]["rows"]} - {2} == {r["PayrollCoOnSiteID"] for r in cut[k]["rows"]}
+        assert 2 not in {p["id"] for p in cut["hours"]["payroll_cos"]} and 2 not in {p["id"] for p in cut["rates"]["payroll_cos"]}
+        with Session(engine) as s:   # then every row: no row = no data
+            s.execute(text("DELETE FROM tblPayrollCoOnSitePermissions"))
+            s.commit()
+        none = {k: client.get(u, headers=admin_headers).json() for k, u in base.items()}
+        assert all(not none[k]["rows"] for k in none)
+    finally:
+        with Session(engine) as s:
+            s.execute(text("DELETE FROM tblPayrollCoOnSitePermissions"))
+            for pid, staff, pco in saved:
+                s.execute(text("INSERT INTO tblPayrollCoOnSitePermissions (PayrollCoOnSitePermissionID, OfficeStaffID, PayrollCoOnSiteID) VALUES (:a, :b, :c)"), {"a": pid, "b": staff, "c": pco})
+            s.commit()
     with Session(engine) as s:
-        s.execute(text("DELETE FROM tblPayrollCoOnSitePermissions"))
-        s.commit()
-    none = {k: client.get(u, headers=admin_headers).json() for k, u in base.items()}
-    assert all(not none[k]["rows"] for k in none)
+        assert [tuple(r) for r in s.execute(text("SELECT PayrollCoOnSitePermissionID, OfficeStaffID, PayrollCoOnSiteID FROM tblPayrollCoOnSitePermissions")).all()] == saved
+    again = {k: client.get(u, headers=admin_headers).json() for k, u in base.items()}
+    assert all(again[k]["rows"] for k in again)

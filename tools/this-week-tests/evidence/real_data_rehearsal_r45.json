@@ -17,7 +17,7 @@
   "invoices-by-week": {
    "status": 200,
    "rows": 151,
-   "seconds": 0.0,
+   "seconds": 0.1,
    "kb_decoded": 72,
    "content_encoding": null,
    "blocked": false
@@ -33,7 +33,7 @@
   "check-weekly-rates": {
    "status": 200,
    "rows": 245,
-   "seconds": 0.1,
+   "seconds": 0.4,
    "kb_decoded": 194,
    "content_encoding": null,
    "blocked": false
@@ -41,7 +41,7 @@
   "employee-hours week": {
    "status": 200,
    "rows": 814,
-   "seconds": 0.4,
+   "seconds": 0.5,
    "kb_decoded": 987,
    "content_encoding": null,
    "blocked": false
@@ -57,7 +57,7 @@
   "yearly-revenue": {
    "status": 200,
    "rows": 107881,
-   "seconds": 3.7,
+   "seconds": 3.6,
    "kb_decoded": 37222,
    "content_encoding": "gzip",
    "blocked": false

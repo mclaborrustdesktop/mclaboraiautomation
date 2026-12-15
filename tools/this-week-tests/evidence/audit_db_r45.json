@@ -3,7 +3,7 @@
   "area": "New Assignment",
   "check": "exactly one tblTracking row and one alert added (no extra rows)",
   "result": "PASS",
-  "detail": "{'tblTracking': 1, 'tblAlerts': 1}",
+  "detail": "{'tblTracking': 1, 'tblAlerts': 1, 'tblCustomerWeeks': 1, 'tblProjectWeeks': 1}",
   "finding": null
  },
  {
@@ -24,7 +24,7 @@
   "area": "New Assignment",
   "check": "PayRate = employee BaseSalary, OT = x1.5 (qryTrackingNewAssignment_UpdateEmployee)",
   "result": "PASS",
-  "detail": "(22, 33, 22)",
+  "detail": "(23, 34.5, 23)",
   "finding": null
  },
  {
@@ -52,42 +52,42 @@
   "area": "New Assignment",
   "check": "alert text 'Mon mm/dd/yyyy <name> at <job> for <customer>'",
   "result": "PASS",
-  "detail": "Mon 06/26/2028 Jonathan Owens at Thompson Fire Station for Callahan Construction",
+  "detail": "Mon 06/26/2028 Matthew Solomon at Thompson Fire Station for Callahan Construction",
   "finding": null
  },
  {
   "area": "New Assignment",
   "check": "re-assigning the same employee/job/week: the Assign check warns 'already assigned' before it can happen",
   "result": "PASS",
-  "detail": "***There were some problems with Job App Status, WCC, or Employee Status.***\r\n\r\nThe following employees are already assigned:\r\n(1) Jonathan Owens, at  for \r\n",
+  "detail": "***There were some problems with Job App Status, WCC, or Employee Status.***\r\n\r\nThe following employees are already assigned:\r\n(1) Matthew Solomon, at  for \r\n",
   "finding": "A second identical assignment IS created when the warning is overridden (Access behaves the same: CreateJobAssignment has no duplicate check). Rows for that employee/job/week now: 2."
  },
  {
   "area": "Add Future",
   "check": "offers every later unlocked week (qryCustomerWeeks_Unlocked)",
   "result": "PASS",
-  "detail": "2 offered vs 2 unlocked",
+  "detail": "0 offered vs 0 unlocked",
   "finding": null
  },
  {
   "area": "Add Future",
   "check": "'2 future assignments were added.' and exactly 2 rows",
   "result": "PASS",
-  "detail": "('2 future assignments were added.', {'tblTracking': 2})",
+  "detail": "('2 future assignments were added.', {'tblTracking': 2, 'tblCustomerWeeks': 2, 'tblProjectWeeks': 2})",
   "finding": null
  },
  {
   "area": "Add Future",
   "check": "copy for 2028-07-07: same employee/job/payroll co/rates, Sat = 1, other days blank, no hours",
   "result": "PASS",
-  "detail": "(22, 33, None, None, 'A', '5403', 1, 59, 6, 3, 1, None, None, None, '2028-07-07')",
+  "detail": "(23, 34.5, None, None, 'A', '5403', 1, 59, 4, 3, 1, None, None, None, '2028-07-07')",
   "finding": null
  },
  {
   "area": "Add Future",
   "check": "copy for 2028-07-14: same employee/job/payroll co/rates, Sat = 1, other days blank, no hours",
   "result": "PASS",
-  "detail": "(22, 33, None, None, 'A', '5403', 1, 59, 6, 3, 1, None, None, None, '2028-07-14')",
+  "detail": "(23, 34.5, None, None, 'A', '5403', 1, 59, 4, 3, 1, None, None, None, '2028-07-14')",
   "finding": null
  },
  {
@@ -115,7 +115,7 @@
   "area": "Edit hours",
   "check": "EmGrossPayroll = Reg x Pay + OT x OT pay",
   "result": "PASS",
-  "detail": "(1210, 1210.0)",
+  "detail": "(1265, 1265.0)",
   "finding": null
  },
  {
@@ -192,7 +192,7 @@
   "area": "Transfer",
   "check": "+1 assignment, +2 alerts, nothing else on tracking",
   "result": "PASS",
-  "detail": "{'tblTracking': 1, 'tblAlerts': 2}",
+  "detail": "{'tblTracking': 1, 'tblAlerts': 2, 'tblCustomerWeeks': 1, 'tblProjectWeeks': 1}",
   "finding": null
  },
  {
@@ -206,14 +206,14 @@
   "area": "Transfer",
   "check": "new row on B: Sat-Tue = 5, Wed = FD 1, Thu blank",
   "result": "PASS",
-  "detail": "(5, 5, 5, 5, 1, None, 2, 55, 22, None)",
+  "detail": "(5, 5, 5, 5, 1, None, 2, 55, 23, None)",
   "finding": null
  },
  {
   "area": "Transfer",
   "check": "new row: PayRate from the employee, BillRate from customer B's rate for the row's own GradeChange",
   "result": "PASS",
-  "detail": "(22, 22, None, None, None)",
+  "detail": "(23, 23, None, None, None)",
   "finding": null
  },
  {
@@ -234,14 +234,14 @@
   "area": "Referral Agency",
   "check": "the agency row is renamed; no row added; every assignment of that agency shows the new name",
   "result": "PASS",
-  "detail": "69 assignments use it",
+  "detail": "65 assignments use it",
   "finding": null
  },
  {
   "area": "Notes",
   "check": "a note row with type, text, initials and timestamp",
   "result": "PASS",
-  "detail": "(5, 'Audit note', 'ADMIN', '2026-12-14 18:56:19.603713')",
+  "detail": "(5, 'Audit note', 'ADMIN', '2026-12-15 09:13:49.423858')",
   "finding": null
  },
  {
