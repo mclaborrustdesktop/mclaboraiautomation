@@ -91,8 +91,8 @@ def yearly():
             continue
         for i, y in enumerate(web["years"], 1):
             av = a.get(str(y))
-            if not close(av, w[f"Revenue{i:02d}"]):
-                diffs.append(f"cust {a['CustomerID']} {y}: Access {av} website {w[f'Revenue{i:02d}']}")
+            if not close(av, w.get(f"Revenue{i:02d}")):
+                diffs.append(f"cust {a['CustomerID']} {y}: Access {av} website {w.get(f"Revenue{i:02d}")}")
     in_ct = {a["CustomerID"] for a in ct}
     for cid, w in rows.items():
         if cid not in in_ct and w["RevenueTotal"]:
@@ -157,7 +157,7 @@ def review():
 
 # ============================================================================ Full-Time Employees by Month
 def fulltime():
-    Y = max(api("/api/tracking/employee-hours?kind=month&year=2026")["years"])
+    Y = date.today().year
     excl = {r[0] for r in q("SELECT EmployeeID FROM tblEmployeeB WHERE EmployeeExcludeFromReports = 1")}
     # independent aggregation (plain SQL / python, not the website code): per employee / payroll company / month of the year: the sum of the positive per-day hours
     from datetime import timedelta
@@ -286,7 +286,7 @@ def weeknums():
 
 # ============================================================================ Employee Hours By Week (the NumData chain run in Access, year of the data)
 def hoursweek():
-    Y = max(api("/api/tracking/employee-hours?kind=month&year=2026")["years"])
+    Y = date.today().year
     tt = q("SELECT EmployeeID, PayrollCoOnSiteID, substr(WeekEndingDate,1,10), ExpenseTypeID, SatHours, SunHours, MonHours, TueHours, WedHours, ThuHours, FriHours FROM tblTracking")
     E = [["EmployeeID", "l"], ["PayrollCoOnSiteID", "l"], ["WeekEndingDate", "t"]] + [[f"Day{i}Hours", "d"] for i in (6, 5, 4, 3, 2, 1, 0)] + [[f"Day{i}Date", "t"] for i in (6, 5, 4, 3, 2, 1, 0)]
     N = [["EmployeeID", "l"], ["PayrollCoOnSiteID", "l"], ["HoursDate", "t"], ["Hours", "d"], ["YearNum", "l"], ["WeekNum", "s"], ["FirstOfWeek", "t"], ["MonthNum", "s"], ["Quarter", "s"]]
@@ -332,7 +332,7 @@ def hoursweek():
 # ============================================================================ Invoices by Week / Margin by Week (the Sum / margin SELECTs in Access)
 def invmargin():
     from datetime import timedelta
-    start = q("SELECT substr(WeekEndingDate,1,10), SUM(InvoiceAmount) FROM tblTracking GROUP BY 1 HAVING SUM(InvoiceAmount) > 0 ORDER BY 1 DESC LIMIT 1")[0][0]
+    start = q("SELECT substr(WeekEndingDate,1,10), SUM(InvoiceAmount) FROM tblTracking WHERE substr(WeekEndingDate,1,10) <= date('now','+14 day') GROUP BY 1 HAVING SUM(InvoiceAmount) > 0 ORDER BY 1 DESC LIMIT 1")[0][0]
     end = (date.fromisoformat(start) - timedelta(days=7 * 13)).isoformat()
     tt = q("SELECT CustomerID, substr(WeekEndingDate,1,10), InvoiceAmount, WccTrackingProfit FROM tblTracking")
     f = lambda s: "#" + str(int(s[5:7])) + "/" + str(int(s[8:10])) + "/" + s[:4] + "#"  # noqa: E731

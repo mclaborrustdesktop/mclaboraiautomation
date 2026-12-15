@@ -258,7 +258,7 @@ with sync_playwright() as p:
         w.locator('input[aria-label="Option22"], input[data-ax="Option24"]').first.click()
         w.locator('input[data-ax="Option24"]').first.click()
         pg.wait_for_timeout(300)
-        no2 = [r for r in yr["rows"] if r["RevenueTotal"] is not None and all(r[f"Revenue{n:02d}"] is None for n in range(13, 16))]
+        no2 = [r for r in yr["rows"] if r["RevenueTotal"] is not None and all(r.get(f"Revenue{n:02d}") is None for n in range(13, 16))]
         check("Yearly Revenue: Years of No Business = 2 keeps customers with revenue but none in the last years", rows_of(w).count() == len(no2), (rows_of(w).count(), len(no2)))
         w.locator('input[data-ax="Option22"]').first.click()
         with pg.context.expect_page(timeout=15000) as pi:

@@ -1,0 +1,112 @@
+{
+ "health": {
+  "database": "postgres",
+  "writes": false,
+  "site_mode": "search-only",
+  "schema_tables": 85
+ },
+ "mapped_on_real_data": {
+  "EmployeeBRow(EmployeeExcludeFromReports)": false,
+  "HealthInsuranceNotes column": false
+ },
+ "permissions": {
+  "payroll_cos_total": 13,
+  "permitted_for_this_staff": 11
+ },
+ "routes": {
+  "invoices-by-week": {
+   "status": 200,
+   "rows": 151,
+   "seconds": 0.0,
+   "kb_decoded": 72,
+   "content_encoding": null,
+   "blocked": false
+  },
+  "margin-by-week": {
+   "status": 200,
+   "rows": 1,
+   "seconds": 0.0,
+   "kb_decoded": 1,
+   "content_encoding": null,
+   "blocked": false
+  },
+  "check-weekly-rates": {
+   "status": 200,
+   "rows": 245,
+   "seconds": 0.1,
+   "kb_decoded": 194,
+   "content_encoding": null,
+   "blocked": false
+  },
+  "employee-hours week": {
+   "status": 200,
+   "rows": 814,
+   "seconds": 0.4,
+   "kb_decoded": 987,
+   "content_encoding": null,
+   "blocked": false
+  },
+  "employee-hours month": {
+   "status": 200,
+   "rows": 814,
+   "seconds": 0.2,
+   "kb_decoded": 380,
+   "content_encoding": null,
+   "blocked": false
+  },
+  "yearly-revenue": {
+   "status": 200,
+   "rows": 107881,
+   "seconds": 3.7,
+   "kb_decoded": 37222,
+   "content_encoding": "gzip",
+   "blocked": false
+  },
+  "employee-reviews": {
+   "status": 200,
+   "rows": 71,
+   "seconds": 0.2,
+   "kb_decoded": 39,
+   "content_encoding": null,
+   "blocked": false
+  },
+  "full-time-employees-by-month": {
+   "status": 200,
+   "rows": 0,
+   "seconds": 0.0,
+   "kb_decoded": 1,
+   "content_encoding": null,
+   "blocked": true
+  },
+  "active-customers": {
+   "status": 200,
+   "rows": 83,
+   "seconds": 0.0,
+   "kb_decoded": 14,
+   "content_encoding": null,
+   "blocked": false
+  },
+  "wcc-on-site": {
+   "status": 200,
+   "rows": 10,
+   "seconds": 0.1,
+   "kb_decoded": 1,
+   "content_encoding": null,
+   "blocked": false
+  }
+ },
+ "permission_effect": {
+  "check_rates_only_permitted": true,
+  "check_rates_combo_only_permitted": true,
+  "hours_only_permitted": true,
+  "hours_combo_only_permitted": true
+ },
+ "full_time_blocked_message_present": true,
+ "review_health_notes_all_empty": true,
+ "review_weeks_assigned_filled": 71,
+ "salesman_write_refused": {
+  "status": 423,
+  "refused": true
+ },
+ "server_errors": []
+}
