@@ -4792,7 +4792,7 @@ def transfer_employees(body: TransferBody, db: Session = Depends(get_db), user: 
             "per_diem": per_diem or None}
 
 
-VIEW_FORMS = {"frmInvoicesByWeekSearchHolding", "frmMarginByWeekSearchHolding", "frmEmployeeHoursByWeekSearchHolding", "frmEmployeeHoursByMonthSearchHolding", "frmFullTimeEmployeesByMonthSearchHolding", "frmEmployeeReviewSearchHolding", "frmYearlyRevenueSearchHolding", "frmCheckWeeklyRatesSearchHolding", "frmActiveCustomersSearchHolding", "frmWCCOnSiteSearchHolding", "frmVacationHoursSearchHolding", "frmSickHoursSearchHolding", "frmIAndTSearchHolding", "frmTrackingEditHolding", "frmAssignedEmployeeSearchHolding", "frmEmployeesOnSitePerWeekSearchHolding", "frmWCCPayrollReportByCustomerSearchHolding",
+VIEW_FORMS = {"frmMultipleJobsPerEmployeeSearchHolding", "frmInvoicesByWeekSearchHolding", "frmMarginByWeekSearchHolding", "frmEmployeeHoursByWeekSearchHolding", "frmEmployeeHoursByMonthSearchHolding", "frmFullTimeEmployeesByMonthSearchHolding", "frmEmployeeReviewSearchHolding", "frmYearlyRevenueSearchHolding", "frmCheckWeeklyRatesSearchHolding", "frmActiveCustomersSearchHolding", "frmWCCOnSiteSearchHolding", "frmVacationHoursSearchHolding", "frmSickHoursSearchHolding", "frmIAndTSearchHolding", "frmTrackingEditHolding", "frmAssignedEmployeeSearchHolding", "frmEmployeesOnSitePerWeekSearchHolding", "frmWCCPayrollReportByCustomerSearchHolding",
               "frmContractReportSearchHolding", "frmEmployeeAssignmentSearchHolding",
               "frmEmployeeMenuSearchHolding", "frmEditSalesmanReportHolding"}
 
@@ -5054,6 +5054,15 @@ def employee_review_rows(weeks_assigned: bool = False, db: Session = Depends(get
     from .. import report_forms as rf
 
     return {"rows": rf.employee_reviews(db, weeks_assigned)}
+
+
+@router.get("/multiple-jobs")
+def multiple_jobs_rows(week: date | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmMultipleJobsPerEmployeeSearch: the employees assigned to more than one job in the week."""
+    from .. import report_forms as rf
+
+    we = week_ending(week or date.today())
+    return {"rows": rf.multiple_jobs(db, we), "week_ending": we}
 
 
 @router.get("/check-weekly-rates")

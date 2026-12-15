@@ -10393,10 +10393,10 @@
   "expected": "closes, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10409,10 +10409,10 @@
   "expected": "closes, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10425,10 +10425,10 @@
   "expected": "prompts, refreshes",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10441,10 +10441,10 @@
   "expected": "queries / writes, prompts, refreshes",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10457,10 +10457,10 @@
   "expected": "filters, queries / writes, prompts, refreshes",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10473,10 +10473,10 @@
   "expected": "prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10489,10 +10489,10 @@
   "expected": "export, filters, prompts",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10505,10 +10505,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10521,10 +10521,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10537,10 +10537,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10553,10 +10553,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10569,10 +10569,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10585,10 +10585,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10601,10 +10601,10 @@
   "expected": "filters, prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10617,10 +10617,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10633,10 +10633,10 @@
   "expected": "queries / writes, prompts, refreshes",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10649,10 +10649,10 @@
   "expected": "queries / writes, prompts, refreshes",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10665,10 +10665,10 @@
   "expected": "filters, queries / writes, prompts, refreshes",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10681,10 +10681,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10697,10 +10697,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10713,10 +10713,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10729,10 +10729,10 @@
   "expected": "prompts, refreshes",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -10745,10 +10745,10 @@
   "expected": "filters, queries / writes, prompts, refreshes",
   "writes": true,
   "permission": "tracking.edit + production write-back enabled (refused 423 while the site is search-only)",
-  "actual": "not built",
-  "state": "NOT IMPLEMENTED",
-  "category": "Implementation limitation",
-  "gap": "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)",
+  "actual": "asserted in: Multiple Jobs per Employee",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {

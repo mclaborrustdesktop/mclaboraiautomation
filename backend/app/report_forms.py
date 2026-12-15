@@ -368,3 +368,49 @@ def employee_reviews(db: Session, weeks_assigned: bool = False) -> list[dict]:
                      "FirstWeekAssigned": fl[0], "LastWeekAssigned": fl[1]})
     rows.sort(key=lambda r: (r["FullName"].lower(), r["GroupNum"]))
     return rows
+
+
+# ------------------------------------------------------------------------------------------------ round 47: frmMultipleJobsPerEmployeeSearch
+def multiple_jobs(db: Session, week_end: date) -> list[dict]:
+    """qryMultipleJobsPerEmployeeSearchCount + _Append + _UpdateMisc + SetNotMostRecent: the employees with MORE THAN ONE project (Count(ProjectID) > 1) on tblTracking rows of the week, every
+    one of their assignment rows (INNER JOIN tblCustomerWeeks of the same customer week and tblEmployee, LEFT JOIN salesman -> office staff initials). tblTracking.CustomerBusName / SiteName
+    (denormalized copies) are read from tblCustomer.CustBusName / tblProject.SiteName. NotMostRecent = "X" on every row of an employee except the newest AssignmentTimestamp.
+    Appended in the query's ORDER BY (first name, last name, EmployeeID); the form sorts by first name, last name, middle, customer, site."""
+    T = m.Tracking
+    rows = db.execute(select(T).where(T.WeekEndingDate == week_end)).scalars().all()
+    count: dict = defaultdict(int)
+    for t in rows:
+        if t.ProjectID is not None:
+            count[t.EmployeeID] += 1
+    multi = {e for e, n in count.items() if n > 1}
+    cu = {c.CustomerID: c for c in db.execute(select(m.Customer).where(m.Customer.CustomerID.in_({t.CustomerID for t in rows if t.EmployeeID in multi} or {-1}))).scalars()}
+    pr = {p.ProjectID: p for p in db.execute(select(m.Project).where(m.Project.ProjectID.in_({t.ProjectID for t in rows if t.EmployeeID in multi and t.ProjectID} or {-1}))).scalars()}
+    em = {e.EmployeeID: e for e in db.execute(select(m.Employee).where(m.Employee.EmployeeID.in_(multi or {-1}))).scalars()}
+    cw = {(w.CustomerID, w.AssignYear, w.AssignWeek): w for w in db.execute(select(m.CustomerWeek).where(m.CustomerWeek.CustomerID.in_(set(cu) or {-1}))).scalars()}
+    sal = {s.PullDownSalesmanID: s for s in db.execute(select(m.PullDownSalesman)).scalars()}
+    staff = {o.OfficeStaffID: o.Initials for o in db.execute(select(m.OfficeStaff)).scalars()}
+    out = []
+    for t in rows:
+        if t.EmployeeID not in multi:
+            continue
+        w, e = cw.get((t.CustomerID, t.AssignYear, t.AssignWeek)), em.get(t.EmployeeID)
+        if w is None or e is None:                       # INNER JOIN tblCustomerWeeks / tblEmployee
+            continue
+        s_ = sal.get(w.CustomerWeekSalesmanID)
+        c, p = cu.get(t.CustomerID), pr.get(t.ProjectID)
+        out.append({"key": str(t.TrackingID), "TrackingID": t.TrackingID, "CustomerID": t.CustomerID, "EmployeeID": t.EmployeeID, "ProjectID": t.ProjectID, "WeekEndingDate": _d(t.WeekEndingDate),
+                    "EmFirstName": e.EmFirstName, "EmLastName": e.EmLastName, "EmMiddle": e.EmMiddle, "CustomerBusName": c.CustBusName if c else None, "SiteName": p.SiteName if p else None,
+                    "ExpenseTypeID": t.ExpenseTypeID, "AssignmentTimestamp": t.AssignmentTimestamp, "Salesman": staff.get(s_.OfficeStaffID) if s_ else None,
+                    "FullName": f"{e.EmFirstName or ''} {e.EmLastName or ''}", "NotMostRecent": None})
+    out.sort(key=lambda r: ((r["EmFirstName"] or "").lower(), (r["EmLastName"] or "").lower(), r["EmployeeID"]))
+    newest: dict = {}
+    for r in sorted(out, key=lambda r: (r["EmployeeID"], r["AssignmentTimestamp"] or datetime.min), reverse=False):
+        pass
+    by_emp: dict = defaultdict(list)
+    for r in out:
+        by_emp[r["EmployeeID"]].append(r)
+    for rs in by_emp.values():
+        rs_sorted = sorted(rs, key=lambda r: (r["AssignmentTimestamp"] or datetime.min), reverse=True)
+        for r in rs_sorted[1:]:
+            r["NotMostRecent"] = "X"
+    return out

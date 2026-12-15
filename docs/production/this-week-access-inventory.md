@@ -22,18 +22,18 @@ Sources: the Access front end `2026 12-05 MLS 5-46-4` as exported from the priva
 |---|---|---|---|
 | Main-screen controls VERIFIED (visible controls) | 229 | 245 | 93.5 % |
 | Main-screen controls VERIFIED + PARTIAL counted half | 236.5 | 245 | 96.5 % |
-| Visible menu entries VERIFIED (incl. website pages) | 26 | 71 | 36.6 % |
-| Visible menu entries VERIFIED or PARTIAL | 33 | 71 | 46.5 % |
-| Visible menu entries BLOCKED by unavailable / restricted data | 38 | 71 | 53.5 % |
+| Visible menu entries VERIFIED (incl. website pages) | 27 | 71 | 38.0 % |
+| Visible menu entries VERIFIED or PARTIAL | 34 | 71 | 47.9 % |
+| Visible menu entries BLOCKED by unavailable / restricted data | 37 | 71 | 52.1 % |
 | Visible menu entries NOT BUILT although approved data exists | 0 | 71 | 0.0 % |
 | Visible menu entries still PLACEHOLDER (message only) | 0 | 71 | 0.0 % |
-| Destination-form buttons on BUILT forms (VERIFIED / PARTIAL entries) | 256 | 771 | 33.2 % |  (built = the form exists; each button's own test coverage is per suite, not per button)
+| Destination-form buttons on BUILT forms (VERIFIED / PARTIAL entries) | 281 | 771 | 36.4 % |  (built = the form exists; each button's own test coverage is per suite, not per button)
 
 **Visual parity (design-exact, not pixel-compared)**
 | Measure | Numerator | Denominator | % |
 |---|---|---|---|
 | Main screen: controls positioned from the Access geometry | 245 | 245 | 100.0 % (the form is drawn from its export; fidelity of fonts / colours not pixel-compared) |
-| Visible menu entries whose window is DESIGN-EXACT | 21 | 71 | 29.6 % |
+| Visible menu entries whose window is DESIGN-EXACT | 22 | 71 | 31.0 % |
 
 ### What the numbers do NOT say
 The main-screen 'VERIFIED' count was established against the VBA behavior with browser suites and database audits on isolated data, not by running Access side by side; only the two items under 'Compared in Access' were executed in Access. Nothing here is 100 % Access parity.
@@ -143,7 +143,7 @@ The 15 partial and 1 blocked controls are listed in `this-week-parity-report.md`
 | Job Address and WCC Changes | frmProjectSiteAddressAndWCCChangesSearch | 21 | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
 | WCC On Site | frmWCCOnSiteSearch | 20 | VERIFIED |  |
 | Directions | frmDirectionsSearch | 20 | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTracking.SiteCity |
-| Multiple Jobs per Employee | frmMultipleJobsPerEmployeeSearch | 25 | BLOCKED | tblTracking.SiteName |
+| Multiple Jobs per Employee | frmMultipleJobsPerEmployeeSearch | 25 | VERIFIED |  |
 
 #### cboJobApplication (5 entries)
 | Entry | Destination form / report | Visible buttons | State | What is missing / note |
@@ -175,7 +175,7 @@ Each built window is generated from its SaveAsText export; its buttons are wired
 
 ## 4. Class A and Class B: where they stand
 - Class A (frmAssignedEmployeeSearch modes and the eight other in-scope forms): built 11, blocked by data 13 (named above).
-- Class B (outside the original This Week scope list, reachable from its menus): 36 visible/hidden entries over 34 forms; built now: 9; blocked by data: 26; not built although data is approved: 0.
+- Class B (outside the original This Week scope list, reachable from its menus): 36 visible/hidden entries over 34 forms; built now: 10; blocked by data: 25; not built although data is approved: 0.
 
 ## 4b. The partial and blocked controls of the main screen (kept, not hidden)
 | Control | Page | Type | Status | Why |

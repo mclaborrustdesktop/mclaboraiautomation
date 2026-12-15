@@ -60298,5 +60298,1005 @@
   "CHidden": false,
   "ColumnLabel": "Week Ending Date",
   "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 345,
+  "CHidden": false,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtAssignmentTimestamp",
+  "COrder": 19,
+  "CWidth": 2595,
+  "CHidden": false,
+  "ColumnLabel": "Assignment Timestamp",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustomerBusName",
+  "COrder": 12,
+  "CWidth": 5085,
+  "CHidden": false,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtCustomerID",
+  "COrder": 2,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "CustomerID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 9,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "First",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmLastName",
+  "COrder": 10,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Last",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 11,
+  "CWidth": 660,
+  "CHidden": false,
+  "ColumnLabel": "MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtEmployeeID",
+  "COrder": 5,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "EmployeeID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtExpenseTypeID",
+  "COrder": 8,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "ExpenseTypeID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtMultipleJobsPerEmployeeSearchHoldingID",
+  "COrder": 4,
+  "CWidth": 3915,
+  "CHidden": true,
+  "ColumnLabel": "MultipleJobsPerEmployeeSearchHoldingID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtProjectID",
+  "COrder": 6,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "ProjectID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSalesman",
+  "COrder": 20,
+  "CWidth": 1305,
+  "CHidden": false,
+  "ColumnLabel": "Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSiteName",
+  "COrder": 13,
+  "CWidth": 5160,
+  "CHidden": false,
+  "ColumnLabel": "Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare1",
+  "COrder": 14,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare2",
+  "COrder": 15,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare3",
+  "COrder": 16,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare4",
+  "COrder": 17,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtSpare5",
+  "COrder": 18,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtTrackingID",
+  "COrder": 3,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "TrackingID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 01",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 7,
+  "CWidth": 1635,
+  "CHidden": false,
+  "ColumnLabel": "Week Ending",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 345,
+  "CHidden": false,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtAssignmentTimestamp",
+  "COrder": 19,
+  "CWidth": 2595,
+  "CHidden": true,
+  "ColumnLabel": "Assignment Timestamp",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtCustomerBusName",
+  "COrder": 12,
+  "CWidth": 5085,
+  "CHidden": false,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtCustomerID",
+  "COrder": 2,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "CustomerID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 9,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "First",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtEmLastName",
+  "COrder": 10,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Last",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 11,
+  "CWidth": 660,
+  "CHidden": false,
+  "ColumnLabel": "MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtEmployeeID",
+  "COrder": 6,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "EmployeeID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtExpenseTypeID",
+  "COrder": 3,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "ExpenseTypeID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtMultipleJobsPerEmployeeSearchHoldingID",
+  "COrder": 5,
+  "CWidth": 3915,
+  "CHidden": true,
+  "ColumnLabel": "MultipleJobsPerEmployeeSearchHoldingID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtProjectID",
+  "COrder": 7,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "ProjectID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSalesman",
+  "COrder": 20,
+  "CWidth": 1305,
+  "CHidden": true,
+  "ColumnLabel": "Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSiteName",
+  "COrder": 13,
+  "CWidth": 5160,
+  "CHidden": false,
+  "ColumnLabel": "Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare1",
+  "COrder": 14,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare2",
+  "COrder": 15,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare3",
+  "COrder": 16,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare4",
+  "COrder": 17,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtSpare5",
+  "COrder": 18,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtTrackingID",
+  "COrder": 4,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "TrackingID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 02",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 8,
+  "CWidth": 1635,
+  "CHidden": false,
+  "ColumnLabel": "Week Ending",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 345,
+  "CHidden": false,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtAssignmentTimestamp",
+  "COrder": 19,
+  "CWidth": 2595,
+  "CHidden": true,
+  "ColumnLabel": "Assignment Timestamp",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtCustomerBusName",
+  "COrder": 12,
+  "CWidth": 5085,
+  "CHidden": false,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtCustomerID",
+  "COrder": 2,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "CustomerID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 9,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "First",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtEmLastName",
+  "COrder": 10,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Last",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 11,
+  "CWidth": 660,
+  "CHidden": false,
+  "ColumnLabel": "MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtEmployeeID",
+  "COrder": 6,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "EmployeeID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtExpenseTypeID",
+  "COrder": 3,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "ExpenseTypeID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtMultipleJobsPerEmployeeSearchHoldingID",
+  "COrder": 5,
+  "CWidth": 3915,
+  "CHidden": true,
+  "ColumnLabel": "MultipleJobsPerEmployeeSearchHoldingID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtProjectID",
+  "COrder": 7,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "ProjectID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSalesman",
+  "COrder": 20,
+  "CWidth": 1305,
+  "CHidden": true,
+  "ColumnLabel": "Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSiteName",
+  "COrder": 13,
+  "CWidth": 5160,
+  "CHidden": false,
+  "ColumnLabel": "Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare1",
+  "COrder": 14,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare2",
+  "COrder": 15,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare3",
+  "COrder": 16,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare4",
+  "COrder": 17,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtSpare5",
+  "COrder": 18,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtTrackingID",
+  "COrder": 4,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "TrackingID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 03",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 8,
+  "CWidth": 1635,
+  "CHidden": false,
+  "ColumnLabel": "Week Ending",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 345,
+  "CHidden": false,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtAssignmentTimestamp",
+  "COrder": 19,
+  "CWidth": 2595,
+  "CHidden": true,
+  "ColumnLabel": "Assignment Timestamp",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtCustomerBusName",
+  "COrder": 12,
+  "CWidth": 5085,
+  "CHidden": false,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtCustomerID",
+  "COrder": 2,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "CustomerID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 9,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "First",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtEmLastName",
+  "COrder": 10,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Last",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 11,
+  "CWidth": 660,
+  "CHidden": false,
+  "ColumnLabel": "MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtEmployeeID",
+  "COrder": 6,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "EmployeeID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtExpenseTypeID",
+  "COrder": 3,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "ExpenseTypeID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtMultipleJobsPerEmployeeSearchHoldingID",
+  "COrder": 5,
+  "CWidth": 3915,
+  "CHidden": true,
+  "ColumnLabel": "MultipleJobsPerEmployeeSearchHoldingID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtProjectID",
+  "COrder": 7,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "ProjectID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSalesman",
+  "COrder": 20,
+  "CWidth": 1305,
+  "CHidden": true,
+  "ColumnLabel": "Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSiteName",
+  "COrder": 13,
+  "CWidth": 5160,
+  "CHidden": false,
+  "ColumnLabel": "Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare1",
+  "COrder": 14,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare2",
+  "COrder": 15,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare3",
+  "COrder": 16,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare4",
+  "COrder": 17,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtSpare5",
+  "COrder": 18,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtTrackingID",
+  "COrder": 4,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "TrackingID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 04",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 8,
+  "CWidth": 1635,
+  "CHidden": false,
+  "ColumnLabel": "Week Ending",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtActionSelect",
+  "COrder": 1,
+  "CWidth": 345,
+  "CHidden": false,
+  "ColumnLabel": "Select",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtAssignmentTimestamp",
+  "COrder": 19,
+  "CWidth": 2595,
+  "CHidden": true,
+  "ColumnLabel": "Assignment Timestamp",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtCustomerBusName",
+  "COrder": 12,
+  "CWidth": 5085,
+  "CHidden": false,
+  "ColumnLabel": "Customer",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtCustomerID",
+  "COrder": 2,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "CustomerID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtEmFirstName",
+  "COrder": 9,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "First",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtEmLastName",
+  "COrder": 10,
+  "CWidth": 1440,
+  "CHidden": false,
+  "ColumnLabel": "Last",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtEmMiddle",
+  "COrder": 11,
+  "CWidth": 660,
+  "CHidden": false,
+  "ColumnLabel": "MI",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtEmployeeID",
+  "COrder": 6,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "EmployeeID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtExpenseTypeID",
+  "COrder": 3,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "ExpenseTypeID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtMultipleJobsPerEmployeeSearchHoldingID",
+  "COrder": 5,
+  "CWidth": 3915,
+  "CHidden": true,
+  "ColumnLabel": "MultipleJobsPerEmployeeSearchHoldingID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtProjectID",
+  "COrder": 7,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "ProjectID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSalesman",
+  "COrder": 20,
+  "CWidth": 1305,
+  "CHidden": true,
+  "ColumnLabel": "Salesman",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSiteName",
+  "COrder": 13,
+  "CWidth": 5160,
+  "CHidden": false,
+  "ColumnLabel": "Job",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare1",
+  "COrder": 14,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare2",
+  "COrder": 15,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare3",
+  "COrder": 16,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare4",
+  "COrder": 17,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtSpare5",
+  "COrder": 18,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": " ",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtTrackingID",
+  "COrder": 4,
+  "CWidth": -1,
+  "CHidden": true,
+  "ColumnLabel": "TrackingID",
+  "ViewNote": null
+ },
+ {
+  "FormName": "frmMultipleJobsPerEmployeeSearchHolding",
+  "ViewName": "View 05",
+  "ColumnName": "txtWeekEndingDate",
+  "COrder": 8,
+  "CWidth": 1635,
+  "CHidden": false,
+  "ColumnLabel": "Week Ending",
+  "ViewNote": null
  }
 ]

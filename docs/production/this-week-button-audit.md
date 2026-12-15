@@ -5,7 +5,7 @@ Every visible command / toggle button of the forms reachable from the 71 visible
 **State rules.** VERIFIED = the website control exists AND a browser suite presses it and asserts the effect against the Access VBA / query behaviour (never just 'a window opened'); the modes it was asserted in are listed. PARTIAL = the control exists but its effect is not asserted, or it is limited (stated). BLOCKED = the entry's data or action is withheld, with its CATEGORY. NOT IMPLEMENTED = no website control, or the website's own page replaces the Access form.
 **Access parity.** 'from the exported VBA / queries' means the expected behaviour was read from the Access export; the buttons were NOT run in Access. The direct Access comparisons (saved queries executed in real Access, geometry of the real forms) are in this-week-access-inventory.md.
 
-**Totals (701 form x button): VERIFIED 203, PARTIAL 21, BLOCKED 398, NOT IMPLEMENTED 79.**
+**Totals (701 form x button): VERIFIED 226, PARTIAL 21, BLOCKED 398, NOT IMPLEMENTED 56.**
 
 | State | Category | Buttons |
 |---|---|---|
@@ -13,11 +13,11 @@ Every visible command / toggle button of the forms reachable from the 71 visible
 | BLOCKED | Intentional security restriction | 76 |
 | BLOCKED | Pending owner approval | 255 |
 | BLOCKED | Unavailable database fields | 58 |
-| NOT IMPLEMENTED | Implementation limitation | 79 |
+| NOT IMPLEMENTED | Implementation limitation | 56 |
 | PARTIAL | Disabled write-back | 1 |
 | PARTIAL | Implementation limitation | 4 |
 | PARTIAL | Pending owner approval | 16 |
-| VERIFIED | - | 203 |
+| VERIFIED | - | 226 |
 
 ## Blocked entries: the exact reason and what would unblock them
 
@@ -628,34 +628,34 @@ entries: Margin by Week Report
 | cmdWeekEndingDateRefresh | Refresh | refreshes |  |  | asserted in: Margin by Week Report | VERIFIED |  |
 | tglReportDateChangeLockStartEnd |  | no handler found |  |  | asserted in: Margin by Week Report | VERIFIED |  |
 
-## frmMultipleJobsPerEmployeeSearch - 23 NOT IMPLEMENTED
+## frmMultipleJobsPerEmployeeSearch - 23 VERIFIED
 entries: Multiple Jobs per Employee
 
 | Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdAddSpacers | Add Spacers | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdClearSelect | Clear | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdDelete | Delete Assignments | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdRefreshWeekEndingDate | Refresh | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdReportDateChangeNext | Next | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdReportDateChangeNow | Now | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdReportDateChangePrevious | Previous | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdSearch | Search | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdSelectAll | All | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| tglView02 | View 02 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
-| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdAction | OK | closes, prompts |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdAddSpacers | Add Spacers | filters, queries / writes, prompts, refreshes | yes |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdCancel | Cancel | closes, prompts |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdClearFilters | Clear Filters | filters, prompts |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdClearSelect | Clear | queries / writes, prompts, refreshes | yes |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdDelete | Delete Assignments | queries / writes, prompts, refreshes | yes |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdExportView | Export View | export, filters, prompts | yes |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdHelp | &Help | no handler found |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdRefreshWeekEndingDate | Refresh | prompts, refreshes |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdReportDateChangeNext | Next | no handler found |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdReportDateChangeNow | Now | no handler found |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdReportDateChangePrevious | Previous | no handler found |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdSaveView | Save View | prompts, refreshes |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdSearch | Search | no handler found |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdSelectAll | All | filters, queries / writes, prompts, refreshes | yes |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| cmdZero | Zero | prompts |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| tglView01 | Default | no handler found |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| tglView02 | View 02 | no handler found |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| tglView03 | View 03 | no handler found |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| tglView04 | View 04 | no handler found |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
+| tglView05 | View 05 | no handler found |  |  | asserted in: Multiple Jobs per Employee | VERIFIED |  |
 
 ## frmOSHALinkSentReportSearch - 14 BLOCKED
 entries: OSHA Link Sent Report

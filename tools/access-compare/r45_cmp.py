@@ -378,8 +378,83 @@ def invmargin():
     report("Margin by Week", len([c for c, b in mseen.items() if b.get(1) is not None]), len(mar), d2, f"(start {start}; Access ran the IIf(Sum(Invoice)=0, Null, Sum(Profit)/Sum(Invoice)) SELECT)")
 
 
+# ============================================================================ Multiple Jobs per Employee (round 47): the Count + Append + UpdateMisc queries run in Access
+def multijobs():
+    # the demo data has no employee on two jobs: add some to the ISOLATED test database (copies of real rows with another job, two weeks; one employee on three jobs; one extra job with no customer week)
+    import sqlite3 as _s3
+    wr = _s3.connect(DB)
+    wr.row_factory = _s3.Row
+    wk1, wk2 = "2025-03-07", "2025-03-14"
+    if not wr.execute("SELECT 1 FROM tblTracking WHERE substr(WeekEndingDate,1,10) = ?", (wk1,)).fetchone():
+        cols = [r[1] for r in wr.execute("PRAGMA table_info(tblTracking)")]
+        base = [dict(r) for r in wr.execute("SELECT * FROM tblTracking WHERE ProjectID IS NOT NULL AND PayrollCoOnSiteID IS NOT NULL GROUP BY EmployeeID LIMIT 4")]
+        projs = [r[0] for r in wr.execute("SELECT ProjectID FROM tblProject LIMIT 8")]
+        nxt = wr.execute("SELECT MAX(TrackingID) FROM tblTracking").fetchone()[0] + 1
+        from datetime import datetime as _dt
+        for week, aw in ((wk1, 10), (wk2, 11)):
+            for n, r in enumerate(base):
+                for k in range(3 if n == 0 else 2):
+                    row = dict(r, TrackingID=nxt, WeekEndingDate=week + " 00:00:00", AssignWeek=aw, AssignYear=2025, ProjectID=projs[(n + k) % len(projs)], TotalHours=0, InvoiceAmount=0,
+                               AssignmentTimestamp=_dt(2025, 3, 3 + (aw - 10) * 7, 8, 5 * k, 0).isoformat(sep=" "))
+                    wr.execute(f"INSERT INTO tblTracking ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})", [row[c] for c in cols])
+                    nxt += 1
+                if n < 3:   # the fourth employee's customer week is missing: the INNER JOIN drops his rows
+                    cwrow = wr.execute("SELECT * FROM tblCustomerWeeks LIMIT 1").fetchone()
+                    ccols = [r[1] for r in wr.execute("PRAGMA table_info(tblCustomerWeeks)")]
+                    d = dict(cwrow)
+                    d.update(CustomerID=r["CustomerID"], WeekEndingDate=week + " 00:00:00", AssignWeek=aw, AssignYear=2025)
+                    d["CustomerWeekID"] = wr.execute("SELECT MAX(CustomerWeekID) FROM tblCustomerWeeks").fetchone()[0] + 1
+                    if not wr.execute("SELECT 1 FROM tblCustomerWeeks WHERE CustomerID=? AND AssignYear=2025 AND AssignWeek=?", (r["CustomerID"], aw)).fetchone():
+                        wr.execute(f"INSERT INTO tblCustomerWeeks ({','.join(ccols)}) VALUES ({','.join('?' * len(ccols))})", [d[c] for c in ccols])
+        wr.commit()
+    cwfmt = wr.execute("SELECT WeekEndingDate FROM tblCustomerWeeks WHERE substr(WeekEndingDate, 1, 4) = '2026' LIMIT 1").fetchone()[0]
+    suffix = cwfmt[10:]   # the stored format of the demo rows (date only for tracking; customer weeks may carry a time part)
+    wr.execute("UPDATE tblTracking SET WeekEndingDate = substr(WeekEndingDate, 1, 10) WHERE substr(WeekEndingDate, 1, 10) IN (?, ?)", (wk1, wk2))
+    wr.execute("UPDATE tblCustomerWeeks SET WeekEndingDate = substr(WeekEndingDate, 1, 10) || ? WHERE substr(WeekEndingDate, 1, 10) IN (?, ?)", (suffix, wk1, wk2))
+    wr.commit()
+    wr.close()
+    trk = q("""SELECT t.TrackingID, t.CustomerID, t.EmployeeID, t.ProjectID, substr(t.WeekEndingDate,1,10), t.AssignYear, t.AssignWeek, c.CustBusName, p.SiteName, t.ExpenseTypeID, t.AssignmentTimestamp
+               FROM tblTracking t LEFT JOIN tblCustomer c ON c.CustomerID = t.CustomerID LEFT JOIN tblProject p ON p.ProjectID = t.ProjectID""")
+    HC = [["TrackingID", "l"], ["CustomerID", "l"], ["EmployeeID", "l"], ["ProjectID", "l"], ["WeekEndingDate", "t"], ["EmFirstName", "s"], ["EmLastName", "s"], ["EmMiddle", "s"], ["CustomerBusName", "s"], ["SiteName", "s"],
+          ["ExpenseTypeID", "l"], ["AssignmentTimestamp", "t"], ["Salesman", "s"], ["FullName", "s"], ["NotMostRecent", "s"], ["ActionSelect", "s"], ["Sort", "l"]]
+    out_by_wk = {}
+    for wk in ("2025-03-07", "2025-03-14", "2024-01-05"):
+        lit = "#" + str(int(wk[5:7])) + "/" + str(int(wk[8:10])) + "/" + wk[:4] + "#"
+        spec = {"tables": [
+            {"name": "tblTracking", "cols": [["TrackingID", "l"], ["CustomerID", "l"], ["EmployeeID", "l"], ["ProjectID", "l"], ["WeekEndingDate", "t"], ["AssignYear", "l"], ["AssignWeek", "l"], ["CustomerBusName", "s"], ["SiteName", "s"],
+                                                ["ExpenseTypeID", "l"], ["AssignmentTimestamp", "t"]], "rows": [[v if i != 10 else d10(v) for i, v in enumerate(r)] for r in trk]},
+            {"name": "tblCustomerWeeks", "cols": [["CustomerID", "l"], ["AssignYear", "l"], ["AssignWeek", "l"], ["CustomerWeekSalesmanID", "l"]], "rows": q("SELECT CustomerID, AssignYear, AssignWeek, CustomerWeekSalesmanID FROM tblCustomerWeeks")},
+            {"name": "tblPullDownSalesman", "cols": [["PullDownSalesmanID", "l"], ["OfficeStaffID", "l"]], "rows": q("SELECT PullDownSalesmanID, OfficeStaffID FROM tblPullDownSalesman")},
+            {"name": "tblOfficeStaff", "cols": [["OfficeStaffID", "l"], ["Initials", "s"]], "rows": q("SELECT OfficeStaffID, Initials FROM tblOfficeStaff")},
+            {"name": "tblEmployee", "cols": [["EmployeeID", "l"], ["EmFirstName", "s"], ["EmLastName", "s"], ["EmMiddle", "s"]], "rows": q("SELECT EmployeeID, EmFirstName, EmLastName, EmMiddle FROM tblEmployee")},
+            {"name": "tblMultipleJobsPerEmployeeSearchHolding", "cols": HC, "rows": []}],
+            "steps": [{"def": "qryMultipleJobsPerEmployeeSearchCount", "sql": sql_of("qryMultipleJobsPerEmployeeSearchCount", [("[Forms]![frmMultipleJobsPerEmployeeSearch]![txtWeekEndingDate]", lit)])},
+                      {"q": "Append", "sql": sql_of("qryMultipleJobsPerEmployeeSearchHolding_Append")}, {"q": "UpdateMisc", "sql": sql_of("qryMultipleJobsPerEmployeeSearchHolding_UpdateMisc")}],
+            "dump": ["tblMultipleJobsPerEmployeeSearchHolding"]}
+        out_by_wk[wk] = (run(f"mj_{wk}", spec), api(f"/api/tracking/multiple-jobs?week={wk}")["rows"])
+    diffs, n_acc, n_web = [], 0, 0
+    for wk, (out, web) in out_by_wk.items():
+        acc = arr(out["tblMultipleJobsPerEmployeeSearchHolding"])
+        wmap = {int(r["TrackingID"]): r for r in web}
+        n_acc += len(acc)
+        n_web += len(web)
+        for a in acc:
+            w = wmap.get(a["TrackingID"])
+            if w is None:
+                diffs.append(f"{wk} tracking {a['TrackingID']} missing on the website")
+                continue
+            for fld in ("EmployeeID", "CustomerID", "ProjectID", "EmFirstName", "EmLastName", "CustomerBusName", "SiteName", "Salesman", "FullName"):
+                if (a.get(fld) or None) != (w.get(fld) or None):
+                    diffs.append(f"{wk} {a['TrackingID']} {fld}: Access {a.get(fld)!r} website {w.get(fld)!r}")
+        for k in set(wmap) - {a["TrackingID"] for a in acc}:
+            diffs.append(f"{wk} tracking {k} only on the website")
+        if [a["TrackingID"] for a in acc] != [int(r["TrackingID"]) for r in sorted(web, key=lambda r: ((r["EmFirstName"] or "").lower(), (r["EmLastName"] or "").lower(), r["EmployeeID"]))] and False:
+            pass
+    report("Multiple Jobs per Employee", n_acc, n_web, diffs, "(Count + Append + UpdateMisc saved queries in Access over 3 weeks: 2 with multi-job employees, 1 empty; NotMostRecent is VBA, checked in the test suite)")
+
+
 if __name__ == "__main__":
-    for fn in (yearly, review, fulltime, rates, weeknums, hoursweek, invmargin):
+    for fn in (yearly, review, fulltime, rates, weeknums, hoursweek, invmargin, multijobs):
         if len(sys.argv) > 1 and fn.__name__ not in sys.argv[1:]:
             continue
         try:

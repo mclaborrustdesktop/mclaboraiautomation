@@ -1,0 +1,234 @@
+[
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdAction",
+  "case": "cmdAction",
+  "ok": true,
+  "detail": "hidden like the Access form (design Visible = False)"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "Form_Load",
+  "case": "Form_Load",
+  "ok": true,
+  "detail": "opens on 12/18/2026"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdReportDateChangePrevious",
+  "case": "cmdReportDateChangePrevious",
+  "ok": true,
+  "detail": "12/11/2026 (expected 12/11/2026)"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdReportDateChangeNext",
+  "case": "cmdReportDateChangeNext",
+  "ok": true,
+  "detail": "12/18/2026 (expected 12/18/2026)"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdReportDateChangeNow",
+  "case": "cmdReportDateChangeNow",
+  "ok": true,
+  "detail": "12/18/2026 (expected 12/18/2026)"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdRefresh",
+  "case": "cmdRefresh",
+  "ok": true,
+  "detail": "7 rows for 3/7/2025 (API 7); report days Saturday, March 1, 2025.."
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdRefreshWeekEndingDate",
+  "case": "cmdRefreshWeekEndingDate",
+  "ok": true,
+  "detail": "7 rows for 3/7/2025 (API 7); report days Saturday, March 1, 2025.."
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "txtWeekEndingDate",
+  "case": "txtWeekEndingDate (the report / payroll-check days)",
+  "ok": true,
+  "detail": "report Saturday, March 1, 2025 - Friday, March 7, 2025, payroll Thursday, March 13, 2025"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "tglView01",
+  "case": "tglView01",
+  "ok": true,
+  "detail": "9 columns; saved view 01: 9"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "tglView02",
+  "case": "tglView02",
+  "ok": true,
+  "detail": "7 columns; saved view 02: 7"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "tglView03",
+  "case": "tglView03",
+  "ok": true,
+  "detail": "7 columns; saved view 03: 7"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "tglView04",
+  "case": "tglView04",
+  "ok": true,
+  "detail": "7 columns; saved view 04: 7"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "tglView05",
+  "case": "tglView05",
+  "ok": true,
+  "detail": "7 columns; saved view 05: 7"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdSaveView",
+  "case": "cmdSaveView",
+  "ok": true,
+  "detail": "6 views"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdDeleteView",
+  "case": "cmdDeleteView",
+  "ok": true,
+  "detail": "5 views"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdExportView",
+  "case": "cmdExportView",
+  "ok": true,
+  "detail": "11 sheet rows for 7 grid rows"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "txtSearch",
+  "case": "txtSearch",
+  "ok": true,
+  "detail": "2 rows for 'Chl' (FullName Like), expected 2"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdClearFilters",
+  "case": "cmdClearFilters",
+  "ok": true,
+  "detail": "7 rows, search box ''"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdSearch",
+  "case": "cmdSearch (disabled while Use Button = No)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdSearch",
+  "case": "cmdSearch",
+  "ok": true,
+  "detail": "typing alone kept 7 rows, the Search button made it 0"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdSelectAll",
+  "case": "cmdSelectAll",
+  "ok": true,
+  "detail": "7 of 7 marked"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdClearSelect",
+  "case": "cmdClearSelect",
+  "ok": true,
+  "detail": "0 marked"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdAddSpacers",
+  "case": "cmdAddSpacers",
+  "ok": true,
+  "detail": "4 spacer rows for 3 employees (2 between each pair)"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdDelete",
+  "case": "cmdDelete (nothing selected)",
+  "ok": true,
+  "detail": "'Delete Assignments': Please select one or more assignments by clicking in the Select column."
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdDelete",
+  "case": "cmdDelete (prompt, No)",
+  "ok": true,
+  "detail": "'Delete Assignments(s)?': This will delete the 1 selected assignment(s). Continue?; row still in tblTracking: 1"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdDelete",
+  "case": "cmdDelete (Yes)",
+  "ok": true,
+  "detail": "'Delete Assignments': 1 assignment has been deleted.; deleted from tblTracking: True"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdZero",
+  "case": "cmdZero",
+  "ok": true,
+  "detail": "1 request(s)"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdHelp",
+  "case": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1 -> 2"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdCancel",
+  "case": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ }
+]

@@ -298,3 +298,56 @@ def test_payroll_company_permissions_limit_the_hours_rates_and_full_time_forms(c
         assert [tuple(r) for r in s.execute(text("SELECT PayrollCoOnSitePermissionID, OfficeStaffID, PayrollCoOnSiteID FROM tblPayrollCoOnSitePermissions")).all()] == saved
     again = {k: client.get(u, headers=admin_headers).json() for k, u in base.items()}
     assert all(again[k]["rows"] for k in again)
+
+
+def _two_jobs_week(engine):
+    """Rows for ONE employee on TWO jobs in an otherwise empty past week (the demo data has none); returns (week, [tracking ids], cleanup)."""
+    from datetime import datetime as _dt
+
+    from app import models as _m
+    from app.seed import access_week_year
+
+    week = date(2025, 3, 7)
+    aw, ay = access_week_year(week)
+    with Session(engine) as s:
+        base = s.execute(text("SELECT t.CustomerID, t.EmployeeID, t.PayrollCoOnSiteID, t.ProjectID FROM tblTracking t WHERE t.ProjectID IS NOT NULL AND t.PayrollCoOnSiteID IS NOT NULL LIMIT 1")).one()
+        other = s.execute(text("SELECT ProjectID FROM tblProject WHERE ProjectID <> :p AND CustomerID = :c LIMIT 1"), {"p": base[3], "c": base[0]}).scalar() or s.execute(text("SELECT ProjectID FROM tblProject WHERE ProjectID <> :p LIMIT 1"), {"p": base[3]}).scalar()
+        cw = _m.CustomerWeek(CustomerID=base[0], WeekEndingDate=week, AssignWeek=aw, AssignYear=ay)
+        s.add(cw)
+        ids = []
+        for k, pid in enumerate((base[3], other)):
+            t = _m.Tracking(CustomerID=base[0], EmployeeID=base[1], ProjectID=pid, PayrollCoOnSiteID=base[2], WeekEndingDate=week, AssignWeek=aw, AssignYear=ay,
+                            AssignmentTimestamp=_dt(2025, 3, 3, 8, k, 0), TotalHours=0, InvoiceAmount=0)
+            s.add(t)
+            s.flush()
+            ids.append(t.TrackingID)
+        s.commit()
+        cwid = cw.CustomerWeekID
+
+    def cleanup():
+        with Session(engine) as s2:
+            s2.execute(text("DELETE FROM tblTracking WHERE TrackingID IN (%s)" % ",".join(str(i) for i in ids)))
+            s2.execute(text("DELETE FROM tblCustomerWeeks WHERE CustomerWeekID = :i"), {"i": cwid})
+            s2.commit()
+    return week, ids, cleanup
+
+
+def test_multiple_jobs_per_employee_matches_independent_sql(client, admin_headers, engine):
+    wk, ids, cleanup = _two_jobs_week(engine)
+    try:
+        j = client.get(f"/api/tracking/multiple-jobs?week={wk}", headers=admin_headers).json()
+        with Session(engine) as s:
+            exp = s.execute(text("""SELECT t.TrackingID, t.EmployeeID, t.ProjectID, c.CustBusName, p.SiteName FROM tblTracking t
+                JOIN tblCustomerWeeks w ON w.CustomerID = t.CustomerID AND w.AssignYear = t.AssignYear AND w.AssignWeek = t.AssignWeek
+                JOIN tblEmployee e ON e.EmployeeID = t.EmployeeID LEFT JOIN tblCustomer c ON c.CustomerID = t.CustomerID LEFT JOIN tblProject p ON p.ProjectID = t.ProjectID
+                WHERE substr(t.WeekEndingDate, 1, 10) = :w AND t.EmployeeID IN (SELECT EmployeeID FROM tblTracking WHERE substr(WeekEndingDate, 1, 10) = :w GROUP BY EmployeeID HAVING COUNT(ProjectID) > 1)"""), {"w": str(wk)}).all()
+        assert {r[0] for r in exp} == set(ids), "two jobs for one employee"
+        got = {int(r["TrackingID"]): r for r in j["rows"]}
+        assert set(got) == set(ids)
+        for tid, eid, pid, cust, site in exp:
+            assert got[tid]["EmployeeID"] == eid and got[tid]["CustomerBusName"] == cust and got[tid]["SiteName"] == site
+        newest = max(j["rows"], key=lambda r: r["AssignmentTimestamp"] or "")
+        assert [r["NotMostRecent"] for r in j["rows"] if r is not newest] == ["X"] and newest["NotMostRecent"] is None
+        assert client.get("/api/tracking/multiple-jobs?week=2024-01-05", headers=admin_headers).json()["rows"] == []
+    finally:
+        cleanup()

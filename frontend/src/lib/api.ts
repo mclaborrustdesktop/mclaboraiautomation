@@ -311,6 +311,8 @@ export const api = {
   yearlyRevenue: () => request<{ rows: Record<string, unknown>[]; years: number[]; captions: string[]; message: string | null }>(`/api/tracking/yearly-revenue`),
   employeeReviews: (weeksAssigned: boolean) => request<{ rows: Record<string, unknown>[] }>(`/api/tracking/employee-reviews?weeks_assigned=${weeksAssigned}`),
   fullTimeByMonth: (year: number) => request<{ rows: Record<string, unknown>[]; blocked?: string; years: number[]; payroll_cos: { id: number; initials: string | null }[] }>(`/api/tracking/full-time-employees-by-month?year=${year}`),
+  /** frmMultipleJobsPerEmployeeSearch */
+  multipleJobs: (week: string) => request<{ rows: Record<string, unknown>[]; week_ending: string }>(`/api/tracking/multiple-jobs?week=${week}`),
   /** frmCheckWeeklyRatesSearch */
   checkWeeklyRates: (week: string) => request<{ rows: Record<string, unknown>[]; week_ending: string; salesmen: { id: number; name: string }[]; payroll_cos: { id: number; initials: string | null }[] }>(
     `/api/tracking/check-weekly-rates?week=${week}`),

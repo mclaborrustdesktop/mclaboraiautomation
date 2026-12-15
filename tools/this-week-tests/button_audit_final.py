@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = Path(r"C:\Users\Comp-27-User\Documents\MC-Labor-AI-Automation")
 raw = json.loads((HERE / "button_audit.json").read_text(encoding="utf-8"))
 EV = collections.defaultdict(list)
-for f in ("button_evidence.json", "button_evidence_p40.json", "button_evidence_p41.json"):
+for f in ("button_evidence.json", "button_evidence_p40.json", "button_evidence_p41.json", "button_evidence_p42.json"):
     p = ROOT / "tools/this-week-tests/evidence" / f
     if p.exists():
         for e in json.loads(p.read_text(encoding="utf-8")):
@@ -76,14 +76,12 @@ for (form, btn), u in U.items():
         out.append({"form": form, "button": btn, "caption": u["caption"], "entries": entries, "expected": u["does"], "writes": u["writes"], "permission": PERMISSION[bool(u["writes"])],
                     "actual": actual, "state": state, "category": cat, "gap": gap, "access_parity": "from the exported VBA / queries; not run in Access"})
         continue
-    if form == "frmMultipleJobsPerEmployeeSearch":
-        state, cat, actual, gap = "NOT IMPLEMENTED", "Implementation limitation", "not built", "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)"
+    if False:
+        pass
     elif not live:                                                   # every entry that opens this form is blocked
         ent = entries[0]
         cat, why, unblock = BLOCK.get(ent, (APPROVAL, u["rows"][0]["why"], "owner approval"))
         state, actual, gap = "BLOCKED", f"the entry answers with its restriction message; no data: {why}", unblock
-    elif form == "frmMultipleJobsPerEmployeeSearch":
-        state, cat, actual, gap = "NOT IMPLEMENTED", "Implementation limitation", "not built", "buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete also recalculates tblPerDiemEmployees (unapproved, write path stays isolated-only)"
     elif form in PAGE_FORMS:
         wr = u["writes"]
         state, cat = ("BLOCKED", WRITE) if wr else ("NOT IMPLEMENTED", LIMIT)
