@@ -5057,12 +5057,14 @@ def employee_review_rows(weeks_assigned: bool = False, db: Session = Depends(get
 
 
 @router.get("/multiple-jobs")
-def multiple_jobs_rows(week: date | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
-    """frmMultipleJobsPerEmployeeSearch: the employees assigned to more than one job in the week."""
+def multiple_jobs_rows(request: Request, week: date | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmMultipleJobsPerEmployeeSearch: the employees assigned to more than one job in the week - limited, on the server, to the payroll companies the signed-in staff member may see
+    (an intentional difference from the Access query; 403 when the session cannot be tied to a person)."""
     from .. import report_forms as rf
+    from ..security import payroll_scope
 
     we = week_ending(week or date.today())
-    return {"rows": rf.multiple_jobs(db, we), "week_ending": we}
+    return {"rows": rf.multiple_jobs(db, we, payroll_scope(request, db, user)), "week_ending": we}
 
 
 @router.get("/project-search/current-jobs")

@@ -226,6 +226,38 @@
  {
   "form": "frmMultipleJobsPerEmployeeSearch",
   "mode": "Multiple Jobs per Employee",
+  "button": "cmdRefresh",
+  "case": "cmdRefresh (payroll-company scope)",
+  "ok": true,
+  "detail": "permitted company 1: 2 of 6 rows, all of company 1; direct API 2 rows, none of the other companies: True"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdRefresh",
+  "case": "cmdRefresh (payroll-company scope)",
+  "ok": true,
+  "detail": "permitted company 3: 4 of 6 rows, all of company 3; direct API 4 rows, none of the other companies: True"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdRefresh",
+  "case": "cmdRefresh (no permitted company)",
+  "ok": true,
+  "detail": "no permission rows = no rows (fail closed), in the grid and in a direct API request"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
+  "button": "cmdRefresh",
+  "case": "cmdRefresh (scope restored)",
+  "ok": true,
+  "detail": "6 rows again"
+ },
+ {
+  "form": "frmMultipleJobsPerEmployeeSearch",
+  "mode": "Multiple Jobs per Employee",
   "button": "cmdCancel",
   "case": "cmdCancel",
   "ok": true,

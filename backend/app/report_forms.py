@@ -371,13 +371,16 @@ def employee_reviews(db: Session, weeks_assigned: bool = False) -> list[dict]:
 
 
 # ------------------------------------------------------------------------------------------------ round 47: frmMultipleJobsPerEmployeeSearch
-def multiple_jobs(db: Session, week_end: date) -> list[dict]:
+def multiple_jobs(db: Session, week_end: date, pcos: set | None = None) -> list[dict]:
     """qryMultipleJobsPerEmployeeSearchCount + _Append + _UpdateMisc + SetNotMostRecent: the employees with MORE THAN ONE project (Count(ProjectID) > 1) on tblTracking rows of the week, every
     one of their assignment rows (INNER JOIN tblCustomerWeeks of the same customer week and tblEmployee, LEFT JOIN salesman -> office staff initials). tblTracking.CustomerBusName / SiteName
     (denormalized copies) are read from tblCustomer.CustBusName / tblProject.SiteName. NotMostRecent = "X" on every row of an employee except the newest AssignmentTimestamp.
     Appended in the query's ORDER BY (first name, last name, EmployeeID); the form sorts by first name, last name, middle, customer, site."""
     T = m.Tracking
-    rows = db.execute(select(T).where(T.WeekEndingDate == week_end)).scalars().all()
+    q = select(T).where(T.WeekEndingDate == week_end)
+    if pcos is not None:          # SECURITY FILTER (intentional difference from the Access query): only the permitted payroll companies' assignments take part - in the count too, so an unauthorized company's job never makes an employee appear
+        q = q.where(T.PayrollCoOnSiteID.in_(list(pcos) or [-1]))
+    rows = db.execute(q).scalars().all()
     count: dict = defaultdict(int)
     for t in rows:
         if t.ProjectID is not None:

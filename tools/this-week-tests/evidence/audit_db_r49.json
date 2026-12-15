@@ -1,0 +1,275 @@
+[
+ {
+  "area": "New Assignment",
+  "check": "exactly one tblTracking row and one alert added (no extra rows)",
+  "result": "PASS",
+  "detail": "{'tblTracking': 1, 'tblAlerts': 1, 'tblCustomerWeeks': 1, 'tblProjectWeeks': 1}",
+  "finding": null
+ },
+ {
+  "area": "New Assignment",
+  "check": "customer week + project week exist once for the week",
+  "result": "PASS",
+  "detail": "",
+  "finding": null
+ },
+ {
+  "area": "New Assignment",
+  "check": "start Mon: Sat/Sun = 5, Mon = 1, Tue blank, hours Null",
+  "result": "PASS",
+  "detail": "(5, 5, 1, None, None)",
+  "finding": null
+ },
+ {
+  "area": "New Assignment",
+  "check": "PayRate = employee BaseSalary, OT = x1.5 (qryTrackingNewAssignment_UpdateEmployee)",
+  "result": "PASS",
+  "detail": "(23, 34.5, 23)",
+  "finding": null
+ },
+ {
+  "area": "New Assignment",
+  "check": "Grade = GradeChange = employee grade; BillRate = customer bill rate for that grade (Null if none)",
+  "result": "PASS",
+  "detail": "('A', 'A', None, None)",
+  "finding": null
+ },
+ {
+  "area": "New Assignment",
+  "check": "WCC copied from the job",
+  "result": "PASS",
+  "detail": "('5403', '5403')",
+  "finding": null
+ },
+ {
+  "area": "New Assignment",
+  "check": "employee status set to Assigned",
+  "result": "PASS",
+  "detail": "",
+  "finding": null
+ },
+ {
+  "area": "New Assignment",
+  "check": "alert text 'Mon mm/dd/yyyy <name> at <job> for <customer>'",
+  "result": "PASS",
+  "detail": "Mon 06/26/2028 Matthew Solomon at Thompson Fire Station for Callahan Construction",
+  "finding": null
+ },
+ {
+  "area": "New Assignment",
+  "check": "re-assigning the same employee/job/week: the Assign check warns 'already assigned' before it can happen",
+  "result": "PASS",
+  "detail": "***There were some problems with Job App Status, WCC, or Employee Status.***\r\n\r\nThe following employees are already assigned:\r\n(1) Matthew Solomon, at  for \r\n",
+  "finding": "A second identical assignment IS created when the warning is overridden (Access behaves the same: CreateJobAssignment has no duplicate check). Rows for that employee/job/week now: 2."
+ },
+ {
+  "area": "Add Future",
+  "check": "offers every later unlocked week (qryCustomerWeeks_Unlocked)",
+  "result": "PASS",
+  "detail": "0 offered vs 0 unlocked",
+  "finding": null
+ },
+ {
+  "area": "Add Future",
+  "check": "'2 future assignments were added.' and exactly 2 rows",
+  "result": "PASS",
+  "detail": "('2 future assignments were added.', {'tblTracking': 2, 'tblCustomerWeeks': 2, 'tblProjectWeeks': 2})",
+  "finding": null
+ },
+ {
+  "area": "Add Future",
+  "check": "copy for 2028-07-07: same employee/job/payroll co/rates, Sat = 1, other days blank, no hours",
+  "result": "PASS",
+  "detail": "(23, 34.5, None, None, 'A', '5403', 1, 59, 4, 3, 1, None, None, None, '2028-07-07')",
+  "finding": null
+ },
+ {
+  "area": "Add Future",
+  "check": "copy for 2028-07-14: same employee/job/payroll co/rates, Sat = 1, other days blank, no hours",
+  "result": "PASS",
+  "detail": "(23, 34.5, None, None, 'A', '5403', 1, 59, 4, 3, 1, None, None, None, '2028-07-14')",
+  "finding": null
+ },
+ {
+  "area": "Add Future",
+  "check": "weeks already added are not offered again (no duplicates)",
+  "result": "PASS",
+  "detail": "",
+  "finding": null
+ },
+ {
+  "area": "Add Future",
+  "check": "empty selection refused: 'Please select some assignments to add.'",
+  "result": "PASS",
+  "detail": "",
+  "finding": null
+ },
+ {
+  "area": "Edit hours",
+  "check": "Total 50, Regular 40, Overtime 10 (DoCalculations)",
+  "result": "PASS",
+  "detail": "(50.0, 40.0, 10.0)",
+  "finding": null
+ },
+ {
+  "area": "Edit hours",
+  "check": "EmGrossPayroll = Reg x Pay + OT x OT pay",
+  "result": "PASS",
+  "detail": "(1265, 1265.0)",
+  "finding": null
+ },
+ {
+  "area": "Edit hours",
+  "check": "InvoiceAmount = Reg x Bill + OT x Bill OT (Null rate -> that part 0)",
+  "result": "PASS",
+  "detail": "(0, 0)",
+  "finding": null
+ },
+ {
+  "area": "Edit hours",
+  "check": "an edit changes no other table",
+  "result": "PASS",
+  "detail": "{}",
+  "finding": null
+ },
+ {
+  "area": "Edit hours",
+  "check": "25 hours in a day refused",
+  "result": "PASS",
+  "detail": "Mon hours must be between 0 and 24",
+  "finding": null
+ },
+ {
+  "area": "Day flags",
+  "check": "No Show (office flag 2) adds a Regular Day No Show note (type 4) for the customer",
+  "result": "PASS",
+  "detail": "(2, [(4, 1)])",
+  "finding": null
+ },
+ {
+  "area": "Day flags",
+  "check": "LD refused ('You may not change a status flag to LD.')",
+  "result": "PASS",
+  "detail": "You may not change a status flag to LD.",
+  "finding": null
+ },
+ {
+  "area": "Day flags",
+  "check": "Access text is exactly 'You may not change a status flag to LD.'",
+  "result": "PASS",
+  "detail": "You may not change a status flag to LD.",
+  "finding": "The website appends ' (Use End to set the Last Day.)' to the Access message"
+ },
+ {
+  "area": "History Update",
+  "check": "rates and WCC % saved to the assignment",
+  "result": "PASS",
+  "detail": "(31, 46.5, 1.4, 1.3)",
+  "finding": null
+ },
+ {
+  "area": "History Update",
+  "check": "recalculated: gross = 40 x 31 + 10 x 46.5; cost/hr = 31 x 1.4",
+  "result": "PASS",
+  "detail": "(1705, 43.4)",
+  "finding": null
+ },
+ {
+  "area": "History Update",
+  "check": "changes only that assignment",
+  "result": "PASS",
+  "detail": "{}",
+  "finding": null
+ },
+ {
+  "area": "Transfer",
+  "check": "candidate list holds the employee",
+  "result": "PASS",
+  "detail": "",
+  "finding": null
+ },
+ {
+  "area": "Transfer",
+  "check": "+1 assignment, +2 alerts, nothing else on tracking",
+  "result": "PASS",
+  "detail": "{'tblTracking': 1, 'tblAlerts': 2, 'tblCustomerWeeks': 1, 'tblProjectWeeks': 1}",
+  "finding": null
+ },
+ {
+  "area": "Transfer",
+  "check": "old row: Tue = LD 8, Wed-Fri = 5 (the Wed No Show is overwritten as in Access)",
+  "result": "PASS",
+  "detail": "(8, 5, 5, 5)",
+  "finding": null
+ },
+ {
+  "area": "Transfer",
+  "check": "new row on B: Sat-Tue = 5, Wed = FD 1, Thu blank",
+  "result": "PASS",
+  "detail": "(5, 5, 5, 5, 1, None, 2, 55, 23, None)",
+  "finding": null
+ },
+ {
+  "area": "Transfer",
+  "check": "new row: PayRate from the employee, BillRate from customer B's rate for the row's own GradeChange",
+  "result": "PASS",
+  "detail": "(23, 23, None, None, None)",
+  "finding": null
+ },
+ {
+  "area": "Transfer",
+  "check": "new row GradeChange is Null (the Access Transfer insert does not set it)",
+  "result": "PASS",
+  "detail": "None",
+  "finding": null
+ },
+ {
+  "area": "Transfer",
+  "check": "customer B Active, its week exists once",
+  "result": "PASS",
+  "detail": "",
+  "finding": null
+ },
+ {
+  "area": "Referral Agency",
+  "check": "the agency row is renamed; no row added; every assignment of that agency shows the new name",
+  "result": "PASS",
+  "detail": "65 assignments use it",
+  "finding": null
+ },
+ {
+  "area": "Notes",
+  "check": "a note row with type, text, initials and timestamp",
+  "result": "PASS",
+  "detail": "(5, 'Audit note', 'ADMIN', '2026-12-15 15:07:20.185634')",
+  "finding": null
+ },
+ {
+  "area": "Notes",
+  "check": "delete removes exactly that row",
+  "result": "PASS",
+  "detail": "",
+  "finding": null
+ },
+ {
+  "area": "Send Live Check",
+  "check": "one 'Send Live Check' adjustment of 0 and SendLiveCheckColor Red on the employee's week",
+  "result": "PASS",
+  "detail": "({'count': 1, 'title': 'Send Live Check', 'message': 'Send Live Check has been set for 1 employee.'}, [('Send Live Check', 0)])",
+  "finding": null
+ },
+ {
+  "area": "Integrity",
+  "check": "no duplicate customer weeks or project weeks anywhere",
+  "result": "PASS",
+  "detail": "{'customer weeks': [], 'project weeks': []}",
+  "finding": null
+ },
+ {
+  "area": "Integrity",
+  "check": "every assignment has its customer week",
+  "result": "PASS",
+  "detail": "0",
+  "finding": null
+ }
+]

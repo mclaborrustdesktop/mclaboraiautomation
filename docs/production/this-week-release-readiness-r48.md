@@ -23,7 +23,7 @@ Not run in Access (inferred from exported VBA / queries): button handlers, the J
 * Secret patterns (keys, private keys, connection strings with passwords) in all added lines since the live commit: none.
 * Restricted columns (SSN, DOB, citizenship, bank, health policy) appear in added code only as names that are returned empty or documented as excluded (`EmployeePayrollCoOnSiteHealthInsuranceNotes` is returned `None`); no query reads them.
 * The seven Project Search columns that are not approved (A/B/C rate notes, certified-mail numbers, DateNoticeWasSent) and the three Rate Jobs link columns are returned `null`, never zero, and listed in `unavailable`.
-* **Payroll-company visibility**: Check Weekly Rates, Employee Hours, Full-Time by Month, Employees On Site and Job Employees filter by the staff member's permitted payroll companies. **Multiple Jobs per Employee** and **Current Jobs** do not (the Access queries have no such join; Multiple Jobs lists employee names and job names across companies). Decision needed from the owner before release: add the filter to Multiple Jobs, or accept Access parity.
+* **Payroll-company visibility** (updated round 49, owner-approved): Multiple Jobs per Employee is now limited on the server to the staff member's permitted payroll companies and fails closed (403) for shared-password production sessions - see `this-week-multiple-jobs-security-filter-r49.md`. Check Weekly Rates, Employee Hours, Full-Time by Month, Employees On Site and Job Employees filter by `permitted_pcos` for the signed-in user but do **not yet** apply the fail-closed rule for shared sessions: with the shared passcode they act as `SITE_DEFAULT_USER`. Current Jobs and the other Project Search modes carry no employee data and, like Access, no company join.
 * Job Employees lists employee names, city/state and mobile phone for every job; this is approved data (tblEmployee) but the largest personal-contact list the site serves.
 
 ## Railway deployment risks
@@ -35,7 +35,7 @@ Not run in Access (inferred from exported VBA / queries): button handlers, the J
 6. **Rollback**: all changes are additive routes / windows; rolling back to `9aa13a1` removes them without data changes.
 
 ## Not ready / owner decisions
-* Payroll-company filter for Multiple Jobs (above).
+* Apply the same fail-closed identity rule to the older payroll-scoped forms and to Job Employees (needs the same owner approval; Multiple Jobs is done).
 * Approvals that would unlock blocked forms: see `this-week-blocked-reaudit-r48.md` (Tracking Report Search and Directions are closest: one lookup table each).
 * Employee Data Entry read-only window: technically implementable for the header and 8 buttons, not built.
 * Visual diff of the new Project Search modes against Access: geometry was compared for the shared Project Search form (21/21 controls); modes differ only in data and the Rate Jobs browse button.

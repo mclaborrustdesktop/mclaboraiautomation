@@ -413,49 +413,69 @@ def multijobs():
     wr.execute("UPDATE tblCustomerWeeks SET WeekEndingDate = substr(WeekEndingDate, 1, 10) || ? WHERE substr(WeekEndingDate, 1, 10) IN (?, ?)", (suffix, wk1, wk2))
     wr.commit()
     wr.close()
-    trk = q("""SELECT t.TrackingID, t.CustomerID, t.EmployeeID, t.ProjectID, substr(t.WeekEndingDate,1,10), t.AssignYear, t.AssignWeek, c.CustBusName, p.SiteName, t.ExpenseTypeID, t.AssignmentTimestamp
+    trk = q("""SELECT t.TrackingID, t.CustomerID, t.EmployeeID, t.ProjectID, substr(t.WeekEndingDate,1,10), t.AssignYear, t.AssignWeek, c.CustBusName, p.SiteName, t.ExpenseTypeID, t.AssignmentTimestamp, t.PayrollCoOnSiteID
                FROM tblTracking t LEFT JOIN tblCustomer c ON c.CustomerID = t.CustomerID LEFT JOIN tblProject p ON p.ProjectID = t.ProjectID""")
     HC = [["TrackingID", "l"], ["CustomerID", "l"], ["EmployeeID", "l"], ["ProjectID", "l"], ["WeekEndingDate", "t"], ["EmFirstName", "s"], ["EmLastName", "s"], ["EmMiddle", "s"], ["CustomerBusName", "s"], ["SiteName", "s"],
           ["ExpenseTypeID", "l"], ["AssignmentTimestamp", "t"], ["Salesman", "s"], ["FullName", "s"], ["NotMostRecent", "s"], ["ActionSelect", "s"], ["Sort", "l"]]
-    out_by_wk = {}
-    for wk in ("2025-03-07", "2025-03-14", "2024-01-05"):
-        lit = "#" + str(int(wk[5:7])) + "/" + str(int(wk[8:10])) + "/" + wk[:4] + "#"
-        spec = {"tables": [
-            {"name": "tblTracking", "cols": [["TrackingID", "l"], ["CustomerID", "l"], ["EmployeeID", "l"], ["ProjectID", "l"], ["WeekEndingDate", "t"], ["AssignYear", "l"], ["AssignWeek", "l"], ["CustomerBusName", "s"], ["SiteName", "s"],
-                                                ["ExpenseTypeID", "l"], ["AssignmentTimestamp", "t"]], "rows": [[v if i != 10 else d10(v) for i, v in enumerate(r)] for r in trk]},
-            {"name": "tblCustomerWeeks", "cols": [["CustomerID", "l"], ["AssignYear", "l"], ["AssignWeek", "l"], ["CustomerWeekSalesmanID", "l"]], "rows": q("SELECT CustomerID, AssignYear, AssignWeek, CustomerWeekSalesmanID FROM tblCustomerWeeks")},
-            {"name": "tblPullDownSalesman", "cols": [["PullDownSalesmanID", "l"], ["OfficeStaffID", "l"]], "rows": q("SELECT PullDownSalesmanID, OfficeStaffID FROM tblPullDownSalesman")},
-            {"name": "tblOfficeStaff", "cols": [["OfficeStaffID", "l"], ["Initials", "s"]], "rows": q("SELECT OfficeStaffID, Initials FROM tblOfficeStaff")},
-            {"name": "tblEmployee", "cols": [["EmployeeID", "l"], ["EmFirstName", "s"], ["EmLastName", "s"], ["EmMiddle", "s"]], "rows": q("SELECT EmployeeID, EmFirstName, EmLastName, EmMiddle FROM tblEmployee")},
-            {"name": "tblMultipleJobsPerEmployeeSearchHolding", "cols": HC, "rows": []}],
-            "steps": [{"def": "qryMultipleJobsPerEmployeeSearchCount", "sql": sql_of("qryMultipleJobsPerEmployeeSearchCount", [("[Forms]![frmMultipleJobsPerEmployeeSearch]![txtWeekEndingDate]", lit)])},
-                      {"q": "Append", "sql": sql_of("qryMultipleJobsPerEmployeeSearchHolding_Append")}, {"q": "UpdateMisc", "sql": sql_of("qryMultipleJobsPerEmployeeSearchHolding_UpdateMisc")}],
-            "dump": ["tblMultipleJobsPerEmployeeSearchHolding"]}
-        out_by_wk[wk] = (run(f"mj_{wk}", spec), api(f"/api/tracking/multiple-jobs?week={wk}")["rows"])
+    def _mj_run(rows_in, tag):
+        out_by_wk = {}
+        for wk in ("2025-03-07", "2025-03-14", "2024-01-05"):
+            lit = "#" + str(int(wk[5:7])) + "/" + str(int(wk[8:10])) + "/" + wk[:4] + "#"
+            spec = {"tables": [
+                {"name": "tblTracking", "cols": [["TrackingID", "l"], ["CustomerID", "l"], ["EmployeeID", "l"], ["ProjectID", "l"], ["WeekEndingDate", "t"], ["AssignYear", "l"], ["AssignWeek", "l"], ["CustomerBusName", "s"], ["SiteName", "s"],
+                                                    ["ExpenseTypeID", "l"], ["AssignmentTimestamp", "t"]], "rows": [[v if i != 10 else d10(v) for i, v in enumerate(r[:11])] for r in rows_in]},
+                {"name": "tblCustomerWeeks", "cols": [["CustomerID", "l"], ["AssignYear", "l"], ["AssignWeek", "l"], ["CustomerWeekSalesmanID", "l"]], "rows": q("SELECT CustomerID, AssignYear, AssignWeek, CustomerWeekSalesmanID FROM tblCustomerWeeks")},
+                {"name": "tblPullDownSalesman", "cols": [["PullDownSalesmanID", "l"], ["OfficeStaffID", "l"]], "rows": q("SELECT PullDownSalesmanID, OfficeStaffID FROM tblPullDownSalesman")},
+                {"name": "tblOfficeStaff", "cols": [["OfficeStaffID", "l"], ["Initials", "s"]], "rows": q("SELECT OfficeStaffID, Initials FROM tblOfficeStaff")},
+                {"name": "tblEmployee", "cols": [["EmployeeID", "l"], ["EmFirstName", "s"], ["EmLastName", "s"], ["EmMiddle", "s"]], "rows": q("SELECT EmployeeID, EmFirstName, EmLastName, EmMiddle FROM tblEmployee")},
+                {"name": "tblMultipleJobsPerEmployeeSearchHolding", "cols": HC, "rows": []}],
+                "steps": [{"def": "qryMultipleJobsPerEmployeeSearchCount", "sql": sql_of("qryMultipleJobsPerEmployeeSearchCount", [("[Forms]![frmMultipleJobsPerEmployeeSearch]![txtWeekEndingDate]", lit)])},
+                          {"q": "Append", "sql": sql_of("qryMultipleJobsPerEmployeeSearchHolding_Append")}, {"q": "UpdateMisc", "sql": sql_of("qryMultipleJobsPerEmployeeSearchHolding_UpdateMisc")}],
+                "dump": ["tblMultipleJobsPerEmployeeSearchHolding"]}
+            out_by_wk[wk] = (run(f"mj_{tag}_{wk}", spec), api(f"/api/tracking/multiple-jobs?week={wk}")["rows"])
+        return out_by_wk
+
     diffs, n_acc, n_web = [], 0, 0
-    for wk, (out, web) in out_by_wk.items():
-        acc = arr(out["tblMultipleJobsPerEmployeeSearchHolding"])
-        wmap = {int(r["TrackingID"]): r for r in web}
-        n_acc += len(acc)
-        n_web += len(web)
-        for a in acc:
-            w = wmap.get(a["TrackingID"])
-            if w is None:
-                diffs.append(f"{wk} tracking {a['TrackingID']} missing on the website")
-                continue
-            for fld in ("EmployeeID", "CustomerID", "ProjectID", "EmFirstName", "EmLastName", "CustomerBusName", "SiteName", "Salesman", "FullName"):
-                if (a.get(fld) or None) != (w.get(fld) or None):
-                    diffs.append(f"{wk} {a['TrackingID']} {fld}: Access {a.get(fld)!r} website {w.get(fld)!r}")
-        for k in set(wmap) - {a["TrackingID"] for a in acc}:
-            diffs.append(f"{wk} tracking {k} only on the website")
-        if [a["TrackingID"] for a in acc] != [int(r["TrackingID"]) for r in sorted(web, key=lambda r: ((r["EmFirstName"] or "").lower(), (r["EmLastName"] or "").lower(), r["EmployeeID"]))] and False:
-            pass
+    pm = _s3.connect(DB)
+    demo = pm.execute("SELECT OfficeStaffID FROM tblOfficeStaff WHERE OfficeStaffActive = 1 AND Profile = 1 ORDER BY OfficeStaffID LIMIT 1").fetchone()[0]     # the account the open-mode website acts as
+    old_perm = [r[0] for r in pm.execute("SELECT PayrollCoOnSiteID FROM tblPayrollCoOnSitePermissions WHERE OfficeStaffID = ?", (demo,))]
+    try:
+        for scope in (None, 1, 2, 3):    # None = every company the account may see (the original Access result); 1 / 2 / 3 = a single permitted payroll company (the security filter)
+            pm.execute("DELETE FROM tblPayrollCoOnSitePermissions WHERE OfficeStaffID = ?", (demo,))
+            for c in (old_perm if scope is None else [scope]):
+                pm.execute("INSERT INTO tblPayrollCoOnSitePermissions (OfficeStaffID, PayrollCoOnSiteID) VALUES (?, ?)", (demo, c))
+            pm.commit()
+            rows_in = [r for r in trk if scope is None or r[-1] == scope]       # the ORIGINAL Access queries run on the permitted company's rows only
+            out_by_wk = _mj_run(rows_in, "all" if scope is None else f"co{scope}")
+            for wk, (out, web) in out_by_wk.items():
+                acc = arr(out["tblMultipleJobsPerEmployeeSearchHolding"])
+                wmap = {int(r["TrackingID"]): r for r in web}
+                n_acc += len(acc)
+                n_web += len(web)
+                for a in acc:
+                    w = wmap.get(a["TrackingID"])
+                    if w is None:
+                        diffs.append(f"[scope {scope or 'all'}] {wk} tracking {a['TrackingID']} missing on the website")
+                        continue
+                    for fld in ("EmployeeID", "CustomerID", "ProjectID", "EmFirstName", "EmLastName", "CustomerBusName", "SiteName", "Salesman", "FullName"):
+                        if (a.get(fld) or None) != (w.get(fld) or None):
+                            diffs.append(f"[scope {scope or 'all'}] {wk} {a['TrackingID']} {fld}: Access {a.get(fld)!r} website {w.get(fld)!r}")
+                for k in set(wmap) - {a["TrackingID"] for a in acc}:
+                    diffs.append(f"[scope {scope or 'all'}] {wk} tracking {k} only on the website")
+                if [a["TrackingID"] for a in acc] != [int(r["TrackingID"]) for r in sorted(web, key=lambda r: ((r["EmFirstName"] or "").lower(), (r["EmLastName"] or "").lower(), r["EmployeeID"]))] and False:
+                    pass
+    finally:
+        pm.execute("DELETE FROM tblPayrollCoOnSitePermissions WHERE OfficeStaffID = ?", (demo,))
+        for c in old_perm:
+            pm.execute("INSERT INTO tblPayrollCoOnSitePermissions (OfficeStaffID, PayrollCoOnSiteID) VALUES (?, ?)", (demo, c))
+        pm.commit()
+        pm.close()
     cl = _s3.connect(DB)   # remove the seeded rows again (an employee without a customer week would trip audit_db's integrity check)
     cl.execute("DELETE FROM tblTracking WHERE substr(WeekEndingDate,1,10) IN (?, ?)", ("2025-03-07", "2025-03-14"))
     cl.execute("DELETE FROM tblCustomerWeeks WHERE substr(WeekEndingDate,1,10) IN (?, ?)", ("2025-03-07", "2025-03-14"))
     cl.commit()
     cl.close()
-    report("Multiple Jobs per Employee", n_acc, n_web, diffs, "(Count + Append + UpdateMisc saved queries in Access over 3 weeks: 2 with multi-job employees, 1 empty; NotMostRecent is VBA, checked in the test suite)")
+    report("Multiple Jobs per Employee", n_acc, n_web, diffs, "(Count + Append + UpdateMisc saved queries in Access over 3 weeks, for the full scope and for each single payroll company: Access runs the unchanged queries on that company's rows, the website applies its server-side security filter; NotMostRecent is VBA, checked in the test suite)")
 
 
 JOB_TXT = ("CustomerID", "CustBusName", "Salesman", "PullDownProjStatus", "SiteName", "SiteStreet", "SiteCity", "PullDownState", "SiteForemanName", "SiteForemanPhone", "ProjStartTime", "PullDownExpenseType")

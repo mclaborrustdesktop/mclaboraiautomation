@@ -432,3 +432,136 @@ def test_project_search_modes_match_independent_sql(client, admin_headers, engin
     assert len({(r["ProjectID"], r["CustomerID"], r["EmployeeID"], r["Salesman"]) for r in je}) == len(je)       # DISTINCT
     for k in jobs("Job Employees")["unavailable"]:
         assert all(r[k] is None for r in je)
+
+
+# ---------------------------------------------------------------------------------------------------- Multiple Jobs: server-side payroll-company scope (round 49)
+def _company_week(engine):
+    """Employees A (two jobs, company 1), B (two jobs, company 2) and C (one job in company 1 + one in company 2) in an empty past week; returns (week, {name: [tracking ids]}, cleanup)."""
+    from datetime import datetime as _dt
+
+    from app import models as _m
+    from app.seed import access_week_year
+
+    week = date(2025, 4, 4)
+    aw, ay = access_week_year(week)
+    with Session(engine) as s:
+        cust = s.execute(text("SELECT CustomerID FROM tblProject GROUP BY CustomerID HAVING COUNT(*) >= 2 LIMIT 1")).scalar()
+        projs = [r[0] for r in s.execute(text("SELECT ProjectID FROM tblProject WHERE CustomerID = :c ORDER BY ProjectID LIMIT 2"), {"c": cust}).all()]
+        emps = [r[0] for r in s.execute(text("SELECT EmployeeID FROM tblEmployee ORDER BY EmployeeID LIMIT 3")).all()]
+        cw = _m.CustomerWeek(CustomerID=cust, WeekEndingDate=week, AssignWeek=aw, AssignYear=ay)
+        s.add(cw)
+        spec = {"A": (emps[0], (1, 1)), "B": (emps[1], (2, 2)), "C": (emps[2], (1, 2))}
+        ids = {}
+        for name, (eid, cos) in spec.items():
+            ids[name] = []
+            for k, (pid, co) in enumerate(zip(projs, cos)):
+                t = _m.Tracking(CustomerID=cust, EmployeeID=eid, ProjectID=pid, PayrollCoOnSiteID=co, WeekEndingDate=week, AssignWeek=aw, AssignYear=ay,
+                                AssignmentTimestamp=_dt(2025, 3, 31, 8, k, 0), TotalHours=0, InvoiceAmount=0)
+                s.add(t)
+                s.flush()
+                ids[name].append(t.TrackingID)
+        s.commit()
+        cwid = cw.CustomerWeekID
+    allids = [i for v in ids.values() for i in v]
+
+    def cleanup():
+        with Session(engine) as s2:
+            s2.execute(text("DELETE FROM tblTracking WHERE TrackingID IN (%s)" % ",".join(str(i) for i in allids)))
+            s2.execute(text("DELETE FROM tblCustomerWeeks WHERE CustomerWeekID = :i"), {"i": cwid})
+            s2.commit()
+    return week, ids, cleanup
+
+
+def _admin_scope(engine, companies):
+    """Replace the ADMIN account's payroll-company permissions with `companies`; returns the restore function."""
+    with Session(engine) as s:
+        sid = s.execute(text("SELECT OfficeStaffID FROM tblOfficeStaff WHERE upper(Initials) = 'ADMIN'")).scalar()
+        old = [r[0] for r in s.execute(text("SELECT PayrollCoOnSiteID FROM tblPayrollCoOnSitePermissions WHERE OfficeStaffID = :s"), {"s": sid}).all()]
+        s.execute(text("DELETE FROM tblPayrollCoOnSitePermissions WHERE OfficeStaffID = :s"), {"s": sid})
+        for c in companies:
+            s.execute(text("INSERT INTO tblPayrollCoOnSitePermissions (OfficeStaffID, PayrollCoOnSiteID) VALUES (:s, :c)"), {"s": sid, "c": c})
+        s.commit()
+
+    def restore():
+        with Session(engine) as s2:
+            s2.execute(text("DELETE FROM tblPayrollCoOnSitePermissions WHERE OfficeStaffID = :s"), {"s": sid})
+            for c in old:
+                s2.execute(text("INSERT INTO tblPayrollCoOnSitePermissions (OfficeStaffID, PayrollCoOnSiteID) VALUES (:s, :c)"), {"s": sid, "c": c})
+            s2.commit()
+    return restore
+
+
+def test_multiple_jobs_payroll_scope_positive_and_negative(client, admin_headers, engine):
+    from app import report_forms as rf
+
+    week, ids, cleanup = _company_week(engine)
+    try:
+        def got(scope_cos):
+            restore = _admin_scope(engine, scope_cos)
+            try:
+                r = client.get(f"/api/tracking/multiple-jobs?week={week}", headers=admin_headers)
+                assert r.status_code == 200, r.text
+                return {int(x["TrackingID"]) for x in r.json()["rows"]}, r.text
+            finally:
+                restore()
+        allowed = {n: set(v) for n, v in ids.items()}
+        both, _ = got([1, 2])                                                   # positive: every permitted company -> the original result
+        assert both == allowed["A"] | allowed["B"] | allowed["C"]
+        only1, text1 = got([1])                                                 # negative: company 2 is not permitted
+        assert only1 == allowed["A"]                                            # A has two company-1 jobs; C has ONE company-1 job, so it is not "more than one job" for this user
+        assert not (only1 & (allowed["B"] | allowed["C"]))
+        assert all(str(i) not in text1 for i in allowed["B"] | allowed["C"])    # not anywhere in the response body
+        only2, _ = got([2])
+        assert only2 == allowed["B"]
+        none, body = got([])                                                    # no permission rows = no company = no rows (fail closed)
+        assert none == set() and all(str(i) not in body for i in ids["A"] + ids["B"] + ids["C"])
+        # the original calculation is untouched: the unrestricted engine still returns every row (Access parity), and the full scope equals it
+        with Session(engine) as s:
+            full = {int(r["TrackingID"]) for r in rf.multiple_jobs(s, week)}
+            scoped = {int(r["TrackingID"]) for r in rf.multiple_jobs(s, week, {1, 2})}
+        assert full == scoped == allowed["A"] | allowed["B"] | allowed["C"]
+    finally:
+        cleanup()
+
+
+def test_multiple_jobs_scope_fails_closed_without_an_individual_identity(client, admin_headers, engine, monkeypatch):
+    """Production with a shared passcode / device session (SITE_DEFAULT_USER) must not choose a permission set: 403, no rows. A gateway identity or the per-user login establishes the scope."""
+    from fastapi import HTTPException
+
+    from app import models as _m
+    from app import security
+    from app.config import settings
+    from app.main import app
+
+    week, ids, cleanup = _company_week(engine)
+    try:
+        class Req:
+            headers: dict = {}
+            cookies: dict = {}
+        with Session(engine) as s:
+            admin = s.execute(text("SELECT OfficeStaffID FROM tblOfficeStaff WHERE upper(Initials) = 'ADMIN'")).scalar()
+            user = s.get(_m.OfficeStaff, admin)
+            monkeypatch.setattr(type(settings), "is_production", property(lambda self: True))
+            for mode in ("passcode", "device"):
+                monkeypatch.setattr(settings, "access_mode", mode)
+                monkeypatch.setattr(security, "gateway_identity", lambda request: (None, None))
+                try:
+                    security.payroll_scope(Req(), s, user)
+                    raise AssertionError(f"{mode} without an individual identity must fail closed")
+                except HTTPException as e:
+                    assert e.status_code == 403
+                monkeypatch.setattr(security, "gateway_identity", lambda request: ("person@mclabor.example", None))   # a verified gateway identity names the person
+                assert security.payroll_scope(Req(), s, user) is not None
+            monkeypatch.setattr(settings, "access_mode", "login")                     # the per-user login: the signed-in account's own permissions
+            assert security.payroll_scope(Req(), s, user) is not None
+        # the route itself: the same session is refused with no rows
+        monkeypatch.setattr(settings, "access_mode", "passcode")
+        monkeypatch.setattr(security, "gateway_identity", lambda request: (None, None))
+        app.dependency_overrides[security.get_current_user] = lambda: user
+        try:
+            r = client.get(f"/api/tracking/multiple-jobs?week={week}")
+            assert r.status_code == 403 and "rows" not in r.json()
+        finally:
+            app.dependency_overrides.pop(security.get_current_user, None)
+    finally:
+        cleanup()

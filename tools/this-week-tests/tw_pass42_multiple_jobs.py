@@ -234,6 +234,37 @@ with sync_playwright() as p:
     if pg.locator("[role=dialog]").count() > before:
         pg.locator('[role=dialog] button:has-text("Close")').last.click()
         pg.wait_for_timeout(300)
+    # ---- payroll-company scope (round 49): the server limits the list to the account's permitted companies; pressing Refresh shows only those, and a direct API request cannot see the others
+    pcon = sqlite3.connect(DB)
+    demo = pcon.execute("SELECT OfficeStaffID FROM tblOfficeStaff WHERE OfficeStaffActive = 1 AND Profile = 1 ORDER BY OfficeStaffID LIMIT 1").fetchone()[0]     # the account the open-mode demo acts as
+    old_perm = [r[0] for r in pcon.execute("SELECT PayrollCoOnSiteID FROM tblPayrollCoOnSitePermissions WHERE OfficeStaffID = ?", (demo,))]
+    co_of = {int(r[0]): r[1] for r in pcon.execute("SELECT TrackingID, PayrollCoOnSiteID FROM tblTracking WHERE substr(WeekEndingDate,1,10) = ?", (W1,))}
+    full_n = rows_()
+    try:
+        for keep in sorted(set(co_of.values())):
+            pcon.execute("DELETE FROM tblPayrollCoOnSitePermissions WHERE OfficeStaffID = ?", (demo,))
+            pcon.execute("INSERT INTO tblPayrollCoOnSitePermissions (OfficeStaffID, PayrollCoOnSiteID) VALUES (?, ?)", (demo, keep))
+            pcon.commit()
+            w.locator('[data-ax="cmdRefresh"]').first.click()
+            pg.wait_for_timeout(1200)
+            shown = {int(k) for k in w.locator("tbody tr[data-key]").evaluate_all("els => els.map(e => e.getAttribute('data-key'))")}
+            apirows = {int(r["TrackingID"]) for r in api(f"/api/tracking/multiple-jobs?week={W1}")["rows"]}
+            ev("cmdRefresh (payroll-company scope)", shown == apirows and all(co_of[t] == keep for t in shown) and len(shown) <= full_n,
+               f"permitted company {keep}: {len(shown)} of {full_n} rows, all of company {keep}; direct API {len(apirows)} rows, none of the other companies: {not any(co_of[t] != keep for t in apirows)}")
+        pcon.execute("DELETE FROM tblPayrollCoOnSitePermissions WHERE OfficeStaffID = ?", (demo,))
+        pcon.commit()
+        w.locator('[data-ax="cmdRefresh"]').first.click()
+        pg.wait_for_timeout(1200)
+        ev("cmdRefresh (no permitted company)", rows_() == 0 and api(f"/api/tracking/multiple-jobs?week={W1}")["rows"] == [], "no permission rows = no rows (fail closed), in the grid and in a direct API request")
+    finally:
+        pcon.execute("DELETE FROM tblPayrollCoOnSitePermissions WHERE OfficeStaffID = ?", (demo,))
+        for cmp_ in old_perm:
+            pcon.execute("INSERT INTO tblPayrollCoOnSitePermissions (OfficeStaffID, PayrollCoOnSiteID) VALUES (?, ?)", (demo, cmp_))
+        pcon.commit()
+        pcon.close()
+    w.locator('[data-ax="cmdRefresh"]').first.click()
+    pg.wait_for_timeout(1200)
+    ev("cmdRefresh (scope restored)", rows_() == full_n, f"{rows_()} rows again")
     w.locator('[data-ax="cmdCancel"]').first.click()
     pg.wait_for_timeout(500)
     ev("cmdCancel", w.count() == 0)

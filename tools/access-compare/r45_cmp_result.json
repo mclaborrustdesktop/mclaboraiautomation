@@ -1,37 +1,9 @@
 {
- "Project Search: All Jobs": {
-  "access_rows": 95,
-  "website_rows": 95,
+ "Multiple Jobs per Employee": {
+  "access_rows": 28,
+  "website_rows": 28,
   "differences": 0,
-  "note": "(the AppendAllJobs saved query ran in Access; unapproved columns NULL)",
-  "examples": []
- },
- "Project Search: OCIP Jobs": {
-  "access_rows": 75,
-  "website_rows": 75,
-  "differences": 0,
-  "note": "(the AppendOCIPJobs saved query ran in Access; unapproved columns NULL)",
-  "examples": []
- },
- "Project Search: Shift Differential Jobs": {
-  "access_rows": 59,
-  "website_rows": 59,
-  "differences": 0,
-  "note": "(the AppendShiftDifferentialJobs saved query ran in Access; unapproved columns NULL)",
-  "examples": []
- },
- "Project Search: Rate Jobs": {
-  "access_rows": 55,
-  "website_rows": 55,
-  "differences": 0,
-  "note": "(the AppendRateJobs saved query ran in Access; unapproved columns NULL)",
-  "examples": []
- },
- "Project Search: Job Employees": {
-  "access_rows": 831,
-  "website_rows": 831,
-  "differences": 0,
-  "note": "(the AppendJobEmployees saved query ran in Access; unapproved columns NULL; restricted to the staff member's payroll companies)",
+  "note": "(Count + Append + UpdateMisc saved queries in Access over 3 weeks, for the full scope and for each single payroll company: Access runs the unchanged queries on that company's rows, the website applies its server-side security filter; NotMostRecent is VBA, checked in the test suite)",
   "examples": []
  }
 }
