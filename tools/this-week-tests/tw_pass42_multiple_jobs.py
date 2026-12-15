@@ -239,6 +239,12 @@ with sync_playwright() as p:
     ev("cmdCancel", w.count() == 0)
     check("No page errors", not errors, errors[:2])
     b.close()
+# the seeded rows include an employee whose customer week is missing (the INNER JOIN case): remove them so audit_db's integrity checks stay meaningful
+c = sqlite3.connect(DB)
+c.execute("DELETE FROM tblTracking WHERE substr(WeekEndingDate,1,10) IN (?, ?)", (W1, W2))
+c.execute("DELETE FROM tblCustomerWeeks WHERE substr(WeekEndingDate,1,10) IN (?, ?)", (W1, W2))
+c.commit()
+c.close()
 out = HERE / "evidence"
 out.mkdir(exist_ok=True)
 (out / "button_evidence_p42.json").write_text(json.dumps(EVID, indent=1), encoding="utf-8")

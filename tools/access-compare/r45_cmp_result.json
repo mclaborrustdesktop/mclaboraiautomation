@@ -7,8 +7,8 @@
   "examples": []
  },
  "Employee Review Search": {
-  "access_rows": 34,
-  "website_rows": 34,
+  "access_rows": 35,
+  "website_rows": 35,
   "differences": 0,
   "note": "(Access ran the 19 saved append / update queries in the VBA's order; health notes query skipped: restricted)",
   "examples": []
@@ -21,10 +21,10 @@
   "examples": []
  },
  "Check Weekly Rates": {
-  "access_rows": 70,
-  "website_rows": 70,
+  "access_rows": 69,
+  "website_rows": 69,
   "differences": 0,
-  "note": "(week 2026-11-06; staff 32; MarginDollars rounding in Access = Round(), the office uses RoundToLarger: ties only)",
+  "note": "(week 2026-10-09; staff 32; RoundToLarger is basRoundToLarger = Format(x, \"#.##\"), run here as that Format expression)",
   "examples": [],
   "order_same_as_access_insertion_order": true
  },
@@ -36,8 +36,8 @@
   "examples": []
  },
  "Employee Hours By Week": {
-  "access_rows": 338,
-  "website_rows": 338,
+  "access_rows": 342,
+  "website_rows": 342,
   "differences": 0,
   "note": "(year 2026, Total Hours: Access ran the day / week-number data chain; the Regular-Hours cap, WorkDays and the filters are VBA and were not run in Access)",
   "examples": []
@@ -50,10 +50,24 @@
   "examples": []
  },
  "Margin by Week": {
-  "access_rows": 17,
-  "website_rows": 17,
+  "access_rows": 16,
+  "website_rows": 16,
   "differences": 0,
   "note": "(start 2026-12-18; Access ran the IIf(Sum(Invoice)=0, Null, Sum(Profit)/Sum(Invoice)) SELECT)",
+  "examples": []
+ },
+ "Multiple Jobs per Employee": {
+  "access_rows": 14,
+  "website_rows": 14,
+  "differences": 0,
+  "note": "(Count + Append + UpdateMisc saved queries in Access over 3 weeks: 2 with multi-job employees, 1 empty; NotMostRecent is VBA, checked in the test suite)",
+  "examples": []
+ },
+ "Current Jobs (Project Search)": {
+  "access_rows": 31,
+  "website_rows": 31,
+  "differences": 0,
+  "note": "(week 2026-10-09: the CurrentJobs select + AppendCurrentJobs saved queries in Access; the 7 unapproved columns are NULL in the local tables)",
   "examples": []
  }
 }

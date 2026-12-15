@@ -13,7 +13,7 @@ function Lit($v, $t) {
     "s" { return "'" + ("$v" -replace "'", "''") + "'" }
     "m" { return "'" + ("$v" -replace "'", "''") + "'" }
     "b" { if ($v -eq $true -or "$v" -eq "True" -or "$v" -eq "1") { return "True" } else { return "False" } }
-    default { return ([double]$v).ToString($ci) }
+    default { return ([double]$v).ToString("R", $ci) }
   }
 }
 $ddl = @{ l = "LONG"; d = "DOUBLE"; s = "TEXT(255)"; m = "MEMO"; t = "DATETIME"; b = "YESNO" }

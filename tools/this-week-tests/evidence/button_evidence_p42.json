@@ -133,7 +133,7 @@
   "button": "txtSearch",
   "case": "txtSearch",
   "ok": true,
-  "detail": "2 rows for 'Chl' (FullName Like), expected 2"
+  "detail": "3 rows for 'Gin' (FullName Like), expected 3"
  },
  {
   "form": "frmMultipleJobsPerEmployeeSearch",

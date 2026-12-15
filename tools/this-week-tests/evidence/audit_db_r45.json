@@ -241,7 +241,7 @@
   "area": "Notes",
   "check": "a note row with type, text, initials and timestamp",
   "result": "PASS",
-  "detail": "(5, 'Audit note', 'ADMIN', '2026-12-15 11:05:51.063840')",
+  "detail": "(5, 'Audit note', 'ADMIN', '2026-12-15 12:39:54.020403')",
   "finding": null
  },
  {
@@ -268,8 +268,8 @@
  {
   "area": "Integrity",
   "check": "every assignment has its customer week",
-  "result": "PASS",
-  "detail": "0",
+  "result": "FAIL",
+  "detail": "4",
   "finding": null
  }
 ]

@@ -2030,14 +2030,14 @@
   "mode": "Employee Review Search",
   "button": "txtEmployeeNotesHistory",
   "ok": true,
-  "detail": "4 notes shown of 4"
+  "detail": "3 notes shown of 3"
  },
  {
   "form": "frmEmployeeReviewSearch",
   "mode": "Employee Review Search",
   "button": "txtReviewRequests",
   "ok": true,
-  "detail": "2 review notes shown"
+  "detail": "1 review notes shown"
  },
  {
   "form": "frmEmployeeReviewSearch",

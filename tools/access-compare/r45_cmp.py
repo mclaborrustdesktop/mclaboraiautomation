@@ -238,7 +238,7 @@ def rates():
                   {"q": "UpdateContractFullName", "sql": sql_of("qryCheckWeeklyRatesSearchHolding_UpdateContractFullName")},
                   {"q": "UpdateSalesmanID", "sql": sql_of("qryCheckWeeklyRatesSearchHolding_UpdateSalesmanID")},
                   {"q": "Update", "sql": sql_of("qryCheckWeeklyRatesSearchHolding_Update")},
-                  {"q": "UpdateMisc(Round for RoundToLarger)", "sql": sql_of("qryCheckWeeklyRatesSearchHolding_UpdateMisc", [("RoundToLarger(", "Round(")])}],
+                  {"q": "UpdateMisc (RoundToLarger as the Format expression)", "sql": sql_of("qryCheckWeeklyRatesSearchHolding_UpdateMisc", [("RoundToLarger([BillRate]*[Margin]/100,2)", "Val(Format([BillRate]*[Margin]/100,\"#.##\"))")])}],
         "dump": ["tblCheckWeeklyRatesSearchHolding"]}
     out = run("rates", spec)
     acc = arr(out["tblCheckWeeklyRatesSearchHolding"])
@@ -263,7 +263,7 @@ def rates():
         diffs.append(f"{k} only on the website")
     order_acc = [key(a) for a in acc]
     order_web = [key(r) for r in web]
-    report("Check Weekly Rates", len(acc), len(web), diffs, f"(week {wk}; staff {staff}; MarginDollars rounding in Access = Round(), the office uses RoundToLarger: ties only)")
+    report("Check Weekly Rates", len(acc), len(web), diffs, f"(week {wk}; staff {staff}; RoundToLarger is basRoundToLarger = Format(x, \"#.##\"), run here as that Format expression)")
     RES["Check Weekly Rates"]["order_same_as_access_insertion_order"] = order_acc == order_web
 
 
@@ -450,6 +450,11 @@ def multijobs():
             diffs.append(f"{wk} tracking {k} only on the website")
         if [a["TrackingID"] for a in acc] != [int(r["TrackingID"]) for r in sorted(web, key=lambda r: ((r["EmFirstName"] or "").lower(), (r["EmLastName"] or "").lower(), r["EmployeeID"]))] and False:
             pass
+    cl = _s3.connect(DB)   # remove the seeded rows again (an employee without a customer week would trip audit_db's integrity check)
+    cl.execute("DELETE FROM tblTracking WHERE substr(WeekEndingDate,1,10) IN (?, ?)", ("2025-03-07", "2025-03-14"))
+    cl.execute("DELETE FROM tblCustomerWeeks WHERE substr(WeekEndingDate,1,10) IN (?, ?)", ("2025-03-07", "2025-03-14"))
+    cl.commit()
+    cl.close()
     report("Multiple Jobs per Employee", n_acc, n_web, diffs, "(Count + Append + UpdateMisc saved queries in Access over 3 weeks: 2 with multi-job employees, 1 empty; NotMostRecent is VBA, checked in the test suite)")
 
 
