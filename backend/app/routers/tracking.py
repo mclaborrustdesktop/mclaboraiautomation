@@ -5074,6 +5074,30 @@ def project_search_current_jobs(week: date | None = None, all_weeks: bool = Fals
     return {"rows": rf.current_jobs(db, we), "week_ending": we, "unavailable": list(rf.PROJECT_UNAPPROVED)}
 
 
+@router.get("/project-search/jobs")
+def project_search_jobs(mode: str, request: Request, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmProjectSearch modes All Jobs / OCIP Jobs / Rate Jobs / Shift Differential Jobs / Job Employees (OpenArgs of the Access form)."""
+    from .. import report_forms as rf
+
+    if mode not in rf.PROJECT_MODES:
+        raise HTTPException(400, "unknown Project Search mode")
+    if mode == "All Jobs":
+        rows = rf.all_jobs(db)
+    elif mode == "Job Employees":
+        rows = rf.job_employees(db, rf.permitted_pcos(db, user))
+    else:
+        rows = rf.flagged_jobs(db, mode)
+    unavailable = list(rf.PROJECT_UNAPPROVED) + (list(rf.RATE_REPORT_UNAPPROVED) if mode == "Rate Jobs" else [])
+    import gzip
+
+    # All Jobs (every project, ~13 MB as JSON) and Job Employees (every job x employee, ~40 MB on the real data) are sent gzip-compressed when the browser accepts it
+    body = json.dumps({"rows": rows, "mode": mode, "unavailable": unavailable}, separators=(",", ":"), default=lambda o: o.isoformat() if hasattr(o, "isoformat") else str(o)).encode("utf-8")
+    headers = {"Vary": "Accept-Encoding"}
+    if "gzip" in request.headers.get("accept-encoding", ""):
+        body, headers["Content-Encoding"] = gzip.compress(body, 5), "gzip"
+    return Response(content=body, media_type="application/json", headers=headers)
+
+
 @router.get("/check-weekly-rates")
 def check_weekly_rates_rows(week: date | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmCheckWeeklyRatesSearch ("Check Weekly Rates"): the week's assignments with pay / bill rates, margin, company expenses and the salesmen."""

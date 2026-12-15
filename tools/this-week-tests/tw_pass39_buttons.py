@@ -60,6 +60,11 @@ CASES = [
     dict(item="Job App Problems", btn="cmdJobAppProblems", title="Job App Problems", form="frmAssignedEmployeeSearch", hold="frmAssignedEmployeeSearchHolding", prep=None, endpoint="/assigned-search", pre=3, help="Job App Problems", refresh=["cmdRefresh"], search=None),
     dict(item="Current Jobs", form="frmProjectSearch", hold="frmProjectSearchHolding", prep=None, endpoint="/project-search/current-jobs", pre=2, help="Job Search", refresh=["cmdRefresh"], search="txtSearchFor"),
     dict(item="Full-Time Employees by Month", form="frmFullTimeEmployeesByMonthSearch", hold="frmFullTimeEmployeesByMonthSearchHolding", prep="year", endpoint="/full-time-employees-by-month", pre=2, help="Full-Time Employees by Month", refresh=["cmdRefresh", "cmdRunFilter1"], search=None),
+    dict(item="All Jobs", url=True, form="frmProjectSearch", hold="frmProjectSearchHolding", prep=None, endpoint="/project-search/jobs", pre=2, help="Job Search", refresh=["cmdRefresh"], search="txtSearchFor"),
+    dict(item="OCIP Jobs", url=True, form="frmProjectSearch", hold="frmProjectSearchHolding", prep=None, endpoint="/project-search/jobs", pre=2, help="Job Search", refresh=["cmdRefresh"], search="txtSearchFor"),
+    dict(item="Rate Jobs", url=True, form="frmProjectSearch", hold="frmProjectSearchHolding", prep=None, endpoint="/project-search/jobs", pre=2, help="Job Search", refresh=["cmdRefresh"], search="txtSearchFor"),
+    dict(item="Shift Differential Jobs", url=True, form="frmProjectSearch", hold="frmProjectSearchHolding", prep=None, endpoint="/project-search/jobs", pre=2, help="Job Search", refresh=["cmdRefresh"], search="txtSearchFor"),
+    dict(item="Job Employees", url=True, form="frmProjectSearch", hold="frmProjectSearchHolding", prep=None, endpoint="/project-search/jobs", pre=2, help="Job Search", refresh=["cmdRefresh"], search="txtSearchFor"),
 ]
 NB = " "
 
@@ -70,6 +75,16 @@ def xlsx_rows(data):
     return len(re.findall(r"<row ", z.read(sheet).decode("utf-8")))
 
 
+import glob as _glob, sqlite3 as _sq
+_db = sorted(_glob.glob(str(HERE.parents[1] / "backend" / "mclabor_testrun_*.db")), key=lambda x: int(re.search(r"_(\d+)\.db", x).group(1)))[-1]
+_seed = []     # the demo data has no project week for a rate job: seed project-week rows (every second tracked week) in the ISOLATED test database and remove them at the end
+_c = _sq.connect(_db)
+_have = {(r[0], r[1], r[2]) for r in _c.execute("SELECT ProjectID, AssignYear, AssignWeek FROM tblProjectWeeks")}
+for _i, (_p, _y, _w, _we) in enumerate(_c.execute("SELECT DISTINCT t.ProjectID, t.AssignYear, t.AssignWeek, substr(t.WeekEndingDate,1,10) FROM tblTracking t JOIN tblProject p ON p.ProjectID = t.ProjectID WHERE p.RateJob = 1 ORDER BY 1, 4").fetchall()):
+    if _i % 2 == 0 and (_p, _y, _w) not in _have:
+        _seed.append(_c.execute("INSERT INTO tblProjectWeeks (ProjectID, AssignYear, AssignWeek, WeekEndingDate) VALUES (?,?,?,?)", (_p, _y, _w, _we + " 00:00:00.000000")).lastrowid)
+_c.commit()
+_c.close()
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={"width": 1920, "height": 1080}, accept_downloads=True)
@@ -81,7 +96,11 @@ with sync_playwright() as p:
     years = api("/api/tracking/employee-hours?kind=month&year=2026")["years"]
     for C in CASES:
         item, form = C["item"], C["form"]
-        if C.get("btn"):   # a mode opened by a This Week button (not a menu entry)
+        if C.get("url"):   # a frmProjectSearch OpenArgs no exported menu entry opens: /tracking/week?projectSearch=<mode>
+            pg.goto(f"{FE}/tracking/week?projectSearch={item.replace(' ', '%20')}", wait_until="networkidle")
+            pg.wait_for_timeout(1500)
+            w = pg.locator(f'[role=dialog][aria-label="{item}"]')
+        elif C.get("btn"):   # a mode opened by a This Week button (not a menu entry)
             pg.locator(f'[data-ax="{C["btn"]}"]').first.click()
             w = pg.locator(f'[role=dialog][aria-label="{C["title"]}"]')
         else:
@@ -289,7 +308,16 @@ with sync_playwright() as p:
             pg.wait_for_timeout(300)
             ev("cmdPostAJob (blocked: write)", title == "Post a Job", title, blocked=True, category="Disabled write-back")
             ev("cmdDeletePost", not has("cmdDeletePost"), "hidden by Form_Load (cmdDeletePost.Visible = False)")
-            ev("cmdHLinkRateReportBrowse", not has("cmdHLinkRateReportBrowse"), "hidden by Form_Load")
+            if item == "Rate Jobs":     # Form_Load shows it for this mode; its link column (tblProjectWeeks.HLinkRateReport) is not approved
+                w.locator('[data-ax="cmdHLinkRateReportBrowse"]').first.click()
+                d2 = pg.locator('[role=alertdialog]')
+                d2.first.wait_for(timeout=5000)
+                t2 = d2.first.locator(".axs-dialogtitle").inner_text().strip()
+                d2.first.get_by_role("button", name="OK").click()
+                pg.wait_for_timeout(300)
+                ev("cmdHLinkRateReportBrowse (blocked: link column)", t2 == "Rate Report", t2, blocked=True, category="Unavailable database fields")
+            else:
+                ev("cmdHLinkRateReportBrowse", not has("cmdHLinkRateReportBrowse"), "hidden by Form_Load")
             ev("cmdAction", not has("cmdAction"), "hidden like the Access form (design Visible = False)")
             for n_ in range(1, 7):
                 ev(f"tglView0{n_}", not has(f"tglView0{n_}"), "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)")
@@ -414,6 +442,10 @@ with sync_playwright() as p:
     yw.locator('[data-ax="cmdCancel"]').first.click()
     check("No page errors", not errors, errors[:2])
     b.close()
+_c = _sq.connect(_db)      # remove the seeded project weeks again
+_c.executemany("DELETE FROM tblProjectWeeks WHERE ProjectWeekID = ?", [(i,) for i in _seed])
+_c.commit()
+_c.close()
 out = HERE / "evidence"
 out.mkdir(exist_ok=True)
 (out / "button_evidence.json").write_text(json.dumps(EVID, indent=1), encoding="utf-8")

@@ -399,3 +399,36 @@ def test_current_jobs_all_weeks_is_the_union_of_the_weeks(client, admin_headers,
     one = client.get(f"/api/tracking/project-search/current-jobs?week={wk}", headers=admin_headers).json()["rows"]
     allw = client.get("/api/tracking/project-search/current-jobs?all_weeks=true", headers=admin_headers).json()["rows"]
     assert len(allw) > len(one) and {r["key"] for r in one} <= {r["key"] for r in allw}
+
+
+def test_project_search_modes_match_independent_sql(client, admin_headers, engine):
+    from sqlalchemy import text as _t
+
+    def jobs(mode):
+        r = client.get("/api/tracking/project-search/jobs", params={"mode": mode}, headers=admin_headers)
+        assert r.status_code == 200, r.text
+        return r.json()
+    assert client.get("/api/tracking/project-search/jobs", params={"mode": "Nope"}, headers=admin_headers).status_code == 400
+    with Session(engine) as s:
+        n_all = s.execute(_t("SELECT COUNT(*) FROM tblProject p JOIN tblCustomer c ON c.CustomerID = p.CustomerID")).scalar()
+        exp_ocip = s.execute(_t("""SELECT COUNT(*) FROM (SELECT DISTINCT t.ProjectID, substr(t.WeekEndingDate,1,10) FROM tblTracking t JOIN tblProject p ON p.ProjectID = t.ProjectID
+            JOIN tblCustomerWeeks w ON w.CustomerID = t.CustomerID AND w.AssignYear = t.AssignYear AND w.AssignWeek = t.AssignWeek WHERE p.OCIPJob = 1)""")).scalar()
+        exp_shift = s.execute(_t("""SELECT COUNT(*) FROM (SELECT DISTINCT t.ProjectID, substr(t.WeekEndingDate,1,10) FROM tblTracking t JOIN tblProject p ON p.ProjectID = t.ProjectID
+            JOIN tblCustomerWeeks w ON w.CustomerID = t.CustomerID AND w.AssignYear = t.AssignYear AND w.AssignWeek = t.AssignWeek WHERE p.ShiftDifferential = 1)""")).scalar()
+        exp_rate = s.execute(_t("""SELECT COUNT(*) FROM (SELECT DISTINCT t.ProjectID, substr(t.WeekEndingDate,1,10) FROM tblTracking t JOIN tblProject p ON p.ProjectID = t.ProjectID
+            JOIN tblCustomerWeeks w ON w.CustomerID = t.CustomerID AND w.AssignYear = t.AssignYear AND w.AssignWeek = t.AssignWeek
+            JOIN tblProjectWeeks pw ON pw.ProjectID = t.ProjectID AND pw.AssignYear = t.AssignYear AND pw.AssignWeek = t.AssignWeek WHERE p.RateJob = 1)""")).scalar()
+    a = jobs("All Jobs")
+    assert len(a["rows"]) == n_all > 0 and all("WeekEndingDate" not in r for r in a["rows"])
+    assert len(jobs("OCIP Jobs")["rows"]) == exp_ocip
+    assert len(jobs("Shift Differential Jobs")["rows"]) == exp_shift
+    rj = jobs("Rate Jobs")
+    assert len(rj["rows"]) == exp_rate
+    assert set(rj["unavailable"]) >= {"HLinkRateReport", "HLinkRateReportUserName", "HLinkRateReportTimestamp"}
+    assert all(r["HLinkRateReport"] is None for r in rj["rows"])
+    assert [r["WeekEndingDate"] for r in rj["rows"]] == sorted((r["WeekEndingDate"] for r in rj["rows"]), reverse=True)
+    je = jobs("Job Employees")["rows"]
+    assert je and all(r["EmployeeID"] for r in je)
+    assert len({(r["ProjectID"], r["CustomerID"], r["EmployeeID"], r["Salesman"]) for r in je}) == len(je)       # DISTINCT
+    for k in jobs("Job Employees")["unavailable"]:
+        assert all(r[k] is None for r in je)

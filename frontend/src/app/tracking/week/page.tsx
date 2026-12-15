@@ -221,6 +221,10 @@ function WeekScreen() {
   const [vwsTick, setVwsTick] = useState(0);
   const [mjb, setMjb] = useState<{ date: string } | null>(null);   // frmMultipleJobsPerEmployeeSearch (MultipleJobs)
   const [vws, setVws] = useState<{ kind: ViewKind } | null>(null);   // frmFullTimeEmployeesByMonthSearch / frmYearlyRevenueSearch / frmEmployeeReviewSearch (ViewSearch)
+  useEffect(() => {   // /tracking/week?projectSearch=OCIP%20Jobs: the frmProjectSearch OpenArgs that no exported menu entry opens (All Jobs / OCIP / Rate / Shift Differential / Job Employees)
+    const ps = params.get("projectSearch");
+    if (ps && ["All Jobs", "OCIP Jobs", "Rate Jobs", "Shift Differential Jobs", "Job Employees"].includes(ps)) setVws({ kind: ps as ViewKind });
+  }, [params]);
   const [hrp, setHrp] = useState<{ kind: HoursReportKind } | null>(null);   // frmEmployeeHoursByWeekSearch / ...ByMonthSearch (HoursReport)
   const [rps, setRps] = useState<{ kind: ReportKind } | null>(null);   // frmInvoicesByWeekSearch / frmMarginByWeekSearch / ... (ReportSearch)
   const [wks, setWks] = useState<{ kind: WeekKind; date: string } | null>(null);   // frmActiveCustomersSearch / frmWCCOnSiteSearch
@@ -1172,6 +1176,8 @@ function WeekScreen() {
   const runMenuFunction = (title: string, item: string, fn: string) => {
     if (/OpenAForm\(\s*"frmMultipleJobsPerEmployeeSearch"/.test(fn)) { setMjb({ date: week }); return; }
     if (/OpenAForm\(\s*"frmProjectSearch"\s*,\s*Null\s*,\s*"Current Jobs Tracking"/.test(fn)) { setVws({ kind: "Current Jobs" }); return; }
+    const pm = fn.match(/OpenAForm\(\s*"frmProjectSearch"\s*,\s*Null\s*,\s*"(All Jobs|OCIP Jobs|Rate Jobs|Shift Differential Jobs|Job Employees)"/);   // the other OpenArgs of frmProjectSearch (no entry of the exported menu opens them)
+    if (pm) { setVws({ kind: pm[1] as ViewKind }); return; }
     if (/OpenAForm\(\s*"frmFullTimeEmployeesByMonthSearch"/.test(fn)) { setVws({ kind: "Full-Time Employees by Month" }); return; }
     if (/OpenAForm\(\s*"frmYearlyRevenueSearch"/.test(fn)) { setVws({ kind: "Yearly Revenue" }); return; }
     if (/OpenAForm\(\s*"frmEmployeeReviewSearch"/.test(fn)) { setVws({ kind: "Employee Review Search" }); return; }

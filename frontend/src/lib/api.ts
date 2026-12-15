@@ -313,6 +313,8 @@ export const api = {
   fullTimeByMonth: (year: number) => request<{ rows: Record<string, unknown>[]; blocked?: string; years: number[]; payroll_cos: { id: number; initials: string | null }[] }>(`/api/tracking/full-time-employees-by-month?year=${year}`),
   /** frmProjectSearch ("Current Jobs") */
   currentJobs: (week: string) => request<{ rows: Record<string, unknown>[]; week_ending: string; unavailable: string[] }>(`/api/tracking/project-search/current-jobs?week=${week}`),
+  /** frmProjectSearch modes All Jobs / OCIP Jobs / Rate Jobs / Shift Differential Jobs / Job Employees */
+  projectJobs: (mode: string) => request<{ rows: Record<string, unknown>[]; mode: string; unavailable: string[] }>(`/api/tracking/project-search/jobs?mode=${encodeURIComponent(mode)}`),
   /** frmMultipleJobsPerEmployeeSearch */
   multipleJobs: (week: string) => request<{ rows: Record<string, unknown>[]; week_ending: string }>(`/api/tracking/multiple-jobs?week=${week}`),
   /** frmCheckWeeklyRatesSearch */

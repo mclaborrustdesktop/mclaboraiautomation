@@ -12,7 +12,8 @@ import { FORMS } from "./access-forms";
 import type { Bind } from "./AccessHeader";
 import { openHelp } from "./axHelp";
 
-export type ViewKind = "Full-Time Employees by Month" | "Yearly Revenue" | "Employee Review Search" | "Current Jobs";
+export type ViewKind = "Full-Time Employees by Month" | "Yearly Revenue" | "Employee Review Search" | "Current Jobs" | "All Jobs" | "OCIP Jobs" | "Rate Jobs" | "Shift Differential Jobs" | "Job Employees";
+const PROJECT_MODES = ["Current Jobs", "All Jobs", "OCIP Jobs", "Rate Jobs", "Shift Differential Jobs", "Job Employees"];   // frmProjectSearch OpenArgs
 type Row = Record<string, unknown> & { key: string };
 type VCol = { column: string; order: number; width: number; hidden: boolean; label: string | null };
 type Loaded = { rows: Record<string, unknown>[]; years?: number[]; captions?: string[]; message?: string | null; blocked?: string; payroll_cos?: { id: number; initials: string | null }[] };
@@ -24,6 +25,11 @@ const CFG = {
     sub: "sfrYearlyRevenueSearchHolding", autoLoad: true, order: ["CustBusName"], nameField: "CustBusName" },
   "Current Jobs": { form: FORMS.frmProjectSearch, hold: FORMS.frmProjectSearchHolding, holdName: "frmProjectSearchHolding",
     sub: "sfrProjectSearchHolding", autoLoad: true, order: ["CustBusName", "WeekEndingDate", "SiteName"], nameField: "CustBusName" },
+  "All Jobs": { form: FORMS.frmProjectSearch, hold: FORMS.frmProjectSearchHolding, holdName: "frmProjectSearchHolding", sub: "sfrProjectSearchHolding", autoLoad: true, order: [], nameField: "CustBusName", defaultView: "01 Default All Jobs" },
+  "OCIP Jobs": { form: FORMS.frmProjectSearch, hold: FORMS.frmProjectSearchHolding, holdName: "frmProjectSearchHolding", sub: "sfrProjectSearchHolding", autoLoad: true, order: ["CustBusName", "WeekEndingDate", "SiteName"], nameField: "CustBusName", defaultView: "01 Default OCIP Jobs" },
+  "Rate Jobs": { form: FORMS.frmProjectSearch, hold: FORMS.frmProjectSearchHolding, holdName: "frmProjectSearchHolding", sub: "sfrProjectSearchHolding", autoLoad: true, order: ["WeekEndingDate DESC", "CustBusName", "SiteName"], nameField: "CustBusName", defaultView: "01 Default Rate Jobs" },
+  "Shift Differential Jobs": { form: FORMS.frmProjectSearch, hold: FORMS.frmProjectSearchHolding, holdName: "frmProjectSearchHolding", sub: "sfrProjectSearchHolding", autoLoad: true, order: ["CustBusName", "WeekEndingDate", "SiteName"], nameField: "CustBusName", defaultView: "01 Default Shift Differential Jobs" },
+  "Job Employees": { form: FORMS.frmProjectSearch, hold: FORMS.frmProjectSearchHolding, holdName: "frmProjectSearchHolding", sub: "sfrProjectSearchHolding", autoLoad: true, order: [], nameField: "CustBusName" },
   "Employee Review Search": { form: FORMS.frmEmployeeReviewSearch, hold: FORMS.frmEmployeeReviewSearchHolding, holdName: "frmEmployeeReviewSearchHolding",
     sub: "sfrEmployeeReviewSearchHolding", autoLoad: true, order: ["FullName", "GroupNum"], nameField: "FullName" },
 } as const;
@@ -54,7 +60,8 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, r
   const [showCompleted, setShowCompleted] = useState(false);   // fraShowCompletedReviews
   const [weeksAssigned, setWeeksAssigned] = useState(false);   // cmdFirstAndLastWeeksAssigned was pressed
   const [layout, setLayout] = useState<VCol[] | null>(null);
-  const [viewName, setViewName] = useState("View 01");
+  const DEFAULT_VIEW = (C as { defaultView?: string }).defaultView ?? "View 01";   // the view Form_Load selects (mstrcDefaultView...)
+  const [viewName, setViewName] = useState(DEFAULT_VIEW);
   const [viewDraft, setViewDraft] = useState("View 01");
   const [views, setViews] = useState<{ view: string; note: string | null }[]>([]);
   const [cur, setCur] = useState<string | null>(null);
@@ -67,6 +74,7 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, r
       let d: Loaded;
       if (kind === "Yearly Revenue") d = await api.yearlyRevenue();
       else if (kind === "Current Jobs") d = await api.currentJobs(week ?? "");
+      else if (PROJECT_MODES.includes(kind)) d = await api.projectJobs(kind);
       else if (kind === "Employee Review Search") d = await api.employeeReviews(wa);
       else d = await api.fullTimeByMonth(Number(yr));
       setRows(d.rows.map((r) => r as Row)); setCaptions(d.captions ?? []); setBlocked(d.blocked ?? null); setLoaded(true);
@@ -101,14 +109,14 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, r
     let rs = rows;
     const f = applied.trim().toLowerCase();
     if (f && C.nameField) rs = rs.filter((r) => String(r[C.nameField] ?? "").toLowerCase().includes(f));
-    if (kind === "Current Jobs" && job.trim()) rs = rs.filter((r) => String(r.SiteName ?? "").toLowerCase().includes(job.trim().toLowerCase()));   // SetFilter: SiteName Like '*text*'                                      // SetFilter: CustBusName / Fullname Like '*text*'
+    if (PROJECT_MODES.includes(kind) && job.trim()) rs = rs.filter((r) => String(r.SiteName ?? "").toLowerCase().includes(job.trim().toLowerCase()));   // SetFilter: SiteName Like '*text*'                                      // SetFilter: CustBusName / Fullname Like '*text*'
     if (kind === "Full-Time Employees by Month" && pco !== "0") rs = rs.filter((r) => String(r.PayrollCoOnSiteID) === pco);                         // PayrollCoOnSiteID=n
     if (kind === "Yearly Revenue" && noBiz > 0) {                                                                                               // RevenueTotal Is Not Null AND Revenue(15-n)..Revenue(15) Is Null
       rs = rs.filter((r) => r.RevenueTotal != null && Array.from({ length: noBiz + 1 }, (_, i) => 15 - noBiz + i).every((n) => r[`Revenue${String(n).padStart(2, "0")}`] == null));
     }
     if (kind === "Employee Review Search" && !showCompleted) rs = rs.filter((r) => r.ReviewCompleteDate == null);                                  // ReviewCompleteDate Is Null
     const cmp = (a: unknown, b: unknown) => a == null ? (b == null ? 0 : -1) : b == null ? 1 : typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b), undefined, { sensitivity: "accent" });
-    return [...rs].sort((a, b) => { for (const k of C.order) { const c = cmp(a[k], b[k]); if (c) return c; } return 0; });
+    return [...rs].sort((a, b) => { for (const o of C.order) { const desc = o.endsWith(" DESC"); const k = desc ? o.slice(0, -5) : o; const c = cmp(a[k], b[k]); if (c) return desc ? -c : c; } return 0; });
   }, [rows, applied, job, pco, noBiz, showCompleted, kind, C]);
   const filtered = !!applied || !!job.trim() || pco !== "0" || noBiz > 0;
 
@@ -133,7 +141,7 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, r
   };
   const clearFilters = () => { setSearch(""); setApplied(""); setJob(""); setPco("0"); setNoBiz(0); };
   const zero = () => {   // cmdZero_Click = Clear Filters + Form_Load
-    clearFilters(); setViewName("View 01"); setShowCompleted(false); setWeeksAssigned(false); setYear("0"); setCur(null);
+    clearFilters(); setViewName(DEFAULT_VIEW); setShowCompleted(false); setWeeksAssigned(false); setYear("0"); setCur(null);
     if (C.autoLoad) void fetchRows(false); else { setRows([]); setLoaded(false); setBlocked(null); }
   };
   const goToColumn = (name: string) => {   // cboGoToViewColumn_AfterUpdate: a hidden column asks "Show Column?"
@@ -191,13 +199,13 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, r
   const fraOpts = (grp: string) => C.form.sections.flatMap((s) => s.controls).filter((c) => c.parent === grp && (c.t === "OptionButton" || c.t === "ToggleButton"));
   const binds: Record<string, Bind | undefined> = {
     cmdAction: { hidden: true },   // Access: cmdAction.Visible = False in the form design (Yearly Revenue: in Form_Load); the selection mode that shows it is not used from the menu
-    cmdCancel: { onClick: onClose }, cmdHelp: { onClick: () => openHelp(kind === "Current Jobs" ? "Job Search" : kind) },
+    cmdCancel: { onClick: onClose }, cmdHelp: { onClick: () => openHelp(PROJECT_MODES.includes(kind) ? "Job Search" : kind) },
     cboViewName: { node: (<><input list="vs-view-list" aria-label="cboViewName" className="axh-viewcombo" value={viewDraft} style={{ width: "100%", height: "100%", boxSizing: "border-box" }}
       onChange={(e) => setViewDraft(e.target.value)} onBlur={() => { if (viewOptions.includes(viewDraft)) setViewName(viewDraft); }}
       onKeyDown={(e) => { if (e.key === "Enter" && viewOptions.includes(viewDraft)) setViewName(viewDraft); }} />
       <datalist id="vs-view-list">{viewOptions.map((o) => <option key={o} value={o} />)}</datalist></>) },
     cmdSaveView: { onClick: () => saveView() },
-    cmdDeleteView: { onClick: async () => { if (!viewName) return; try { await api.deleteDatasheetView(C.holdName, viewName); loadViews(); setViewName("View 01"); } catch (e) { msg(describeError(e)); } } },
+    cmdDeleteView: { onClick: async () => { if (!viewName) return; try { await api.deleteDatasheetView(C.holdName, viewName); loadViews(); setViewName(DEFAULT_VIEW); } catch (e) { msg(describeError(e)); } } },
     cmdRefresh: { onClick: () => void refresh() }, cmdRunFilter1: { onClick: () => void refresh() },
     cmdExportView: { onClick: exportView }, cmdClearFilters: { onClick: clearFilters }, cmdZero: { onClick: zero },
     cboGoToViewColumn: { shown: true, selected: goTo, onSelect: goToColumn, options: [opt(""), ...cols.map((c) => opt(c.ctl, c.cap))] },
@@ -206,8 +214,10 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, r
     // frmProjectSearch: txtSearchForJob; Post a Job (frmPostAJob) writes the job posting (HidePost / PostType are not approved, write-back is OFF); the view toggles, Delete Post and the rate-report browse are hidden by Form_Load
     txtSearchForJob: { input: { value: job, onChange: setJob } },
     cmdPostAJob: { onClick: () => msg("Post a Job opens frmPostAJob, which writes the job posting (tblProject.HidePost / PostType are not in the approved mirror) - production write-back is OFF, so the website cannot post jobs.", "Post a Job") },
-    cmdHLinkRateReportBrowse: { hidden: true }, cmdDeletePost: { hidden: true },
-    ...(kind === "Current Jobs" ? { fraViewName: { hidden: true } as Bind } : {}),
+    // Rate Jobs shows the rate-report browse button (Form_Load); the link column it opens (tblProjectWeeks.HLinkRateReport) is not approved
+    cmdHLinkRateReportBrowse: kind === "Rate Jobs" ? { shown: true, onClick: () => msg("The rate-report link (tblProjectWeeks.HLinkRateReport) is not in the approved website mirror, so the website cannot browse for or open a rate report.", "Rate Report") } : { hidden: true },
+    cmdDeletePost: { hidden: true },
+    ...(PROJECT_MODES.includes(kind) ? { fraViewName: { hidden: true } as Bind, lblTitle: { cap: kind === "Current Jobs" ? "Current Jobs" : kind } } : {}),
     ...radio(["Option135", "Option138"], [-1, 0], useButton ? -1 : 0, (n) => { setUseButton(n === -1); if (n === 0) setApplied(search); }),
     ...radio(fraOpts("fraYearsOfNoBusiness").map((o) => o.n), fraOpts("fraYearsOfNoBusiness").map((o) => Number(o.ov ?? 0)), noBiz, setNoBiz),
     cboYearNumFilter: { shown: true, selected: year, onSelect: setYear, options: [opt("0", "<Select Year>"), ...years.map((y) => opt(String(y)))] },

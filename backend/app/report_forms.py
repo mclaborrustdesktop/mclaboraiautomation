@@ -420,15 +420,17 @@ def multiple_jobs(db: Session, week_end: date) -> list[dict]:
 PROJECT_UNAPPROVED = ("ARateNote", "BRateNote", "CRateNote", "CustomerCertMailNumber", "GCCertMailNumber", "OwnerCertMailNumber", "DateNoticeWasSent")
 
 
-def current_jobs(db: Session, week_end: date | None) -> list[dict]:
+def current_jobs(db: Session, week_end: date | None, flag: str | None = None) -> list[dict]:
     """qryProjectSearchHolding_CurrentJobs / _AppendCurrentJobs (mode "Current Jobs"): DISTINCT job x week rows of tblTracking for the week, joined to the customer week (salesman name), the job
     (status, expense type, foreman, site city / state) and the customer (tblTracking.CustomerBusName is read from tblCustomer). The A / B / C rate notes, the certified-mail numbers and
     DateNoticeWasSent (tblProject / tblProjectGeneralContractors / tblProjectOwners columns that are not approved) are empty - never zero - and listed in `unavailable`."""
     T = m.Tracking
-    q = select(T).where(T.ProjectID.is_not(None))
+    q = select(T.ProjectID, T.CustomerID, T.AssignYear, T.AssignWeek, T.WeekEndingDate).where(T.ProjectID.is_not(None)).distinct()
+    if flag is not None:                                 # OCIPJob / RateJob / ShiftDifferential: only the projects with that flag (a SQL filter - the real data has millions of tracking rows)
+        q = q.where(T.ProjectID.in_(select(m.Project.ProjectID).where(getattr(m.Project, flag).is_(True))))
     if week_end is not None:                            # the form opens filtered to the week (Filter = "WeekEndingDate = #..#"); Clear Filters shows every week (week_end = None)
         q = q.where(T.WeekEndingDate == week_end)
-    pairs = {(t.ProjectID, t.CustomerID, t.AssignYear, t.AssignWeek, t.WeekEndingDate) for t in db.execute(q).scalars()}
+    pairs = {tuple(r) for r in db.execute(q).all()}
     pr = {p.ProjectID: p for p in db.execute(select(m.Project).where(m.Project.ProjectID.in_({k[0] for k in pairs} or {-1}))).scalars()}
     cu = {c.CustomerID: c for c in db.execute(select(m.Customer).where(m.Customer.CustomerID.in_({k[1] for k in pairs} or {-1}))).scalars()}
     cw = {(w.CustomerID, w.AssignYear, w.AssignWeek): w for w in db.execute(select(m.CustomerWeek).where(m.CustomerWeek.CustomerID.in_(set(cu) or {-1}))).scalars()}
@@ -455,4 +457,95 @@ def current_jobs(db: Session, week_end: date | None) -> list[dict]:
                      "JobBeingManned": p.JobBeingManned, "ARateQty": p.ARateQty, "BRateQty": p.BRateQty, "CRateQty": p.CRateQty, "PullDownExpenseType": ex.get(p.ExpenseTypeID),
                      "ExpensePayRate": p.ExpensePayRate, "ExpenseBillRate": p.ExpenseBillRate, "WeekEndingDate": _d(we), **{k: None for k in PROJECT_UNAPPROVED}})
     rows.sort(key=lambda r: ((r["CustBusName"] or "").lower(), str(r["WeekEndingDate"]), (r["SiteName"] or "").lower()))
+    return rows
+
+
+# ------------------------------------------------------------------------------------------------ round 48: the other frmProjectSearch modes
+PROJECT_MODES = {"All Jobs", "OCIP Jobs", "Rate Jobs", "Shift Differential Jobs", "Job Employees"}
+RATE_REPORT_UNAPPROVED = ("HLinkRateReport", "HLinkRateReportUserName", "HLinkRateReportTimestamp")
+
+
+def _project_lookups(db: Session) -> dict:
+    return {"sal": {s.PullDownSalesmanID: s for s in db.execute(select(m.PullDownSalesman)).scalars()},
+            "st": {s.PullDownProjStatusID: s.PullDownProjStatus for s in db.execute(select(m.PullDownProjStatus)).scalars()},
+            "ex": {e.PullDownExpenseTypeID: e.PullDownExpenseType for e in db.execute(select(m.PullDownExpenseType)).scalars()},
+            "fm": {f.CustomerForemanID: f for f in db.execute(select(m.CustomerForeman)).scalars()},
+            "city": {c.PullDownStateCityID: c for c in db.execute(select(m.PullDownStateCity)).scalars()},
+            "states": {s.PullDownStateID: s.PullDownState for s in db.execute(select(m.PullDownState)).scalars()}}
+
+
+def _project_cols(p, L: dict) -> dict:
+    f, ct = L["fm"].get(p.SiteForemanID), L["city"].get(p.SiteStateCityID)
+    return {"ProjectID": p.ProjectID, "CustomerID": p.CustomerID, "PullDownProjStatus": L["st"].get(p.ProjStatusID), "SiteName": p.SiteName, "SiteStreet": p.SiteStreet,
+            "SiteCity": ct.City if ct else None, "PullDownState": L["states"].get(ct.StateID) if ct else None, "SiteForemanName": f.CustomerForeman if f else None,
+            "SiteForemanPhone": f.CustomerForemanPhone if f else None, "ProjStartTime": p.ProjStartTime, "ProjNote": p.ProjNote, "ProjOfficeNote": p.ProjOfficeNote,
+            "StartDate": _d(p.StartDate), "EndDate": _d(p.EndDate), "OCIPJob": p.OCIPJob, "RateJob": p.RateJob, "ShiftDifferential": p.ShiftDifferential, "JobBeingManned": p.JobBeingManned,
+            "ARateQty": p.ARateQty, "BRateQty": p.BRateQty, "CRateQty": p.CRateQty, "PullDownExpenseType": L["ex"].get(p.ExpenseTypeID), "ExpensePayRate": p.ExpensePayRate,
+            "ExpenseBillRate": p.ExpenseBillRate, **{k: None for k in PROJECT_UNAPPROVED}}
+
+
+def all_jobs(db: Session) -> list[dict]:
+    """qryProjectSearchHolding_AllJobs (mode "All Jobs"): every tblProject INNER JOIN tblCustomer; the salesman is the customer's own (tblCustomer.SalesmanID), no week."""
+    L = _project_lookups(db)
+    cu = {c.CustomerID: c for c in db.execute(select(m.Customer)).scalars()}
+    rows = []
+    for p in db.execute(select(m.Project)).scalars():
+        c = cu.get(p.CustomerID)
+        if c is None:
+            continue
+        s_ = L["sal"].get(c.SalesmanID)
+        rows.append({"key": str(p.ProjectID), **_project_cols(p, L), "CustBusName": c.CustBusName,
+                     "Salesman": f"{s_.PullDownSalesmanFName or ''} {s_.PullDownSalesmanLName or ''}" if s_ else None})
+    rows.sort(key=lambda r: ((r["CustBusName"] or "").lower(), (r["SiteName"] or "").lower(), r["ProjectID"]))
+    return rows
+
+
+def flagged_jobs(db: Session, mode: str) -> list[dict]:
+    """The AppendOCIPJobs / AppendRateJobs / AppendShiftDifferentialJobs queries: the "Current Jobs" rows of every week for the projects with that flag; Rate Jobs also INNER JOINs
+    tblProjectWeeks (the job must have a project-week row) and carries the rate-report link columns (not approved: empty)."""
+    flag = {"OCIP Jobs": "OCIPJob", "Rate Jobs": "RateJob", "Shift Differential Jobs": "ShiftDifferential"}[mode]
+    rows = [r for r in current_jobs(db, None, flag) if r[flag]]
+    if mode == "Rate Jobs":
+        have = {(w.ProjectID, w.AssignYear, w.AssignWeek) for w in db.execute(select(m.ProjectWeek)).scalars()}
+        tr = {(pid, _d(we)): (ay, aw) for pid, we, ay, aw in db.execute(select(m.Tracking.ProjectID, m.Tracking.WeekEndingDate, m.Tracking.AssignYear, m.Tracking.AssignWeek)
+              .where(m.Tracking.ProjectID.in_(select(m.Project.ProjectID).where(m.Project.RateJob.is_(True)))).distinct()).all()}
+        rows = [r for r in rows if (r["ProjectID"], *tr.get((r["ProjectID"], r["WeekEndingDate"]), (None, None))) in have]
+        rows = [{**r, **{k: None for k in RATE_REPORT_UNAPPROVED}} for r in rows]
+        rows.sort(key=lambda r: (str(r["WeekEndingDate"]), ), reverse=True)           # the form sorts WeekEndingDate DESC, CustBusName, SiteName
+        rows.sort(key=lambda r: ((r["CustBusName"] or "").lower(), (r["SiteName"] or "").lower()))
+        rows.sort(key=lambda r: str(r["WeekEndingDate"]), reverse=True)
+    return rows
+
+
+def job_employees(db: Session, pcos: set | None = None) -> list[dict]:
+    """qryProjectSearchHolding_AppendJobEmployees (mode "Job Employees"): DISTINCT job x employee over every tblTracking assignment (INNER JOIN tblCustomerWeeks on the assigned year / week
+    / customer and tblEmployee), with the employee's city / state (tblPullDownStateCities of EmStateCityID) and mobile phone. The Access query has no payroll-company join, but the
+    website lists employee names and phone numbers only for the payroll companies the staff member may see (pcos); None = no restriction (tests)."""
+    L = _project_lookups(db)
+    T = m.Tracking
+    q = select(T.ProjectID, T.CustomerID, T.AssignYear, T.AssignWeek, T.EmployeeID).where(T.ProjectID.is_not(None), T.EmployeeID.is_not(None)).distinct()
+    if pcos is not None:
+        q = q.where(T.PayrollCoOnSiteID.in_(list(pcos) or [-1]))
+    trs = db.execute(q).all()
+    cw = {(w.CustomerID, w.AssignYear, w.AssignWeek): w for w in db.execute(select(m.CustomerWeek)).scalars()}
+    pr = {p.ProjectID: p for p in db.execute(select(m.Project)).scalars()}
+    em = {e.EmployeeID: e for e in db.execute(select(m.Employee).where(m.Employee.EmployeeID.in_({t.EmployeeID for t in trs} or {-1}))).scalars()}
+    out: dict = {}
+    for t in trs:
+        w, p, e = cw.get((t.CustomerID, t.AssignYear, t.AssignWeek)), pr.get(t.ProjectID), em.get(t.EmployeeID)
+        if w is None or p is None or e is None:
+            continue
+        c = L["city"].get(e.EmStateCityID)
+        s_ = L["sal"].get(w.CustomerWeekSalesmanID)
+        key = (t.ProjectID, t.CustomerID, t.EmployeeID, w.CustomerWeekSalesmanID)
+        if key in out:
+            continue
+        out[key] = {"key": f"{t.ProjectID}|{t.EmployeeID}|{w.CustomerWeekSalesmanID}", **_project_cols(p, L), "CustomerID": t.CustomerID, "CustBusName": None,
+                    "Salesman": f"{s_.PullDownSalesmanFName or ''} {s_.PullDownSalesmanLName or ''}" if s_ else None, "EmployeeID": e.EmployeeID, "EmLastName": e.EmLastName,
+                    "EmFirstName": e.EmFirstName, "EmMiddle": e.EmMiddle, "EmCity": c.City if c else None, "EmState": L["states"].get(c.StateID) if c else None, "EmMobilePhone": e.EmMobilePhone}
+    cu = {c.CustomerID: c.CustBusName for c in db.execute(select(m.Customer).where(m.Customer.CustomerID.in_({k[1] for k in out} or {-1}))).scalars()}
+    rows = list(out.values())
+    for r in rows:
+        r["CustBusName"] = cu.get(r["CustomerID"])
+    rows.sort(key=lambda r: ((r["CustBusName"] or "").lower(), (r["SiteName"] or "").lower(), (r["EmLastName"] or "").lower(), (r["EmFirstName"] or "").lower(), r["EmployeeID"]))
     return rows

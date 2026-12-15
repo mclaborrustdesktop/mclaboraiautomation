@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = Path(r"C:\Users\Comp-27-User\Documents\MC-Labor-AI-Automation")
 raw = json.loads((HERE / "button_audit.json").read_text(encoding="utf-8"))
 EV = collections.defaultdict(list)
-for f in ("button_evidence.json", "button_evidence_p40.json", "button_evidence_p41.json", "button_evidence_p42.json"):
+for f in ("button_evidence.json", "button_evidence_p40.json", "button_evidence_p41.json", "button_evidence_p42.json", "button_evidence_p43.json"):
     p = ROOT / "tools/this-week-tests/evidence" / f
     if p.exists():
         for e in json.loads(p.read_text(encoding="utf-8")):
@@ -51,6 +51,9 @@ BLOCK = {
     "Referral Agencies": (FIELDS, "same as Assignments", "same"),
 }
 PAGE_FORMS = {"frmEmployeeDataEntry"}
+IMPLEMENTABLE = "Unbuilt but technically implementable"
+# frmEmployeeDataEntry buttons that need no restricted column and no write: Previous / Next record, Help, Shortcuts, Copy Full Name, Copy For Mobile App, Search Duplicates, Work History
+EDE_READONLY = {"cmdPrevious", "cmdNext", "cmdHelp", "cmdShortcuts", "cmdCopyFullName", "cmdCopyForMobileApp", "cmdSearchDuplicates", "cmdEmployeeWorkHistory"}
 PERMISSION = {True: "tracking.edit + production write-back enabled (refused 423 while the site is search-only)", False: "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions"}
 
 U = {}
@@ -85,6 +88,8 @@ for (form, btn), u in U.items():
         wr = u["writes"]
         EDE = "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)"
         state, cat = ("BLOCKED", WRITE) if wr else ("BLOCKED", SEC)
+        if btn in EDE_READONLY:       # navigation / help / copy-to-clipboard of approved fields only: a read-only window is technically implementable
+            state, cat = NOTIMPL_, IMPLEMENTABLE
         actual = "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)"
         gap = ("writes data: production write-back is disabled; also " if wr else "") + EDE
     elif ok_modes and not bad_modes and any(e.get("blocked") for e in ev):

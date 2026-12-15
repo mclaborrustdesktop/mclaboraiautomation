@@ -2026,6 +2026,818 @@
   "detail": ""
  },
  {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "cmdRefresh",
+  "case": "cmdRefresh",
+  "ok": true,
+  "detail": "95 rows after the new request"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "cmdSaveView",
+  "case": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 12"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "cmdDeleteView",
+  "case": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 11"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "cmdExportView",
+  "case": "cmdExportView",
+  "ok": true,
+  "detail": "98 sheet rows for 95 grid rows (+ header / preamble 2)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "cmdClearFilters",
+  "case": "cmdClearFilters",
+  "ok": true,
+  "detail": "95 -> 0 -> 95"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "cmdZero",
+  "case": "cmdZero",
+  "ok": true,
+  "detail": "95 rows after Zero"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "cmdHelp",
+  "case": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Job Search'"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "txtSearchForJob",
+  "case": "txtSearchForJob",
+  "ok": true,
+  "detail": "1 rows for 'Jaco' (SiteName Like), expected 1"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "cmdClearFilters",
+  "case": "cmdClearFilters (both boxes)",
+  "ok": true,
+  "detail": "95 rows again"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "cmdPostAJob",
+  "case": "cmdPostAJob (blocked: write)",
+  "ok": true,
+  "detail": "Post a Job",
+  "blocked": true,
+  "category": "Disabled write-back"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "cmdDeletePost",
+  "case": "cmdDeletePost",
+  "ok": true,
+  "detail": "hidden by Form_Load (cmdDeletePost.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "cmdHLinkRateReportBrowse",
+  "case": "cmdHLinkRateReportBrowse",
+  "ok": true,
+  "detail": "hidden by Form_Load"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "cmdAction",
+  "case": "cmdAction",
+  "ok": true,
+  "detail": "hidden like the Access form (design Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "tglView01",
+  "case": "tglView01",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "tglView02",
+  "case": "tglView02",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "tglView03",
+  "case": "tglView03",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "tglView04",
+  "case": "tglView04",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "tglView05",
+  "case": "tglView05",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "tglView06",
+  "case": "tglView06",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "All Jobs",
+  "button": "cmdCancel",
+  "case": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "cmdRefresh",
+  "case": "cmdRefresh",
+  "ok": true,
+  "detail": "75 rows after the new request"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "cmdSaveView",
+  "case": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 12"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "cmdDeleteView",
+  "case": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 11"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "cmdExportView",
+  "case": "cmdExportView",
+  "ok": true,
+  "detail": "78 sheet rows for 75 grid rows (+ header / preamble 2)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "cmdClearFilters",
+  "case": "cmdClearFilters",
+  "ok": true,
+  "detail": "75 -> 0 -> 75"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "cmdZero",
+  "case": "cmdZero",
+  "ok": true,
+  "detail": "75 rows after Zero"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "cmdHelp",
+  "case": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Job Search'"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "txtSearchForJob",
+  "case": "txtSearchForJob",
+  "ok": true,
+  "detail": "13 rows for 'Yang' (SiteName Like), expected 13"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "cmdClearFilters",
+  "case": "cmdClearFilters (both boxes)",
+  "ok": true,
+  "detail": "75 rows again"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "cmdPostAJob",
+  "case": "cmdPostAJob (blocked: write)",
+  "ok": true,
+  "detail": "Post a Job",
+  "blocked": true,
+  "category": "Disabled write-back"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "cmdDeletePost",
+  "case": "cmdDeletePost",
+  "ok": true,
+  "detail": "hidden by Form_Load (cmdDeletePost.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "cmdHLinkRateReportBrowse",
+  "case": "cmdHLinkRateReportBrowse",
+  "ok": true,
+  "detail": "hidden by Form_Load"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "cmdAction",
+  "case": "cmdAction",
+  "ok": true,
+  "detail": "hidden like the Access form (design Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "tglView01",
+  "case": "tglView01",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "tglView02",
+  "case": "tglView02",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "tglView03",
+  "case": "tglView03",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "tglView04",
+  "case": "tglView04",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "tglView05",
+  "case": "tglView05",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "tglView06",
+  "case": "tglView06",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "OCIP Jobs",
+  "button": "cmdCancel",
+  "case": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "cmdRefresh",
+  "case": "cmdRefresh",
+  "ok": true,
+  "detail": "55 rows after the new request"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "cmdSaveView",
+  "case": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 12"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "cmdDeleteView",
+  "case": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 11"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "cmdExportView",
+  "case": "cmdExportView",
+  "ok": true,
+  "detail": "58 sheet rows for 55 grid rows (+ header / preamble 2)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "cmdClearFilters",
+  "case": "cmdClearFilters",
+  "ok": true,
+  "detail": "55 -> 0 -> 55"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "cmdZero",
+  "case": "cmdZero",
+  "ok": true,
+  "detail": "55 rows after Zero"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "cmdHelp",
+  "case": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Job Search'"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "txtSearchForJob",
+  "case": "txtSearchForJob",
+  "ok": true,
+  "detail": "9 rows for 'Lee ' (SiteName Like), expected 9"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "cmdClearFilters",
+  "case": "cmdClearFilters (both boxes)",
+  "ok": true,
+  "detail": "55 rows again"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "cmdPostAJob",
+  "case": "cmdPostAJob (blocked: write)",
+  "ok": true,
+  "detail": "Post a Job",
+  "blocked": true,
+  "category": "Disabled write-back"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "cmdDeletePost",
+  "case": "cmdDeletePost",
+  "ok": true,
+  "detail": "hidden by Form_Load (cmdDeletePost.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "cmdHLinkRateReportBrowse",
+  "case": "cmdHLinkRateReportBrowse (blocked: link column)",
+  "ok": true,
+  "detail": "Rate Report",
+  "blocked": true,
+  "category": "Unavailable database fields"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "cmdAction",
+  "case": "cmdAction",
+  "ok": true,
+  "detail": "hidden like the Access form (design Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "tglView01",
+  "case": "tglView01",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "tglView02",
+  "case": "tglView02",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "tglView03",
+  "case": "tglView03",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "tglView04",
+  "case": "tglView04",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "tglView05",
+  "case": "tglView05",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "tglView06",
+  "case": "tglView06",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Rate Jobs",
+  "button": "cmdCancel",
+  "case": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "cmdRefresh",
+  "case": "cmdRefresh",
+  "ok": true,
+  "detail": "59 rows after the new request"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "cmdSaveView",
+  "case": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 12"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "cmdDeleteView",
+  "case": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 11"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "cmdExportView",
+  "case": "cmdExportView",
+  "ok": true,
+  "detail": "62 sheet rows for 59 grid rows (+ header / preamble 2)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "cmdClearFilters",
+  "case": "cmdClearFilters",
+  "ok": true,
+  "detail": "59 -> 0 -> 59"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "cmdZero",
+  "case": "cmdZero",
+  "ok": true,
+  "detail": "59 rows after Zero"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "cmdHelp",
+  "case": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Job Search'"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "txtSearchForJob",
+  "case": "txtSearchForJob",
+  "ok": true,
+  "detail": "9 rows for 'Watk' (SiteName Like), expected 9"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "cmdClearFilters",
+  "case": "cmdClearFilters (both boxes)",
+  "ok": true,
+  "detail": "59 rows again"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "cmdPostAJob",
+  "case": "cmdPostAJob (blocked: write)",
+  "ok": true,
+  "detail": "Post a Job",
+  "blocked": true,
+  "category": "Disabled write-back"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "cmdDeletePost",
+  "case": "cmdDeletePost",
+  "ok": true,
+  "detail": "hidden by Form_Load (cmdDeletePost.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "cmdHLinkRateReportBrowse",
+  "case": "cmdHLinkRateReportBrowse",
+  "ok": true,
+  "detail": "hidden by Form_Load"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "cmdAction",
+  "case": "cmdAction",
+  "ok": true,
+  "detail": "hidden like the Access form (design Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "tglView01",
+  "case": "tglView01",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "tglView02",
+  "case": "tglView02",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "tglView03",
+  "case": "tglView03",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "tglView04",
+  "case": "tglView04",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "tglView05",
+  "case": "tglView05",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "tglView06",
+  "case": "tglView06",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Shift Differential Jobs",
+  "button": "cmdCancel",
+  "case": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "cmdRefresh",
+  "case": "cmdRefresh",
+  "ok": true,
+  "detail": "89 rows after the new request"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "cmdSaveView",
+  "case": "cmdSaveView",
+  "ok": true,
+  "detail": "saved views now 12"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "cmdDeleteView",
+  "case": "cmdDeleteView",
+  "ok": true,
+  "detail": "saved views now 11"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "cmdExportView",
+  "case": "cmdExportView",
+  "ok": true,
+  "detail": "834 sheet rows for 89 grid rows (+ header / preamble 2)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "cmdClearFilters",
+  "case": "cmdClearFilters",
+  "ok": true,
+  "detail": "89 -> 0 -> 89"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "cmdZero",
+  "case": "cmdZero",
+  "ok": true,
+  "detail": "89 rows after Zero"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "cmdHelp",
+  "case": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1->2; key 'Job Search'"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "txtSearchForJob",
+  "case": "txtSearchForJob",
+  "ok": true,
+  "detail": "26 rows for 'Watk' (SiteName Like), expected 26"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "cmdClearFilters",
+  "case": "cmdClearFilters (both boxes)",
+  "ok": true,
+  "detail": "89 rows again"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "cmdPostAJob",
+  "case": "cmdPostAJob (blocked: write)",
+  "ok": true,
+  "detail": "Post a Job",
+  "blocked": true,
+  "category": "Disabled write-back"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "cmdDeletePost",
+  "case": "cmdDeletePost",
+  "ok": true,
+  "detail": "hidden by Form_Load (cmdDeletePost.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "cmdHLinkRateReportBrowse",
+  "case": "cmdHLinkRateReportBrowse",
+  "ok": true,
+  "detail": "hidden by Form_Load"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "cmdAction",
+  "case": "cmdAction",
+  "ok": true,
+  "detail": "hidden like the Access form (design Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "tglView01",
+  "case": "tglView01",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "tglView02",
+  "case": "tglView02",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "tglView03",
+  "case": "tglView03",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "tglView04",
+  "case": "tglView04",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "tglView05",
+  "case": "tglView05",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "tglView06",
+  "case": "tglView06",
+  "ok": true,
+  "detail": "hidden by Form_Load in this mode (Me.fraViewName.Visible = False)"
+ },
+ {
+  "form": "frmProjectSearch",
+  "mode": "Job Employees",
+  "button": "cmdCancel",
+  "case": "cmdCancel",
+  "ok": true,
+  "detail": ""
+ },
+ {
   "form": "frmEmployeeReviewSearch",
   "mode": "Employee Review Search",
   "button": "txtEmployeeNotesHistory",

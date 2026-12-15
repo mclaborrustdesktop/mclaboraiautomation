@@ -1,0 +1,16 @@
+[
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "MLS Job App Problems",
+  "button": "cmdReport",
+  "ok": true,
+  "detail": "report opened (32356 bytes), title present"
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "MLS Job App Problems",
+  "button": "cmdReport (filtered)",
+  "ok": true,
+  "detail": "3 of 14 rows -> the report is 8742 bytes vs 32356"
+ }
+]

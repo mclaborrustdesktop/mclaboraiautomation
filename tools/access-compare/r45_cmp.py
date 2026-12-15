@@ -458,6 +458,28 @@ def multijobs():
     report("Multiple Jobs per Employee", n_acc, n_web, diffs, "(Count + Append + UpdateMisc saved queries in Access over 3 weeks: 2 with multi-job employees, 1 empty; NotMostRecent is VBA, checked in the test suite)")
 
 
+JOB_TXT = ("CustomerID", "CustBusName", "Salesman", "PullDownProjStatus", "SiteName", "SiteStreet", "SiteCity", "PullDownState", "SiteForemanName", "SiteForemanPhone", "ProjStartTime", "PullDownExpenseType")
+
+
+def _cmp_job_rows(acc, wmap, wk, key=lambda a, wk: (a["ProjectID"], wk)):
+    diffs = []
+    for a in acc:
+        w = wmap.get(key(a, wk))
+        if w is None:
+            diffs.append(f"{key(a, wk)} missing on the website")
+            continue
+        for fld in JOB_TXT:
+            if (a.get(fld) or None) != (w.get(fld) or None):
+                diffs.append(f"{key(a, wk)} {fld}: Access {a.get(fld)!r} website {w.get(fld)!r}")
+        for fld in ("ARateQty", "BRateQty", "CRateQty", "ExpensePayRate", "ExpenseBillRate"):
+            if not close(a.get(fld), w.get(fld), 1e-6):
+                diffs.append(f"{key(a, wk)} {fld}: Access {a.get(fld)} website {w.get(fld)}")
+        for fld in ("OCIPJob", "RateJob", "ShiftDifferential", "JobBeingManned"):
+            if bool(a.get(fld)) != bool(w.get(fld)):
+                diffs.append(f"{key(a, wk)} {fld}: Access {a.get(fld)} website {w.get(fld)}")
+    return diffs
+
+
 # ============================================================================ Current Jobs (frmProjectSearch, round 47): the CurrentJobs select + AppendCurrentJobs saved queries in Access
 def currentjobs():
     wk = q("SELECT substr(WeekEndingDate,1,10), COUNT(DISTINCT ProjectID) FROM tblTracking WHERE ProjectID IS NOT NULL AND substr(WeekEndingDate,1,10) <= date('now','+14 day') GROUP BY 1 ORDER BY 2 DESC LIMIT 1")[0][0]
@@ -488,31 +510,115 @@ def currentjobs():
         "steps": [{"def": "qryProjectSearchHolding_CurrentJobs", "sql": sql_of("qryProjectSearchHolding_CurrentJobs", [], "r47")}, {"q": "AppendCurrentJobs", "sql": sql_of("qryProjectSearchHolding_AppendCurrentJobs", [], "r47")}],
         "dump": ["tblProjectSearchHolding"]}
     out = run("currentjobs", spec)
-    acc = [a for a in arr(out["tblProjectSearchHolding"]) if str(a["WeekEndingDate"])[:10] == wk]
-    web = api(f"/api/tracking/project-search/current-jobs?week={wk}")["rows"]
-    wmap = {(r["ProjectID"], str(r["WeekEndingDate"])[:10]): r for r in web}
-    diffs = []
-    for a in acc:
-        w = wmap.get((a["ProjectID"], wk))
-        if w is None:
-            diffs.append(f"project {a['ProjectID']} missing on the website")
-            continue
-        for fld in ("CustomerID", "CustBusName", "Salesman", "PullDownProjStatus", "SiteName", "SiteStreet", "SiteCity", "PullDownState", "SiteForemanName", "SiteForemanPhone", "ProjStartTime", "PullDownExpenseType"):
-            if (a.get(fld) or None) != (w.get(fld) or None):
-                diffs.append(f"project {a['ProjectID']} {fld}: Access {a.get(fld)!r} website {w.get(fld)!r}")
-        for fld in ("ARateQty", "BRateQty", "CRateQty", "ExpensePayRate", "ExpenseBillRate"):
-            if not close(a.get(fld), w.get(fld), 1e-6):
-                diffs.append(f"project {a['ProjectID']} {fld}: Access {a.get(fld)} website {w.get(fld)}")
-        for fld in ("OCIPJob", "RateJob", "ShiftDifferential", "JobBeingManned"):
-            if bool(a.get(fld)) != bool(w.get(fld)):
-                diffs.append(f"project {a['ProjectID']} {fld}: Access {a.get(fld)} website {w.get(fld)}")
-    for k in set(wmap) - {(a["ProjectID"], wk) for a in acc}:
-        diffs.append(f"{k} only on the website")
-    report("Current Jobs (Project Search)", len(acc), len(web), diffs, f"(week {wk}: the CurrentJobs select + AppendCurrentJobs saved queries in Access; the 7 unapproved columns are NULL in the local tables)")
+    accall = arr(out["tblProjectSearchHolding"])
+    weeks = [r[0] for r in q("SELECT DISTINCT substr(WeekEndingDate,1,10) FROM tblTracking WHERE ProjectID IS NOT NULL ORDER BY 1")]
+    diffs, n_acc, n_web = [], 0, 0
+    for wk in weeks:
+        acc = [a for a in accall if str(a["WeekEndingDate"])[:10] == wk]
+        web = api(f"/api/tracking/project-search/current-jobs?week={wk}")["rows"]
+        n_acc += len(acc); n_web += len(web)
+        wmap = {(r["ProjectID"], str(r["WeekEndingDate"])[:10]): r for r in web}
+        diffs += _cmp_job_rows(acc, wmap, wk)
+        for k in set(wmap) - {(a["ProjectID"], wk) for a in acc}:
+            diffs.append(f"{k} only on the website")
+    report("Current Jobs (Project Search)", n_acc, n_web, diffs, f"({len(weeks)} weeks, every week of the data: the CurrentJobs select + AppendCurrentJobs saved queries in Access; the 7 unapproved columns are NULL in the local tables)")
+
+
+# ============================================================================ Project Search modes (round 48): AllJobs / OCIP / Rate / Shift Differential / Job Employees saved queries in Access
+def _pm_tables(mode_cols):
+    pcols = [["ProjectID", "l"], ["CustomerID", "l"], ["SiteName", "s"], ["SiteStreet", "s"], ["SiteStateCityID", "l"], ["SiteForemanID", "l"], ["ProjStatusID", "l"], ["ExpenseTypeID", "l"], ["ProjStartTime", "s"], ["ProjNote", "m"],
+             ["ProjOfficeNote", "m"], ["StartDate", "t"], ["EndDate", "t"], ["OCIPJob", "b"], ["RateJob", "b"], ["ShiftDifferential", "b"], ["JobBeingManned", "b"], ["ARateQty", "l"], ["BRateQty", "l"], ["CRateQty", "l"],
+             ["ExpensePayRate", "d"], ["ExpenseBillRate", "d"], ["ProjectGeneralContractorID", "l"], ["ProjectOwnerID", "l"], ["ARateNote", "s"], ["BRateNote", "s"], ["CRateNote", "s"], ["CustomerCertMailNumber", "s"], ["DateNoticeWasSent", "t"]]
+    P = q("""SELECT ProjectID, CustomerID, SiteName, SiteStreet, SiteStateCityID, SiteForemanID, ProjStatusID, ExpenseTypeID, ProjStartTime, ProjNote, ProjOfficeNote, StartDate, EndDate,
+             OCIPJob, RateJob, ShiftDifferential, JobBeingManned, ARateQty, BRateQty, CRateQty, ExpensePayRate, ExpenseBillRate, ProjectGeneralContractorID FROM tblProject""")
+    prows = [[d10(v) if i in (11, 12) else v for i, v in enumerate(r)] + [None] * 6 for r in P]
+    return [
+        {"name": "tblProject", "cols": pcols, "rows": prows},
+        {"name": "tblCustomer", "cols": [["CustomerID", "l"], ["CustBusName", "s"], ["SalesmanID", "l"]], "rows": q("SELECT CustomerID, CustBusName, SalesmanID FROM tblCustomer")},
+        {"name": "tblPullDownSalesman", "cols": [["PullDownSalesmanID", "l"], ["PullDownSalesmanFName", "s"], ["PullDownSalesmanLName", "s"]], "rows": q("SELECT PullDownSalesmanID, PullDownSalesmanFName, PullDownSalesmanLName FROM tblPullDownSalesman")},
+        {"name": "tblPullDownProjStatus", "cols": [["PullDownProjStatusID", "l"], ["PullDownProjStatus", "s"]], "rows": q("SELECT PullDownProjStatusID, PullDownProjStatus FROM tblPullDownProjStatus")},
+        {"name": "tblPullDownExpenseTypes", "cols": [["PullDownExpenseTypeID", "l"], ["PullDownExpenseType", "s"]], "rows": q("SELECT PullDownExpenseTypeID, PullDownExpenseType FROM tblPullDownExpenseTypes")},
+        {"name": "tblCustomerForeman", "cols": [["CustomerForemanID", "l"], ["CustomerForeman", "s"], ["CustomerForemanPhone", "s"]], "rows": q("SELECT CustomerForemanID, CustomerForeman, CustomerForemanPhone FROM tblCustomerForeman")},
+        {"name": "tblPullDownStateCities", "cols": [["PullDownStateCityID", "l"], ["StateID", "l"], ["City", "s"]], "rows": q("SELECT PullDownStateCityID, StateID, City FROM tblPullDownStateCities")},
+        {"name": "tblPullDownStates", "cols": [["PullDownStateID", "l"], ["PullDownState", "s"]], "rows": q("SELECT PullDownStateID, PullDownState FROM tblPullDownStates")},
+        {"name": "tblProjectGeneralContractors", "cols": [["ProjectGeneralContractorID", "l"], ["ProjectGeneralContractorCertMailNumber", "s"]], "rows": []},
+        {"name": "tblProjectOwners", "cols": [["ProjectOwnerID", "l"], ["ProjectOwnerCertMailNumber", "s"]], "rows": []},
+        {"name": "tblCustomerWeeks", "cols": [["CustomerID", "l"], ["WeekEndingDate", "t"], ["AssignYear", "l"], ["AssignWeek", "l"], ["CustomerWeekSalesmanID", "l"]],
+         "rows": q("SELECT CustomerID, substr(WeekEndingDate,1,10), AssignYear, AssignWeek, CustomerWeekSalesmanID FROM tblCustomerWeeks")},
+        {"name": "tblProjectWeeks", "cols": [["ProjectID", "l"], ["AssignYear", "l"], ["AssignWeek", "l"], ["WeekEndingDate", "t"], ["HLinkRateReport", "s"], ["HLinkRateReportUserName", "s"], ["HLinkRateReportTimestamp", "t"]],
+         "rows": [list(r) + [None, None, None] for r in q("SELECT ProjectID, AssignYear, AssignWeek, substr(WeekEndingDate,1,10) FROM tblProjectWeeks")]},
+        {"name": "tblEmployee", "cols": [["EmployeeID", "l"], ["EmLastName", "s"], ["EmFirstName", "s"], ["EmMiddle", "s"], ["EmStateCityID", "l"], ["EmMobilePhone", "s"]],
+         "rows": q("SELECT EmployeeID, EmLastName, EmFirstName, EmMiddle, EmStateCityID, EmMobilePhone FROM tblEmployee")},
+        {"name": "tblProjectSearchHolding", "cols": mode_cols, "rows": []}]
+
+
+BASE_HOLD = [["ProjectID", "l"], ["CustomerID", "l"], ["CustBusName", "s"], ["Salesman", "s"], ["PullDownProjStatus", "s"], ["SiteName", "s"], ["SiteStreet", "s"], ["SiteCity", "s"], ["PullDownState", "s"], ["SiteForemanName", "s"],
+             ["SiteForemanPhone", "s"], ["ProjStartTime", "s"], ["ProjNote", "m"], ["ProjOfficeNote", "m"], ["StartDate", "t"], ["EndDate", "t"], ["OCIPJob", "b"], ["RateJob", "b"], ["ShiftDifferential", "b"], ["JobBeingManned", "b"],
+             ["ARateQty", "l"], ["ARateNote", "s"], ["BRateQty", "l"], ["BRateNote", "s"], ["CRateQty", "l"], ["CRateNote", "s"], ["PullDownExpenseType", "s"], ["ExpensePayRate", "d"], ["ExpenseBillRate", "d"],
+             ["CustomerCertMailNumber", "s"], ["GCCertMailNumber", "s"], ["OwnerCertMailNumber", "s"], ["DateNoticeWasSent", "t"]]
+
+
+def projectmodes():
+    # the demo data has only 6 project weeks and none for a rate job: seed project-week rows (as Access keeps one per tracked project week) for every second tracked week of the rate jobs in the ISOLATED test database, remove them afterwards
+    import sqlite3 as _s3
+    wr = _s3.connect(DB)
+    ids = []
+    try:
+        have = {(r[0], r[1], r[2]) for r in wr.execute("SELECT ProjectID, AssignYear, AssignWeek FROM tblProjectWeeks")}
+        rows = wr.execute("SELECT DISTINCT t.ProjectID, t.AssignYear, t.AssignWeek, substr(t.WeekEndingDate,1,10) FROM tblTracking t JOIN tblProject p ON p.ProjectID = t.ProjectID WHERE p.RateJob = 1 ORDER BY 1, 4").fetchall()
+        for i, (pid, ay, aw, we) in enumerate(rows):
+            if i % 2 == 0 and (pid, ay, aw) not in have:
+                cur = wr.execute("INSERT INTO tblProjectWeeks (ProjectID, AssignYear, AssignWeek, WeekEndingDate) VALUES (?,?,?,?)", (pid, ay, aw, we + " 00:00:00.000000"))
+                ids.append(cur.lastrowid)
+        wr.commit()
+        print("seeded project weeks", len(ids))
+        _projectmodes(wr)
+    finally:
+        if ids:
+            wr.executemany("DELETE FROM tblProjectWeeks WHERE ProjectWeekID = ?", [(i,) for i in ids])
+            wr.commit()
+        wr.close()
+
+
+def _projectmodes(wr):
+    staff = q("SELECT OfficeStaffID FROM tblPayrollCoOnSitePermissions GROUP BY OfficeStaffID ORDER BY COUNT(*) DESC LIMIT 1")[0][0]
+    perm = {r[0] for r in q("SELECT PayrollCoOnSiteID FROM tblPayrollCoOnSitePermissions WHERE OfficeStaffID = ?", staff)}
+    for mode, qname, extra in (("All Jobs", "AppendAllJobs", []), ("OCIP Jobs", "AppendOCIPJobs", [["WeekEndingDate", "t"]]), ("Shift Differential Jobs", "AppendShiftDifferentialJobs", [["WeekEndingDate", "t"]]),
+                               ("Rate Jobs", "AppendRateJobs", [["WeekEndingDate", "t"], ["HLinkRateReport", "s"], ["HLinkRateReportUserName", "s"], ["HLinkRateReportTimestamp", "t"]]),
+                               ("Job Employees", "AppendJobEmployees", [["EmployeeID", "l"], ["EmLastName", "s"], ["EmFirstName", "s"], ["EmMiddle", "s"], ["EmCity", "s"], ["EmState", "s"], ["EmMobilePhone", "s"]])):
+        tabs = _pm_tables(BASE_HOLD + extra)
+        trk = q("SELECT t.ProjectID, t.CustomerID, c.CustBusName, substr(t.WeekEndingDate,1,10), t.AssignYear, t.AssignWeek, t.EmployeeID, t.PayrollCoOnSiteID FROM tblTracking t LEFT JOIN tblCustomer c ON c.CustomerID = t.CustomerID")
+        if mode == "Job Employees":
+            trk = [r for r in trk if r[7] in perm]            # the website's payroll-company rule (the Access query has no such join)
+        tabs.append({"name": "tblTracking", "cols": [["ProjectID", "l"], ["CustomerID", "l"], ["CustomerBusName", "s"], ["WeekEndingDate", "t"], ["AssignYear", "l"], ["AssignWeek", "l"], ["EmployeeID", "l"], ["PayrollCoOnSiteID", "l"]], "rows": trk})
+        steps = [{"def": "qryProjectSearchHolding_AllJobs", "sql": sql_of("qryProjectSearchHolding_AllJobs", [], "r47")}] if mode == "All Jobs" else []
+        steps.append({"q": qname, "sql": sql_of("qryProjectSearchHolding_" + qname, [], "r47")})
+        out = run("pm_" + qname, {"tables": tabs, "steps": steps, "dump": ["tblProjectSearchHolding"]})
+        acc = arr(out["tblProjectSearchHolding"])
+        web = api("/api/tracking/project-search/jobs?mode=" + mode.replace(" ", "%20"))["rows"]
+        if mode == "All Jobs":
+            kf = lambda a, wk: (a["ProjectID"], None)                                              # noqa: E731
+            wmap = {(r["ProjectID"], None): r for r in web}
+        elif mode == "Job Employees":
+            kf = lambda a, wk: (a["ProjectID"], a["EmployeeID"], a["CustomerID"], a["Salesman"])    # noqa: E731
+            wmap = {(r["ProjectID"], r["EmployeeID"], r["CustomerID"], r["Salesman"]): r for r in web}
+        else:
+            kf = lambda a, wk: (a["ProjectID"], str(a["WeekEndingDate"])[:10])                      # noqa: E731
+            wmap = {(r["ProjectID"], str(r["WeekEndingDate"])[:10]): r for r in web}
+        diffs = _cmp_job_rows(acc, wmap, None, kf)
+        if mode == "Job Employees":
+            for a in acc:
+                w = wmap.get(kf(a, None))
+                if w:
+                    for fld in ("EmLastName", "EmFirstName", "EmMiddle", "EmCity", "EmState", "EmMobilePhone"):
+                        if (a.get(fld) or None) != (w.get(fld) or None):
+                            diffs.append(f"{kf(a, None)} {fld}: Access {a.get(fld)!r} website {w.get(fld)!r}")
+        diffs += [f"{k} only on the website" for k in set(wmap) - {kf(a, None) for a in acc}]
+        report("Project Search: " + mode, len(acc), len(web), diffs, f"(the {qname} saved query ran in Access; unapproved columns NULL" + ("; restricted to the staff member's payroll companies" if mode == "Job Employees" else "") + ")")
 
 
 if __name__ == "__main__":
-    for fn in (yearly, review, fulltime, rates, weeknums, hoursweek, invmargin, multijobs, currentjobs):
+    for fn in (yearly, review, fulltime, rates, weeknums, hoursweek, invmargin, multijobs, currentjobs, projectmodes):
         if len(sys.argv) > 1 and fn.__name__ not in sys.argv[1:]:
             continue
         try:
