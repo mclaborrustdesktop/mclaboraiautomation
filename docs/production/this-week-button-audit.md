@@ -1,936 +1,983 @@
-# This Week - button-by-button audit of the destination forms (round 45, 2026-12-14)
+# This Week - button-by-button audit of the destination forms (round 46, 2026-12-15)
 
-Every visible command / toggle button of the forms reachable from the 71 visible menu entries, from the Access SaveAsText exports (font-name artefacts excluded). One row per form x button; the state is the best state over the entries that open the form (a form shared by several entries is listed once; BLOCKED entries are blocked by their own data).
+Every visible command / toggle button of the forms reachable from the 71 visible menu entries, plus the This Week main-screen modes of the Assigned Employee form (T Sheets HL Tracking, Job App Problems). One row per form x button (a form shared by several entries is listed once).
 
-**State rules.** VERIFIED = the website control exists AND a suite presses it and asserts the effect (view toggles: the grid shows exactly that saved view's visible columns; Export: a real .xlsx with the grid rows; Save / Delete View: the saved-view list changes; Help: the form's own help topic; refresh buttons: a new data request and rows; ...). PARTIAL = the control exists but no suite asserts its effect, or the entry opens the website's own page instead of the Access form. BLOCKED = the entry's data is restricted / unavailable. NOT IMPLEMENTED = approved data exists but no control. Opening a window is never counted as VERIFIED on its own.
+**State rules.** VERIFIED = the website control exists AND a browser suite presses it and asserts the effect against the Access VBA / query behaviour (never just 'a window opened'); the modes it was asserted in are listed. PARTIAL = the control exists but its effect is not asserted, or it is limited (stated). BLOCKED = the entry's data or action is withheld, with its CATEGORY. NOT IMPLEMENTED = no website control, or the website's own page replaces the Access form.
+**Access parity.** 'from the exported VBA / queries' means the expected behaviour was read from the Access export; the buttons were NOT run in Access. The direct Access comparisons (saved queries executed in real Access, geometry of the real forms) are in this-week-access-inventory.md.
 
-**Totals (unique form x button): 701 - VERIFIED 105, PARTIAL 191, BLOCKED 405, NOT IMPLEMENTED 0.** Per menu entry (a shared form counted once per entry): 1343 rows.
+**Totals (701 form x button): VERIFIED 203, PARTIAL 21, BLOCKED 398, NOT IMPLEMENTED 79.**
+
+| State | Category | Buttons |
+|---|---|---|
+| BLOCKED | Disabled write-back | 9 |
+| BLOCKED | Intentional security restriction | 76 |
+| BLOCKED | Pending owner approval | 255 |
+| BLOCKED | Unavailable database fields | 58 |
+| NOT IMPLEMENTED | Implementation limitation | 79 |
+| PARTIAL | Disabled write-back | 1 |
+| PARTIAL | Implementation limitation | 4 |
+| PARTIAL | Pending owner approval | 16 |
+| VERIFIED | - | 203 |
+
+## Blocked entries: the exact reason and what would unblock them
+
+| Entry | Category | Why | What would unblock it |
+|---|---|---|---|
+| Copy to Per Diem | Intentional security restriction | needs the health-insurance id of the employee's payroll company + denormalized customer columns; the action itself writes (per diem) | not requested; write-back would also be needed |
+| Datapay App | Intentional security restriction | employee application with bank-account type, ID titles, referral sources (personal and financial data) and it writes | not requested |
+| Employee Health Ins By Month Report | Intentional security restriction | tblEmployee health-insurance columns + tblPullDownHealthInsuranceFlags (health data) | not requested |
+| Health Ins | Intentional security restriction | health-insurance records are excluded from the mirror | not requested |
+| ID Drivers License | Intentional security restriction | government ID title / expiry columns of tblEmployee | not requested |
+| Interview Questions | Intentional security restriction | tblEmployee.InterviewQuestions(+Notes): personal HR notes | owner decision (columns exist, sensitivity high) |
+| OSHA Link Sent Report | Intentional security restriction | tblEmployee.OSHANumber(+SentTimestamp/UserName): the employee's OSHA card number | owner decision (3 columns) |
+| Phone Number Search | Intentional security restriction | insurance claims adjusters, accident reports, employee references, project owners (injury / personal contact data) | not requested |
+| Resume or Work History | Intentional security restriction | tblEmployee.ResumeOrWorkHistory(+Notes): personal HR notes | owner decision |
+| Web App HSG | Intentional security restriction | employee application: race, references, contact titles (personal data) and it writes | not requested |
+| Web App MLS | Intentional security restriction | employee application: contact titles, referral sources (personal data) and it writes | not requested |
+| 401(k) Report | Pending owner approval | tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblEmployeePayrollCoOnSite (benefit / payroll data) | owner approval |
+| Employee Advance Report | Pending owner approval | tblEmployeeAdvances, tblPayrollAdjustments.EmployeeAdvanceID, gross-payroll helper (payroll / financial data) | owner approval of 2 tables + 1 column |
+| Employee Bonus Expense Report | Pending owner approval | referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRefStatusID / AccumulatedReferralNotes, tblPayrollAdjustments.EmployeeReferredID | owner approval |
+| Employee Research | Pending owner approval | tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office research notes on employees) | owner approval of 2 tables |
+| Insurance Certificate Request Report | Pending owner approval | tblCustomerInsuranceCertReqs | owner approval of the table |
+| Insurance Certificate Request Search | Pending owner approval | tblCustomerInsuranceCertReqs (customer insurance certificate requests) | owner approval of the table |
+| Invoices Contact Report | Pending owner approval | tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.CreditTermLimitID + credit-term lookup | owner approval (see the field-level request) |
+| Job Address and WCC Changes | Pending owner approval | tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | owner approval of 2 tables |
+| Manpower Contact Report | Pending owner approval | tblQBOpenInvoices + credit-term limits | owner approval (see the field-level request) |
+| Schooling Report | Pending owner approval | tblEmployeeSchooling (employee deductions) | owner approval of the table |
+| Seamus Lien Summary | Pending owner approval | tblQBOpenInvoices, tblProjectOwners, project NOI / NOC document links | owner approval (field-level request in this-week-approvals-and-permissions-r45.md) |
+| Seamus QB | Pending owner approval | tblQBOpenInvoices, tblPullDownAging, credit terms, tblCustomer.ARInvoiceNotes / QBCustomerID | owner approval (see the field-level request) |
+| Tools Report | Pending owner approval | tblEmployeeTools (employee deductions) | owner approval of the table |
+| Verify Hours Contact Report | Pending owner approval | tblQBOpenInvoices + credit-term limits | owner approval (see the field-level request) |
+| Assignments | Unavailable database fields | tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityID / SiteState | approval of 1 lookup table + 2 columns (low sensitivity) |
+| Directions | Unavailable database fields | tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, tblProject.ProjectExcludeFromDirections (the denormalized site columns are derivable) | approval of 1 table + 2 flag columns (low sensitivity) |
+| Placeholders | Unavailable database fields | same as Assignments | same |
+| Referral Agencies | Unavailable database fields | same as Assignments | same |
 
 ## frmAccumulatedReferralSearch - 16 BLOCKED
 entries: Employee Bonus Expense Report
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | closes, prompts |  | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
-| cmdReferralReport | Referral Report | opens frmAccumulatedReferralEmployeeSearch, prompts |  | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
-| cmdShortcuts | &Shortcuts | no handler found |  | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
-| cmdZero | Zero | prompts |  | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
-| tglView01 | Default | no handler found |  | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
-| tglView02 | View 02 | no handler found |  | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
-| tglView05 | View 05 | no handler found |  | - | - | BLOCKED | tblPullDownAccRefStatus; tblEmployee.AccRefStatusID; tblEmployee.AccumulatedReferralNotes; tblPayrollAdjustmen |
+| cmdAction | OK | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
+| cmdReferralReport | Referral Report | opens frmAccumulatedReferralEmployeeSearch, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
+| cmdShortcuts | &Shortcuts | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
+| tglView02 | View 02 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: referral bonus data: tblPullDownAccRefStatus, tblEmployee.AccRe | BLOCKED | Pending owner approval: owner approval |
 
-## frmActiveCustomersSearch - 4 PARTIAL, 14 VERIFIED
+## frmActiveCustomersSearch - 18 VERIFIED
 entries: Active Customers
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | prompts |  | WeekSearch.tsx | - | PARTIAL | bound in WeekSearch.tsx; no suite asserts the result after clicking it |
-| cmdCancel | Cancel | closes, prompts |  | page.tsx, WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdClearFilters | Clear Filters | filters, prompts |  | WeekSearch.tsx | - | PARTIAL | bound in WeekSearch.tsx; no suite asserts the result after clicking it |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | page.tsx, WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdExportView | Export View | export, filters, prompts | yes | WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdHelp | &Help | no handler found |  | page.tsx, WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | page.tsx, WeekSearch.tsx | tw_pass37_browser.py:49, tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, WeekSearch.tsx; asserted in tw_pass37_browser.py:49, tw_pass39_buttons.py (sweep) |
-| cmdReportDateChangeNext | Next | no handler found |  | WeekSearch.tsx | - | PARTIAL | bound in WeekSearch.tsx; no suite asserts the result after clicking it |
-| cmdReportDateChangeNow | Now | no handler found |  | WeekSearch.tsx | - | PARTIAL | bound in WeekSearch.tsx; no suite asserts the result after clicking it |
-| cmdReportDateChangePrevious | Previous | no handler found |  | WeekSearch.tsx | tw_pass37_browser.py:57 | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass37_browser.py:57 |
-| cmdSaveView | Save View | prompts, refreshes |  | page.tsx, WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdWeekEndingDateRefresh | Refresh | prompts, refreshes |  | WeekSearch.tsx | tw_pass37_browser.py:68, tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass37_browser.py:68, tw_pass39_buttons.py (sweep) |
-| cmdZero | Zero | prompts |  | WeekSearch.tsx | tw_pass37_browser.py:74, tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass37_browser.py:74, tw_pass39_buttons.py (sweep) |
-| tglView01 | Default | no handler found |  | WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView02 | View 02 | no handler found |  | WeekSearch.tsx | tw_pass37_browser.py:71, tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass37_browser.py:71, tw_pass39_buttons.py (sweep) |
-| tglView03 | View 03 | no handler found |  | WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView04 | View 04 | no handler found |  | WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView05 | View 05 | no handler found |  | WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
+| cmdAction | OK | prompts |  |  | asserted in: Active Customers | VERIFIED |  |
+| cmdCancel | Cancel | closes, prompts |  |  | asserted in: Active Customers | VERIFIED |  |
+| cmdClearFilters | Clear Filters | filters, prompts |  |  | asserted in: Active Customers | VERIFIED |  |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes |  | asserted in: Active Customers | VERIFIED |  |
+| cmdExportView | Export View | export, filters, prompts | yes |  | asserted in: Active Customers | VERIFIED |  |
+| cmdHelp | &Help | no handler found |  |  | asserted in: Active Customers | VERIFIED |  |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes |  | asserted in: Active Customers | VERIFIED |  |
+| cmdReportDateChangeNext | Next | no handler found |  |  | asserted in: Active Customers | VERIFIED |  |
+| cmdReportDateChangeNow | Now | no handler found |  |  | asserted in: Active Customers | VERIFIED |  |
+| cmdReportDateChangePrevious | Previous | no handler found |  |  | asserted in: Active Customers | VERIFIED |  |
+| cmdSaveView | Save View | prompts, refreshes |  |  | asserted in: Active Customers | VERIFIED |  |
+| cmdWeekEndingDateRefresh | Refresh | prompts, refreshes |  |  | asserted in: Active Customers | VERIFIED |  |
+| cmdZero | Zero | prompts |  |  | asserted in: Active Customers | VERIFIED |  |
+| tglView01 | Default | no handler found |  |  | asserted in: Active Customers | VERIFIED |  |
+| tglView02 | View 02 | no handler found |  |  | asserted in: Active Customers | VERIFIED |  |
+| tglView03 | View 03 | no handler found |  |  | asserted in: Active Customers | VERIFIED |  |
+| tglView04 | View 04 | no handler found |  |  | asserted in: Active Customers | VERIFIED |  |
+| tglView05 | View 05 | no handler found |  |  | asserted in: Active Customers | VERIFIED |  |
 
-## frmAssignedEmployeeSearch - 13 VERIFIED, 40 PARTIAL
+## frmAssignedEmployeeSearch - 43 VERIFIED, 2 PARTIAL, 1 NOT IMPLEMENTED, 7 BLOCKED
 entries: Attendance, Deleted Employees, Email Addresses, Employee Licenses, Face Meeting, Health Ins, ID Drivers License, Interview Questions, OSHA, Resume or Work History, Smart Phone
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| Toggle10 | All Hours Not In | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| Toggle11 | All T Sheets Not In | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| Toggle20 | Last Week | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| Toggle21 | This Week | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| Toggle22 | Next Week | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| Toggle25 | All T Sheets In | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| Toggle26 | All | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| Toggle27 | All Hours In | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| Toggle38 | All Verify Sent | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| Toggle39 | All Verify Not Sent | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| Toggle48 | Co Verify Not In | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| Toggle49 | Co Verify In | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| cmdAction | OK | closes, prompts |  | AssignedSearch.tsx | tw_pass34_browser.py:83 | VERIFIED | bound in AssignedSearch.tsx; asserted in tw_pass34_browser.py:83 |
-| cmdCancel | Cancel | closes, prompts |  | AssignedSearch.tsx, page.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in AssignedSearch.tsx, page.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdClearHL | Clear HL | queries / writes, prompts | yes | AssignedSearch.tsx, page.tsx | - | PARTIAL | bound in AssignedSearch.tsx, page.tsx; no suite asserts the result after clicking it |
-| cmdClearSelect | Clear | queries / writes, prompts, refreshes | yes | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| cmdCurrentWeekVsRefresh | Refresh | prompts, refreshes |  | AssignedSearch.tsx | tw_pass34_browser.py:121 | VERIFIED | bound in AssignedSearch.tsx; asserted in tw_pass34_browser.py:121 |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | AssignedSearch.tsx, page.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in AssignedSearch.tsx, page.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdEmailAllHoursNotIn | Email All Hours Not In | prompts |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| cmdEmailAllTSheetsNotIn | Email All T Sheets Not In | prompts |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| cmdExportView | Export View | export, filters, prompts | yes | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| cmdHLinkTimesheetBrowse | Browse | queries / writes, prompts | yes | AssignedSearch.tsx, page.tsx | - | PARTIAL | bound in AssignedSearch.tsx, page.tsx; no suite asserts the result after clicking it |
-| cmdHelp | &Help | no handler found |  | AssignedSearch.tsx, page.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in AssignedSearch.tsx, page.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdNoLiveCheck | No Live Check | queries / writes, prompts | yes | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| cmdQuickRefresh | Quick Refresh | queries, prompts, refreshes |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| cmdRefresh | Refresh | queries / writes, prompts, refreshes | yes | AssignedSearch.tsx, page.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in AssignedSearch.tsx, page.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdReport | Report | report, filters, closes, prompts |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| cmdSaveView | Save View | prompts, refreshes |  | AssignedSearch.tsx, page.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in AssignedSearch.tsx, page.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdSelectAll | All | filters, queries / writes, prompts, refreshes | yes | AssignedSearch.tsx, page.tsx | - | PARTIAL | bound in AssignedSearch.tsx, page.tsx; no suite asserts the result after clicking it |
-| cmdSendAsText | Send as Text | prompts |  | AssignedSearch.tsx, page.tsx | - | PARTIAL | bound in AssignedSearch.tsx, page.tsx; no suite asserts the result after clicking it |
-| cmdSendLiveCheck | Send Live Check | queries / writes, prompts | yes | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| cmdTSHistory | TS History | opens frmEmployeeTimesheethistory, prompts |  | AssignedSearch.tsx, page.tsx | - | PARTIAL | bound in AssignedSearch.tsx, page.tsx; no suite asserts the result after clicking it |
-| cmdTextVerifyOnJob | Text Verify on Job | prompts |  | AssignedSearch.tsx, page.tsx | - | PARTIAL | bound in AssignedSearch.tsx, page.tsx; no suite asserts the result after clicking it |
-| cmdWeekEndingDateRefresh | Refresh | prompts, refreshes |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| cmdZero | Zero | prompts |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| tglView01 | Default | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| tglView02 | Hr Notes | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| tglView03 | Text Info | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| tglView04 | V Co Text | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| tglView05 | Hrs | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| tglView06 | 40 Hours | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| tglView07 | Default | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| tglView08 | View 08 | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| tglView09 | View 09 | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| tglView10 | View 10 | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| tglView11 | View 11 | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| tglView12 | View 12 | no handler found |  | AssignedSearch.tsx | - | PARTIAL | bound in AssignedSearch.tsx; no suite asserts the result after clicking it |
-| tglView13 | Default | no handler found |  | AssignedSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in AssignedSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView14 | View 14 | no handler found |  | AssignedSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in AssignedSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView15 | View 15 | no handler found |  | AssignedSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in AssignedSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView16 | View 16 | no handler found |  | AssignedSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in AssignedSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView17 | View 17 | no handler found |  | AssignedSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in AssignedSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView18 | View 18 | no handler found |  | AssignedSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in AssignedSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
+| Toggle10 | All Hours Not In | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| Toggle11 | All T Sheets Not In | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| Toggle20 | Last Week | no handler found |  |  | asserted in: Job App Problems | VERIFIED |  |
+| Toggle21 | This Week | no handler found |  |  | asserted in: Job App Problems | VERIFIED |  |
+| Toggle22 | Next Week | no handler found |  |  | asserted in: Job App Problems | VERIFIED |  |
+| Toggle25 | All T Sheets In | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| Toggle26 | All | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| Toggle27 | All Hours In | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| Toggle38 | All Verify Sent | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| Toggle39 | All Verify Not Sent | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| Toggle48 | Co Verify Not In | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| Toggle49 | Co Verify In | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| cmdAction | OK | closes, prompts |  |  | asserted in: Attendance, Deleted Employees, Email Addresses, Employee Licenses, Job App Problems, Smart Phone, T Sheets  | VERIFIED |  |
+| cmdCancel | Cancel | closes, prompts |  |  | asserted in: Attendance, Deleted Employees, Email Addresses, Employee Licenses, Job App Problems, Smart Phone, T Sheets  | VERIFIED |  |
+| cmdClearHL | Clear HL | queries / writes, prompts | yes |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| cmdClearSelect | Clear | queries / writes, prompts, refreshes | yes |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| cmdCurrentWeekVsRefresh | Refresh | prompts, refreshes |  |  | asserted in: Deleted Employees | VERIFIED |  |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes |  | asserted in: Attendance, Deleted Employees, Email Addresses, Employee Licenses, Job App Problems, Smart Phone, T Sheets  | VERIFIED |  |
+| cmdEmailAllHoursNotIn | Email All Hours Not In | prompts |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| cmdEmailAllTSheetsNotIn | Email All T Sheets Not In | prompts |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| cmdExportView | Export View | export, filters, prompts | yes |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| cmdHLinkTimesheetBrowse | Browse | queries / writes, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | asserted in: T Sheets HL Tracking; the website states the limitation | PARTIAL | Implementation limitation: Browse picks a timesheet file on the office drives and links it to the HL field; it is don |
+| cmdHelp | &Help | no handler found |  |  | asserted in: Attendance, Deleted Employees, Email Addresses, Employee Licenses, Job App Problems, Smart Phone, T Sheets  | VERIFIED |  |
+| cmdNoLiveCheck | No Live Check | queries / writes, prompts | yes |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| cmdQuickRefresh | Quick Refresh | queries, prompts, refreshes |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| cmdRefresh | Refresh | queries / writes, prompts, refreshes | yes |  | asserted in: Attendance, Deleted Employees, Email Addresses, Employee Licenses, Job App Problems, Smart Phone, T Sheets  | VERIFIED |  |
+| cmdReport | Report | report, filters, closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | Access shows it in the Deleted Employees and MLS Job App Problems modes (rptDeletedEmployees / rptJobAppProblemsMLS prev | NOT IMPLEMENTED | Implementation limitation: rptJobAppProblemsMLS is exported (report engine ready); rptDeletedEmployees still has to be exported |
+| cmdSaveView | Save View | prompts, refreshes |  |  | asserted in: Attendance, Deleted Employees, Email Addresses, Employee Licenses, Job App Problems, Smart Phone, T Sheets  | VERIFIED |  |
+| cmdSelectAll | All | filters, queries / writes, prompts, refreshes | yes |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| cmdSendAsText | Send as Text | prompts |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| cmdSendLiveCheck | Send Live Check | queries / writes, prompts | yes |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| cmdTSHistory | TS History | opens frmEmployeeTimesheethistory, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: T Sheets HL Tracking; the website states the limitation | PARTIAL | Implementation limitation: frmEmployeeTimesheetHistory lists the employee's timesheet files on the office drives; it is opened  |
+| cmdTextVerifyOnJob | Text Verify on Job | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | Access shows it in the Attendance mode and texts the employees' text-message addresses; those carrier / text-address col | BLOCKED | Unavailable database fields: approval of the text-address columns (personal contact data) and write-back |
+| cmdWeekEndingDateRefresh | Refresh | prompts, refreshes |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| cmdZero | Zero | prompts |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| tglView01 | Default | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| tglView02 | Hr Notes | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| tglView03 | Text Info | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| tglView04 | V Co Text | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| tglView05 | Hrs | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| tglView06 | 40 Hours | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| tglView07 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | shown by Access only in the Directions mode (ShowfraViewNameToggles 7, 12), which is blocked | BLOCKED | Unavailable database fields: see Directions |
+| tglView08 | View 08 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | shown by Access only in the Directions mode (ShowfraViewNameToggles 7, 12), which is blocked | BLOCKED | Unavailable database fields: see Directions |
+| tglView09 | View 09 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | shown by Access only in the Directions mode (ShowfraViewNameToggles 7, 12), which is blocked | BLOCKED | Unavailable database fields: see Directions |
+| tglView10 | View 10 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | shown by Access only in the Directions mode (ShowfraViewNameToggles 7, 12), which is blocked | BLOCKED | Unavailable database fields: see Directions |
+| tglView11 | View 11 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | shown by Access only in the Directions mode (ShowfraViewNameToggles 7, 12), which is blocked | BLOCKED | Unavailable database fields: see Directions |
+| tglView12 | View 12 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | shown by Access only in the Directions mode (ShowfraViewNameToggles 7, 12), which is blocked | BLOCKED | Unavailable database fields: see Directions |
+| tglView13 | Default | no handler found |  |  | asserted in: Deleted Employees | VERIFIED |  |
+| tglView14 | View 14 | no handler found |  |  | asserted in: Deleted Employees | VERIFIED |  |
+| tglView15 | View 15 | no handler found |  |  | asserted in: Deleted Employees | VERIFIED |  |
+| tglView16 | View 16 | no handler found |  |  | asserted in: Deleted Employees | VERIFIED |  |
+| tglView17 | View 17 | no handler found |  |  | asserted in: Deleted Employees | VERIFIED |  |
+| tglView18 | View 18 | no handler found |  |  | asserted in: Deleted Employees | VERIFIED |  |
 
-## frmCheckWeeklyRatesSearch - 2 PARTIAL, 10 VERIFIED
+## frmCheckWeeklyRatesSearch - 12 VERIFIED
 entries: Check Weekly Rates
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | closes, prompts |  | WeekSearch.tsx | - | PARTIAL | bound in WeekSearch.tsx; no suite asserts the result after clicking it |
-| cmdCancel | Cancel | closes, prompts |  | page.tsx, WeekSearch.tsx | tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, WeekSearch.tsx; asserted in tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep) |
-| cmdClearFilters | Clear Filters | filters, prompts |  | WeekSearch.tsx | tw_pass38_browser.py:130, tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass38_browser.py:130, tw_pass39_buttons.py (sweep) |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | page.tsx, WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdHelp | &Help | no handler found |  | page.tsx, WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | page.tsx, WeekSearch.tsx | tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, WeekSearch.tsx; asserted in tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep) |
-| cmdReportDateChangeNext | Next | no handler found |  | WeekSearch.tsx | - | PARTIAL | bound in WeekSearch.tsx; no suite asserts the result after clicking it |
-| cmdReportDateChangeNow | Now | no handler found |  | WeekSearch.tsx | tw_pass38_browser.py:99 | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass38_browser.py:99 |
-| cmdReportDateChangePrevious | Previous | no handler found |  | WeekSearch.tsx | tw_pass38_browser.py:94 | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass38_browser.py:94 |
-| cmdSaveView | Save View | prompts, refreshes |  | page.tsx, WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdWeekEndingDateRefresh | Refresh | prompts, refreshes |  | WeekSearch.tsx | tw_pass38_browser.py:75, tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass38_browser.py:75, tw_pass39_buttons.py (sweep) |
-| cmdZero | Zero | prompts |  | WeekSearch.tsx | tw_pass38_browser.py:201, tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass38_browser.py:201, tw_pass39_buttons.py (sweep) |
+| cmdAction | OK | closes, prompts |  |  | asserted in: Check Weekly Rates | VERIFIED |  |
+| cmdCancel | Cancel | closes, prompts |  |  | asserted in: Check Weekly Rates | VERIFIED |  |
+| cmdClearFilters | Clear Filters | filters, prompts |  |  | asserted in: Check Weekly Rates | VERIFIED |  |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes |  | asserted in: Check Weekly Rates | VERIFIED |  |
+| cmdHelp | &Help | no handler found |  |  | asserted in: Check Weekly Rates | VERIFIED |  |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes |  | asserted in: Check Weekly Rates | VERIFIED |  |
+| cmdReportDateChangeNext | Next | no handler found |  |  | asserted in: Check Weekly Rates | VERIFIED |  |
+| cmdReportDateChangeNow | Now | no handler found |  |  | asserted in: Check Weekly Rates | VERIFIED |  |
+| cmdReportDateChangePrevious | Previous | no handler found |  |  | asserted in: Check Weekly Rates | VERIFIED |  |
+| cmdSaveView | Save View | prompts, refreshes |  |  | asserted in: Check Weekly Rates | VERIFIED |  |
+| cmdWeekEndingDateRefresh | Refresh | prompts, refreshes |  |  | asserted in: Check Weekly Rates | VERIFIED |  |
+| cmdZero | Zero | prompts |  |  | asserted in: Check Weekly Rates | VERIFIED |  |
 
 ## frmCopyToPerDiem - 3 BLOCKED
 entries: Copy to Per Diem
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdCopyToPerDiem | Copy to Per Diem | closes, prompts |  | - | - | BLOCKED | tblPullDownHealthInsurance; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteHealthInsuranceID; tblTracking.C |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblPullDownHealthInsurance; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteHealthInsuranceID; tblTracking.C |
-| cmdSelectEmployees | Select Employees | opens frmEmployeeAssignmentSearch, prompts |  | - | - | BLOCKED | tblPullDownHealthInsurance; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteHealthInsuranceID; tblTracking.C |
+| cmdCopyToPerDiem | Copy to Per Diem | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: needs the health-insurance id of the employee's payroll company | BLOCKED | Intentional security restriction: not requested; write-back would also be needed |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: needs the health-insurance id of the employee's payroll company | BLOCKED | Intentional security restriction: not requested; write-back would also be needed |
+| cmdSelectEmployees | Select Employees | opens frmEmployeeAssignmentSearch, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: needs the health-insurance id of the employee's payroll company | BLOCKED | Intentional security restriction: not requested; write-back would also be needed |
 
 ## frmCustomerInsuranceCertReqsReportSearch - 30 BLOCKED
 entries: Insurance Certificate Request Report
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| Toggle26 | This Week | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| Toggle27 | Last Week | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| Toggle46 | This Year | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| Toggle47 | Last Year | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| Toggle57 | Latest Request | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| Toggle58 | All Requests | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdAction | OK | prompts |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdRefreshByCriteria | Refresh | prompts, refreshes |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdReportDateChangeNext | Next | prompts |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdReportDateChangeNow | Now | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdReportDateChangePrevious | Previous | prompts |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdShortcuts | &Shortcuts | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdUpdateColumn | Update Column | prompts |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdWeekEndingDateRefresh | Refresh | prompts, refreshes |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdYearNext | Next | prompts |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdYearPrevious | Previous | prompts |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdZero | Zero | prompts |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| tglReportDateChangeLockStartEnd |  | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| tglView01 | View 01 | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| tglView02 | View 02 | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| tglView05 | View 05 | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
+| Toggle26 | This Week | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| Toggle27 | Last Week | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| Toggle46 | This Year | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| Toggle47 | Last Year | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| Toggle57 | Latest Request | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| Toggle58 | All Requests | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdAction | OK | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdRefreshByCriteria | Refresh | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdReportDateChangeNext | Next | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdReportDateChangeNow | Now | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdReportDateChangePrevious | Previous | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdShortcuts | &Shortcuts | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdUpdateColumn | Update Column | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdWeekEndingDateRefresh | Refresh | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdYearNext | Next | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdYearPrevious | Previous | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| tglReportDateChangeLockStartEnd |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView01 | View 01 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView02 | View 02 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs | BLOCKED | Pending owner approval: owner approval of the table |
 
 ## frmCustomerInsuranceCertReqsSearch - 16 BLOCKED
 entries: Insurance Certificate Request Search
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | closes, prompts |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdRangeRefresh | Refresh | prompts, refreshes |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| cmdZero | Zero | prompts |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| tglView01 | Default | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| tglView02 | View 02 | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| tglView05 | View 05 | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
-| tglView06 | View 06 | no handler found |  | - | - | BLOCKED | tblCustomerInsuranceCertReqs |
+| cmdAction | OK | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdRangeRefresh | Refresh | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView02 | View 02 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView06 | View 06 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblCustomerInsuranceCertReqs (customer insurance certificate re | BLOCKED | Pending owner approval: owner approval of the table |
 
 ## frmDatapayApplication - 9 BLOCKED
 entries: Datapay App
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAddIPGPayrollCo | Add IPG Payroll Co | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownBankAccountTypes; tblPullDownEmployeeContactTitles; tblPullDownHowReferred; tblPullDownIDTitles |
-| cmdClear | Clear | prompts |  | - | - | BLOCKED | tblPullDownBankAccountTypes; tblPullDownEmployeeContactTitles; tblPullDownHowReferred; tblPullDownIDTitles |
-| cmdClose | Close | closes, prompts |  | - | - | BLOCKED | tblPullDownBankAccountTypes; tblPullDownEmployeeContactTitles; tblPullDownHowReferred; tblPullDownIDTitles |
-| cmdConvert | Convert → | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownBankAccountTypes; tblPullDownEmployeeContactTitles; tblPullDownHowReferred; tblPullDownIDTitles |
-| cmdDoNotSave | Do NOT Save | prompts |  | - | - | BLOCKED | tblPullDownBankAccountTypes; tblPullDownEmployeeContactTitles; tblPullDownHowReferred; tblPullDownIDTitles |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblPullDownBankAccountTypes; tblPullDownEmployeeContactTitles; tblPullDownHowReferred; tblPullDownIDTitles |
-| cmdOnboardingLink | Onboarding Link | prompts |  | - | - | BLOCKED | tblPullDownBankAccountTypes; tblPullDownEmployeeContactTitles; tblPullDownHowReferred; tblPullDownIDTitles |
-| cmdPaste | Paste | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownBankAccountTypes; tblPullDownEmployeeContactTitles; tblPullDownHowReferred; tblPullDownIDTitles |
-| cmdSave | Check/Save | opens frmDatapayApplicationMatches, frmEmployeeDataEntry, queries, prompts |  | - | - | BLOCKED | tblPullDownBankAccountTypes; tblPullDownEmployeeContactTitles; tblPullDownHowReferred; tblPullDownIDTitles |
+| cmdAddIPGPayrollCo | Add IPG Payroll Co | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: employee application with bank-account type, ID titles, referra | BLOCKED | Intentional security restriction: not requested |
+| cmdClear | Clear | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: employee application with bank-account type, ID titles, referra | BLOCKED | Intentional security restriction: not requested |
+| cmdClose | Close | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: employee application with bank-account type, ID titles, referra | BLOCKED | Intentional security restriction: not requested |
+| cmdConvert | Convert → | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: employee application with bank-account type, ID titles, referra | BLOCKED | Intentional security restriction: not requested |
+| cmdDoNotSave | Do NOT Save | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: employee application with bank-account type, ID titles, referra | BLOCKED | Intentional security restriction: not requested |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: employee application with bank-account type, ID titles, referra | BLOCKED | Intentional security restriction: not requested |
+| cmdOnboardingLink | Onboarding Link | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: employee application with bank-account type, ID titles, referra | BLOCKED | Intentional security restriction: not requested |
+| cmdPaste | Paste | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: employee application with bank-account type, ID titles, referra | BLOCKED | Intentional security restriction: not requested |
+| cmdSave | Check/Save | opens frmDatapayApplicationMatches, frmEmployeeDataEntry, queries, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: employee application with bank-account type, ID titles, referra | BLOCKED | Intentional security restriction: not requested |
 
 ## frmDirectionsSearch - 18 BLOCKED
 entries: Directions
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | prompts |  | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| cmdClearSelect | Clear | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| cmdSelectAll | All | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| cmdSendEmails | Send Emails | prompts |  | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| cmdShortcuts | &Shortcuts | no handler found |  | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| cmdZero | Zero | prompts |  | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| tglView01 | View 01 | no handler found |  | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| tglView02 | View 02 | no handler found |  | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
-| tglView05 | View 05 | no handler found |  | - | - | BLOCKED | tblPullDownEmails; tblCustomer.CustomerExcludeFromDirections; tblProject.ProjectExcludeFromDirections; tblTrac |
+| cmdAction | OK | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| cmdClearSelect | Clear | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| cmdSelectAll | All | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| cmdSendEmails | Send Emails | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| cmdShortcuts | &Shortcuts | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| tglView01 | View 01 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| tglView02 | View 02 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmails, tblCustomer.CustomerExcludeFromDirections, t | BLOCKED | Unavailable database fields: approval of 1 table + 2 flag columns (low sensitivity) |
 
 ## frmEmployeeAdvanceReportSearch - 12 BLOCKED
 entries: Employee Advance Report
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | Ok | prompts |  | - | - | BLOCKED | tblEmployeeAdvances; tblPayrollAdjustments.EmployeeAdvanceID |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblEmployeeAdvances; tblPayrollAdjustments.EmployeeAdvanceID |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeAdvances; tblPayrollAdjustments.EmployeeAdvanceID |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblEmployeeAdvances; tblPayrollAdjustments.EmployeeAdvanceID |
-| cmdRefresh | Refresh | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeAdvances; tblPayrollAdjustments.EmployeeAdvanceID |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblEmployeeAdvances; tblPayrollAdjustments.EmployeeAdvanceID |
-| tglView01 | Default | no handler found |  | - | - | BLOCKED | tblEmployeeAdvances; tblPayrollAdjustments.EmployeeAdvanceID |
-| tglView02 | View 02 | no handler found |  | - | - | BLOCKED | tblEmployeeAdvances; tblPayrollAdjustments.EmployeeAdvanceID |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblEmployeeAdvances; tblPayrollAdjustments.EmployeeAdvanceID |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblEmployeeAdvances; tblPayrollAdjustments.EmployeeAdvanceID |
-| tglView05 | View 05 | no handler found |  | - | - | BLOCKED | tblEmployeeAdvances; tblPayrollAdjustments.EmployeeAdvanceID |
-| tglView06 | View 06 | no handler found |  | - | - | BLOCKED | tblEmployeeAdvances; tblPayrollAdjustments.EmployeeAdvanceID |
+| cmdAction | Ok | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeAdvances, tblPayrollAdjustments.EmployeeAdvanceID, g | BLOCKED | Pending owner approval: owner approval of 2 tables + 1 column |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeAdvances, tblPayrollAdjustments.EmployeeAdvanceID, g | BLOCKED | Pending owner approval: owner approval of 2 tables + 1 column |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeAdvances, tblPayrollAdjustments.EmployeeAdvanceID, g | BLOCKED | Pending owner approval: owner approval of 2 tables + 1 column |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeAdvances, tblPayrollAdjustments.EmployeeAdvanceID, g | BLOCKED | Pending owner approval: owner approval of 2 tables + 1 column |
+| cmdRefresh | Refresh | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeAdvances, tblPayrollAdjustments.EmployeeAdvanceID, g | BLOCKED | Pending owner approval: owner approval of 2 tables + 1 column |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeAdvances, tblPayrollAdjustments.EmployeeAdvanceID, g | BLOCKED | Pending owner approval: owner approval of 2 tables + 1 column |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeAdvances, tblPayrollAdjustments.EmployeeAdvanceID, g | BLOCKED | Pending owner approval: owner approval of 2 tables + 1 column |
+| tglView02 | View 02 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeAdvances, tblPayrollAdjustments.EmployeeAdvanceID, g | BLOCKED | Pending owner approval: owner approval of 2 tables + 1 column |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeAdvances, tblPayrollAdjustments.EmployeeAdvanceID, g | BLOCKED | Pending owner approval: owner approval of 2 tables + 1 column |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeAdvances, tblPayrollAdjustments.EmployeeAdvanceID, g | BLOCKED | Pending owner approval: owner approval of 2 tables + 1 column |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeAdvances, tblPayrollAdjustments.EmployeeAdvanceID, g | BLOCKED | Pending owner approval: owner approval of 2 tables + 1 column |
+| tglView06 | View 06 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeAdvances, tblPayrollAdjustments.EmployeeAdvanceID, g | BLOCKED | Pending owner approval: owner approval of 2 tables + 1 column |
 
-## frmEmployeeDataEntry - 46 PARTIAL
+## frmEmployeeDataEntry - 4 BLOCKED, 42 NOT IMPLEMENTED
 entries: New Employee MLS, New SUB
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAddIPGPayrollCo | Add IPG Payroll Co | queries / writes, prompts, refreshes | yes | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdAddNew | Employee | opens frmAddNewEmployee, queries / writes, prompts | yes | EmployeeQuickSearch.tsx | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdAddPlaceholder | Placeholder | opens frmAddNewPlaceholder, queries / writes, prompts | yes | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdAddSUB | SUB | opens frmAddNewEmployeeSUB, queries / writes, prompts | yes | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdAvailableManpowerHistory | H | opens frmEmployeePostEmployeeAsAvailableNotesEdit, prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdCopyEmFirstLastAddress | G | prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdCopyForMobileApp | Copy for Mobile App | 042 | prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdCopyFullName | Copy | prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdDelete | Delete | prompts, refreshes |  | page.tsx | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdDeleteLetterHistory | Delete Letter History | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdDeletePostcardHistory | Delete Postcard History | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdDeleteTextHistory | Delete Text History | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdEditEmFullName | Edit | prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdEmployeeDuplicate | Is Duplicate? | queries, prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdEmployeeWorkHistory | Work History | opens frmAssignedEmployeeSearch, prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdFormLetter | Form Letter | opens frmFormLetterEmployee, queries, prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdHelp | &Help | no handler found |  | AssignedSearch.tsx, page.tsx | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdJobApplicationScreen | Job Application Screen | opens frmJobApplication, prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdJobApplicationScreenT_R | Job App Screen T&&R | opens frmJobApplicationT_R, prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdNext | Next | prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdPopulateAll | Populate All | prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdPrevious | Previous | prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdSave | Save | queries, prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdSearchDuplicates | Search Duplicates | opens frmEmployeeSearch3, prompts, refreshes |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdSeeRegularSUB | See Regular / SUB | prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdShortcuts | &Shortcuts | no handler found |  | page.tsx | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdUIHistory | H | opens frmEmployeeOnUnemploymentNotesEdit, prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoBottom01 | 11 Sales | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoBottom02 | T&&R | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoBottom03 | 12 Cancel HI | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoBottom04 | 13 Sick Hours | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoBottom05 | 14 Vacation Hours | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoBottom06 | 15 Options | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoBottom07 | 16 Advances | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoBottom08 | 17 Adjustments | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoBottom09 | 18 401(k) Payments | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoTop01 | 01 Empl Info | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoTop02 | 02 Contacts | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoTop03 | 03 Lic / Questions | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoTop04 | 04 I-9 / W-4 | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoTop05 | 05 OSHA + DOT | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoTop06 | 06 DD | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoTop07 | 07 Health Ins | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoTop08 | 08 Job App Status | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoTop09 | 09 Job App Summary | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglEmployeeInfoTop10 | 10 Rates | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
+| cmdAddIPGPayrollCo | Add IPG Payroll Co | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry opens the website's own page; the Access form is not mirrored | BLOCKED | Disabled write-back: writes data: production write-back is disabled |
+| cmdAddNew | Employee | opens frmAddNewEmployee, queries / writes, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry opens the website's own page; the Access form is not mirrored | BLOCKED | Disabled write-back: writes data: production write-back is disabled |
+| cmdAddPlaceholder | Placeholder | opens frmAddNewPlaceholder, queries / writes, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry opens the website's own page; the Access form is not mirrored | BLOCKED | Disabled write-back: writes data: production write-back is disabled |
+| cmdAddSUB | SUB | opens frmAddNewEmployeeSUB, queries / writes, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry opens the website's own page; the Access form is not mirrored | BLOCKED | Disabled write-back: writes data: production write-back is disabled |
+| cmdAvailableManpowerHistory | H | opens frmEmployeePostEmployeeAsAvailableNotesEdit, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdCopyEmFirstLastAddress | G | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdCopyForMobileApp | Copy for Mobile App | 042 | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdCopyFullName | Copy | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdDelete | Delete | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdDeleteLetterHistory | Delete Letter History | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdDeletePostcardHistory | Delete Postcard History | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdDeleteTextHistory | Delete Text History | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdEditEmFullName | Edit | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdEmployeeDuplicate | Is Duplicate? | queries, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdEmployeeWorkHistory | Work History | opens frmAssignedEmployeeSearch, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdFormLetter | Form Letter | opens frmFormLetterEmployee, queries, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdJobApplicationScreen | Job Application Screen | opens frmJobApplication, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdJobApplicationScreenT_R | Job App Screen T&&R | opens frmJobApplicationT_R, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdNext | Next | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdPopulateAll | Populate All | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdPrevious | Previous | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdSave | Save | queries, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdSearchDuplicates | Search Duplicates | opens frmEmployeeSearch3, prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdSeeRegularSUB | See Regular / SUB | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdShortcuts | &Shortcuts | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdUIHistory | H | opens frmEmployeeOnUnemploymentNotesEdit, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoBottom01 | 11 Sales | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoBottom02 | T&&R | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoBottom03 | 12 Cancel HI | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoBottom04 | 13 Sick Hours | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoBottom05 | 14 Vacation Hours | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoBottom06 | 15 Options | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoBottom07 | 16 Advances | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoBottom08 | 17 Adjustments | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoBottom09 | 18 401(k) Payments | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoTop01 | 01 Empl Info | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoTop02 | 02 Contacts | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoTop03 | 03 Lic / Questions | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoTop04 | 04 I-9 / W-4 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoTop05 | 05 OSHA + DOT | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoTop06 | 06 DD | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoTop07 | 07 Health Ins | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoTop08 | 08 Job App Status | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoTop09 | 09 Job App Summary | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglEmployeeInfoTop10 | 10 Rates | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
 
 ## frmEmployeeHealthInsuranceByMonthSearch - 24 BLOCKED
 entries: Employee Health Ins By Month Report
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| Toggle10 | Alarms | no handler found |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| Toggle26 | All | no handler found |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| Toggle43 | Remove Hide | no handler found |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| Toggle44 | All | no handler found |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| cmdAction | Ok | prompts |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| cmdEditHealthInsurance | Edit Health Insurance | opens frmEmployeeHealthInsuranceSearch, prompts |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| cmdRefresh | Refresh | filters, prompts, refreshes |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| cmdRunFilter1 | Refresh | filters, prompts |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| cmdUpdateHealthInsurance | Update Health Insurance | prompts, refreshes |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| cmdZero | Zero | prompts |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| tglView01 | View 01 | no handler found |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| tglView02 | Notes | no handler found |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| tglView03 |  | no handler found |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| tglView04 |  | no handler found |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| tglView05 |  | no handler found |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| tglView06 |  | no handler found |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| tglView07 |  | no handler found |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
-| tglView08 |  | no handler found |  | - | - | BLOCKED | tblPullDownHealthInsuranceFlags |
+| Toggle10 | Alarms | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| Toggle26 | All | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| Toggle43 | Remove Hide | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| Toggle44 | All | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| cmdAction | Ok | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| cmdEditHealthInsurance | Edit Health Insurance | opens frmEmployeeHealthInsuranceSearch, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| cmdRefresh | Refresh | filters, prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| cmdRunFilter1 | Refresh | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| cmdUpdateHealthInsurance | Update Health Insurance | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| tglView01 | View 01 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| tglView02 | Notes | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| tglView03 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| tglView04 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| tglView05 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| tglView06 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| tglView07 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
+| tglView08 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee health-insurance columns + tblPullDownHealthInsuran | BLOCKED | Intentional security restriction: not requested |
 
-## frmEmployeeHoursByMonthSearch - 1 PARTIAL, 6 VERIFIED
+## frmEmployeeHoursByMonthSearch - 7 VERIFIED
 entries: Employee Hours By Month Report
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | Ok | prompts |  | HoursReport.tsx | - | PARTIAL | bound in HoursReport.tsx; no suite asserts the result after clicking it |
-| cmdCancel | Cancel | closes, prompts |  | HoursReport.tsx, page.tsx | tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep) | VERIFIED | bound in HoursReport.tsx, page.tsx; asserted in tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep) |
-| cmdHelp | &Help | no handler found |  | HoursReport.tsx, page.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in HoursReport.tsx, page.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdRefresh | Refresh | prompts, refreshes |  | HoursReport.tsx, page.tsx | tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep) | VERIFIED | bound in HoursReport.tsx, page.tsx; asserted in tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep) |
-| cmdRunFilter1 | Refresh | filters, prompts |  | HoursReport.tsx | tw_pass38_browser.py:166, tw_pass39_buttons.py (sweep) | VERIFIED | bound in HoursReport.tsx; asserted in tw_pass38_browser.py:166, tw_pass39_buttons.py (sweep) |
-| cmdRunFilter2 | Refresh | filters, prompts |  | HoursReport.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in HoursReport.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdZero | Zero | prompts |  | HoursReport.tsx | tw_pass38_browser.py:201, tw_pass39_buttons.py (sweep) | VERIFIED | bound in HoursReport.tsx; asserted in tw_pass38_browser.py:201, tw_pass39_buttons.py (sweep) |
+| cmdAction | Ok | prompts |  |  | asserted in: Employee Hours By Month Report | VERIFIED |  |
+| cmdCancel | Cancel | closes, prompts |  |  | asserted in: Employee Hours By Month Report | VERIFIED |  |
+| cmdHelp | &Help | no handler found |  |  | asserted in: Employee Hours By Month Report | VERIFIED |  |
+| cmdRefresh | Refresh | prompts, refreshes |  |  | asserted in: Employee Hours By Month Report | VERIFIED |  |
+| cmdRunFilter1 | Refresh | filters, prompts |  |  | asserted in: Employee Hours By Month Report | VERIFIED |  |
+| cmdRunFilter2 | Refresh | filters, prompts |  |  | asserted in: Employee Hours By Month Report | VERIFIED |  |
+| cmdZero | Zero | prompts |  |  | asserted in: Employee Hours By Month Report | VERIFIED |  |
 
-## frmEmployeeHoursByWeekSearch - 1 PARTIAL, 6 VERIFIED
+## frmEmployeeHoursByWeekSearch - 7 VERIFIED
 entries: Employee Hours By Week Report
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | Ok | prompts |  | HoursReport.tsx | - | PARTIAL | bound in HoursReport.tsx; no suite asserts the result after clicking it |
-| cmdCancel | Cancel | closes, prompts |  | HoursReport.tsx, page.tsx | tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep) | VERIFIED | bound in HoursReport.tsx, page.tsx; asserted in tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep) |
-| cmdHelp | &Help | no handler found |  | HoursReport.tsx, page.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in HoursReport.tsx, page.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdRefresh | Refresh | prompts, refreshes |  | HoursReport.tsx, page.tsx | tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep) | VERIFIED | bound in HoursReport.tsx, page.tsx; asserted in tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep) |
-| cmdRunFilter1 | Refresh | filters, prompts |  | HoursReport.tsx | tw_pass38_browser.py:166, tw_pass39_buttons.py (sweep) | VERIFIED | bound in HoursReport.tsx; asserted in tw_pass38_browser.py:166, tw_pass39_buttons.py (sweep) |
-| cmdRunFilter2 | Refresh | filters, prompts |  | HoursReport.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in HoursReport.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdZero | Zero | prompts |  | HoursReport.tsx | tw_pass38_browser.py:201, tw_pass39_buttons.py (sweep) | VERIFIED | bound in HoursReport.tsx; asserted in tw_pass38_browser.py:201, tw_pass39_buttons.py (sweep) |
+| cmdAction | Ok | prompts |  |  | asserted in: Employee Hours By Week Report | VERIFIED |  |
+| cmdCancel | Cancel | closes, prompts |  |  | asserted in: Employee Hours By Week Report | VERIFIED |  |
+| cmdHelp | &Help | no handler found |  |  | asserted in: Employee Hours By Week Report | VERIFIED |  |
+| cmdRefresh | Refresh | prompts, refreshes |  |  | asserted in: Employee Hours By Week Report | VERIFIED |  |
+| cmdRunFilter1 | Refresh | filters, prompts |  |  | asserted in: Employee Hours By Week Report | VERIFIED |  |
+| cmdRunFilter2 | Refresh | filters, prompts |  |  | asserted in: Employee Hours By Week Report | VERIFIED |  |
+| cmdZero | Zero | prompts |  |  | asserted in: Employee Hours By Week Report | VERIFIED |  |
 
 ## frmEmployeeResearchSearch - 16 BLOCKED
 entries: Employee Research
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | closes, prompts |  | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| cmdDeleteRecords | Delete Records | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| cmdShortcuts | &Shortcuts | no handler found |  | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| cmdZero | Zero | prompts |  | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| tglView01 | Default | no handler found |  | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| tglView02 | View 02 | no handler found |  | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
-| tglView05 | View 05 | no handler found |  | - | - | BLOCKED | tblEmployeeResearch; tblPullDownEmployeeResearchTypes |
+| cmdAction | OK | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdDeleteRecords | Delete Records | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdShortcuts | &Shortcuts | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| tglView02 | View 02 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeResearch + tblPullDownEmployeeResearchTypes (office  | BLOCKED | Pending owner approval: owner approval of 2 tables |
 
-## frmEmployeeReviewSearch - 2 PARTIAL, 15 VERIFIED
+## frmEmployeeReviewSearch - 17 VERIFIED
 entries: Employee Review Search
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| Toggle32 | Yes | no handler found |  | EmployeeNotesEdit.tsx | tw_pass38_browser.py:275 | VERIFIED | bound in EmployeeNotesEdit.tsx; asserted in tw_pass38_browser.py:275 |
-| Toggle33 | No | no handler found |  | EmployeeNotesEdit.tsx | - | PARTIAL | bound in EmployeeNotesEdit.tsx; no suite asserts the result after clicking it |
-| cmdAction | OK | closes, prompts |  | ViewSearch.tsx | - | PARTIAL | bound in ViewSearch.tsx; no suite asserts the result after clicking it |
-| cmdCancel | Cancel | closes, prompts |  | page.tsx, ViewSearch.tsx | tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, ViewSearch.tsx; asserted in tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep) |
-| cmdClearFilters | Clear Filters | filters, prompts |  | ViewSearch.tsx | tw_pass38_browser.py:130, tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass38_browser.py:130, tw_pass39_buttons.py (sweep) |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | page.tsx, ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdExportView | Export View | export, filters, prompts | yes | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdFirstAndLastWeeksAssigned | First and Last Weeks Assigned | queries / writes, prompts, refreshes | yes | ViewSearch.tsx | tw_pass38_browser.py:284 | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass38_browser.py:284 |
-| cmdHelp | &Help | no handler found |  | EmployeeNotesEdit.tsx, page.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in EmployeeNotesEdit.tsx, page.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | page.tsx, ViewSearch.tsx | tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, ViewSearch.tsx; asserted in tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep) |
-| cmdSaveView | Save View | prompts, refreshes |  | page.tsx, ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdZero | Zero | prompts |  | ViewSearch.tsx | tw_pass38_browser.py:201, tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass38_browser.py:201, tw_pass39_buttons.py (sweep) |
-| tglView01 | Default | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView02 | View 02 | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView03 | View 03 | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView04 | View 04 | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView05 | View 05 | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
+| Toggle32 | Yes | no handler found |  |  | asserted in: Employee Review Search | VERIFIED |  |
+| Toggle33 | No | no handler found |  |  | asserted in: Employee Review Search | VERIFIED |  |
+| cmdAction | OK | closes, prompts |  |  | asserted in: Employee Review Search | VERIFIED |  |
+| cmdCancel | Cancel | closes, prompts |  |  | asserted in: Employee Review Search | VERIFIED |  |
+| cmdClearFilters | Clear Filters | filters, prompts |  |  | asserted in: Employee Review Search | VERIFIED |  |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes |  | asserted in: Employee Review Search | VERIFIED |  |
+| cmdExportView | Export View | export, filters, prompts | yes |  | asserted in: Employee Review Search | VERIFIED |  |
+| cmdFirstAndLastWeeksAssigned | First and Last Weeks Assigned | queries / writes, prompts, refreshes | yes |  | asserted in: Employee Review Search | VERIFIED |  |
+| cmdHelp | &Help | no handler found |  |  | asserted in: Employee Review Search | VERIFIED |  |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes |  | asserted in: Employee Review Search | VERIFIED |  |
+| cmdSaveView | Save View | prompts, refreshes |  |  | asserted in: Employee Review Search | VERIFIED |  |
+| cmdZero | Zero | prompts |  |  | asserted in: Employee Review Search | VERIFIED |  |
+| tglView01 | Default | no handler found |  |  | asserted in: Employee Review Search | VERIFIED |  |
+| tglView02 | View 02 | no handler found |  |  | asserted in: Employee Review Search | VERIFIED |  |
+| tglView03 | View 03 | no handler found |  |  | asserted in: Employee Review Search | VERIFIED |  |
+| tglView04 | View 04 | no handler found |  |  | asserted in: Employee Review Search | VERIFIED |  |
+| tglView05 | View 05 | no handler found |  |  | asserted in: Employee Review Search | VERIFIED |  |
 
 ## frmFour01KReportSearch - 19 BLOCKED
 entries: 401(k) Report
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | closes, prompts |  | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| cmdClearSelect | Clear | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| cmdPaymentsRefresh | Payments Refresh | prompts, refreshes |  | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| cmdSelectAll | All | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| cmdSendPackage | Send Package | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| cmdShortcuts | &Shortcuts | no handler found |  | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| cmdZero | Zero | prompts |  | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| tglView01 | Default | no handler found |  | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| tglView02 | View 02 | no handler found |  | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
-| tglView05 | View 05 | no handler found |  | - | - | BLOCKED | tblEmployeeFour01KWeeklyPayments; tblEmployeePayrollCoOnSite.EmployeePayrollCoOnSiteFour01KFirstWeek; tblEmplo |
+| cmdAction | OK | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| cmdClearSelect | Clear | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| cmdPaymentsRefresh | Payments Refresh | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| cmdSelectAll | All | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| cmdSendPackage | Send Package | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| cmdShortcuts | &Shortcuts | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| tglView02 | View 02 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeFour01KWeeklyPayments and the 401(k) columns of tblE | BLOCKED | Pending owner approval: owner approval |
 
 ## frmFullTimeEmployeesByMonthSearch - 16 PARTIAL
 entries: Full-Time Employees by Month
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | closes, prompts |  | ViewSearch.tsx | - | PARTIAL | bound in ViewSearch.tsx; no suite asserts the result after clicking it |
-| cmdCancel | Cancel | closes, prompts |  | page.tsx, ViewSearch.tsx | tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep) | PARTIAL | bound in page.tsx, ViewSearch.tsx; asserted in tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep); form is |
-| cmdClearFilters | Clear Filters | filters, prompts |  | ViewSearch.tsx | tw_pass38_browser.py:130 | PARTIAL | bound in ViewSearch.tsx; asserted in tw_pass38_browser.py:130; form is PARTIAL: built and tested on isolated d |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | page.tsx, ViewSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in page.tsx, ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: built and tested |
-| cmdExportView | Export View | export, filters, prompts | yes | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: built and tested on isolat |
-| cmdHelp | &Help | no handler found |  | page.tsx, ViewSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in page.tsx, ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: built and tested |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | page.tsx, ViewSearch.tsx | tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep) | PARTIAL | bound in page.tsx, ViewSearch.tsx; asserted in tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep); form is  |
-| cmdRunFilter1 | Refresh | prompts, refreshes |  | ViewSearch.tsx | tw_pass38_browser.py:166, tw_pass39_buttons.py (sweep) | PARTIAL | bound in ViewSearch.tsx; asserted in tw_pass38_browser.py:166, tw_pass39_buttons.py (sweep); form is PARTIAL:  |
-| cmdSaveView | Save View | prompts, refreshes |  | page.tsx, ViewSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in page.tsx, ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: built and tested |
-| cmdZero | Zero | prompts |  | ViewSearch.tsx | tw_pass38_browser.py:201, tw_pass39_buttons.py (sweep) | PARTIAL | bound in ViewSearch.tsx; asserted in tw_pass38_browser.py:201, tw_pass39_buttons.py (sweep); form is PARTIAL:  |
-| tglView01 | Default | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: built and tested on isolat |
-| tglView02 | View 02 | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: built and tested on isolat |
-| tglView03 | View 03 | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: built and tested on isolat |
-| tglView04 | View 04 | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: built and tested on isolat |
-| tglView05 | View 05 | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: built and tested on isolat |
-| tglView06 | View 06 | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: built and tested on isolat |
+| cmdAction | OK | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
+| cmdRunFilter1 | Refresh | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
+| tglView02 | View 02 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
+| tglView06 | View 06 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Full-Time Employees by Month | PARTIAL | Pending owner approval: works on isolated data; closed on real data until tblEmployeeB.EmployeeExcludeFromReports is approved |
 
-## frmIAndTSearch - 14 PARTIAL
+## frmIAndTSearch - 11 VERIFIED, 3 PARTIAL
 entries: Tracking Search
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | closes, prompts |  | HoursSearch.tsx | - | PARTIAL | bound in HoursSearch.tsx; no suite asserts the result after clicking it |
-| cmdCancel | Cancel | closes, prompts |  | HoursSearch.tsx, page.tsx | tw_pass36_browser.py:137 | PARTIAL | bound in HoursSearch.tsx, page.tsx; asserted in tw_pass36_browser.py:137; form is PARTIAL: By Week built; invo |
-| cmdClearSelect | Clear | queries / writes, prompts, refreshes | yes | HoursSearch.tsx | - | PARTIAL | bound in HoursSearch.tsx; no suite asserts the result after clicking it |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | HoursSearch.tsx, page.tsx | - | PARTIAL | bound in HoursSearch.tsx, page.tsx; no suite asserts the result after clicking it |
-| cmdEmailInvoices | Email Invoices | report, closes, prompts |  | HoursSearch.tsx | tw_pass35_browser.py:160 | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass35_browser.py:160; form is PARTIAL: By Week built; invoice View / |
-| cmdExportView | Export View | export, filters, prompts | yes | HoursSearch.tsx | - | PARTIAL | bound in HoursSearch.tsx; no suite asserts the result after clicking it |
-| cmdHelp | &Help | no handler found |  | HoursSearch.tsx, page.tsx | - | PARTIAL | bound in HoursSearch.tsx, page.tsx; no suite asserts the result after clicking it |
-| cmdInvoicePaymentsSearch | Invoice Payments Search | opens frmCustomerInvoicePaymentsSearch, prompts |  | HoursSearch.tsx | - | PARTIAL | bound in HoursSearch.tsx; no suite asserts the result after clicking it |
-| cmdPrintInvoices | Print Invoices | report, print, queries / writes, closes, prompts | yes | HoursSearch.tsx | tw_pass35_browser.py:142 | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass35_browser.py:142; form is PARTIAL: By Week built; invoice View / |
-| cmdRefresh | Refresh | queries / writes, prompts, refreshes | yes | HoursSearch.tsx, page.tsx | - | PARTIAL | bound in HoursSearch.tsx, page.tsx; no suite asserts the result after clicking it |
-| cmdSaveInvoicesToSinglePDF | Save Invoices to Single PDF | report, closes, prompts |  | HoursSearch.tsx | - | PARTIAL | bound in HoursSearch.tsx; no suite asserts the result after clicking it |
-| cmdSaveView | Save View | prompts, refreshes |  | HoursSearch.tsx, page.tsx | - | PARTIAL | bound in HoursSearch.tsx, page.tsx; no suite asserts the result after clicking it |
-| cmdSelectAll | All | queries / writes, prompts, refreshes | yes | HoursSearch.tsx, page.tsx | - | PARTIAL | bound in HoursSearch.tsx, page.tsx; no suite asserts the result after clicking it |
-| cmdViewInvoices | View Invoices | report, closes, prompts |  | HoursSearch.tsx | tw_pass35_browser.py:150 | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass35_browser.py:150; form is PARTIAL: By Week built; invoice View / |
+| cmdAction | OK | closes, prompts |  |  | asserted in: Tracking Search | VERIFIED |  |
+| cmdCancel | Cancel | closes, prompts |  |  | asserted in: Tracking Search | VERIFIED |  |
+| cmdClearSelect | Clear | queries / writes, prompts, refreshes | yes |  | asserted in: Invoice Search | VERIFIED |  |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes |  | asserted in: Tracking Search | VERIFIED |  |
+| cmdEmailInvoices | Email Invoices | report, closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Invoice Search; the website states the limitation | PARTIAL | Disabled write-back: E-mailing invoices is not available on the website: production write-back is OFF, so invoices cannot |
+| cmdExportView | Export View | export, filters, prompts | yes |  | asserted in: Tracking Search | VERIFIED |  |
+| cmdHelp | &Help | no handler found |  |  | asserted in: Tracking Search | VERIFIED |  |
+| cmdInvoicePaymentsSearch | Invoice Payments Search | opens frmCustomerInvoicePaymentsSearch, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Invoice Search; the website states the limitation | PARTIAL | Implementation limitation: opened http://localhost:3000/accounts-receivable: the Accounts Receivable report page, not a customer-specific frmCustomerInvoicePaymentsSea |
+| cmdPrintInvoices | Print Invoices | report, print, queries / writes, closes, prompts | yes |  | asserted in: Invoice Search | VERIFIED |  |
+| cmdRefresh | Refresh | queries / writes, prompts, refreshes | yes |  | asserted in: Tracking Search | VERIFIED |  |
+| cmdSaveInvoicesToSinglePDF | Save Invoices to Single PDF | report, closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | asserted in: Invoice Search | PARTIAL | Implementation limitation: the PDF download works where the server has the Chromium renderer (this test environment); the production image needs it - otherwise the web |
+| cmdSaveView | Save View | prompts, refreshes |  |  | asserted in: Tracking Search | VERIFIED |  |
+| cmdSelectAll | All | queries / writes, prompts, refreshes | yes |  | asserted in: Invoice Search | VERIFIED |  |
+| cmdViewInvoices | View Invoices | report, closes, prompts |  |  | asserted in: Invoice Search | VERIFIED |  |
 
-## frmInvoicesByWeekSearch - 5 PARTIAL, 7 VERIFIED
+## frmInvoicesByWeekSearch - 12 VERIFIED
 entries: Invoices by Week Report
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | Ok | prompts |  | ReportSearch.tsx | - | PARTIAL | bound in ReportSearch.tsx; no suite asserts the result after clicking it |
-| cmdCancel | Cancel | closes, prompts |  | page.tsx, ReportSearch.tsx | tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, ReportSearch.tsx; asserted in tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep) |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | page.tsx, ReportSearch.tsx | - | PARTIAL | bound in page.tsx, ReportSearch.tsx; no suite asserts the result after clicking it |
-| cmdExportView | Export View | export, filters, prompts | yes | ReportSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in ReportSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdHelp | &Help | no handler found |  | page.tsx, ReportSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, ReportSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdRefresh | Refresh | prompts, refreshes |  | page.tsx, ReportSearch.tsx | tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, ReportSearch.tsx; asserted in tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep) |
-| cmdReportDateChangeNext | Next | no handler found |  | ReportSearch.tsx | - | PARTIAL | bound in ReportSearch.tsx; no suite asserts the result after clicking it |
-| cmdReportDateChangeNow | Now | no handler found |  | ReportSearch.tsx | tw_pass38_browser.py:99 | VERIFIED | bound in ReportSearch.tsx; asserted in tw_pass38_browser.py:99 |
-| cmdReportDateChangePrevious | Previous | no handler found |  | ReportSearch.tsx | tw_pass38_browser.py:94 | VERIFIED | bound in ReportSearch.tsx; asserted in tw_pass38_browser.py:94 |
-| cmdSaveView | Save View | prompts, refreshes |  | page.tsx, ReportSearch.tsx | - | PARTIAL | bound in page.tsx, ReportSearch.tsx; no suite asserts the result after clicking it |
-| cmdWeekEndingDateRefresh | Refresh | refreshes |  | ReportSearch.tsx | tw_pass38_browser.py:75, tw_pass39_buttons.py (sweep) | VERIFIED | bound in ReportSearch.tsx; asserted in tw_pass38_browser.py:75, tw_pass39_buttons.py (sweep) |
-| tglReportDateChangeLockStartEnd |  | no handler found |  | ReportSearch.tsx | - | PARTIAL | bound in ReportSearch.tsx; no suite asserts the result after clicking it |
+| cmdAction | Ok | prompts |  |  | asserted in: Invoices by Week Report | VERIFIED |  |
+| cmdCancel | Cancel | closes, prompts |  |  | asserted in: Invoices by Week Report | VERIFIED |  |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes |  | asserted in: Invoices by Week Report | VERIFIED |  |
+| cmdExportView | Export View | export, filters, prompts | yes |  | asserted in: Invoices by Week Report | VERIFIED |  |
+| cmdHelp | &Help | no handler found |  |  | asserted in: Invoices by Week Report | VERIFIED |  |
+| cmdRefresh | Refresh | prompts, refreshes |  |  | asserted in: Invoices by Week Report | VERIFIED |  |
+| cmdReportDateChangeNext | Next | no handler found |  |  | asserted in: Invoices by Week Report | VERIFIED |  |
+| cmdReportDateChangeNow | Now | no handler found |  |  | asserted in: Invoices by Week Report | VERIFIED |  |
+| cmdReportDateChangePrevious | Previous | no handler found |  |  | asserted in: Invoices by Week Report | VERIFIED |  |
+| cmdSaveView | Save View | prompts, refreshes |  |  | asserted in: Invoices by Week Report | VERIFIED |  |
+| cmdWeekEndingDateRefresh | Refresh | refreshes |  |  | asserted in: Invoices by Week Report | VERIFIED |  |
+| tglReportDateChangeLockStartEnd |  | no handler found |  |  | asserted in: Invoices by Week Report | VERIFIED |  |
 
 ## frmInvoicesContactSearch - 29 BLOCKED
 entries: Invoices Contact Report
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| Toggle10 | AR Report | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle11 | Up to Term | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle12 | Over Term | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle13 | Over 60 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle14 | Over 90 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle15 | Over 120 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle16 | 01 Invoice | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle19 | All Accounts | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle22 | Up to 30 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle23 | Over 30 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdAction | Ok | prompts |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdQBRefresh | Open Invoice Refresh | prompts, refreshes |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView01 | Default | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView02 | Contact Info | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView05 | View 05 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView06 | View 06 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView07 | View 07 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView08 | View 08 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView09 | View 09 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView10 | View 10 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView11 |  | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView12 |  | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
+| Toggle10 | AR Report | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle11 | Up to Term | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle12 | Over Term | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle13 | Over 60 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle14 | Over 90 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle15 | Over 120 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle16 | 01 Invoice | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle19 | All Accounts | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle22 | Up to 30 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle23 | Over 30 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdAction | Ok | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdQBRefresh | Open Invoice Refresh | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView02 | Contact Info | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView06 | View 06 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView07 | View 07 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView08 | View 08 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView09 | View 09 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView10 | View 10 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView11 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView12 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices (open QuickBooks invoices) + tblCustomer.Cred | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
 
 ## frmManpowerContactSearch - 34 BLOCKED
 entries: Manpower Contact Report
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| Toggle10 | AR Report | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle11 | Up to 30 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle12 | Over 30 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle13 | Over 60 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle14 | Over 90 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle15 | Over 120 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle16 | 01 Invoice | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle19 | All Accounts | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle26 | All Contacts | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle27 | One Contact per Customer | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle28 | Up to Term | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle29 | Over Term | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdAction | Ok | prompts |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdQBRefresh | Open Invoice Refresh | prompts, refreshes |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdZero | Zero | prompts |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView01 | Default | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView02 | Contact Info | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView05 | View 05 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView06 | View 06 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView07 | View 07 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView08 | View 08 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView09 | View 09 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView10 | View 10 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView11 |  | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView12 |  | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
+| Toggle10 | AR Report | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle11 | Up to 30 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle12 | Over 30 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle13 | Over 60 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle14 | Over 90 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle15 | Over 120 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle16 | 01 Invoice | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle19 | All Accounts | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle26 | All Contacts | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle27 | One Contact per Customer | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle28 | Up to Term | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle29 | Over Term | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdAction | Ok | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdQBRefresh | Open Invoice Refresh | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView02 | Contact Info | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView06 | View 06 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView07 | View 07 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView08 | View 08 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView09 | View 09 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView10 | View 10 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView11 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView12 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
 
-## frmMarginByWeekSearch - 3 PARTIAL, 6 VERIFIED
+## frmMarginByWeekSearch - 9 VERIFIED
 entries: Margin by Week Report
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | Ok | prompts |  | ReportSearch.tsx | - | PARTIAL | bound in ReportSearch.tsx; no suite asserts the result after clicking it |
-| cmdCancel | Cancel | closes, prompts |  | page.tsx, ReportSearch.tsx | tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, ReportSearch.tsx; asserted in tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep) |
-| cmdHelp | &Help | no handler found |  | page.tsx, ReportSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, ReportSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdRefresh | Refresh | prompts, refreshes |  | page.tsx, ReportSearch.tsx | tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, ReportSearch.tsx; asserted in tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep) |
-| cmdReportDateChangeNext | Next | no handler found |  | ReportSearch.tsx | - | PARTIAL | bound in ReportSearch.tsx; no suite asserts the result after clicking it |
-| cmdReportDateChangeNow | Now | no handler found |  | ReportSearch.tsx | tw_pass38_browser.py:99 | VERIFIED | bound in ReportSearch.tsx; asserted in tw_pass38_browser.py:99 |
-| cmdReportDateChangePrevious | Previous | no handler found |  | ReportSearch.tsx | tw_pass38_browser.py:94 | VERIFIED | bound in ReportSearch.tsx; asserted in tw_pass38_browser.py:94 |
-| cmdWeekEndingDateRefresh | Refresh | refreshes |  | ReportSearch.tsx | tw_pass38_browser.py:75, tw_pass39_buttons.py (sweep) | VERIFIED | bound in ReportSearch.tsx; asserted in tw_pass38_browser.py:75, tw_pass39_buttons.py (sweep) |
-| tglReportDateChangeLockStartEnd |  | no handler found |  | ReportSearch.tsx | - | PARTIAL | bound in ReportSearch.tsx; no suite asserts the result after clicking it |
+| cmdAction | Ok | prompts |  |  | asserted in: Margin by Week Report | VERIFIED |  |
+| cmdCancel | Cancel | closes, prompts |  |  | asserted in: Margin by Week Report | VERIFIED |  |
+| cmdHelp | &Help | no handler found |  |  | asserted in: Margin by Week Report | VERIFIED |  |
+| cmdRefresh | Refresh | prompts, refreshes |  |  | asserted in: Margin by Week Report | VERIFIED |  |
+| cmdReportDateChangeNext | Next | no handler found |  |  | asserted in: Margin by Week Report | VERIFIED |  |
+| cmdReportDateChangeNow | Now | no handler found |  |  | asserted in: Margin by Week Report | VERIFIED |  |
+| cmdReportDateChangePrevious | Previous | no handler found |  |  | asserted in: Margin by Week Report | VERIFIED |  |
+| cmdWeekEndingDateRefresh | Refresh | refreshes |  |  | asserted in: Margin by Week Report | VERIFIED |  |
+| tglReportDateChangeLockStartEnd |  | no handler found |  |  | asserted in: Margin by Week Report | VERIFIED |  |
 
-## frmMultipleJobsPerEmployeeSearch - 23 BLOCKED
+## frmMultipleJobsPerEmployeeSearch - 23 NOT IMPLEMENTED
 entries: Multiple Jobs per Employee
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | closes, prompts |  | - | - | BLOCKED | tblTracking.SiteName |
-| cmdAddSpacers | Add Spacers | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblTracking.SiteName |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblTracking.SiteName |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | BLOCKED | tblTracking.SiteName |
-| cmdClearSelect | Clear | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblTracking.SiteName |
-| cmdDelete | Delete Assignments | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblTracking.SiteName |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblTracking.SiteName |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | BLOCKED | tblTracking.SiteName |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblTracking.SiteName |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblTracking.SiteName |
-| cmdRefreshWeekEndingDate | Refresh | prompts, refreshes |  | - | - | BLOCKED | tblTracking.SiteName |
-| cmdReportDateChangeNext | Next | no handler found |  | - | - | BLOCKED | tblTracking.SiteName |
-| cmdReportDateChangeNow | Now | no handler found |  | - | - | BLOCKED | tblTracking.SiteName |
-| cmdReportDateChangePrevious | Previous | no handler found |  | - | - | BLOCKED | tblTracking.SiteName |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblTracking.SiteName |
-| cmdSearch | Search | no handler found |  | - | - | BLOCKED | tblTracking.SiteName |
-| cmdSelectAll | All | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblTracking.SiteName |
-| cmdZero | Zero | prompts |  | - | - | BLOCKED | tblTracking.SiteName |
-| tglView01 | Default | no handler found |  | - | - | BLOCKED | tblTracking.SiteName |
-| tglView02 | View 02 | no handler found |  | - | - | BLOCKED | tblTracking.SiteName |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblTracking.SiteName |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblTracking.SiteName |
-| tglView05 | View 05 | no handler found |  | - | - | BLOCKED | tblTracking.SiteName |
+| cmdAction | OK | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdAddSpacers | Add Spacers | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdClearSelect | Clear | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdDelete | Delete Assignments | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdRefreshWeekEndingDate | Refresh | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdReportDateChangeNext | Next | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdReportDateChangeNow | Now | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdReportDateChangePrevious | Previous | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdSearch | Search | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdSelectAll | All | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| tglView02 | View 02 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | not built | NOT IMPLEMENTED | Implementation limitation: buildable from approved data: the only unapproved columns are tblTracking.CustomerBusName / SiteName (copies; derivable by join); the delete |
 
 ## frmOSHALinkSentReportSearch - 14 BLOCKED
 entries: OSHA Link Sent Report
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | closes, prompts |  | - | - | BLOCKED | tblEmployee.OSHANumber; tblEmployee.OSHANumberSentTimestamp; tblEmployee.OSHANumberSentUserName |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblEmployee.OSHANumber; tblEmployee.OSHANumberSentTimestamp; tblEmployee.OSHANumberSentUserName |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | BLOCKED | tblEmployee.OSHANumber; tblEmployee.OSHANumberSentTimestamp; tblEmployee.OSHANumberSentUserName |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployee.OSHANumber; tblEmployee.OSHANumberSentTimestamp; tblEmployee.OSHANumberSentUserName |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | BLOCKED | tblEmployee.OSHANumber; tblEmployee.OSHANumberSentTimestamp; tblEmployee.OSHANumberSentUserName |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblEmployee.OSHANumber; tblEmployee.OSHANumberSentTimestamp; tblEmployee.OSHANumberSentUserName |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployee.OSHANumber; tblEmployee.OSHANumberSentTimestamp; tblEmployee.OSHANumberSentUserName |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblEmployee.OSHANumber; tblEmployee.OSHANumberSentTimestamp; tblEmployee.OSHANumberSentUserName |
-| cmdZero | Zero | prompts |  | - | - | BLOCKED | tblEmployee.OSHANumber; tblEmployee.OSHANumberSentTimestamp; tblEmployee.OSHANumberSentUserName |
-| tglView01 | Default | no handler found |  | - | - | BLOCKED | tblEmployee.OSHANumber; tblEmployee.OSHANumberSentTimestamp; tblEmployee.OSHANumberSentUserName |
-| tglView02 | View 02 | no handler found |  | - | - | BLOCKED | tblEmployee.OSHANumber; tblEmployee.OSHANumberSentTimestamp; tblEmployee.OSHANumberSentUserName |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblEmployee.OSHANumber; tblEmployee.OSHANumberSentTimestamp; tblEmployee.OSHANumberSentUserName |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblEmployee.OSHANumber; tblEmployee.OSHANumberSentTimestamp; tblEmployee.OSHANumberSentUserName |
-| tglView05 | View 05 | no handler found |  | - | - | BLOCKED | tblEmployee.OSHANumber; tblEmployee.OSHANumberSentTimestamp; tblEmployee.OSHANumberSentUserName |
+| cmdAction | OK | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee.OSHANumber(+SentTimestamp/UserName): the employee's | BLOCKED | Intentional security restriction: owner decision (3 columns) |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee.OSHANumber(+SentTimestamp/UserName): the employee's | BLOCKED | Intentional security restriction: owner decision (3 columns) |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee.OSHANumber(+SentTimestamp/UserName): the employee's | BLOCKED | Intentional security restriction: owner decision (3 columns) |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployee.OSHANumber(+SentTimestamp/UserName): the employee's | BLOCKED | Intentional security restriction: owner decision (3 columns) |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployee.OSHANumber(+SentTimestamp/UserName): the employee's | BLOCKED | Intentional security restriction: owner decision (3 columns) |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee.OSHANumber(+SentTimestamp/UserName): the employee's | BLOCKED | Intentional security restriction: owner decision (3 columns) |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployee.OSHANumber(+SentTimestamp/UserName): the employee's | BLOCKED | Intentional security restriction: owner decision (3 columns) |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee.OSHANumber(+SentTimestamp/UserName): the employee's | BLOCKED | Intentional security restriction: owner decision (3 columns) |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee.OSHANumber(+SentTimestamp/UserName): the employee's | BLOCKED | Intentional security restriction: owner decision (3 columns) |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee.OSHANumber(+SentTimestamp/UserName): the employee's | BLOCKED | Intentional security restriction: owner decision (3 columns) |
+| tglView02 | View 02 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee.OSHANumber(+SentTimestamp/UserName): the employee's | BLOCKED | Intentional security restriction: owner decision (3 columns) |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee.OSHANumber(+SentTimestamp/UserName): the employee's | BLOCKED | Intentional security restriction: owner decision (3 columns) |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee.OSHANumber(+SentTimestamp/UserName): the employee's | BLOCKED | Intentional security restriction: owner decision (3 columns) |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployee.OSHANumber(+SentTimestamp/UserName): the employee's | BLOCKED | Intentional security restriction: owner decision (3 columns) |
 
 ## frmPhoneNumberSearch - 14 BLOCKED
 entries: Phone Number Search
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | prompts |  | - | - | BLOCKED | tblEmployeeReferences; tblInsuranceCompanies; tblInsuranceCompanyClaimsAdjusters; tblProjectAccidentReports |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblEmployeeReferences; tblInsuranceCompanies; tblInsuranceCompanyClaimsAdjusters; tblProjectAccidentReports |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | BLOCKED | tblEmployeeReferences; tblInsuranceCompanies; tblInsuranceCompanyClaimsAdjusters; tblProjectAccidentReports |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeReferences; tblInsuranceCompanies; tblInsuranceCompanyClaimsAdjusters; tblProjectAccidentReports |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | BLOCKED | tblEmployeeReferences; tblInsuranceCompanies; tblInsuranceCompanyClaimsAdjusters; tblProjectAccidentReports |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblEmployeeReferences; tblInsuranceCompanies; tblInsuranceCompanyClaimsAdjusters; tblProjectAccidentReports |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeReferences; tblInsuranceCompanies; tblInsuranceCompanyClaimsAdjusters; tblProjectAccidentReports |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblEmployeeReferences; tblInsuranceCompanies; tblInsuranceCompanyClaimsAdjusters; tblProjectAccidentReports |
-| cmdSearch | Search | prompts, refreshes |  | - | - | BLOCKED | tblEmployeeReferences; tblInsuranceCompanies; tblInsuranceCompanyClaimsAdjusters; tblProjectAccidentReports |
-| cmdZero | Zero | prompts |  | - | - | BLOCKED | tblEmployeeReferences; tblInsuranceCompanies; tblInsuranceCompanyClaimsAdjusters; tblProjectAccidentReports |
-| tglView 01 | View01 | no handler found |  | - | - | BLOCKED | tblEmployeeReferences; tblInsuranceCompanies; tblInsuranceCompanyClaimsAdjusters; tblProjectAccidentReports |
-| tglView02 | View 02 | no handler found |  | - | - | BLOCKED | tblEmployeeReferences; tblInsuranceCompanies; tblInsuranceCompanyClaimsAdjusters; tblProjectAccidentReports |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblEmployeeReferences; tblInsuranceCompanies; tblInsuranceCompanyClaimsAdjusters; tblProjectAccidentReports |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblEmployeeReferences; tblInsuranceCompanies; tblInsuranceCompanyClaimsAdjusters; tblProjectAccidentReports |
+| cmdAction | OK | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: insurance claims adjusters, accident reports, employee referenc | BLOCKED | Intentional security restriction: not requested |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: insurance claims adjusters, accident reports, employee referenc | BLOCKED | Intentional security restriction: not requested |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: insurance claims adjusters, accident reports, employee referenc | BLOCKED | Intentional security restriction: not requested |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: insurance claims adjusters, accident reports, employee referenc | BLOCKED | Intentional security restriction: not requested |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: insurance claims adjusters, accident reports, employee referenc | BLOCKED | Intentional security restriction: not requested |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: insurance claims adjusters, accident reports, employee referenc | BLOCKED | Intentional security restriction: not requested |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: insurance claims adjusters, accident reports, employee referenc | BLOCKED | Intentional security restriction: not requested |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: insurance claims adjusters, accident reports, employee referenc | BLOCKED | Intentional security restriction: not requested |
+| cmdSearch | Search | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: insurance claims adjusters, accident reports, employee referenc | BLOCKED | Intentional security restriction: not requested |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: insurance claims adjusters, accident reports, employee referenc | BLOCKED | Intentional security restriction: not requested |
+| tglView 01 | View01 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: insurance claims adjusters, accident reports, employee referenc | BLOCKED | Intentional security restriction: not requested |
+| tglView02 | View 02 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: insurance claims adjusters, accident reports, employee referenc | BLOCKED | Intentional security restriction: not requested |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: insurance claims adjusters, accident reports, employee referenc | BLOCKED | Intentional security restriction: not requested |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: insurance claims adjusters, accident reports, employee referenc | BLOCKED | Intentional security restriction: not requested |
 
-## frmProjectSearch - 18 PARTIAL
+## frmProjectSearch - 13 NOT IMPLEMENTED, 5 BLOCKED
 entries: Current Jobs
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | closes, prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdCancel | Cancel | closes, prompts |  | page.tsx | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdDeletePost | Remove / Delete Post | queries / writes, prompts, refreshes | yes | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | page.tsx | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdHLinkRateReportBrowse | Browse for Rate Report | queries / writes, prompts | yes | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdHelp | &Help | no handler found |  | page.tsx | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdPostAJob | Post a Job | opens frmPostAJob, prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | page.tsx | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdSaveView | Save View | prompts, refreshes |  | page.tsx | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| cmdZero | Zero | prompts |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglView01 | Default | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglView02 | Foreman's Name | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglView03 | Start Time | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglView04 | Job Instructions | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglView05 | Office Note | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
-| tglView06 |  | no handler found |  | - | - | PARTIAL | the website opens its own page for this entry; the per-button mapping to the Access form is not 1:1 |
+| cmdAction | OK | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdDeletePost | Remove / Delete Post | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry opens the website's own page; the Access form is not mirrored | BLOCKED | Disabled write-back: writes data: production write-back is disabled |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry opens the website's own page; the Access form is not mirrored | BLOCKED | Disabled write-back: writes data: production write-back is disabled |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry opens the website's own page; the Access form is not mirrored | BLOCKED | Disabled write-back: writes data: production write-back is disabled |
+| cmdHLinkRateReportBrowse | Browse for Rate Report | queries / writes, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry opens the website's own page; the Access form is not mirrored | BLOCKED | Disabled write-back: writes data: production write-back is disabled |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdPostAJob | Post a Job | opens frmPostAJob, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry opens the website's own page; the Access form is not mirrored | BLOCKED | Disabled write-back: writes data: production write-back is disabled |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglView02 | Foreman's Name | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglView03 | Start Time | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglView04 | Job Instructions | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglView05 | Office Note | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
+| tglView06 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own page; the Access form is not mirrored | NOT IMPLEMENTED | Implementation limitation: the Access form is not mirrored; a website control with the same function was not asserted |
 
 ## frmProjectSiteAddressAndWCCChangesSearch - 19 BLOCKED
 entries: Job Address and WCC Changes
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | prompts |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| cmdReportDateChangeNext | Next | no handler found |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| cmdReportDateChangeNow | Now | no handler found |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| cmdReportDateChangePrevious | Previous | no handler found |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| cmdWeekEndingDateRefresh | Refresh | prompts, refreshes |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| cmdZero | Zero | prompts |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| tglReportDateChangeLockStartEnd |  | no handler found |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| tglView01 | Default | no handler found |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| tglView02 | View 02 | no handler found |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
-| tglView05 | View 05 | no handler found |  | - | - | BLOCKED | tblProjectSiteAddressNotes; tblProjectWCCNotes |
+| cmdAction | OK | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdReportDateChangeNext | Next | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdReportDateChangeNow | Now | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdReportDateChangePrevious | Previous | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdWeekEndingDateRefresh | Refresh | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| tglReportDateChangeLockStartEnd |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| tglView02 | View 02 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblProjectSiteAddressNotes, tblProjectWCCNotes (business notes) | BLOCKED | Pending owner approval: owner approval of 2 tables |
 
 ## frmQBOpenInvoices - 5 BLOCKED
 entries: Seamus QB
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblPullDownAging; tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdInvoiceNotesHistory | Invoice Notes History | prompts, refreshes |  | - | - | BLOCKED | tblPullDownAging; tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdRefresh | Refresh | filters, prompts, refreshes |  | - | - | BLOCKED | tblPullDownAging; tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdRefreshNotes | Refresh Notes | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownAging; tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdReport | Report | report, closes, prompts |  | - | - | BLOCKED | tblPullDownAging; tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices, tblPullDownAging, credit terms, tblCustomer. | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdInvoiceNotesHistory | Invoice Notes History | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices, tblPullDownAging, credit terms, tblCustomer. | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdRefresh | Refresh | filters, prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices, tblPullDownAging, credit terms, tblCustomer. | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdRefreshNotes | Refresh Notes | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblQBOpenInvoices, tblPullDownAging, credit terms, tblCustomer. | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdReport | Report | report, closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices, tblPullDownAging, credit terms, tblCustomer. | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
 
 ## frmSchoolingReportSearch - 15 BLOCKED
 entries: Schooling Report
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | closes, prompts |  | - | - | BLOCKED | tblEmployeeSchooling |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblEmployeeSchooling |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | BLOCKED | tblEmployeeSchooling |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeSchooling |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | BLOCKED | tblEmployeeSchooling |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblEmployeeSchooling |
-| cmdRefresh | Refresh | print, filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeSchooling |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblEmployeeSchooling |
-| cmdZero | Zero | prompts |  | - | - | BLOCKED | tblEmployeeSchooling |
-| tglView01 | Default | no handler found |  | - | - | BLOCKED | tblEmployeeSchooling |
-| tglView02 | View 02 | no handler found |  | - | - | BLOCKED | tblEmployeeSchooling |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblEmployeeSchooling |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblEmployeeSchooling |
-| tglView05 | View 05 | no handler found |  | - | - | BLOCKED | tblEmployeeSchooling |
-| tglView06 | View 06 | no handler found |  | - | - | BLOCKED | tblEmployeeSchooling |
+| cmdAction | OK | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeSchooling (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeSchooling (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeSchooling (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeSchooling (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeSchooling (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeSchooling (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdRefresh | Refresh | print, filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeSchooling (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeSchooling (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeSchooling (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeSchooling (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView02 | View 02 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeSchooling (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeSchooling (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeSchooling (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeSchooling (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView06 | View 06 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeSchooling (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
 
-## frmSickHoursSearch - 33 PARTIAL
+## frmSickHoursSearch - 33 VERIFIED
 entries: Sick Hours Report - All
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | Ok | prompts |  | HoursSearch.tsx | - | PARTIAL | bound in HoursSearch.tsx; no suite asserts the result after clicking it |
-| cmdCancel | Cancel | closes, prompts |  | HoursSearch.tsx, page.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx, page.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance  |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | HoursSearch.tsx, page.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx, page.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance  |
-| cmdExportView | Export View | export, filters, prompts | yes | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| cmdHelp | &Help | no handler found |  | HoursSearch.tsx, page.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx, page.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance  |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | HoursSearch.tsx, page.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx, page.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance  |
-| cmdRunFilter1 | Refresh | prompts, refreshes |  | HoursSearch.tsx | tw_pass35_browser.py:99, tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass35_browser.py:99, tw_pass39_buttons.py (sweep); form is PARTIAL:  |
-| cmdRunFilter2 | Fill | queries / writes, prompts, refreshes | yes | HoursSearch.tsx | tw_pass35_browser.py:91 | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass35_browser.py:91; form is PARTIAL: used / balance / prior-year /  |
-| cmdSaveView | Save View | prompts, refreshes |  | HoursSearch.tsx, page.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx, page.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance  |
-| tglView01 | Default | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView02 | View 02 | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView03 | View 03 | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView04 | View 04 | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView05 | View 05 | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView06 | View 06 | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView07 | View 07 | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView08 | View 08 | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView09 | View 09 | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView10 | View 10 | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView11 |  | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView12 |  | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView13 |  | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView14 |  | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView15 |  | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView16 |  | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView17 | View 17 | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView18 |  | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView19 |  | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView20 |  | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView21 |  | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView22 |  | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView23 |  | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
-| tglView24 |  | no handler found |  | HoursSearch.tsx | tw_pass39_buttons.py (sweep) | PARTIAL | bound in HoursSearch.tsx; asserted in tw_pass39_buttons.py (sweep); form is PARTIAL: used / balance / prior-ye |
+| cmdAction | Ok | prompts |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| cmdCancel | Cancel | closes, prompts |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| cmdExportView | Export View | export, filters, prompts | yes |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| cmdHelp | &Help | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| cmdRunFilter1 | Refresh | prompts, refreshes |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| cmdRunFilter2 | Fill | queries / writes, prompts, refreshes | yes |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| cmdSaveView | Save View | prompts, refreshes |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView01 | Default | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView02 | View 02 | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView03 | View 03 | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView04 | View 04 | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView05 | View 05 | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView06 | View 06 | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView07 | View 07 | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView08 | View 08 | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView09 | View 09 | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView10 | View 10 | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView11 |  | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView12 |  | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView13 |  | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView14 |  | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView15 |  | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView16 |  | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView17 | View 17 | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView18 |  | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView19 |  | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView20 |  | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView21 |  | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView22 |  | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView23 |  | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
+| tglView24 |  | no handler found |  |  | asserted in: Sick Hours Report - All | VERIFIED |  |
 
 ## frmToolsReportSearch - 15 BLOCKED
 entries: Tools Report
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | closes, prompts |  | - | - | BLOCKED | tblEmployeeTools |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblEmployeeTools |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | BLOCKED | tblEmployeeTools |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeTools |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | BLOCKED | tblEmployeeTools |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblEmployeeTools |
-| cmdRefresh | Refresh | print, filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeTools |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblEmployeeTools |
-| cmdZero | Zero | prompts |  | - | - | BLOCKED | tblEmployeeTools |
-| tglView01 | Default | no handler found |  | - | - | BLOCKED | tblEmployeeTools |
-| tglView02 | View 02 | no handler found |  | - | - | BLOCKED | tblEmployeeTools |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblEmployeeTools |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblEmployeeTools |
-| tglView05 | View 05 | no handler found |  | - | - | BLOCKED | tblEmployeeTools |
-| tglView06 | View 06 | no handler found |  | - | - | BLOCKED | tblEmployeeTools |
+| cmdAction | OK | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeTools (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeTools (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeTools (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeTools (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeTools (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeTools (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdRefresh | Refresh | print, filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblEmployeeTools (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeTools (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeTools (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeTools (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView02 | View 02 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeTools (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeTools (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeTools (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeTools (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
+| tglView06 | View 06 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeTools (employee deductions) | BLOCKED | Pending owner approval: owner approval of the table |
 
 ## frmTrackingReportSearch - 33 BLOCKED
 entries: Assignments, Placeholders, Referral Agencies
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | Ok | prompts |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdAddSpacers | Add Spacers | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdClearFilters | Clear Filters | filters, prompts |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdClearSpacers | Clear Spacers | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdExportView | Export View | export, filters, prompts | yes | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdReportDateChangeNext | Next | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdReportDateChangeNow | Now | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdReportDateChangePrevious | Previous | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdRunPreviousAssignment | Run Previous Assignment | 024 | prompts |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdRunPreviousAvManP | Run Previous Av Man P | 025 | prompts |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdWeekEndingDateRefresh | Refresh | prompts, refreshes |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| cmdZero | Zero | prompts |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglReportDateChangeLockStartEnd |  | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglView01 | Default | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglView02 | P && L | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglView03 | Place Holder | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglView04 | P && L Detailed | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglView05 | Referral Agency | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglView06 | Assignments | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglView07 | View 07 | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglView08 | View 08 | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglView09 | View 09 | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglView10 | View 10 | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglView11 | Email Report | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglView12 |  | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglView13 |  | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglView14 |  | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
-| tglView15 | Av Man P History | no handler found |  | - | - | BLOCKED | tblPullDownEmStateVsSiteStateFilters; tblTracking.EmStateCityID; tblTracking.SiteState |
+| cmdAction | Ok | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdAddSpacers | Add Spacers | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdClearFilters | Clear Filters | filters, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdClearSpacers | Clear Spacers | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdExportView | Export View | export, filters, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdReportDateChangeNext | Next | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdReportDateChangeNow | Now | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdReportDateChangePrevious | Previous | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdRunPreviousAssignment | Run Previous Assignment | 024 | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdRunPreviousAvManP | Run Previous Av Man P | 025 | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdWeekEndingDateRefresh | Refresh | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| cmdZero | Zero | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglReportDateChangeLockStartEnd |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglView02 | P && L | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglView03 | Place Holder | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglView04 | P && L Detailed | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglView05 | Referral Agency | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglView06 | Assignments | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglView07 | View 07 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglView08 | View 08 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglView09 | View 09 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglView10 | View 10 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglView11 | Email Report | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglView12 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglView13 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglView14 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
+| tglView15 | Av Man P History | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblPullDownEmStateVsSiteStateFilters + tblTracking.EmStateCityI | BLOCKED | Unavailable database fields: approval of 1 lookup table + 2 columns (low sensitivity) |
 
 ## frmVerifyHoursContactSearch - 29 BLOCKED
 entries: Verify Hours Contact Report
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| Toggle10 | AR Report | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle11 | Up to 30 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle12 | Over 30 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle13 | Over 60 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle14 | Over 90 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle15 | Over 120 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle16 | 01 Invoice | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle19 | All Accounts | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle22 | Up to Term | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| Toggle23 | Over Term | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdAction | Ok | prompts |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdCancel | Cancel | closes, prompts |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdQBRefresh | Open Invoice Refresh | prompts, refreshes |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| cmdSaveView | Save View | prompts, refreshes |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView01 | Default | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView02 | Contact Info | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView03 | View 03 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView04 | View 04 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView05 | View 05 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView06 | View 06 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView07 | View 07 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView08 | View 08 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView09 | View 09 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView10 | View 10 | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView11 |  | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
-| tglView12 |  | no handler found |  | - | - | BLOCKED | tblPullDownCreditTermLimits; tblQBOpenInvoices; tblCustomer.CreditTermLimitID |
+| Toggle10 | AR Report | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle11 | Up to 30 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle12 | Over 30 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle13 | Over 60 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle14 | Over 90 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle15 | Over 120 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle16 | 01 Invoice | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle19 | All Accounts | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle22 | Up to Term | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| Toggle23 | Over Term | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdAction | Ok | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdCancel | Cancel | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdQBRefresh | Open Invoice Refresh | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| cmdSaveView | Save View | prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView01 | Default | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView02 | Contact Info | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView03 | View 03 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView04 | View 04 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView06 | View 06 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView07 | View 07 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView08 | View 08 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView09 | View 09 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView10 | View 10 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView11 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
+| tglView12 |  | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblQBOpenInvoices + credit-term limits | BLOCKED | Pending owner approval: owner approval (see the field-level request) |
 
-## frmWCCOnSiteSearch - 4 PARTIAL, 14 VERIFIED
+## frmWCCOnSiteSearch - 18 VERIFIED
 entries: WCC On Site
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | OK | prompts |  | WeekSearch.tsx | - | PARTIAL | bound in WeekSearch.tsx; no suite asserts the result after clicking it |
-| cmdCancel | Cancel | closes, prompts |  | page.tsx, WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdClearFilters | Clear Filters | filters, prompts |  | WeekSearch.tsx | - | PARTIAL | bound in WeekSearch.tsx; no suite asserts the result after clicking it |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | page.tsx, WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdExportView | Export View | export, filters, prompts | yes | WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdHelp | &Help | no handler found |  | page.tsx, WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | page.tsx, WeekSearch.tsx | tw_pass37_browser.py:49, tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, WeekSearch.tsx; asserted in tw_pass37_browser.py:49, tw_pass39_buttons.py (sweep) |
-| cmdReportDateChangeNext | Next | no handler found |  | WeekSearch.tsx | - | PARTIAL | bound in WeekSearch.tsx; no suite asserts the result after clicking it |
-| cmdReportDateChangeNow | Now | no handler found |  | WeekSearch.tsx | - | PARTIAL | bound in WeekSearch.tsx; no suite asserts the result after clicking it |
-| cmdReportDateChangePrevious | Previous | no handler found |  | WeekSearch.tsx | tw_pass37_browser.py:57 | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass37_browser.py:57 |
-| cmdSaveView | Save View | prompts, refreshes |  | page.tsx, WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdWeekEndingDateRefresh | Refresh | prompts, refreshes |  | WeekSearch.tsx | tw_pass37_browser.py:68, tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass37_browser.py:68, tw_pass39_buttons.py (sweep) |
-| cmdZero | Zero | prompts |  | WeekSearch.tsx | tw_pass37_browser.py:74, tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass37_browser.py:74, tw_pass39_buttons.py (sweep) |
-| tglView01 | Default | no handler found |  | WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView02 | View 02 | no handler found |  | WeekSearch.tsx | tw_pass37_browser.py:71, tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass37_browser.py:71, tw_pass39_buttons.py (sweep) |
-| tglView03 | View 03 | no handler found |  | WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView04 | View 04 | no handler found |  | WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView05 | View 05 | no handler found |  | WeekSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in WeekSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
+| cmdAction | OK | prompts |  |  | asserted in: WCC On Site | VERIFIED |  |
+| cmdCancel | Cancel | closes, prompts |  |  | asserted in: WCC On Site | VERIFIED |  |
+| cmdClearFilters | Clear Filters | filters, prompts |  |  | asserted in: WCC On Site | VERIFIED |  |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes |  | asserted in: WCC On Site | VERIFIED |  |
+| cmdExportView | Export View | export, filters, prompts | yes |  | asserted in: WCC On Site | VERIFIED |  |
+| cmdHelp | &Help | no handler found |  |  | asserted in: WCC On Site | VERIFIED |  |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes |  | asserted in: WCC On Site | VERIFIED |  |
+| cmdReportDateChangeNext | Next | no handler found |  |  | asserted in: WCC On Site | VERIFIED |  |
+| cmdReportDateChangeNow | Now | no handler found |  |  | asserted in: WCC On Site | VERIFIED |  |
+| cmdReportDateChangePrevious | Previous | no handler found |  |  | asserted in: WCC On Site | VERIFIED |  |
+| cmdSaveView | Save View | prompts, refreshes |  |  | asserted in: WCC On Site | VERIFIED |  |
+| cmdWeekEndingDateRefresh | Refresh | prompts, refreshes |  |  | asserted in: WCC On Site | VERIFIED |  |
+| cmdZero | Zero | prompts |  |  | asserted in: WCC On Site | VERIFIED |  |
+| tglView01 | Default | no handler found |  |  | asserted in: WCC On Site | VERIFIED |  |
+| tglView02 | View 02 | no handler found |  |  | asserted in: WCC On Site | VERIFIED |  |
+| tglView03 | View 03 | no handler found |  |  | asserted in: WCC On Site | VERIFIED |  |
+| tglView04 | View 04 | no handler found |  |  | asserted in: WCC On Site | VERIFIED |  |
+| tglView05 | View 05 | no handler found |  |  | asserted in: WCC On Site | VERIFIED |  |
 
 ## frmWebsiteApplication - 6 BLOCKED
 entries: Web App MLS
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdClear | Clear | prompts |  | - | - | BLOCKED | tblPullDownEmployeeContactTitles; tblPullDownHowReferred |
-| cmdClose | Close | closes, prompts |  | - | - | BLOCKED | tblPullDownEmployeeContactTitles; tblPullDownHowReferred |
-| cmdConvert | Convert → | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblPullDownEmployeeContactTitles; tblPullDownHowReferred |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblPullDownEmployeeContactTitles; tblPullDownHowReferred |
-| cmdPaste | Paste | queries / writes, prompts | yes | - | - | BLOCKED | tblPullDownEmployeeContactTitles; tblPullDownHowReferred |
-| cmdSave | Save | opens frmEmployeeDataEntry, queries / writes, prompts | yes | - | - | BLOCKED | tblPullDownEmployeeContactTitles; tblPullDownHowReferred |
+| cmdClear | Clear | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: employee application: contact titles, referral sources (persona | BLOCKED | Intentional security restriction: not requested |
+| cmdClose | Close | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: employee application: contact titles, referral sources (persona | BLOCKED | Intentional security restriction: not requested |
+| cmdConvert | Convert → | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: employee application: contact titles, referral sources (persona | BLOCKED | Intentional security restriction: not requested |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: employee application: contact titles, referral sources (persona | BLOCKED | Intentional security restriction: not requested |
+| cmdPaste | Paste | queries / writes, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: employee application: contact titles, referral sources (persona | BLOCKED | Intentional security restriction: not requested |
+| cmdSave | Save | opens frmEmployeeDataEntry, queries / writes, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: employee application: contact titles, referral sources (persona | BLOCKED | Intentional security restriction: not requested |
 
 ## frmWebsiteApplicationHSG - 6 BLOCKED
 entries: Web App HSG
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdClear | Clear | prompts |  | - | - | BLOCKED | tblEmployeeReferences; tblPullDownEmployeeContactTitles; tblPullDownHowReferred; tblPullDownRaces |
-| cmdClose | Close | closes, prompts |  | - | - | BLOCKED | tblEmployeeReferences; tblPullDownEmployeeContactTitles; tblPullDownHowReferred; tblPullDownRaces |
-| cmdConvert | Convert → | queries / writes, prompts, refreshes | yes | - | - | BLOCKED | tblEmployeeReferences; tblPullDownEmployeeContactTitles; tblPullDownHowReferred; tblPullDownRaces |
-| cmdHelp | &Help | no handler found |  | - | - | BLOCKED | tblEmployeeReferences; tblPullDownEmployeeContactTitles; tblPullDownHowReferred; tblPullDownRaces |
-| cmdPaste | Paste | queries / writes, prompts | yes | - | - | BLOCKED | tblEmployeeReferences; tblPullDownEmployeeContactTitles; tblPullDownHowReferred; tblPullDownRaces |
-| cmdSave | Save | opens frmEmployeeDataEntry, queries / writes, prompts | yes | - | - | BLOCKED | tblEmployeeReferences; tblPullDownEmployeeContactTitles; tblPullDownHowReferred; tblPullDownRaces |
+| cmdClear | Clear | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: employee application: race, references, contact titles (persona | BLOCKED | Intentional security restriction: not requested |
+| cmdClose | Close | closes, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: employee application: race, references, contact titles (persona | BLOCKED | Intentional security restriction: not requested |
+| cmdConvert | Convert → | queries / writes, prompts, refreshes | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: employee application: race, references, contact titles (persona | BLOCKED | Intentional security restriction: not requested |
+| cmdHelp | &Help | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: employee application: race, references, contact titles (persona | BLOCKED | Intentional security restriction: not requested |
+| cmdPaste | Paste | queries / writes, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: employee application: race, references, contact titles (persona | BLOCKED | Intentional security restriction: not requested |
+| cmdSave | Save | opens frmEmployeeDataEntry, queries / writes, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | the entry answers with its restriction message; no data: employee application: race, references, contact titles (persona | BLOCKED | Intentional security restriction: not requested |
 
-## frmYearlyRevenueSearch - 2 PARTIAL, 14 VERIFIED
+## frmYearlyRevenueSearch - 16 VERIFIED
 entries: Yearly Revenue
 
-| Button | Caption | Access event / behaviour | Writes | Website control | Evidence | State | Why |
+| Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
 |---|---|---|---|---|---|---|---|
-| cmdAction | Ok | prompts |  | ViewSearch.tsx | - | PARTIAL | bound in ViewSearch.tsx; no suite asserts the result after clicking it |
-| cmdCancel | Cancel | closes, prompts |  | page.tsx, ViewSearch.tsx | tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, ViewSearch.tsx; asserted in tw_pass38_browser.py:240, tw_pass39_buttons.py (sweep) |
-| cmdClearFilters | Clear Filters | filters, prompts |  | ViewSearch.tsx | tw_pass38_browser.py:130, tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass38_browser.py:130, tw_pass39_buttons.py (sweep) |
-| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes | page.tsx, ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdExportView | Export View | export, filters, prompts | yes | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdHelp | &Help | no handler found |  | page.tsx, ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes | page.tsx, ViewSearch.tsx | tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, ViewSearch.tsx; asserted in tw_pass38_browser.py:65, tw_pass39_buttons.py (sweep) |
-| cmdSaveView | Save View | prompts, refreshes |  | page.tsx, ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in page.tsx, ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| cmdSearch | Search | no handler found |  | ViewSearch.tsx | - | PARTIAL | bound in ViewSearch.tsx; no suite asserts the result after clicking it |
-| cmdZero | Zero | prompts |  | ViewSearch.tsx | tw_pass38_browser.py:201, tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass38_browser.py:201, tw_pass39_buttons.py (sweep) |
-| tglView01 | Default | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView02 | View 02 | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView03 | View 03 | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView04 | View 04 | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView05 | View 05 | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
-| tglView06 | View 06 | no handler found |  | ViewSearch.tsx | tw_pass39_buttons.py (sweep) | VERIFIED | bound in ViewSearch.tsx; asserted in tw_pass39_buttons.py (sweep) |
+| cmdAction | Ok | prompts |  |  | asserted in: Yearly Revenue | VERIFIED |  |
+| cmdCancel | Cancel | closes, prompts |  |  | asserted in: Yearly Revenue | VERIFIED |  |
+| cmdClearFilters | Clear Filters | filters, prompts |  |  | asserted in: Yearly Revenue | VERIFIED |  |
+| cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes |  | asserted in: Yearly Revenue | VERIFIED |  |
+| cmdExportView | Export View | export, filters, prompts | yes |  | asserted in: Yearly Revenue | VERIFIED |  |
+| cmdHelp | &Help | no handler found |  |  | asserted in: Yearly Revenue | VERIFIED |  |
+| cmdRefresh | Refresh | filters, queries / writes, prompts, refreshes | yes |  | asserted in: Yearly Revenue | VERIFIED |  |
+| cmdSaveView | Save View | prompts, refreshes |  |  | asserted in: Yearly Revenue | VERIFIED |  |
+| cmdSearch | Search | no handler found |  |  | asserted in: Yearly Revenue | VERIFIED |  |
+| cmdZero | Zero | prompts |  |  | asserted in: Yearly Revenue | VERIFIED |  |
+| tglView01 | Default | no handler found |  |  | asserted in: Yearly Revenue | VERIFIED |  |
+| tglView02 | View 02 | no handler found |  |  | asserted in: Yearly Revenue | VERIFIED |  |
+| tglView03 | View 03 | no handler found |  |  | asserted in: Yearly Revenue | VERIFIED |  |
+| tglView04 | View 04 | no handler found |  |  | asserted in: Yearly Revenue | VERIFIED |  |
+| tglView05 | View 05 | no handler found |  |  | asserted in: Yearly Revenue | VERIFIED |  |
+| tglView06 | View 06 | no handler found |  |  | asserted in: Yearly Revenue | VERIFIED |  |

@@ -53,7 +53,7 @@ function orderRows(rows: Row[], orderBy: string): Row[] {
 }
 
 export default function HoursSearch({ kind, assignDate, thisWeekCustomerId, onClose, onGoTo, msg, ask }: {
-  kind: HoursKind; assignDate: string; thisWeekCustomerId?: number | null; onClose: () => void; onGoTo: (week: string, customerId: number) => void; msg: (t: string) => void; ask: (a: Ask) => void;
+  kind: HoursKind; assignDate: string; thisWeekCustomerId?: number | null; onClose: () => void; onGoTo: (week: string, customerId: number) => void; msg: (t: string, title?: string) => void; ask: (a: Ask) => void;
 }) {
   const vac = kind === "Vacation Hours Report - All";
   const sick = kind === "Sick Hours Report - All" || vac;     // the two hours reports share one design (year / payroll co filters)
@@ -205,8 +205,10 @@ export default function HoursSearch({ kind, assignDate, thisWeekCustomerId, onCl
   );
   const viewOptions = [{ value: "", label: "" }, ...views.map((v) => ({ value: v.view, label: v.view }))];
   const customerOnly = (verb: string, then: () => void, needCustomer = true) => {   // the checks every invoice button makes first (cmdViewInvoices_Click ...)
-    if (needCustomer && !custId) { msg("Please select a Customer before trying to " + verb + " Invoices."); return; }
-    if (!select.size) { msg("Please select some invoices using the Select column."); return; }
+    // the MsgBox titles of the Access procedures: View / Print (copy-pasted) "View Invoices Failed", Save to Single PDF "Save Invoices to Single PDF Failed"
+    const title = verb === "save" ? "Save Invoices to Single PDF Failed" : "View Invoices Failed";
+    if (needCustomer && !custId) { msg("Please select a Customer before trying to " + verb + " Invoices.", title); return; }
+    if (!select.size) { msg("Please select some invoices using the Select column.", title); return; }
     then();
   };
   // View / Print / Save to PDF run in READ-ONLY mode: rptInvoice (or rptInvoiceByJob) for the selected customer weeks, rendered by the server from tblTracking / tblCustomerWeeks.

@@ -40,7 +40,8 @@ function parse(s: string): string | null {
   return /^\d{4}-\d{2}-\d{2}$/.test(s.trim()) ? s.trim() : null;
 }
 
-export default function WeekSearch({ kind, week, onClose, msg, onGoTo }: { kind: WeekKind; week: string; onClose: () => void; msg: (t: string) => void;
+export default function WeekSearch({ kind, week, onClose, msg, onGoTo, ask }: { kind: WeekKind; week: string; onClose: () => void; msg: (t: string, title?: string) => void;
+  ask?: (a: { title: string; text: string; onYes: () => void; onNo?: () => void }) => void;
   onGoTo?: (to: { type: "customer" | "employee" | "week"; id?: number; week?: string; customerId?: number }) => void }) {
   const C = CFG[kind];
   const det = C.hold.sections.find((s) => s.kind === "Section")!;
@@ -57,6 +58,7 @@ export default function WeekSearch({ kind, week, onClose, msg, onGoTo }: { kind:
   const [pco, setPco] = useState("0");                       // cboPayrollCoOnSiteIDFilter ("<Payroll Co>" = no filter)
   const [views, setViews] = useState<{ view: string; note: string | null }[]>([]);
   const [cur, setCur] = useState<string | null>(null);
+  const [sel, setSel] = useState<Set<string>>(new Set());     // ActionSelect = 'X'
   const [filter, setFilter] = useState("");                // the datasheet filter (Clear Filters empties it)
 
   const refresh = useCallback(async (w: string) => {      // cmdRefresh_Click: the holding rows for the week ending
@@ -121,6 +123,9 @@ export default function WeekSearch({ kind, week, onClose, msg, onGoTo }: { kind:
             <tr key={r.key} className={cur === r.key ? "axf-cur" : undefined} data-key={r.key} onClick={() => setCur(r.key)}>
               <td className="axf-sel">{cur === r.key ? "▶" : ""}</td>
               {cols.map((c) => { const v = r[c.src];
+                if (c.src === "ActionSelect")   // txtActionSelect_Click
+                  return <td key={c.ctl} data-col={c.ctl} role="checkbox" aria-checked={sel.has(r.key)} aria-label={`Select ${String(r.CustomerBusName ?? r.key)}`} style={{ width: c.w, maxWidth: c.w, textAlign: "center", cursor: "pointer" }}
+                    onClick={(e) => { e.stopPropagation(); setSel((s) => { const n = new Set(s); if (n.has(r.key)) n.delete(r.key); else n.add(r.key); return n; }); }}>{sel.has(r.key) ? "X" : ""}</td>;
                 if (c.src === "SalesmanID" && kind === "Check Weekly Rates")   // cboSalesmanID_AfterUpdate: tblCustomer.SalesmanID and the customer weeks from this week on (a write: refused while the site is search-only)
                   return (<td key={c.ctl} data-col={c.ctl} style={{ width: c.w, maxWidth: c.w }}>
                     <select aria-label="cboSalesmanID" value={v == null ? "" : String(v)} style={{ width: "100%", font: "inherit" }} onChange={async (e) => {
@@ -145,7 +150,7 @@ export default function WeekSearch({ kind, week, onClose, msg, onGoTo }: { kind:
   );
   const viewOptions = views.map((v) => v.view);
   const binds: Record<string, Bind | undefined> = {
-    cmdAction: { hidden: true },
+    cmdAction: { hidden: true },   // Access: cmdAction.Visible = False in the form design
     cmdCancel: { onClick: onClose },
     cboViewName: { node: (<><input list="ws-view-list" aria-label="cboViewName" className="axh-viewcombo" value={viewDraft} style={{ width: "100%", height: "100%", boxSizing: "border-box" }}
       onChange={(e) => setViewDraft(e.target.value)} onBlur={() => { if (viewOptions.includes(viewDraft)) setViewName(viewDraft); }}

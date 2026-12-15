@@ -1,0 +1,90 @@
+{
+ "frmAssignedEmployeeSearch": {
+  "controls_access_visible": 99,
+  "matched": 71,
+  "mismatched": [],
+  "not_drawn_at_open": [
+   "tglView07",
+   "tglView08",
+   "tglView09",
+   "tglView10",
+   "tglView11",
+   "tglView12",
+   "Label97",
+   "cmdTextVerifyOnJob",
+   "Option126",
+   "Label127",
+   "Option128",
+   "Label129",
+   "Option130",
+   "Label131",
+   "cboFilterID",
+   "lblFilter",
+   "txtWeekEndingDate",
+   "lblWeekEndingDate",
+   "Toggle20",
+   "Toggle21",
+   "Toggle22",
+   "Label24",
+   "txtStartReportDate",
+   "txtEndReportDate",
+   "lblStartAndEndDaysOfReport",
+   "lblStartAndEndPayrollChkDays",
+   "txtStartPayrollDate",
+   "txtEndPayrollDate"
+  ],
+  "window_access_inside_px": [
+   1349,
+   580
+  ],
+  "window_website_px": [
+   1846,
+   875
+  ]
+ },
+ "frmIAndTSearch": {
+  "controls_access_visible": 33,
+  "matched": 17,
+  "mismatched": [],
+  "not_drawn_at_open": [
+   "cboCustomerSelectDropDown",
+   "Label5",
+   "sfrIAndTSearchCustomerContacts",
+   "cmdEmailInvoices",
+   "txtNoteForEmail",
+   "Label6",
+   "chkTotalByJobInvoice",
+   "Label321",
+   "cmdViewInvoices",
+   "txtInvoiceNote",
+   "Label10",
+   "cmdPrintInvoices",
+   "chkPrintAddress",
+   "Label13",
+   "cmdSaveInvoicesToSinglePDF",
+   "cmdInvoicePaymentsSearch"
+  ],
+  "window_access_inside_px": [
+   1349,
+   580
+  ],
+  "window_website_px": [
+   1618,
+   768
+  ]
+ },
+ "frmSickHoursSearch": {
+  "controls_access_visible": 51,
+  "matched": 51,
+  "mismatched": [],
+  "not_drawn_at_open": [],
+  "window_access_inside_px": [
+   1349,
+   580
+  ],
+  "window_website_px": [
+   1830,
+   768
+  ]
+ }
+}

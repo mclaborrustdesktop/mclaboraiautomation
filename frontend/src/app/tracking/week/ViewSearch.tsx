@@ -29,7 +29,7 @@ const ROW_H = 21;            // one datasheet row (px); beyond BIG_ROWS only the
 const BIG_ROWS = 400;
 const OFFICE_ONLY = "Restricted health information: its source column is not in the approved website mirror - never read, shown empty.";
 
-export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, reloadTick }: { kind: ViewKind; onClose: () => void; msg: (t: string) => void;
+export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, reloadTick }: { kind: ViewKind; onClose: () => void; msg: (t: string, title?: string) => void;
   onGoTo?: (to: { type: "customer" | "employee"; id: number }) => void; onNotes?: (employeeId: number, history: boolean) => void; reloadTick?: number;
   ask?: (a: { title: string; text: string; onYes: () => void; onNo?: () => void }) => void }) {
   const C = CFG[kind];
@@ -57,6 +57,7 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, r
   const [cur, setCur] = useState<string | null>(null);
   const [goTo, setGoTo] = useState("");
   const [scroll, setScroll] = useState({ top: 0, h: 600 });
+  const [sel, setSel] = useState<Set<string>>(new Set());     // ActionSelect = 'X' (txtActionSelect_Click toggles it)
 
   const fetchRows = useCallback(async (wa = weeksAssigned, yr = year): Promise<boolean> => {
     try {
@@ -164,6 +165,9 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, r
                 if (kind === "Employee Review Search" && c.src === "EmployeeNotesHistory")        // txtEmployeeNotesHistory_Click: the employee's notes
                   return <td key={c.ctl} data-col={c.ctl} style={{ width: c.w, maxWidth: c.w }}><button type="button" className="axf-link" aria-label="Notes" onClick={() => onNotes?.(Number(r.EmployeeID), true)}
                     style={{ all: "unset", cursor: "pointer", color: "#0000ee", textDecoration: "underline" }}>{String(v ?? "")}</button></td>;
+                if (c.src === "ActionSelect")   // txtActionSelect_Click: ActionSelect = 'X' / Null
+                  return <td key={c.ctl} data-col={c.ctl} role="checkbox" aria-checked={sel.has(r.key)} aria-label={`Select ${String(r.FullName ?? r.MonthDesc ?? r.key)}`} style={{ width: c.w, maxWidth: c.w, textAlign: "center", cursor: "pointer" }}
+                    onClick={(e) => { e.stopPropagation(); setSel((s) => { const n = new Set(s); if (n.has(r.key)) n.delete(r.key); else n.add(r.key); return n; }); }}>{sel.has(r.key) ? "X" : ""}</td>;
                 return (<td key={c.ctl} data-col={c.ctl} onDoubleClick={() => dbl(c, r)} title={c.src === "EmployeePayrollCoOnSiteHealthInsuranceNotes" ? OFFICE_ONLY : undefined}
                   style={{ width: c.w, maxWidth: c.w, overflow: "hidden", whiteSpace: "nowrap", textAlign: typeof v === "number" ? "right" : undefined }}>
                   {c.chk ? (v ? "☑" : "☐") : axFormat(v, c.fmt)}</td>); })}
@@ -181,7 +185,8 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, r
   const radio = (names: string[], vals: number[], cur_: number, set: (n: number) => void) => Object.fromEntries(names.map((n, i) => [n, { checked: cur_ === vals[i], onCheck: () => set(vals[i]), onClick: () => set(vals[i]) } as Bind]));
   const fraOpts = (grp: string) => C.form.sections.flatMap((s) => s.controls).filter((c) => c.parent === grp && (c.t === "OptionButton" || c.t === "ToggleButton"));
   const binds: Record<string, Bind | undefined> = {
-    cmdAction: { hidden: true }, cmdCancel: { onClick: onClose }, cmdHelp: { onClick: () => openHelp(kind) },
+    cmdAction: { hidden: true },   // Access: cmdAction.Visible = False in the form design (Yearly Revenue: in Form_Load); the selection mode that shows it is not used from the menu
+    cmdCancel: { onClick: onClose }, cmdHelp: { onClick: () => openHelp(kind) },
     cboViewName: { node: (<><input list="vs-view-list" aria-label="cboViewName" className="axh-viewcombo" value={viewDraft} style={{ width: "100%", height: "100%", boxSizing: "border-box" }}
       onChange={(e) => setViewDraft(e.target.value)} onBlur={() => { if (viewOptions.includes(viewDraft)) setViewName(viewDraft); }}
       onKeyDown={(e) => { if (e.key === "Enter" && viewOptions.includes(viewDraft)) setViewName(viewDraft); }} />

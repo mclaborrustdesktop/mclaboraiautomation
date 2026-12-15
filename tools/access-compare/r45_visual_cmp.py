@@ -12,7 +12,8 @@ shots = Path(sys.argv[2])
 FE = "http://localhost:3000"
 ITEM = {"frmActiveCustomersSearch": "Active Customers", "frmWCCOnSiteSearch": "WCC On Site", "frmCheckWeeklyRatesSearch": "Check Weekly Rates", "frmInvoicesByWeekSearch": "Invoices by Week Report",
         "frmMarginByWeekSearch": "Margin by Week Report", "frmEmployeeHoursByWeekSearch": "Employee Hours By Week Report", "frmEmployeeHoursByMonthSearch": "Employee Hours By Month Report",
-        "frmYearlyRevenueSearch": "Yearly Revenue", "frmEmployeeReviewSearch": "Employee Review Search", "frmFullTimeEmployeesByMonthSearch": "Full-Time Employees by Month"}
+        "frmYearlyRevenueSearch": "Yearly Revenue", "frmEmployeeReviewSearch": "Employee Review Search", "frmFullTimeEmployeesByMonthSearch": "Full-Time Employees by Month",
+        "frmSickHoursSearch": "Sick Hours Report - All", "frmIAndTSearch": "Tracking Search", "frmAssignedEmployeeSearch": ("T Sheets HL Tracking", "cmdTSheetsHL", "T Sheets Linked")}
 NB = " "
 out = {}
 with sync_playwright() as p:
@@ -22,9 +23,14 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1500)
     for form, g in geo.items():
         item = ITEM[form]
-        sel = pg.evaluate("(t) => { const s = [...document.querySelectorAll('select')].find(x => [...x.options].some(o => o.text === t)); return s ? s.getAttribute('data-ax') : null }", item.replace(" ", NB))
-        pg.locator(f'select[data-ax="{sel}"]').first.select_option(label=item.replace(" ", NB))
-        w = pg.locator(f'[role=dialog][aria-label="{item}"]')
+        if isinstance(item, tuple):   # a mode opened by a This Week button
+            item, btn, title = item
+            pg.locator(f'[data-ax="{btn}"]').first.click()
+            w = pg.locator(f'[role=dialog][aria-label="{title}"]')
+        else:
+            sel = pg.evaluate("(t) => { const s = [...document.querySelectorAll('select')].find(x => [...x.options].some(o => o.text === t)); return s ? s.getAttribute('data-ax') : null }", item.replace(" ", NB))
+            pg.locator(f'select[data-ax="{sel}"]').first.select_option(label=item.replace(" ", NB))
+            w = pg.locator(f'[role=dialog][aria-label="{item}"]')
         w.wait_for(timeout=15000)
         pg.wait_for_timeout(1800)
         w.screenshot(path=str(shots / f"web_{form}.png"))

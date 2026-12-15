@@ -147,6 +147,13 @@ function FormColumnCombo({ c, b, st, title }: { c: FCtl; b: Bind; st: CSSPropert
   );
 }
 
+/** A control is hidden when it, or ANY ancestor (an option button's label inside an option group), is hidden: Access hides the whole frame with its children. */
+function hiddenWithParents(all: { n: string; parent?: string }[], hidden: Set<string>, c: { n: string; parent?: string }): boolean {
+  const byName = new Map(all.map((x) => [x.n, x]));
+  for (let p: { n: string; parent?: string } | undefined = c, d = 0; p && d < 6; p = p.parent ? byName.get(p.parent) : undefined, d++) if (hidden.has(p.n)) return true;
+  return false;
+}
+
 export function AccessFormBody({ form, binds, sections }: { form: FForm; binds: Record<string, Bind | undefined>; sections?: string[] }) {
   const secs = form.sections.filter((s) => s.visible && s.h > 0 && (!sections || sections.includes(s.kind)));
   return (
@@ -156,7 +163,7 @@ export function AccessFormBody({ form, binds, sections }: { form: FForm; binds: 
         const hidden = new Set(s.controls.filter((c) => (c.hid && !binds[c.n]?.shown) || binds[c.n]?.hidden).map((c) => c.n));
         return (
           <div key={i} style={{ position: "relative", height: s.h, background: s.back ?? "#ffffff" }}>
-            {s.controls.map((c) => (hidden.has(c.n) || (c.parent && hidden.has(c.parent))) ? null : <FormCtl key={c.n} c={c} f={form} b={binds[c.n]} />)}
+            {s.controls.map((c) => hiddenWithParents(s.controls, hidden, c) ? null : <FormCtl key={c.n} c={c} f={form} b={binds[c.n]} />)}
           </div>
         );
       })}
@@ -243,7 +250,7 @@ export function AccessContinuous<R>({ form, binds, rows, rowBinds, rowKey, empty
     const hidden = new Set(s.controls.filter((c) => (c.hid && !b[c.n]?.shown) || b[c.n]?.hidden).map((c) => c.n));
     return (
       <div key={key} {...attrs} style={{ position: "relative", height: s.h, background: s.back ?? "#ffffff" }}>
-        {s.controls.map((c) => (hidden.has(c.n) || (c.parent && hidden.has(c.parent))) ? null : <FormCtl key={c.n} c={c} f={form} b={b[c.n]} />)}
+        {s.controls.map((c) => hiddenWithParents(s.controls, hidden, c) ? null : <FormCtl key={c.n} c={c} f={form} b={b[c.n]} />)}
       </div>
     );
   };

@@ -2434,21 +2434,21 @@ function WeekScreen() {
       )}
       {aes && (
         <AssignedSearch key={`${aes.mode}|${aes.date}`} mode={aes.mode} assignDate={aes.date} hidden={!aes.visible}
-          onClose={() => setAes(null)} msg={setMsg} ask={setAsk}
+          onClose={() => setAes(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} ask={setAsk}
           onGoTo={(w, cid) => {   // txtWeekEndingDate_DblClick: txtAssignDate, cboCustomerSelectDropDown, SetFocus on This Week
             setAes((a) => a && { ...a, visible: false }); setWeek(w); setCustomerId(cid); setProjectId("");
           }} />
       )}
-      {vws && <ViewSearch key={vws.kind} kind={vws.kind} onClose={() => setVws(null)} msg={setMsg} ask={setAsk} reloadTick={vwsTick} onNotes={(id, history) => { setNotesCall(history ? "frmEmployeeReviewSearchHolding_All" : "frmEmployeeReviewSearchHolding"); setNotesFor(id); }}
+      {vws && <ViewSearch key={vws.kind} kind={vws.kind} onClose={() => setVws(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} ask={setAsk} reloadTick={vwsTick} onNotes={(id, history) => { setNotesCall(history ? "frmEmployeeReviewSearchHolding_All" : "frmEmployeeReviewSearchHolding"); setNotesFor(id); }}
         onGoTo={(to) => window.open(to.type === "customer" ? `/customers/${to.id}` : `/employees/${to.id}`, "_blank")} />}
       {hrp && <HoursReport key={hrp.kind} kind={hrp.kind} onClose={() => setHrp(null)} msg={setMsg} onGoTo={(id) => window.open(`/employees/${id}`, "_blank")} />}
       {rps && <ReportSearch key={rps.kind} kind={rps.kind} onClose={() => setRps(null)} msg={setMsg}
         onGoTo={(k, id) => { if (k === "customer") window.open(`/customers/${id}`, "_blank"); else window.open(`/employees/${id}`, "_blank"); }} />}
-      {wks && <WeekSearch key={`${wks.kind}|${wks.date}`} kind={wks.kind} week={wks.date} onClose={() => setWks(null)} msg={setMsg}
+      {wks && <WeekSearch key={`${wks.kind}|${wks.date}`} kind={wks.kind} week={wks.date} onClose={() => setWks(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} ask={setAsk}
         onGoTo={(to) => { if (to.type === "customer") window.open(`/customers/${to.id}`, "_blank"); else if (to.type === "employee") window.open(`/employees/${to.id}`, "_blank");
           else if (to.week) { setWks(null); setWeek(to.week); setCustomerId(to.customerId ?? ""); setProjectId(""); } }} />}
       {hrs && (
-        <HoursSearch key={`${hrs.kind}|${hrs.date}`} kind={hrs.kind} assignDate={hrs.date} thisWeekCustomerId={customerId ? Number(customerId) : null} onClose={() => setHrs(null)} msg={setMsg} ask={setAsk}
+        <HoursSearch key={`${hrs.kind}|${hrs.date}`} kind={hrs.kind} assignDate={hrs.date} thisWeekCustomerId={customerId ? Number(customerId) : null} onClose={() => setHrs(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} ask={setAsk}
           onGoTo={(w, cid) => { setHrs(null); setWeek(w); setCustomerId(cid); setProjectId(""); }} />
       )}
       {ask && (

@@ -9,6 +9,7 @@ import re
 import urllib.parse
 import urllib.request
 import zipfile
+from datetime import date, timedelta
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -49,11 +50,14 @@ CASES = [
     dict(item="Yearly Revenue", form="frmYearlyRevenueSearch", hold="frmYearlyRevenueSearchHolding", prep=None, endpoint="/yearly-revenue", pre=2, help="Yearly Revenue", refresh=["cmdRefresh"], search="txtSearchFor"),
     dict(item="Employee Review Search", form="frmEmployeeReviewSearch", hold="frmEmployeeReviewSearchHolding", prep=None, endpoint="/employee-reviews", pre=2, help="Employee Review Search", refresh=["cmdRefresh"], search="txtSearchFor"),
     dict(item="Sick Hours Report - All", form="frmSickHoursSearch", hold="frmSickHoursSearchHolding", prep=None, endpoint="/sick-hours", pre=2, help="Sick Hours Report - All", refresh=["cmdRefresh", "cmdRunFilter1"], search=None),
-    dict(item="Deleted Employees", form="frmAssignedEmployeeSearch", hold="frmAssignedEmployeeSearchHolding", prep=None, endpoint="/assigned-search", pre=3, help="Deleted Employees", refresh=["cmdRefresh"], search=None),
+    dict(item="Deleted Employees", form="frmAssignedEmployeeSearch", hold="frmAssignedEmployeeSearchHolding", prep=None, endpoint="/assigned-search", pre=3, help="Deleted Employees", refresh=["cmdRefresh", "cmdCurrentWeekVsRefresh"], search=None),
     dict(item="Email Addresses", form="frmAssignedEmployeeSearch", hold="frmAssignedEmployeeSearchHolding", prep=None, endpoint="/assigned-search", pre=3, help="Email Addresses", refresh=["cmdRefresh"], search=None),
     dict(item="Attendance", form="frmAssignedEmployeeSearch", hold="frmAssignedEmployeeSearchHolding", prep=None, endpoint="/assigned-search", pre=3, help="Attendance", refresh=["cmdRefresh"], search=None),
     dict(item="Smart Phone", form="frmAssignedEmployeeSearch", hold="frmAssignedEmployeeSearchHolding", prep=None, endpoint="/assigned-search", pre=3, help="Smart Phone", refresh=["cmdRefresh"], search=None),
     dict(item="Employee Licenses", form="frmAssignedEmployeeSearch", hold="frmAssignedEmployeeSearchHolding", prep=None, endpoint="/assigned-search", pre=3, help="Employee Licenses", refresh=["cmdRefresh"], search=None),
+    dict(item="Tracking Search", form="frmIAndTSearch", hold="frmIAndTSearchHolding", prep=None, endpoint="/tracking-search", pre=2, help="Tracking Search", refresh=["cmdRefresh"], search=None),
+    dict(item="T Sheets HL Tracking", btn="cmdTSheetsHL", title="T Sheets Linked", form="frmAssignedEmployeeSearch", hold="frmAssignedEmployeeSearchHolding", prep=None, endpoint="/assigned-search", pre=3, help="T Sheets HL Tracking", refresh=["cmdRefresh", "cmdQuickRefresh", "cmdWeekEndingDateRefresh"], search=None),
+    dict(item="Job App Problems", btn="cmdJobAppProblems", title="Job App Problems", form="frmAssignedEmployeeSearch", hold="frmAssignedEmployeeSearchHolding", prep=None, endpoint="/assigned-search", pre=3, help="Job App Problems", refresh=["cmdRefresh"], search=None),
     dict(item="Full-Time Employees by Month", form="frmFullTimeEmployeesByMonthSearch", hold="frmFullTimeEmployeesByMonthSearchHolding", prep="year", endpoint="/full-time-employees-by-month", pre=2, help="Full-Time Employees by Month", refresh=["cmdRefresh", "cmdRunFilter1"], search=None),
 ]
 NB = " "
@@ -76,16 +80,20 @@ with sync_playwright() as p:
     years = api("/api/tracking/employee-hours?kind=month&year=2026")["years"]
     for C in CASES:
         item, form = C["item"], C["form"]
-        sel = pg.evaluate("(t) => { const s = [...document.querySelectorAll('select')].find(x => [...x.options].some(o => o.text === t)); return s ? s.getAttribute('data-ax') : null }", item.replace(" ", NB))
-        pg.locator(f'select[data-ax="{sel}"]').first.select_option(label=item.replace(" ", NB))
-        w = pg.locator(f'[role=dialog][aria-label="{item}"]')
+        if C.get("btn"):   # a mode opened by a This Week button (not a menu entry)
+            pg.locator(f'[data-ax="{C["btn"]}"]').first.click()
+            w = pg.locator(f'[role=dialog][aria-label="{C["title"]}"]')
+        else:
+            sel = pg.evaluate("(t) => { const s = [...document.querySelectorAll('select')].find(x => [...x.options].some(o => o.text === t)); return s ? s.getAttribute('data-ax') : null }", item.replace(" ", NB))
+            pg.locator(f'select[data-ax="{sel}"]').first.select_option(label=item.replace(" ", NB))
+            w = pg.locator(f'[role=dialog][aria-label="{item}"]')
         w.wait_for(timeout=15000)
         pg.wait_for_timeout(1500)
         has = lambda n: w.locator(f'[data-ax="{n}"]').count() > 0 and w.locator(f'[data-ax="{n}"]').first.is_visible()  # noqa: E731
         rows_ = lambda: w.locator("tbody tr[data-key]").count()  # noqa: E731
 
         def ev(button, ok, detail=""):
-            EVID.append({"form": form, "button": button, "ok": bool(ok), "detail": str(detail)[:160]})
+            EVID.append({"form": form, "mode": item, "button": button, "ok": bool(ok), "detail": str(detail)[:160]})
             check(f"{item}: {button}", ok, detail)
 
         def prepare():
@@ -204,6 +212,81 @@ with sync_playwright() as p:
             pg.wait_for_timeout(500)
             marked = w.locator('td[role="checkbox"][aria-checked="true"]').count()
             ev("cmdClearSelect", marked == 0, f"{marked} rows still marked")
+        # ---- Report-date buttons: Previous / Now / Next move the week by 7 days (ReportDateWE_DateChange) and request the data again
+        us = lambda d: f"{d.month}/{d.day}/{d.year}"  # noqa: E731
+        fri = lambda d: d + timedelta(days=(4 - d.weekday()) % 7)  # noqa: E731
+        DATE_INPUT = {"frmActiveCustomersSearch": "txtWeekEndingDate", "frmWCCOnSiteSearch": "txtWeekEndingDate", "frmCheckWeeklyRatesSearch": "txtWeekEndingDate",
+                      "frmInvoicesByWeekSearch": "txtStartWeekEndingDate", "frmMarginByWeekSearch": "txtStartWeekEndingDate"}
+        if form in DATE_INPUT and has("cmdReportDateChangePrevious"):
+            box = w.locator(f'input[data-ax="{DATE_INPUT[form]}"]').first
+            m_, d_, y_ = (int(x) for x in box.input_value().split("/"))
+            base = date(y_, m_, d_)
+            expect = {"cmdReportDateChangePrevious": base - timedelta(days=7), "cmdReportDateChangeNext": base, "cmdReportDateChangeNow": fri(date.today())}
+            for nm in ("cmdReportDateChangePrevious", "cmdReportDateChangeNext", "cmdReportDateChangeNow"):
+                w.locator(f'[data-ax="{nm}"]').first.click()
+                pg.wait_for_timeout(1200)
+                ev(nm, box.input_value() == us(expect[nm]), f"date now {box.input_value()}, expected {us(expect[nm])}")
+            if form in ("frmInvoicesByWeekSearch", "frmMarginByWeekSearch"):   # the lock is ON: End Week Ending = Start - 13 weeks
+                end = w.locator('input[data-ax="txtEndWeekEndingDate"]').first.input_value()
+                m_, d_, y_ = (int(x) for x in box.input_value().split("/"))
+                ev("tglReportDateChangeLockStartEnd", not has("tglReportDateChangeLockStartEnd") and end == us(date(y_, m_, d_) - timedelta(days=91)), f"lock hidden like Access (design Visible = False); End = {end}")
+        # ---- Clear Filters on the single-week forms (no filter is active: nothing changes, nothing breaks)
+        if form in ("frmActiveCustomersSearch", "frmWCCOnSiteSearch") and has("cmdClearFilters"):
+            n0 = rows_()
+            w.locator('[data-ax="cmdClearFilters"]').first.click()
+            pg.wait_for_timeout(300)
+            ev("cmdClearFilters", rows_() == n0 and pg.locator('[role=alertdialog]').count() == 0, f"{n0} rows before and after")
+        # ---- Yearly Revenue: the "Use Button" option makes the name search wait for the Search button (fraUseButton / cmdSearch)
+        if form == "frmYearlyRevenueSearch" and has("cmdSearch"):
+            base_n = rows_()
+            w.locator('input[data-ax="Option135"]').first.click()   # Use Button = Yes
+            w.locator('input[data-ax="txtSearchFor"]').fill("zzzz-no-such-name")
+            pg.wait_for_timeout(300)
+            waiting = rows_() == base_n
+            w.locator('[data-ax="cmdSearch"]').first.click()
+            pg.wait_for_timeout(300)
+            applied = rows_() == 0
+            w.locator('input[data-ax="Option138"]').first.click()   # Use Button = No: live again
+            w.locator('input[data-ax="txtSearchFor"]').fill("")
+            pg.wait_for_timeout(300)
+            ev("cmdSearch", waiting and applied and rows_() == base_n, f"typing alone left {base_n} rows, Search made it 0, live again {rows_()}")
+        # ---- Employee Hours By Week / Month: Run Filter 2 sends the Filter-2 values (quarter, dates, hours type, work hours)
+        if form in ("frmEmployeeHoursByWeekSearch", "frmEmployeeHoursByMonthSearch") and has("cmdRunFilter2"):
+            w.locator('select[data-ax="cboQuarterFilter"]').first.select_option(label="Q1")
+            seen = []
+            pg.on("request", lambda r: seen.append(r.url) if "/employee-hours" in r.url else None)
+            w.locator('[data-ax="cmdRunFilter2"]').first.click()
+            pg.wait_for_timeout(1500)
+            ev("cmdRunFilter2", any("quarter=Q1" in u for u in seen), f"{len(seen)} request(s); quarter=Q1 sent: {any('quarter=Q1' in u for u in seen)}")
+        # ---- the OK button (cmdAction): the REAL Access forms have cmdAction.Visible = False in their design (r45_visual.ps1 dump) - Yearly Revenue hides it in Form_Load - so it must not be on the website either
+        if form in {"frmActiveCustomersSearch", "frmWCCOnSiteSearch", "frmCheckWeeklyRatesSearch", "frmEmployeeReviewSearch", "frmFullTimeEmployeesByMonthSearch", "frmInvoicesByWeekSearch",
+                    "frmMarginByWeekSearch", "frmEmployeeHoursByWeekSearch", "frmEmployeeHoursByMonthSearch", "frmYearlyRevenueSearch"}:
+            ev("cmdAction", not has("cmdAction"), "hidden like the Access form (design Visible = False / Form_Load)")
+        # ---- buttons that Access hides / that need one more step
+        if form == "frmInvoicesByWeekSearch":   # the view buttons live in the FormFooter, which the Access form does not show (design Visible = False)
+            ev("cmdSaveView", not has("cmdSaveView"), "hidden like Access (the footer section is not visible in the design)")
+            ev("cmdDeleteView", not has("cmdDeleteView"), "hidden like Access (the footer section is not visible in the design)")
+        if form == "frmFullTimeEmployeesByMonthSearch" and has("cmdClearFilters"):
+            allrows = rows_()
+            pc = w.locator('select[data-ax="cboPayrollCoOnSiteIDFilter"]').first
+            first = [o for o in pc.locator("option").evaluate_all("els => els.map(e => e.value)") if o != "0"][0]
+            pc.select_option(value=first)
+            pg.wait_for_timeout(300)
+            narrowed = rows_()
+            w.locator('[data-ax="cmdClearFilters"]').first.click()
+            pg.wait_for_timeout(300)
+            ev("cmdClearFilters", pc.input_value() == "0" and rows_() == allrows and narrowed <= allrows, f"{allrows} -> {narrowed} -> {rows_()}")
+        if form == "frmSickHoursSearch":
+            ev("cmdAction", not has("cmdAction"), "hidden like the Access form (design Visible = False)")
+            w.locator('[data-ax="cmdRunFilter2"]').first.click()   # no Fill Filter chosen: the VBA says so (SetFilter2)
+            d = pg.locator('[role=alertdialog]')
+            d.first.wait_for(timeout=5000)
+            txt = " ".join(d.first.locator(".axs-dialogbody").inner_text().split())
+            d.first.get_by_role("button", name="OK").click()
+            pg.wait_for_timeout(300)
+            ev("cmdRunFilter2", txt == "Please select a value for Fill Filter.", txt)
+        if form in ("frmIAndTSearch", "frmAssignedEmployeeSearch"):
+            ev("cmdAction", not has("cmdAction"), "hidden like the Access form (design Visible = False)")
         # ---- Cancel closes the window (last)
         w.locator('[data-ax="cmdCancel"]').first.click()
         pg.wait_for_timeout(500)
@@ -231,7 +314,7 @@ with sync_playwright() as p:
     notes_win.wait_for(timeout=10000)
     pg.wait_for_timeout(1200)
     n_all = notes_win.locator("tbody tr").count() - 1   # minus the new-record row
-    EVID.append({"form": "frmEmployeeReviewSearch", "button": "txtEmployeeNotesHistory", "ok": n_all == len(types), "detail": f"{n_all} notes shown of {len(types)}"})
+    EVID.append({"form": "frmEmployeeReviewSearch", "mode": "Employee Review Search", "button": "txtEmployeeNotesHistory", "ok": n_all == len(types), "detail": f"{n_all} notes shown of {len(types)}"})
     check("Review Search: the Notes link opens ALL of the employee's notes (OpenArgs ..._All)", n_all == len(types), (n_all, len(types)))
     notes_win.locator('button[aria-label="Close"]').first.click()
     pg.wait_for_timeout(500)
@@ -239,10 +322,36 @@ with sync_playwright() as p:
     notes_win.wait_for(timeout=10000)
     pg.wait_for_timeout(1200)
     n_rev = notes_win.locator("tbody tr").count() - 1
-    EVID.append({"form": "frmEmployeeReviewSearch", "button": "txtReviewRequests", "ok": n_rev == sum(1 for t in types if t == 7), "detail": f"{n_rev} review notes shown"})
+    EVID.append({"form": "frmEmployeeReviewSearch", "mode": "Employee Review Search", "button": "txtReviewRequests", "ok": n_rev == sum(1 for t in types if t == 7), "detail": f"{n_rev} review notes shown"})
     check("Review Search: double-clicking Review Requests opens only the REVIEW notes (OpenArgs frmEmployeeReviewSearchHolding -> note type 7)", n_rev == sum(1 for t in types if t == 7), (n_rev, types))
     notes_win.locator('button[aria-label="Close"]').first.click()
     pg.wait_for_timeout(400)
+    # ---- Review Search: Show Completed Reviews Yes / No, First and Last Weeks Assigned - with a really COMPLETED review created through the notes API (isolated database)
+    def post(path, body):
+        req = urllib.request.Request(BE + path, data=json.dumps(body).encode(), method="POST", headers={"Content-Type": "application/json"})
+        return json.loads(urllib.request.urlopen(req).read().decode())
+    rv0 = api("/api/tracking/employee-reviews")["rows"]
+    open0 = sum(1 for x in rv0 if x["ReviewCompleteDate"] is None)
+    rtype = api(f"/api/tracking/employee-notes/{r['EmployeeID']}")["review_types"][0]["id"]
+    post(f"/api/tracking/employee-notes/{r['EmployeeID']}", {"type_id": 7, "note": "sweep: completed review", "review_type_id": rtype, "request": "2026-01-05", "schedule": "2026-01-06", "complete": "2026-01-07"})
+    rw.locator('[data-ax="cmdRefresh"]').first.click()
+    pg.wait_for_timeout(1200)
+    rw.locator('[data-ax="Toggle33"]').first.click()   # Show Completed Reviews = No
+    pg.wait_for_timeout(300)
+    n_no = rw.locator("tbody tr[data-key]").count()
+    rw.locator('[data-ax="Toggle32"]').first.click()   # Yes
+    pg.wait_for_timeout(300)
+    n_yes = rw.locator("tbody tr[data-key]").count()
+    ev_ = lambda btn, ok, d: (EVID.append({"form": "frmEmployeeReviewSearch", "mode": "Employee Review Search", "button": btn, "ok": bool(ok), "detail": d}), check(f"Review Search: {btn}", ok, d))  # noqa: E731
+    ev_("Toggle33", n_no == open0, f"No: {n_no} rows (ReviewCompleteDate Is Null), expected {open0}")
+    ev_("Toggle32", n_yes == open0 + 1, f"Yes: {n_yes} rows = the open ones + the completed review, expected {open0 + 1}")
+    before = [t.strip() for t in rw.locator('td[data-col="txtFirstWeekAssigned"]').all_inner_texts()]
+    rw.locator('[data-ax="cmdFirstAndLastWeeksAssigned"]').first.click()
+    pg.wait_for_timeout(1500)
+    after = [t.strip() for t in rw.locator('td[data-col="txtFirstWeekAssigned"]').all_inner_texts()]
+    ev_("cmdFirstAndLastWeeksAssigned", all(x == "" for x in before) and any(x != "" for x in after), f"filled {sum(1 for x in after if x)} of {len(after)} rows")
+    rw.locator('[data-ax="cmdCancel"]').first.click()
+    pg.wait_for_timeout(300)
     # ---- Yearly Revenue lists EVERY customer (107,881 on the real data): the datasheet draws only the rows in view and still scrolls through all of them
     N = 20000
     fake = {"rows": [{"key": str(i), "CustomerID": i, "CustBusName": f"Customer {i:05d}", "RevenueTotal": float(i), "Revenue01": float(i), **{f"Revenue{n:02d}": None for n in range(2, 17)}} for i in range(1, N + 1)],

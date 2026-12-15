@@ -241,7 +241,7 @@
   "area": "Notes",
   "check": "a note row with type, text, initials and timestamp",
   "result": "PASS",
-  "detail": "(5, 'Audit note', 'ADMIN', '2026-12-15 09:13:49.423858')",
+  "detail": "(5, 'Audit note', 'ADMIN', '2026-12-15 11:05:51.063840')",
   "finding": null
  },
  {

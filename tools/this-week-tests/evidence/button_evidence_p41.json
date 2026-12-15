@@ -1,0 +1,85 @@
+[
+ {
+  "form": "frmIAndTSearch",
+  "mode": "Invoice Search",
+  "button": "cmdSelectAll",
+  "case": "cmdSelectAll",
+  "ok": true,
+  "detail": "9 of 9 invoices marked"
+ },
+ {
+  "form": "frmIAndTSearch",
+  "mode": "Invoice Search",
+  "button": "cmdClearSelect",
+  "case": "cmdClearSelect",
+  "ok": true,
+  "detail": "0 marked"
+ },
+ {
+  "form": "frmIAndTSearch",
+  "mode": "Invoice Search",
+  "button": "cmdViewInvoices",
+  "case": "cmdViewInvoices (nothing selected)",
+  "ok": true,
+  "detail": "'View Invoices Failed': Please select some invoices using the Select column."
+ },
+ {
+  "form": "frmIAndTSearch",
+  "mode": "Invoice Search",
+  "button": "cmdPrintInvoices",
+  "case": "cmdPrintInvoices (nothing selected)",
+  "ok": true,
+  "detail": "'View Invoices Failed': Please select some invoices using the Select column."
+ },
+ {
+  "form": "frmIAndTSearch",
+  "mode": "Invoice Search",
+  "button": "cmdSaveInvoicesToSinglePDF",
+  "case": "cmdSaveInvoicesToSinglePDF (nothing selected)",
+  "ok": true,
+  "detail": "'Save Invoices to Single PDF Failed': Please select some invoices using the Select column."
+ },
+ {
+  "form": "frmIAndTSearch",
+  "mode": "Invoice Search",
+  "button": "cmdPrintInvoices",
+  "case": "cmdPrintInvoices (1 selected)",
+  "ok": true,
+  "detail": "the invoice report opened (12004 bytes)"
+ },
+ {
+  "form": "frmIAndTSearch",
+  "mode": "Invoice Search",
+  "button": "cmdViewInvoices",
+  "case": "cmdViewInvoices (1 selected)",
+  "ok": true,
+  "detail": "the invoice report opened (11927 bytes)"
+ },
+ {
+  "form": "frmIAndTSearch",
+  "mode": "Invoice Search",
+  "button": "cmdEmailInvoices",
+  "case": "cmdEmailInvoices (1 selected)",
+  "ok": true,
+  "detail": "E-mailing invoices is not available on the website: production write-back is OFF, so invoices cannot",
+  "limitation": true
+ },
+ {
+  "form": "frmIAndTSearch",
+  "mode": "Invoice Search",
+  "button": "cmdSaveInvoicesToSinglePDF",
+  "case": "cmdSaveInvoicesToSinglePDF (1 selected)",
+  "ok": true,
+  "detail": "download=Invoices.pdf message=None",
+  "limitation": false
+ },
+ {
+  "form": "frmIAndTSearch",
+  "mode": "Invoice Search",
+  "button": "cmdInvoicePaymentsSearch",
+  "case": "cmdInvoicePaymentsSearch",
+  "ok": true,
+  "detail": "opened http://localhost:3000/accounts-receivable: the Accounts Receivable report page, not a customer-specific frmCustomerInvoicePaymentsSearch",
+  "limitation": true
+ }
+]

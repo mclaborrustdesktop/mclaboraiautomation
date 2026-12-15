@@ -1,0 +1,263 @@
+[
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "Toggle10",
+  "case": "Toggle10",
+  "ok": true,
+  "detail": "'All Hours Not In': grid 5 rows, Access predicate keeps 5 of 46; pressed=true",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "Toggle27",
+  "case": "Toggle27",
+  "ok": true,
+  "detail": "'All Hours In': grid 41 rows, Access predicate keeps 41 of 46; pressed=true",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "Toggle11",
+  "case": "Toggle11",
+  "ok": true,
+  "detail": "'All T Sheets Not In': grid 46 rows, Access predicate keeps 46 of 46; pressed=true",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "Toggle25",
+  "case": "Toggle25",
+  "ok": true,
+  "detail": "'All T Sheets In': grid 0 rows, Access predicate keeps 0 of 46; pressed=true",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "Toggle39",
+  "case": "Toggle39",
+  "ok": true,
+  "detail": "'All Verify Not Sent': grid 46 rows, Access predicate keeps 46 of 46; pressed=true",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "Toggle38",
+  "case": "Toggle38",
+  "ok": true,
+  "detail": "'All Verify Sent': grid 0 rows, Access predicate keeps 0 of 46; pressed=true",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "Toggle48",
+  "case": "Toggle48",
+  "ok": true,
+  "detail": "'Co Verify Not In': grid 46 rows, Access predicate keeps 46 of 46; pressed=true",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "Toggle49",
+  "case": "Toggle49",
+  "ok": true,
+  "detail": "'Co Verify In': grid 0 rows, Access predicate keeps 0 of 46; pressed=true",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "Toggle26",
+  "case": "Toggle26",
+  "ok": true,
+  "detail": "'All': grid 46 rows, Access predicate keeps 46 of 46; pressed=true",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdSelectAll",
+  "case": "cmdSelectAll",
+  "ok": true,
+  "detail": "46 of 46 rows marked",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdClearSelect",
+  "case": "cmdClearSelect",
+  "ok": true,
+  "detail": "0 still marked",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdSendLiveCheck",
+  "case": "cmdSendLiveCheck (nothing selected)",
+  "ok": true,
+  "detail": "'Microsoft Access': Please check mark the employees that you wish to send a live",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdNoLiveCheck",
+  "case": "cmdNoLiveCheck (nothing selected)",
+  "ok": true,
+  "detail": "'Microsoft Access': Please check mark the employees that you wish remove sending",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdSendLiveCheck",
+  "case": "cmdSendLiveCheck (1 selected)",
+  "ok": true,
+  "detail": "'Send Live Check': Send Live Check has been set for 1 employee.; adjustments 0 -> 1, red tracking rows 0 -> 1",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdNoLiveCheck",
+  "case": "cmdNoLiveCheck (1 selected)",
+  "ok": true,
+  "detail": "'No Live Check': Send Live Check has been removed for 1 employee.; adjustments 0, red tracking rows 0",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdSendAsText",
+  "case": "cmdSendAsText (no text)",
+  "ok": true,
+  "detail": "'Send as Text Failed': Please enter a text message to send.",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdEmailAllHoursNotIn",
+  "case": "cmdEmailAllHoursNotIn (no salesperson)",
+  "ok": true,
+  "detail": "'Email Salesperson': Please select a Salesperson.",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdEmailAllTSheetsNotIn",
+  "case": "cmdEmailAllTSheetsNotIn (no salesperson)",
+  "ok": true,
+  "detail": "'Email Salesperson': Please select a Salesperson.",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdQuickRefresh",
+  "case": "cmdQuickRefresh",
+  "ok": true,
+  "detail": "requests: 1",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdWeekEndingDateRefresh",
+  "case": "cmdWeekEndingDateRefresh",
+  "ok": true,
+  "detail": "requests: 1",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdRefresh",
+  "case": "cmdRefresh",
+  "ok": true,
+  "detail": "requests: 1",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdZero",
+  "case": "cmdZero",
+  "ok": true,
+  "detail": "requests: 1",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdHLinkTimesheetBrowse",
+  "case": "cmdHLinkTimesheetBrowse (limitation)",
+  "ok": true,
+  "detail": "Browse picks a timesheet file on the office drives and links it to the HL field; it is don",
+  "limitation": true
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdClearHL",
+  "case": "cmdClearHL (no HL cell)",
+  "ok": true,
+  "detail": "'Clear Hyperlink': Please place your cursor on the HL or HL CV field that you would like to clear.",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "T Sheets HL Tracking",
+  "button": "cmdTSHistory",
+  "case": "cmdTSHistory (limitation)",
+  "ok": true,
+  "detail": "frmEmployeeTimesheetHistory lists the employee's timesheet files on the office drives; it is opened ",
+  "limitation": true
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "Job App Problems",
+  "button": "Toggle20",
+  "case": "Toggle20",
+  "ok": true,
+  "detail": "'Last Week' 2026-12-11: grid 4 rows, Access filter 'Nz(FilterID,0) Not In(7,15) AND WeekEndingDate=...' keeps 4 of 347",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "Job App Problems",
+  "button": "Toggle21",
+  "case": "Toggle21",
+  "ok": true,
+  "detail": "'This Week' 2026-12-18: grid 6 rows, Access filter 'Nz(FilterID,0) Not In(7,15) AND WeekEndingDate=...' keeps 6 of 347",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "Job App Problems",
+  "button": "Toggle22",
+  "case": "Toggle22",
+  "ok": true,
+  "detail": "'Next Week' 2026-12-25: grid 10 rows, Access filter 'Nz(FilterID,0) Not In(7,15) AND WeekEndingDate=...' keeps 10 of 347",
+  "limitation": false
+ },
+ {
+  "form": "frmAssignedEmployeeSearch",
+  "mode": "Job App Problems",
+  "button": "cmdRefresh",
+  "case": "cmdRefresh (Job App Problems)",
+  "ok": true,
+  "detail": "requests: 1",
+  "limitation": false
+ }
+]

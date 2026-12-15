@@ -77,7 +77,7 @@ function orderRows(rows: Row[], orderBy: string): Row[] {
 
 export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg, ask, hidden }: {
   mode: AesMode; assignDate: string; onClose: () => void; onGoTo: (week: string, customerId: number) => void;
-  msg: (text: string) => void; ask: (a: Ask) => void; hidden?: boolean;
+  msg: (text: string, title?: string) => void; ask: (a: Ask) => void; hidden?: boolean;   // title = the MsgBox title argument ("" = Microsoft Access)
 }) {
   const tsheets = mode === "T Sheets HL Tracking";
   const menuMode = MENU_MODES.includes(mode);
@@ -275,17 +275,18 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
   const liveCheck = async (send: boolean) => {   // cmdSendLiveCheck_Click / cmdNoLiveCheck_Click
     try {
       const r = await api.assignedLiveCheck(ids(selectedRows), send);
-      msg(r.message);
+      msg(r.message, r.title);
       await refresh();
     } catch (e) { msg(describeError(e)); }
   };
   const sendAsText = async (confirm = false) => {   // cmdSendAsText_Click -> FreeHandText / TimeText, then cmdClearSelect_Click
+    if (sendMode === 1 && !sendText.trim()) { msg("Please enter a text message to send.", "Send as Text Failed"); return; }   // FreeHandText: txtSendAsText Is Null
     try {
       const r = await api.assignedSendText(sendMode === 1, sendMode === 1
         ? { tracking_ids: ids(selectedRows), freehand: sendText || null }
         : { tracking_ids: ids(selectedRows), time_text_id: timeText ? Number(timeText) : null, confirm });
       if (r.needs_confirm) { ask({ title: r.title, text: r.prompt ?? "", onYes: () => sendAsText(true) }); return; }
-      msg(r.message ?? "");
+      msg(r.message ?? "", r.title);
       if (sendMode === 1) setSendText(""); else setTimeText("");
       setSelect(new Set());
       await refresh();
@@ -293,12 +294,12 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
   };
   const textVerify = () => {   // cmdTextVerifyOnJob_Click (hidden in these modes; the holding TextMsgAddress is not loaded by them)
     const n = selectedRows.filter((r) => r.TextMsgAddress).length;
-    if (!n) msg("Please select some employees using the Select column.  Each employee must have a text address.");
+    if (!n) msg("Please select some employees using the Select column.  Each employee must have a text address.", "Text Verify on Job Failed");
   };
   const emailSalesman = async (report: "hours" | "tsheets") => {   // EmailReportToSalesman
-    if (!salesman) { msg("Please select a Salesperson."); return; }
+    if (!salesman) { msg("Please select a Salesperson.", "Email Salesperson"); return; }
     const sm = aux?.salesmen.find((s) => String(s.id) === salesman);
-    if (sm && !sm.email) { msg(`${sm.name ?? ""} does not have an email address.  The report cannot be emailed.`); return; }
+    if (sm && !sm.email) { msg(`${sm.name ?? ""} does not have an email address.  The report cannot be emailed.`, "Email Salesperson"); return; }
     try { const r = await api.assignedEmailSalesman({ report, salesman_id: Number(salesman), start: dates.start, end: dates.end }); msg(r.message); }
     catch (e) { msg(describeError(e)); }
   };
@@ -324,7 +325,7 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
   const clearHL = () => {   // cmdClearHL_Click
     if (!curRow || curRow.EmLastName == null) return;
     const f = hlField();
-    if (!f) { msg("Please place your cursor on the HL or HL CV field that you would like to clear."); return; }
+    if (!f) { msg("Please place your cursor on the HL or HL CV field that you would like to clear.", "Clear Hyperlink"); return; }
     if (curRow[f] == null) return;
     ask({ title: "Clear HL?", text: "This will remove the hyperlink value that you have selected.\n\nContinue?", onYes: async () => {
       try { await api.assignedClearHL(Number(curRow.TrackingID), f); setRows((rs) => rs.map((x) => x.key === curRow.key ? { ...x, [f]: null } : x)); }
