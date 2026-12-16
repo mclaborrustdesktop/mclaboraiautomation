@@ -214,6 +214,8 @@ def resolve_site_identity(request: Request, db: Session) -> tuple[OfficeStaff, s
     label = f"cloudflare:{ident}" if ident else f"default:{(settings.site_default_user or '').strip().lower()}"
     if not ident:
         ident = (settings.site_default_user or "").strip().lower()
+    if settings.require_gateway_identity and not (email or cn):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This site needs your company sign-in (Cloudflare Access) before the password. Open it through the company address.")
     user = None
     try:
         if email or cn:                                   # a VERIFIED gateway identity: exactly one active record, e-mail against e-mail / common name against initials (never mixed)
@@ -265,6 +267,8 @@ def _site_user(request: Request, creds: HTTPAuthorizationCredentials | None, db:
     ident = (email or cn or "").strip().lower()
     if ident and payload.get("who") != f"cloudflare:{ident}":
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Your session has ended. Enter the password again.")
+    if settings.require_gateway_identity and (not ident or not str(payload.get("who", "")).startswith("cloudflare:")):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Your session has ended. Enter the password again.")      # a shared-record session (issued before the identity was required) or a request that bypassed the gateway
     if settings.site_device_approval or settings.access == "device":
         # the session must have been issued to an approved device, and that device must still be approved (revocation is immediate)
         from . import devices
@@ -381,7 +385,7 @@ def payroll_scope(request: Request, db: Session, user: OfficeStaff) -> set[int]:
     With real data / in production the scope is only established when the request is tied to an individual (see individual_identity). A session that is not - the shared passcode with no
     gateway identity, acting as the shared SITE_DEFAULT_USER record - FAILS CLOSED: 403 and nothing else (no rows, counts, totals or lists), never that record's permissions and never
     "everything". An empty permission list means no company, i.e. no rows."""
-    if settings.is_real_data or settings.is_production:
+    if settings.is_real_data or settings.is_production or settings.require_individual_identity:
         if not individual_identity(request, user):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available until each user signs in individually.")
     from .report_forms import permitted_pcos

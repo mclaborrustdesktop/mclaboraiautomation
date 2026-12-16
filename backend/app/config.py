@@ -269,6 +269,9 @@ class Settings(BaseSettings):
     # Prepared, OFF by default (production behaviour unchanged): when true the user-dependent routes of the main This Week screen (customer list / salesman scope, controls, help topics,
     # feature checks) refuse (403) a session that is not tied to one verified person instead of acting as the shared SITE_DEFAULT_USER record.
     require_individual_identity: bool = False
+    # Prepared, OFF by default: ACCESS_MODE=passcode behind Cloudflare Access. When true the shared password is only a SECOND factor: an unlock needs a VERIFIED Cloudflare identity that maps to
+    # exactly one active staff record (no fallback to SITE_DEFAULT_USER), and a session without the identity of the person it was issued to is refused on every request.
+    require_gateway_identity: bool = False
     site_session_minutes: int = 480          # an unlock lasts 8 hours, then the password screen returns
     site_lock_failures: int = 5              # per address, within site_lock_minutes
     site_lock_minutes: int = 15
@@ -673,6 +676,10 @@ class Settings(BaseSettings):
                 p.append("ACCESS_MODE=device needs SITE_DEFAULT_USER (the staff record the first bootstrap device acts as).")
             if not 5 <= int(self.site_session_minutes) <= 720:
                 p.append("SITE_SESSION_MINUTES must be between 5 and 720 (12 hours).")
+        if self.require_gateway_identity:
+            cf_ok = (self.gateway_platform or "").strip().lower() == "cloudflare-access" and bool((self.cloudflare_access_team_domain or "").strip()) and bool((self.cloudflare_access_aud or "").strip())
+            if mode != "passcode" or not cf_ok:
+                p.append("REQUIRE_GATEWAY_IDENTITY needs ACCESS_MODE=passcode with GATEWAY_PLATFORM=cloudflare-access, CLOUDFLARE_ACCESS_TEAM_DOMAIN and CLOUDFLARE_ACCESS_AUD.")
         if mode == "passcode":
             h = (self.site_password_hash or "").strip()
             if not h.startswith("pbkdf2$") or h.count("$") != 3:

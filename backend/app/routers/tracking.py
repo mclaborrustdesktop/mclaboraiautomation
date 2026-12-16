@@ -340,6 +340,9 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
         m.Customer.CustomerID.in_([a["CustomerID"] for a in assigned]))).all()}
     assigned = [a for a in assigned if pc_of.get(a["CustomerID"]) is None or pc_of.get(a["CustomerID"]) in scope["pcos"]]
 
+    if customer_id and settings.require_individual_identity and customer_id not in ({c["CustomerID"] for c in customers} | {x["CustomerID"] for x in assigned}):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not permitted for this customer.")      # prepared, OFF by default: a customer outside the person's drop-down cannot be opened by id (Access only offers the permitted ones)
+
     # The OnSite button's payroll-company list (tblPullDownPayrollCoOnSite, mirrored).
     payroll_cos = [{"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials,
                     "name": p.PullDownPayrollCoOnSiteName}
