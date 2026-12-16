@@ -1064,3 +1064,335 @@ def test_a_session_cannot_be_moved_to_another_gateway_identity(engine, monkeypat
             raise AssertionError("a token issued to alice must not work for bob")
         except HTTPException as e:
             assert e.status_code == 401
+
+
+# ---------------------------------------------------------------------------------------------------- round 53: Assigned Employee Search, Sick / Vacation Hours, the customer guard, Employee Data Entry
+def _both(engine, cos):
+    """ADMIN's payroll-company permissions in BOTH models set to `cos`; returns the restore function."""
+    ra, rf_ = _admin_scope(engine, cos), _feature_scope(engine, cos)
+
+    def restore():
+        rf_()
+        ra()
+    return restore
+
+
+ASSIGNED_URLS = {
+    "Job App Problems": "/api/tracking/assigned-search?mode=job_app",
+    "MLS Job App Problems": "/api/tracking/assigned-search?mode=mls",
+    "T Sheets HL Tracking": "/api/tracking/assigned-search?mode=tsheets&start={start}&end={end}",
+    "Employee Licenses": "/api/tracking/assigned-search/mode?mode=Employee%20Licenses&week={wk}",
+    "Email Addresses": "/api/tracking/assigned-search/mode?mode=Email%20Addresses&week={wk}",
+    "Smart Phone": "/api/tracking/assigned-search/mode?mode=Smart%20Phone&week={wk}",
+    "Attendance": "/api/tracking/assigned-search/mode?mode=Attendance&week={wk}&work_date={wk}",
+    "Deleted Employees Tracking": "/api/tracking/assigned-search/mode?mode=Deleted%20Employees%20Tracking&week={wk}&current_week_vs=Last%2012%20Months",
+}
+
+
+def test_assigned_employee_search_modes_are_limited_to_the_permitted_companies(client, admin_headers, engine):
+    wk = _start_week(engine)
+    start, end = str(date.fromisoformat(wk) - timedelta(days=21)), wk
+    urls = {k: v.format(wk=wk, start=start, end=end) for k, v in ASSIGNED_URLS.items()}
+
+    import json as _json
+
+    def ident(r):   # the rows' keys are positions in the (scoped) list: compare rows by their content
+        return _json.dumps({k: v for k, v in r.items() if k != "key"}, sort_keys=True, default=str)
+
+    def fetch(url, cos):
+        restore = _both(engine, cos)
+        try:
+            r = client.get(url, headers=admin_headers)
+            assert r.status_code == 200, (url, r.status_code, r.text[:200])
+            return r.json(), r.text
+        finally:
+            restore()
+    for mode, url in urls.items():
+        full, _ = fetch(url, [1, 2, 3])
+        by = {c: fetch(url, [c]) for c in (1, 2, 3)}
+        empty, body = fetch(url, [])
+        assert empty["rows"] == [], mode                                                      # no permission rows: nothing
+        assert [p for p in empty.get("payroll_cos", []) if p["id"] != 0] == [], mode            # ... and no company in the pick-list
+        if not full["rows"]:
+            continue
+        assert any(r.get("PayrollCoOnSiteID") for r in full["rows"]), mode
+        keys_by = {}
+        for c, (d, text) in by.items():
+            assert {r.get("PayrollCoOnSiteID") for r in d["rows"]} <= {c}, (mode, c)           # a single permitted company shows only itself
+            assert {p["id"] for p in d.get("payroll_cos", []) if p["id"] != 0} <= {c}, mode
+            keys_by[c] = [ident(r) for r in d["rows"]]
+        union = [i for ks in keys_by.values() for i in ks]
+        assert len(set(union)) == len(union), mode                                            # no row in two scopes
+        assert sorted(union) == sorted(ident(r) for r in full["rows"] if r.get("PayrollCoOnSiteID") in (1, 2, 3)), mode
+
+
+def test_assigned_search_employee_in_two_companies_shows_only_the_authorized_assignment(client, admin_headers, engine):
+    """An employee whose LAST assignment is in company 2 is invisible to a company-1 user even though he also has a company-1 payroll record: the rows are assignments, never merged."""
+    from app import models as _m
+    wk = _start_week(engine)
+    with Session(engine) as s:
+        from app import assigned_modes as _am
+        e = _m.Employee(EmFirstName="TwoCo", EmLastName="Assign", EmMobilePhone="6175550142", EmEmployeeStatusID=_am.assigned_status_id(s))
+        s.add(e)
+        s.flush()
+        for c in (1, 2):
+            s.add(_m.EmployeePayrollCoOnSite(EmployeeID=e.EmployeeID, PayrollCoOnSiteID=c))
+        t = s.execute(text("SELECT TrackingID FROM tblTracking WHERE PayrollCoOnSiteID = 2 AND ProjectID IS NOT NULL ORDER BY TrackingID DESC LIMIT 1")).scalar()
+        row = s.get(_m.Tracking, t)
+        e.MaxTrackingID = t
+        eid = e.EmployeeID
+        s.commit()
+    try:
+        url = f"/api/tracking/assigned-search/mode?mode=Email%20Addresses&week={wk}"
+        for cos, visible in (([1], False), ([2], True), ([1, 2], True)):
+            restore = _both(engine, cos)
+            try:
+                r = client.get(url, headers=admin_headers)
+            finally:
+                restore()
+            ids = {x["EmployeeID"] for x in r.json()["rows"]}
+            assert (eid in ids) is visible, cos
+            if not visible:
+                assert "TwoCo" not in r.text and "6175550142" not in r.text                  # no name, phone or e-mail of the employee anywhere in the response
+    finally:
+        with Session(engine) as s:
+            s.execute(text("DELETE FROM tblEmployeePayrollCoOnSite WHERE EmployeeID = :e"), {"e": eid})
+            s.execute(text("DELETE FROM tblEmployee WHERE EmployeeID = :e"), {"e": eid})
+            s.commit()
+
+
+def test_assigned_search_exports_reports_and_writes_cannot_cross_companies(client, admin_headers, engine):
+    wk = _start_week(engine)
+    url = f"/api/tracking/assigned-search/mode?mode=Attendance&week={wk}&work_date={wk}"
+    restore = _both(engine, [1, 2, 3])
+    try:
+        full = client.get(url, headers=admin_headers).json()["rows"]
+    finally:
+        restore()
+    other = [r for r in full if r.get("PayrollCoOnSiteID") == 2]
+    mine = [r for r in full if r.get("PayrollCoOnSiteID") == 1]
+    assert other and mine
+    restore = _both(engine, [1])
+    try:
+        def exp(rows):
+            keys = [str(r["key"]) for r in rows]
+            return client.post("/api/tracking/assigned-search/export", headers=admin_headers, json={"view": "V", "headers": ["K"], "rows": [[k] for k in keys],
+                               "scope": {"form": "Assigned Employee Search", "args": {"mode": "Attendance", "week": wk, "work_date": wk}, "keys": keys}})
+        ok_keys = [str(r["key"]) for r in client.get(url, headers=admin_headers).json()["rows"]]
+        assert ok_keys and exp([{"key": k} for k in ok_keys[:3]]).status_code == 200          # keys re-derived under the company-1 scope
+        assert exp([{"key": str(other[0]["key"])}]).status_code in (200, 403)                  # (index keys: an out-of-range key is refused, an in-range one belongs to the scoped list)
+        assert exp([{"key": "999999"}]).status_code == 403
+        # writes: a tracking row of another company is refused as a whole
+        t_other, t_mine = other[0]["TrackingID"], mine[0]["TrackingID"]
+        assert client.post("/api/tracking/assigned-search/live-check", headers=admin_headers, json={"tracking_ids": [t_mine, t_other]}).status_code == 403
+        assert client.post("/api/tracking/assigned-search/hl-color", headers=admin_headers, json={"tracking_id": t_other, "field": "HLinkTimesheet", "color": "Red"}).status_code == 403
+        # the MLS report is built from the scoped rows only: no employee that exists only in another company's MLS rows appears in it
+        html = client.get("/api/tracking/assigned-search/mls-report", headers=admin_headers).text
+    finally:
+        restore()
+    from app import models as _m
+    with Session(engine) as s:      # an employee with a job-application problem in company 2 ONLY, with a name that exists nowhere else
+        t2 = s.get(_m.Tracking, s.execute(text("SELECT t.TrackingID FROM tblTracking t WHERE t.PayrollCoOnSiteID = 2 AND t.ProjectID IS NOT NULL ORDER BY t.TrackingID DESC LIMIT 1")).scalar())
+        from app import assigned_modes as _am2
+        e = _m.Employee(EmFirstName="Zyxwvu", EmLastName="Qrstuvwxy", EmEmployeeStatusID=_am2.assigned_status_id(s))
+        s.add(e)
+        s.flush()
+        s.add(_m.EmployeePayrollCoOnSite(EmployeeID=e.EmployeeID, PayrollCoOnSiteID=2, EmployeePayrollCoOnSiteJobApplicationStatusID=3))
+        tr = _m.Tracking(CustomerID=t2.CustomerID, EmployeeID=e.EmployeeID, ProjectID=t2.ProjectID, PayrollCoOnSiteID=2, WeekEndingDate=t2.WeekEndingDate, AssignWeek=t2.AssignWeek,
+                         AssignYear=t2.AssignYear, TotalHours=0, InvoiceAmount=0)
+        s.add(tr)
+        s.flush()
+        eid2, tid2 = e.EmployeeID, tr.TrackingID
+        s.commit()
+    try:
+        restore = _both(engine, [2])
+        try:
+            html2 = client.get("/api/tracking/assigned-search/mls-report", headers=admin_headers).text
+        finally:
+            restore()
+        assert "Qrstuvwxy" in html2                                                      # the company-2 user sees him
+        assert "Qrstuvwxy" not in html and "Zyxwvu" not in html                          # the company-1 user does not (report built from the scoped rows only)
+    finally:
+        with Session(engine) as s:
+            s.execute(text("DELETE FROM tblTracking WHERE TrackingID = :t"), {"t": tid2})
+            s.execute(text("DELETE FROM tblEmployeePayrollCoOnSite WHERE EmployeeID = :e"), {"e": eid2})
+            s.execute(text("DELETE FROM tblEmployee WHERE EmployeeID = :e"), {"e": eid2})
+            s.commit()
+
+
+def test_sick_and_vacation_hours_are_limited_to_the_permitted_companies_and_withhold_compensation(client, admin_headers, engine):
+    yr = _year(client, admin_headers)
+    for kind in ("sick-hours", "vacation-hours"):
+        url = f"/api/tracking/{kind}?year={yr}"
+
+        def fetch(cos, u=url):
+            restore = _both(engine, cos)
+            try:
+                r = client.get(u, headers=admin_headers)
+                assert r.status_code == 200, (u, r.status_code, r.text[:200])
+                return r.json()
+            finally:
+                restore()
+        full = fetch([1, 2, 3])
+        by = {c: fetch([c]) for c in (1, 2, 3)}
+        assert full["rows"], kind
+        for c, d in by.items():
+            assert {r["PayrollCoOnSiteID"] for r in d["rows"]} <= {c}, (kind, c)
+            assert {p["id"] for p in d["payroll_cos"] if p["id"] != 0} <= {c}, kind
+        assert sum(len(d["rows"]) for d in by.values()) == len(full["rows"]), kind                  # every row belongs to exactly one company
+        none = fetch([])
+        assert none["rows"] == [] and [p for p in none["payroll_cos"] if p["id"] != 0] == [], kind
+        restore = _both(engine, [1])
+        try:
+            assert client.get(url + "&payroll_co_id=2", headers=admin_headers).status_code == 403        # a company the caller may not pick
+        finally:
+            restore()
+    # compensation: a staff member without the financials permission gets no pay rate / dollar columns
+    from fastapi import Depends
+    from app import models as _m
+    from app import security
+    from app.database import get_db
+    from app.main import app
+    with Session(engine) as s:
+        plain = s.execute(text("SELECT OfficeStaffID FROM tblOfficeStaff WHERE OfficeStaffActive = 1 AND Profile = 0 AND OfficeStaffID IN (SELECT OfficeStaffID FROM tblPayrollCoOnSitePermissions) LIMIT 1")).scalar()
+        if plain is None:
+            return
+        feats = {int(f.ControlName): f.FeatureID for f in s.query(_m.Feature).filter(_m.Feature.ObjectName == "Payroll Company On Site")}
+        has_view = s.execute(text("SELECT COUNT(*) FROM tblOfficeStaffPermission p JOIN tblFeature f ON f.FeatureID = p.FeatureID WHERE p.OfficeStaffID = :s AND f.ObjectName = 'tracking.view'"), {"s": plain}).scalar()
+
+    def acting_as(db=Depends(get_db), sid=plain):
+        return db.get(_m.OfficeStaff, sid)
+    app.dependency_overrides[security.get_current_user] = acting_as
+    try:
+        r = client.get(f"/api/tracking/sick-hours?year={yr}")
+        if r.status_code == 200 and r.json()["rows"]:
+            d = r.json()
+            assert all(x["PayRate"] is None and x["TravelRate"] is None and x.get("TotalDollars") is None for x in d["rows"])
+            assert {"PayRate", "TravelRate", "TotalDollars"} <= set(d["unavailable_columns"])
+    finally:
+        app.dependency_overrides.pop(security.get_current_user, None)
+
+
+def test_sick_and_vacation_exports_are_revalidated(client, admin_headers, engine):
+    yr = _year(client, admin_headers)
+    restore = _both(engine, [1, 2, 3])
+    try:
+        rows = client.get(f"/api/tracking/sick-hours?year={yr}", headers=admin_headers).json()["rows"]
+    finally:
+        restore()
+    other = [r for r in rows if r["PayrollCoOnSiteID"] == 2]
+    mine = [r for r in rows if r["PayrollCoOnSiteID"] == 1]
+    assert other and mine
+    restore = _both(engine, [1])
+    try:
+        def exp(keys):
+            return client.post("/api/tracking/assigned-search/export", headers=admin_headers, json={"view": "V", "headers": ["K"], "rows": [[k] for k in keys],
+                               "scope": {"form": "Sick Hours Report", "args": {"year": str(yr), "payroll_co_id": 0, "fill": ""}, "keys": list(keys)}})
+        assert exp([mine[0]["key"]]).status_code == 200
+        bad = exp([mine[0]["key"], other[0]["key"]])
+        assert bad.status_code == 403 and other[0]["key"] not in bad.text
+    finally:
+        restore()
+
+
+def test_customer_and_project_keyed_routes_follow_the_individual_scope_when_enabled(client, admin_headers, engine, monkeypatch):
+    """PREPARED, OFF by default: with REQUIRE_INDIVIDUAL_IDENTITY the routes keyed by a customer / project id refuse a person who is not a salesman or who lacks the customer's Contract With company."""
+    from fastapi import Depends
+    from app import models as _m
+    from app import security
+    from app.config import settings
+    from app.database import get_db
+    from app.main import app
+
+    with Session(engine) as s:
+        cust, proj = s.execute(text("SELECT c.CustomerID, p.ProjectID FROM tblCustomer c JOIN tblProject p ON p.CustomerID = c.CustomerID WHERE c.CustContractWith_PayrollCoID = 1 LIMIT 1")).one()
+        other = s.execute(text("SELECT CustomerID FROM tblCustomer WHERE CustContractWith_PayrollCoID IN (2, 3) LIMIT 1")).scalar()
+        a_ = _m.OfficeStaff(Initials="ZNOS", OfficeStaffActive=True, OfficeStaffFullName="No Salesman", OfficeStaffFirstName="No", OfficeStaffLastName="Salesman", Profile=True)
+        b_ = _m.OfficeStaff(Initials="ZSAL", OfficeStaffActive=True, OfficeStaffFullName="Is Salesman", OfficeStaffFirstName="Is", OfficeStaffLastName="Salesman", Profile=True)
+        s.add_all([a_, b_])
+        s.flush()
+        s.add(_m.PullDownSalesman(PullDownSalesmanFName="Is", PullDownSalesmanLName="Salesman", OfficeStaffID=b_.OfficeStaffID, PullDownSalesmanSeeCustomersID=3, PullDownSalesmanActive=True))
+        not_sm, sm = a_.OfficeStaffID, b_.OfficeStaffID
+        s.commit()
+    feats = {}
+    routes = [f"/api/tracking/job-info/{proj}", f"/api/tracking/employees-on-job?project_id={proj}", f"/api/tracking/customer-document/contract?customer_id={cust}", f"/api/tracking/new-assignment/check?customer_id={cust}"]
+    assert all(client.get(u, headers=admin_headers).status_code != 403 for u in routes)             # OFF: nothing changes
+    monkeypatch.setattr(settings, "require_individual_identity", True)
+    monkeypatch.setattr(settings, "access_mode", "login")
+    try:
+        def acting_as_factory(sid):
+            def acting_as(db=Depends(get_db)):
+                return db.get(_m.OfficeStaff, sid)
+            return acting_as
+        app.dependency_overrides[security.get_current_user] = acting_as_factory(not_sm)
+        for u in routes:
+            assert client.get(u).status_code == 403, u                                              # not a salesman: Access's refusal
+        app.dependency_overrides[security.get_current_user] = acting_as_factory(sm)
+        with Session(engine) as s:                                                                  # the salesman holds the Contract With permission for company 1 only
+            feats = {int(f.ControlName): f.FeatureID for f in s.query(_m.Feature).filter(_m.Feature.ObjectName == "Contract With")}
+            s.execute(text("DELETE FROM tblOfficeStaffPermission WHERE OfficeStaffID = :s AND FeatureID IN (%s)" % ",".join(str(i) for i in feats.values())), {"s": sm})
+            s.add(_m.OfficeStaffPermission(OfficeStaffID=sm, FeatureID=feats[1]))
+            s.commit()
+        assert all(client.get(u).status_code != 403 for u in routes)                                # company 1 customer: allowed
+        denied = client.get(f"/api/tracking/customer-document/contract?customer_id={other}")
+        assert denied.status_code == 403 and set(denied.json()) == {"detail"}                      # a customer of company 2 / 3: refused
+        assert client.get(f"/api/tracking/new-assignment/check?customer_id={other}").status_code == 403
+    finally:
+        app.dependency_overrides.pop(security.get_current_user, None)
+        with Session(engine) as s:
+            s.execute(text("DELETE FROM tblOfficeStaffPermission WHERE OfficeStaffID IN (:a, :b)"), {"a": not_sm, "b": sm})
+            s.execute(text("DELETE FROM tblPullDownSalesman WHERE OfficeStaffID IN (:a, :b)"), {"a": not_sm, "b": sm})
+            s.execute(text("DELETE FROM tblOfficeStaff WHERE OfficeStaffID IN (:a, :b)"), {"a": not_sm, "b": sm})
+            s.commit()
+
+
+def test_employee_data_entry_read_only_route(client, admin_headers, engine):
+    from app import models as _m
+    ids, cleanup = _quick_search_employees(engine)
+    try:
+        with Session(engine) as s:
+            e = s.get(_m.Employee, ids["E1"])
+            e.EmLastName, e.EmFirstName, e.EmMobilePhone = "Smith..", "Ann", "+1 (617) 293-4069"
+            s.commit()
+        restore = _both(engine, [1])
+        try:
+            d = client.get(f"/api/tracking/employee-data-entry/{ids['E1']}", headers=admin_headers).json()
+            assert d["CopyForMobileApp"] == "Ann Smith,6172934069"                                   # CopyForMobileApp(): the trailing .. and every non-digit removed
+            assert "BaseSalary" not in d and "EmAddress" not in d and "SSNum" not in d            # nothing sensitive in the payload
+            assert client.get(f"/api/tracking/employee-data-entry/{ids['E2']}", headers=admin_headers).status_code == 404     # company-2 only employee: like an unknown id
+            assert client.get("/api/tracking/employee-data-entry/999999999", headers=admin_headers).status_code == 404
+        finally:
+            restore()
+        restore = _both(engine, [])
+        try:
+            assert client.get(f"/api/tracking/employee-data-entry/{ids['E4']}", headers=admin_headers).status_code == 404
+        finally:
+            restore()
+    finally:
+        cleanup()
+
+
+def test_assigned_reports_modes_and_new_routes_return_403_without_an_individual_identity(client, admin_headers, engine, monkeypatch):
+    from app import models as _m
+    from app import security
+    from app.config import settings
+    from app.main import app
+
+    wk = _start_week(engine)
+    with Session(engine) as s:
+        admin = s.get(_m.OfficeStaff, s.execute(text("SELECT OfficeStaffID FROM tblOfficeStaff WHERE upper(Initials) = 'ADMIN'")).scalar())
+    monkeypatch.setattr(type(settings), "is_production", property(lambda self: True))
+    monkeypatch.setattr(security, "gateway_identity", lambda request: (None, None))
+    app.dependency_overrides[security.get_current_user] = lambda: admin
+    try:
+        monkeypatch.setattr(settings, "access_mode", "passcode")
+        urls = [u.format(wk=wk, start=wk, end=wk) for u in ASSIGNED_URLS.values()] + [f"/api/tracking/sick-hours?year=2026", "/api/tracking/vacation-hours?year=2026", "/api/tracking/employee-data-entry/1",
+                                                                                      "/api/tracking/assigned-search/mls-report", f"/api/tracking/assigned-search/deleted-report?week={wk}"]
+        for u in urls:
+            r = client.get(u)
+            assert r.status_code == 403 and (r.headers["content-type"].startswith("application/json") and set(r.json()) == {"detail"}), u
+        monkeypatch.setattr(security, "gateway_identity", lambda request: ("person@mclabor.example", None))
+        for u in urls:
+            assert client.get(u).status_code in (200, 404), u
+    finally:
+        app.dependency_overrides.pop(security.get_current_user, None)

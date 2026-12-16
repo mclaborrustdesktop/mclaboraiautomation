@@ -313,6 +313,10 @@ export const api = {
   fullTimeByMonth: (year: number) => request<{ rows: Record<string, unknown>[]; blocked?: string; years: number[]; payroll_cos: { id: number; initials: string | null }[] }>(`/api/tracking/full-time-employees-by-month?year=${year}`),
   /** frmProjectSearch ("Current Jobs") */
   currentJobs: (week: string) => request<{ rows: Record<string, unknown>[]; week_ending: string; unavailable: string[] }>(`/api/tracking/project-search/current-jobs?week=${week}`),
+  /** frmEmployeeDataEntry (read-only window): the approved header fields of one employee */
+  employeeDataEntry: (id: number) => request<{ EmployeeID: number; EmFirstName: string; EmMiddle: string | null; EmLastName: string; EmEmployeeStatusID: number | null; EmGradeID: number | null; Placeholder: boolean;
+    EmployeeDuplicate: boolean; Recruiter: boolean; EmUseTextA: boolean; EmMobilePhone: string | null; EmEntryTimestamp: string | null; EmEntryUserName: string | null; CopyForMobileApp: string;
+    statuses: { id: number; label: string }[]; grades: { id: number; label: string }[] }>(`/api/tracking/employee-data-entry/${id}`),
   /** frmProjectSearch modes All Jobs / OCIP Jobs / Rate Jobs / Shift Differential Jobs / Job Employees */
   projectJobs: (mode: string) => request<{ rows: Record<string, unknown>[]; mode: string; unavailable: string[] }>(`/api/tracking/project-search/jobs?mode=${encodeURIComponent(mode)}`),
   /** frmMultipleJobsPerEmployeeSearch */

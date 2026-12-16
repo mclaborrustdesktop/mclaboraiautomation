@@ -35,7 +35,7 @@ def _misc(r: dict) -> dict:
     return r
 
 
-def _notes(db: Session, r: dict, e, epc) -> None:
+def _notes(db: Session, r: dict, e, epc, counts: dict | None = None) -> None:
     """App Front Desk Note (tblEmployee.EmNote5), Health Ins Notes (the employee / payroll company record), and
     UpdateEmployeeNotesCount: EmployeeNotesHistory = 'Notes', EmployeeNotesCount."""
     from sqlalchemy import func
@@ -43,7 +43,7 @@ def _notes(db: Session, r: dict, e, epc) -> None:
     r["EmNote5"] = e.EmNote5
     r["HealthInsuranceNotes"] = epc.EmployeePayrollCoOnSiteHealthInsuranceNotes if epc is not None else None
     r["EmployeeNotesHistory"] = "Notes"
-    r["EmployeeNotesCount"] = db.execute(select(func.count(m.EmployeeNote.EmployeeNoteID)).where(m.EmployeeNote.EmployeeID == e.EmployeeID)).scalar() or 0
+    r["EmployeeNotesCount"] = counts.get(e.EmployeeID, 0) if counts is not None else (db.execute(select(func.count(m.EmployeeNote.EmployeeNoteID)).where(m.EmployeeNote.EmployeeID == e.EmployeeID)).scalar() or 0)
     for d in ("Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"):
         r.setdefault(f"{d}StatusFlagID", None)
 
@@ -67,11 +67,28 @@ def _cw(db: Session, cache: dict, t: m.Tracking):
     return cache[k]
 
 
+def _latest_tracking(db: Session) -> dict:
+    """{(EmployeeID, PayrollCoOnSiteID): the tracking record with the newest week (ties: the highest TrackingID)} - computed in SQL (the real data has millions of tracking rows; loading them all took
+    about a minute) and only the winning rows are read."""
+    from sqlalchemy import func
+
+    T = m.Tracking
+    newest = select(T.EmployeeID.label("e"), T.PayrollCoOnSiteID.label("c"), func.max(T.WeekEndingDate).label("w")).where(T.PayrollCoOnSiteID.is_not(None)).group_by(T.EmployeeID, T.PayrollCoOnSiteID).subquery()
+    ids = [i for (i,) in db.execute(select(func.max(T.TrackingID)).join(newest, (T.EmployeeID == newest.c.e) & (T.PayrollCoOnSiteID == newest.c.c) & (T.WeekEndingDate == newest.c.w))
+                                    .group_by(T.EmployeeID, T.PayrollCoOnSiteID)).all()]
+    out: dict = {}
+    for i in range(0, len(ids), 500):
+        for t in db.execute(select(T).where(T.TrackingID.in_(ids[i:i + 500]))).scalars():
+            out[(t.EmployeeID, t.PayrollCoOnSiteID)] = t
+    return out
+
+
 def job_app_problems(db: Session, *, mls: bool, assigned_status_id: int) -> list[dict]:
     lk = _lookups(db)
-    latest: dict[tuple, m.Tracking] = {}
-    for t in db.execute(select(m.Tracking).order_by(m.Tracking.WeekEndingDate, m.Tracking.TrackingID)).scalars():
-        latest[(t.EmployeeID, t.PayrollCoOnSiteID)] = t       # the MAX tracking record per employee / payroll co
+    latest = _latest_tracking(db)                             # the MAX tracking record per employee / payroll co
+    from sqlalchemy import func
+
+    note_counts = dict(db.execute(select(m.EmployeeNote.EmployeeID, func.count(m.EmployeeNote.EmployeeNoteID)).group_by(m.EmployeeNote.EmployeeID)).all())      # one query instead of one per row
     cache: dict = {}
     out = []
     for epc in db.execute(select(m.EmployeePayrollCoOnSite)).scalars():
@@ -102,7 +119,7 @@ def job_app_problems(db: Session, *, mls: bool, assigned_status_id: int) -> list
              "AssignmentUserName": t.AssignmentUserName, "AssignmentTimestamp": t.AssignmentTimestamp,
              "FilterID": status_id, "FilterText": lk["jas"].get(status_id), "JobApplicationStatusID": status_id,
              "EmEmployeeStatusID": e.EmEmployeeStatusID}
-        _notes(db, r, e, epc)
+        _notes(db, r, e, epc, note_counts)
         out.append(_misc(r))
     return out
 

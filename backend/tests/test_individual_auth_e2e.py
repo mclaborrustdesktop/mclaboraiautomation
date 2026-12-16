@@ -299,3 +299,32 @@ def test_main_screen_customer_scope_follows_each_individual_identity(client, eng
                 s.execute(text("UPDATE tblCustomer SET SalesmanID = :s, ContractSalesmanID = :c WHERE CustomerID = :i"), {"s": sid, "c": csid, "i": cid})
             s.execute(text("DELETE FROM tblPullDownSalesman WHERE PullDownSalesmanID IN (%s)" % ",".join(str(v) for v in sm_id.values())))
             s.commit()
+
+
+def test_the_origin_cannot_be_used_to_bypass_the_gateway_identity(client, world):
+    """Somebody who reaches the Railway origin directly (not through Cloudflare) can only present what an attacker can make: no header, plain identity headers, forged / unsigned tokens, the old
+    sign-in routes. None of it gives a session, and a stolen session token is useless without the gateway token of the same person."""
+    import jwt as pyjwt
+
+    h = {"X-Forwarded-For": "198.51.100.77", "User-Agent": "pytest"}
+
+    def attempt(headers=None, cookies=None, password=PW):
+        return client.post("/api/auth/unlock", json={"password": password}, headers={**h, **(headers or {})}, cookies=cookies or {})
+    now = world.now
+    claims = {"email": "alice@mclabor.example", "aud": AUD, "iss": f"https://{TEAM}", "iat": now, "exp": now + 600}
+    assert attempt().status_code == 403                                                                        # origin hit directly with the right password: no identity, no session
+    for plain in ({"Cf-Access-Authenticated-User-Email": "alice@mclabor.example"}, {"X-Auth-Request-Email": "alice@mclabor.example"}, {"X-Gateway-Secret": "x" * 40, "X-Gateway-Email": "alice@mclabor.example"},
+                  {"X-MS-CLIENT-PRINCIPAL-IDP": "aad", "X-MS-CLIENT-PRINCIPAL-NAME": "alice@mclabor.example"}, {"Cf-Connecting-Ip": "1.1.1.1", "Cf-Access-Authenticated-User-Email": "alice@mclabor.example"}):
+        assert attempt(headers=plain).status_code == 403, plain                                                # a plain header is never an identity
+    unsigned = pyjwt.encode(claims, key=None, algorithm="none")
+    hs256 = pyjwt.encode(claims, "guess-the-secret-of-the-demo", algorithm="HS256", headers={"kid": "test-key"})
+    for forged in (unsigned, hs256, world.cf("alice@mclabor.example", key=world.other_pem), world.cf("alice@mclabor.example", aud="someone-elses-app")):
+        assert attempt(headers={"Cf-Access-Jwt-Assertion": forged}).status_code == 401                         # unsigned / wrong algorithm / wrong key / wrong audience
+        assert attempt(cookies={"CF_Authorization": forged}).status_code == 401                                 # ... also through the cookie the hosted front end forwards
+    assert attempt(cookies={"CF_Authorization": world.cf("alice@mclabor.example")}).status_code == 200         # a genuine token in the cookie is accepted (how the hosted front end forwards it)
+    assert client.post("/api/auth/login", json={"username": "ADMIN", "password": "anything"}, headers=h).status_code == 403          # no user-name sign-in in this mode
+    # a stolen session token: useless without the gateway token of the person it was issued to
+    alice, _ = world.session("alice@mclabor.example")
+    for headers in ({"Authorization": alice["Authorization"]}, {"Authorization": alice["Authorization"], "Cf-Access-Jwt-Assertion": unsigned},
+                    {"Authorization": alice["Authorization"], "Cf-Access-Authenticated-User-Email": "alice@mclabor.example"}):
+        assert client.get("/api/tracking/check-weekly-rates", headers={**h, **headers}).status_code == 401, headers

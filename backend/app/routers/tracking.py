@@ -19,9 +19,31 @@ from ..search import DEFAULT_PAGE_SIZE, TRACKING_MAX_PAGE_SIZE, search_tracking,
 from ..seed import access_week_year, week_ending
 from typing import Any
 
-from ..security import payroll_scope, payroll_scope_both, require_feature, require_individual_if_configured
+from ..security import individual_identity, payroll_scope, payroll_scope_both, require_feature, require_individual_if_configured
 
 router = APIRouter(prefix="/api/tracking", tags=["tracking"])
+
+
+def customer_scope_guard(request: Request, customer_id: int | None = None, project_id: int | None = None, db: Session = Depends(get_db),
+                         user: m.OfficeStaff = Depends(require_feature("tracking.view"))) -> None:
+    """Per-customer authorization of the routes keyed by a customer / project id (path or query parameter of the same name). PREPARED, OFF by default (REQUIRE_INDIVIDUAL_IDENTITY): with individual identities the
+    caller must be a salesman record (Access: "not set up as a salesman and cannot view Tracking records") and the customer's Contract With payroll company must be one the person holds
+    (qryContractWithPermissions / FeaturePermission "Contract With"). Access applies this only through the main screen's two customer drop-downs (own / all by See Customers, and this week's assigned
+    customers by company); the routes themselves were reachable by any id."""
+    if not settings.require_individual_identity:
+        return
+    if not individual_identity(request, user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This list depends on who you are, and this session is not tied to one person.")
+    if customer_id is None and project_id is not None:
+        customer_id = db.execute(select(m.Project.CustomerID).where(m.Project.ProjectID == project_id)).scalar()
+    if customer_id is None:
+        return
+    sc = user_scope(db, user)
+    if not sc["salesmen"]:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "The logged in user is not set up as a salesman and cannot view Tracking records.")
+    pc = db.execute(select(m.Customer.CustContractWith_PayrollCoID).where(m.Customer.CustomerID == customer_id)).scalar()
+    if pc is not None and pc not in sc["pcos"]:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not permitted for this customer.")
 
 _OPTS = (
     selectinload(m.Tracking.employee), selectinload(m.Tracking.customer), selectinload(m.Tracking.project),
@@ -146,7 +168,7 @@ def weeks(db: Session = Depends(get_db), _: m.OfficeStaff = Depends(require_feat
     return {"current": current, "weeks": dates}
 
 
-@router.get("", response_model=Page[TrackingSummary])
+@router.get("", response_model=Page[TrackingSummary], dependencies=[Depends(customer_scope_guard)])
 def list_tracking(
     week_ending_date: date | None = None,
     employee_id: int | None = None,
@@ -1218,7 +1240,7 @@ def wcc_rates(wcc: str = Query(..., max_length=20), state_id: int | None = None,
     return out
 
 
-@router.get("/job-info/{project_id}")
+@router.get("/job-info/{project_id}", dependencies=[Depends(customer_scope_guard)])
 def job_info(project_id: int, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """txtSpare20_Click (the Info column): the frmInfo pop-up text, line for line."""
     p = db.get(m.Project, project_id)
@@ -1319,7 +1341,7 @@ def date_time_save(body: DateTimeBody, user: m.OfficeStaff = Depends(require_fea
     return {"ok": True}
 
 
-@router.get("/employees-on-job")
+@router.get("/employees-on-job", dependencies=[Depends(customer_scope_guard)])
 def employees_on_job(project_id: int = Query(...), week: date = Query(...), db: Session = Depends(get_db),
                      user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmEmployeesOnJob: the screen's rows for the job whose employee status is Assigned (17),
@@ -1993,6 +2015,27 @@ def empl_quick_search_pcos(request: Request, employee_id: int, db: Session = Dep
                      "EmployeePayrollCoOnSitePayrollInfoSentNotes": r.EmployeePayrollCoOnSitePayrollInfoSentNotes})
     rows.sort(key=lambda x: (x["EmployeePayrollCoOnSiteDefault"], (x["PullDownPayrollCoOnSiteName"] or "").lower()))
     return rows
+
+
+@router.get("/employee-data-entry/{employee_id}")
+def employee_data_entry(request: Request, employee_id: int, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmEmployeeDataEntry as a READ-ONLY window: the approved, non-sensitive header fields of one employee (name, status, grade, placeholder / duplicate / recruiter / text flags, mobile phone, entry
+    stamp, id) plus txtCopyForMobileApp (CopyForMobileApp(): "First Last,<digits of the mobile phone>"; the last name without a trailing ".."). Not returned: SSN, addresses, unemployment / post-as-available fields,
+    base salary (compensation), the notes and every tab of the Access form. The employee must be visible to the caller (the Employee Quick Search rule: a permitted payroll company, or none recorded;
+    403 without an individual identity) - otherwise 404, exactly like an unknown id."""
+    if not _quick_search_visible(db, employee_id, payroll_scope_both(request, db, user)):
+        _404()
+    e = db.get(m.Employee, employee_id) or _404()
+    status_ = {s.PullDownEmployeeStatusID: s.PullDownEmployeeStatus for s in db.execute(select(m.PullDownEmployeeStatus)).scalars()}
+    grade = {g.PullDownGradeID: g.PullDownGrade for g in db.execute(select(m.PullDownGrade)).scalars()}
+    last = e.EmLastName
+    last_conv = (last[:-2].strip() if last and last.endswith("..") else last)            # SUBEmployeeConvertLastName
+    digits = "".join(ch for ch in (e.EmMobilePhone or "").replace("+1", "") if ch.isdigit())
+    copy = (f"{e.EmFirstName or ''} {last_conv or ''}".strip() + ("," if digits else "") + digits)
+    return {"EmployeeID": e.EmployeeID, "EmFirstName": e.EmFirstName, "EmMiddle": e.EmMiddle, "EmLastName": e.EmLastName, "EmEmployeeStatusID": e.EmEmployeeStatusID, "EmGradeID": e.EmGradeID,
+            "Placeholder": bool(getattr(e, "EmPlaceholder", False)), "EmployeeDuplicate": bool(e.EmployeeDuplicate), "Recruiter": bool(e.Recruiter), "EmUseTextA": bool(e.EmUseTextA),
+            "EmMobilePhone": e.EmMobilePhone, "EmEntryTimestamp": e.EmEntryTimestamp, "EmEntryUserName": e.EmEntryUserName, "CopyForMobileApp": copy,
+            "statuses": [{"id": k, "label": v} for k, v in sorted(status_.items(), key=lambda kv: (kv[1] or "").lower())], "grades": [{"id": k, "label": v} for k, v in sorted(grade.items(), key=lambda kv: (kv[1] or ""))]}
 
 
 @router.get("/empl-quick-search/folder/{employee_id}")
@@ -3325,7 +3368,7 @@ def send_directions(body: SendDirectionsBody, db: Session = Depends(get_db),
     return {"ok": True, "title": "Send Directions", "message": f"({emails}) emails and ({texts}) texts were sent."}
 
 
-@router.get("/directions", response_class=HTMLResponse)
+@router.get("/directions", response_class=HTMLResponse, dependencies=[Depends(customer_scope_guard)])
 def job_directions(project_id: int = Query(...), week: date = Query(...), employee_ids: str = Query(..., max_length=4000),
                    db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """cmdViewDirections (one employee: the first X row, else the first sheet row with a name) / cmdPrintDirections (each X
@@ -3418,7 +3461,7 @@ class CustomerSalesmanBody(BaseModel):
     salesman_id: int | None = None
 
 
-@router.put("/edit-salesman-report/{customer_id}")
+@router.put("/edit-salesman-report/{customer_id}", dependencies=[Depends(customer_scope_guard)])
 def edit_salesman_report_set(customer_id: int, body: CustomerSalesmanBody, db: Session = Depends(get_db),
                              user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     """frmEditSalesmanReportHolding.cboSalesmanID_AfterUpdate: UPDATE tblCustomer SET SalesmanID = <value or Null>
@@ -3893,7 +3936,7 @@ HDR_DOCS = {"contract": ("HLinkSalesContract", "contract file", "Open Contract F
             "gl": ("HLinkGLxDate", "GLxDate file", "Open GL Failed")}
 
 
-@router.get("/customer-document/{kind}")
+@router.get("/customer-document/{kind}", dependencies=[Depends(customer_scope_guard)])
 def customer_document(kind: str, customer_id: int | None = None, db: Session = Depends(get_db),
                       user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """cmdOpenContract / cmdOpenW9 / cmdOpenWC / cmdOpenGL: txtHLink<doc> = tblCustomer.HLink<doc><suffix> of the flagship
@@ -3981,7 +4024,7 @@ def timesheet_file_open(tracking_id: int, field: str, user: m.OfficeStaff = Depe
     return webstore.document_response(doc)
 
 
-@router.post("/customer-hyperlinks/{customer_id}")
+@router.post("/customer-hyperlinks/{customer_id}", dependencies=[Depends(customer_scope_guard)])
 def customer_hyperlinks(customer_id: int, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     """cmdRefreshHL_Click -> RefreshCustomerHLAll: for each contract company (AMP, GS, HDE, HSG, IPG, ISG, MLS, T&R) Access looks
     in the customer's folders on the office share and stores the first file's path in HLinkSalesContract / HLinkW9 (GS only) /
@@ -4155,7 +4198,7 @@ def _check_new_assignment_customer(db: Session, customer_id: int):
     return c
 
 
-@router.get("/new-assignment/check")
+@router.get("/new-assignment/check", dependencies=[Depends(customer_scope_guard)])
 def new_assignment_check(customer_id: int = Query(...), db: Session = Depends(get_db),
                          user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     c = _check_new_assignment_customer(db, customer_id)
@@ -4485,11 +4528,13 @@ class EmNote5Body(BaseModel):
 
 
 @router.put("/assigned-search/emnote5/{employee_id}")
-def assigned_emnote5(employee_id: int, body: EmNote5Body, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
+def assigned_emnote5(request: Request, employee_id: int, body: EmNote5Body, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     """txtEmNote5_AfterUpdate ("App Front Desk Note"): blank -> Null, otherwise the text + initials + Short Date,
     then SaveEmployeeNote writes tblEmployee.EmNote5."""
     from .. import employee_notes as en
 
+    if not _quick_search_visible(db, employee_id, payroll_scope_both(request, db, user)):
+        _404()                                             # prepared for the day writes are enabled: an employee outside the caller's companies looks like an unknown one
     e = db.get(m.Employee, employee_id) or _404()
     t = body.note
     if t is None or not t.strip():
@@ -4673,7 +4718,7 @@ def add_future_assignments(body: FutureBody, db: Session = Depends(get_db), user
 
 
 # ------------------------------------------------------------------ frmTransferEmployee
-@router.get("/transfer/candidates")
+@router.get("/transfer/candidates", dependencies=[Depends(customer_scope_guard)])
 def transfer_candidates(week: date, customer_id: int, project_id: int, db: Session = Depends(get_db),
                         user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     """frmEmployeeAssignmentSearch opened by frmTransferEmployee (cmdSelectEmployees): the employees on This Week's
@@ -4701,7 +4746,7 @@ def transfer_customers(db: Session = Depends(get_db), user: m.OfficeStaff = Depe
     return [{"CustomerID": r[0], "name": r[1], "active": r[2] != 2} for r in rows]
 
 
-@router.get("/transfer/jobs")
+@router.get("/transfer/jobs", dependencies=[Depends(customer_scope_guard)])
 def transfer_jobs(customer_id: int, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     """cboProjectSelectDropDown / cboProjectSelectDropDownTo: the customer's Active jobs (ProjStatusID = 1) with a site
     name, ORDER BY SiteName (with the ExpenseTypeID / IgnoreAutoWCCPerDiemRate columns the per diem rules read)."""
@@ -4875,24 +4920,29 @@ def delete_view(form: str, view: str, user: m.OfficeStaff = Depends(require_feat
     return {"deleted": webstore.delete_datasheet_view(_view_form(form), view)}
 
 
-def _assigned_rows(db: Session, mode: str, start: date | None, end: date | None) -> list[dict]:
+def _assigned_rows(db: Session, mode: str, start: date | None, end: date | None, scope: set | None = None) -> list[dict]:
+    """The Job App Problems / MLS / T Sheets HL rows. `scope` = the payroll companies the request may see: Access joins qryPayrollCoOnSitePermissions on the employee's payroll-company record
+    for Job App Problems; the website applies the same rule to all three (an intentional difference for MLS and T Sheets HL). scope=None is the unrestricted Access result."""
     from .. import assigned_search as asr
 
     if mode in ("job_app", "mls"):
-        return asr.job_app_problems(db, mls=mode == "mls", assigned_status_id=_assigned_status_id(db))
-    if start is None or end is None:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please enter dates for both Start Week Ending and End Week Ending.")
-    return asr.tsheets_hl(db, week_ending(start), week_ending(end))   # SetStart/EndWeekEndingDate ThisWeekDayDate(..., 7)
+        rows = asr.job_app_problems(db, mls=mode == "mls", assigned_status_id=_assigned_status_id(db))
+    else:
+        if start is None or end is None:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please enter dates for both Start Week Ending and End Week Ending.")
+        rows = asr.tsheets_hl(db, week_ending(start), week_ending(end))   # SetStart/EndWeekEndingDate ThisWeekDayDate(..., 7)
+    return rows if scope is None else [r for r in rows if r.get("PayrollCoOnSiteID") in scope]
 
 
 @router.get("/assigned-search")
-def assigned_search(mode: str = Query(..., pattern="^(job_app|mls|tsheets)$"), start: date | None = None, end: date | None = None,
+def assigned_search(request: Request, mode: str = Query(..., pattern="^(job_app|mls|tsheets)$"), start: date | None = None, end: date | None = None,
                     db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
-    """frmAssignedEmployeeSearch: Job App Problems / MLS Job App Problems / T Sheets HL Tracking rows."""
-    pcos = db.execute(select(m.PullDownPayrollCoOnSite).order_by(m.PullDownPayrollCoOnSite.PullDownPayrollCoOnSiteSort)).scalars().all()
+    """frmAssignedEmployeeSearch: Job App Problems / MLS Job App Problems / T Sheets HL Tracking rows - limited to the payroll companies the signed-in staff member may see (403 without an individual identity)."""
+    scope = payroll_scope_both(request, db, user)
+    pcos = [p for p in db.execute(select(m.PullDownPayrollCoOnSite).order_by(m.PullDownPayrollCoOnSite.PullDownPayrollCoOnSiteSort)).scalars().all() if p.PullDownPayrollCoOnSiteID in scope]
     sms = {s.PullDownSalesmanID: s for s in db.execute(select(m.PullDownSalesman)).scalars()}
     tt = db.execute(select(m.PullDownTimeText).order_by(m.PullDownTimeText.PullDownTimeTextSort)).scalars().all()
-    rows = _assigned_rows(db, mode, start, end)
+    rows = _assigned_rows(db, mode, start, end, scope)
     # cboSelectSalesmanID: DISTINCT holding SalesmanID, Salesman, tblPullDownSalesman.PullDownSalesmanEmail (INNER JOIN)
     seen: dict = {}
     for r in rows:
@@ -4914,36 +4964,41 @@ def assigned_search(mode: str = Query(..., pattern="^(job_app|mls|tsheets)$"), s
 
 
 @router.get("/assigned-search/mode")
-def assigned_search_mode(mode: str = Query(...), week: date | None = None, work_date: date | None = None, start: date | None = None, end: date | None = None,
+def assigned_search_mode(request: Request, mode: str = Query(...), week: date | None = None, work_date: date | None = None, start: date | None = None, end: date | None = None,
                          current_week_vs: str | None = None, db: Session = Depends(get_db),
                          user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmAssignedEmployeeSearch opened from the This Week menus (cboAdmin / cboReports): Employee Licenses, Email Addresses, Smart Phone, Face Meeting,
     OSHA, Attendance, Deleted Employees Tracking. See app/assigned_modes.py for the queries each one ports and the columns it cannot read."""
     from .. import assigned_modes as am
 
+    scope = payroll_scope_both(request, db, user)           # 403 before anything is computed when the session is not tied to a person
     if mode not in am.MODES:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown mode")
     we = week_ending(week or date.today())
     if mode == "Deleted Employees Tracking" and (start is None or end is None):
         vs = current_week_vs if current_week_vs in am.CURRENT_WEEK_VS else am.CURRENT_WEEK_VS[0]
         start, end = am.weeks_from_current_week_vs(we, vs)
-    rows = am.rows_for(db, mode, week_end=we, work_date=work_date, start=start, end=end)
+    rows = am.rows_for(db, mode, week_end=we, work_date=work_date, start=start, end=end, permitted=scope)
     return {"rows": rows, "this_week": we, "unavailable_columns": am.UNAVAILABLE.get(mode, []), "current_week_vs": am.CURRENT_WEEK_VS,
             "assigned_status_id": am.assigned_status_id(db),
             "start": start, "end": end, "work_date": work_date or date.today()}
 
 
 @router.get("/sick-hours")
-def sick_hours_rows(year: str = "*", payroll_co_id: int = 0, fill: str = "", db: Session = Depends(get_db),
+def sick_hours_rows(request: Request, year: str = "*", payroll_co_id: int = 0, fill: str = "", db: Session = Depends(get_db),
                     user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmSickHoursSearch ("Sick Hours Report - All"): the holding rows for the Assign Year; fill = "Days Worked" / "First Date on Job" (cmdRunFilter2).
     The used / balance / zero-out / dollar columns read tblEmployeeSickHours, which the website is not approved to read: None + unavailable_columns."""
     from .. import search_forms as sf
+    from ..security import FINANCIALS_FEATURE, user_has_feature
 
+    scope = payroll_scope_both(request, db, user)           # 403 unless tied to a person; leave rows are per payroll company, so only the permitted ones exist for this caller
     if year != "*" and not year.isdigit():
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please select a value for Assign Year.  If you select the first value, then data for all of the years will be retrieved.")
-    payco = [p for p in db.execute(select(m.PullDownPayrollCoOnSite).order_by(m.PullDownPayrollCoOnSite.PullDownPayrollCoOnSiteSort)).scalars()]
-    out = sf.sick_hours(db, year, payroll_co_id, tuple(x for x in fill.split(",") if x))
+    if payroll_co_id and payroll_co_id not in scope:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not permitted for this payroll company.")
+    payco = [p for p in db.execute(select(m.PullDownPayrollCoOnSite).order_by(m.PullDownPayrollCoOnSite.PullDownPayrollCoOnSiteSort)).scalars() if p.PullDownPayrollCoOnSiteID in scope]
+    out = sf.sick_hours(db, year, payroll_co_id, tuple(x for x in fill.split(",") if x), permitted=scope, compensation=user_has_feature(user, FINANCIALS_FEATURE))
     out["payroll_cos"] = [{"id": 0, "initials": "<Payroll Co>", "active": "", "name": ""}] + [
         {"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials, "name": getattr(p, "PullDownPayrollCoOnSiteName", None),
          "active": "Active" if getattr(p, "PullDownPayrollCoOnSiteActive", True) else "Inactive"} for p in payco]
@@ -4951,7 +5006,7 @@ def sick_hours_rows(year: str = "*", payroll_co_id: int = 0, fill: str = "", db:
     return out
 
 
-@router.get("/tracking-search")
+@router.get("/tracking-search", dependencies=[Depends(customer_scope_guard)])
 def tracking_search_rows(week: date | None = None, customer_id: int | None = None, db: Session = Depends(get_db),
                          user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmIAndTSearch ("Tracking Search" / "Invoice Search"): the customer weeks of the week (AppendByWeek) or of one customer (AppendByCustomerID)."""
@@ -5213,15 +5268,19 @@ def wcc_on_site_rows(week: date | None = None, db: Session = Depends(get_db), us
 
 
 @router.get("/vacation-hours")
-def vacation_hours_rows(year: str = "*", payroll_co_id: int = 0, db: Session = Depends(get_db),
+def vacation_hours_rows(request: Request, year: str = "*", payroll_co_id: int = 0, db: Session = Depends(get_db),
                         user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmVacationHoursSearch ("Vacation Hours Report - All"). On real data the report is closed (blocked = what is not approved)."""
     from .. import search_forms as sf
+    from ..security import FINANCIALS_FEATURE, user_has_feature
 
+    scope = payroll_scope_both(request, db, user)
     if year != "*" and not year.isdigit():
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please select a value for Assign Year.  If you select the first value, then data for all of the years will be retrieved.")
-    out = sf.vacation_hours(db, year, payroll_co_id)
-    payco = [p for p in db.execute(select(m.PullDownPayrollCoOnSite).order_by(m.PullDownPayrollCoOnSite.PullDownPayrollCoOnSiteSort)).scalars()]
+    if payroll_co_id and payroll_co_id not in scope:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not permitted for this payroll company.")
+    out = sf.vacation_hours(db, year, payroll_co_id, permitted=scope, compensation=user_has_feature(user, FINANCIALS_FEATURE))
+    payco = [p for p in db.execute(select(m.PullDownPayrollCoOnSite).order_by(m.PullDownPayrollCoOnSite.PullDownPayrollCoOnSiteSort)).scalars() if p.PullDownPayrollCoOnSiteID in scope]
     out["payroll_cos"] = [{"id": 0, "initials": "<Payroll Co>", "active": "", "name": ""}] + [
         {"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials, "name": getattr(p, "PullDownPayrollCoOnSiteName", None),
          "active": "Active" if getattr(p, "PullDownPayrollCoOnSiteActive", True) else "Inactive"} for p in payco]
@@ -5700,7 +5759,7 @@ def sent_invoices_set_all_ready(body: SentEmailBody, db: Session = Depends(get_d
     return {"updated": n}
 
 
-@router.get("/sent/verify/report", response_class=HTMLResponse)
+@router.get("/sent/verify/report", response_class=HTMLResponse, dependencies=[Depends(customer_scope_guard)])
 def sent_verify_report(week: date, customer_id: int, notes: str | None = Query(None, max_length=2000), due_date: date | None = None,
                        due_time: str | None = Query(None, max_length=20), db: Session = Depends(get_db),
                        user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
@@ -5726,7 +5785,7 @@ class ContractNoteBody(BaseModel):
     note: str | None = Field(None, max_length=4000)
 
 
-@router.put("/contract-report/{customer_id}/note")
+@router.put("/contract-report/{customer_id}/note", dependencies=[Depends(customer_scope_guard)])
 def contract_report_note(customer_id: int, body: ContractNoteBody, db: Session = Depends(get_db),
                          user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     """txtContractReportNote_AfterUpdate: UPDATE tblCustomer SET ContractReportNote (Locked unless CustomerAllowEdit;
@@ -5797,6 +5856,30 @@ def _scoped_keys(db: Session, form: str, args: dict, scope: set) -> set[str]:
         rows = rf.job_employees(db, scope)
     elif form == "Multiple Jobs":
         rows = rf.multiple_jobs(db, week_ending(d("week") or date.today()), scope)
+    elif form in ("Sick Hours Report", "Vacation Hours Report"):
+        from .. import search_forms as sf
+
+        yr = str(args.get("year") or "*")
+        co = int(args.get("payroll_co_id") or 0)
+        if co and co not in scope:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Not permitted for this payroll company.")
+        rows = (sf.sick_hours(db, yr, co, tuple(x for x in str(args.get("fill") or "").split(",") if x), permitted=scope)["rows"] if form == "Sick Hours Report"
+                else sf.vacation_hours(db, yr, co, permitted=scope)["rows"])
+    elif form == "Assigned Employee Search":
+        from .. import assigned_modes as am
+
+        md = str(args.get("mode"))
+        if md in ("job_app", "mls", "tsheets"):
+            rows = _assigned_rows(db, md, d("start"), d("end"), scope)
+        else:
+            we = week_ending(d("week") or date.today())
+            s0, e0 = d("start"), d("end")
+            if md == "Deleted Employees Tracking" and (s0 is None or e0 is None):
+                vs = args.get("current_week_vs")
+                s0, e0 = am.weeks_from_current_week_vs(we, vs if vs in am.CURRENT_WEEK_VS else am.CURRENT_WEEK_VS[0])
+            if md not in am.MODES:
+                raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown export scope.")
+            rows = am.rows_for(db, md, week_end=we, work_date=d("work_date"), start=s0, end=e0, permitted=scope)
     elif form == "Employee Quick Search":
         allowed_e = scope
         comp = _employee_companies(db)
@@ -5845,7 +5928,7 @@ def assigned_export(request: Request, body: ExportBody, db: Session = Depends(ge
 
     first_cell = (body.preamble[0][0] if body.preamble and body.preamble[0] else None) or body.title
     if body.scope is not None:
-        scope = payroll_scope_both(request, db, user) if body.scope.form in ("Employee Quick Search", "WCC Payroll Report") else payroll_scope(request, db, user)
+        scope = payroll_scope_both(request, db, user) if body.scope.form in ("Employee Quick Search", "WCC Payroll Report", "Assigned Employee Search", "Sick Hours Report", "Vacation Hours Report") else payroll_scope(request, db, user)
         allowed = _scoped_keys(db, body.scope.form, dict(body.scope.args), scope)
         if len(body.scope.keys) != len(body.rows) or any(k not in allowed for k in body.scope.keys):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "This export contains records outside the payroll companies you may see.")
@@ -5873,11 +5956,12 @@ class SelectedRows(BaseModel):
 
 
 @router.post("/assigned-search/live-check")
-def assigned_live_check(body: SelectedRows, send: bool = True, db: Session = Depends(get_db),
+def assigned_live_check(request: Request, body: SelectedRows, send: bool = True, db: Session = Depends(get_db),
                         user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     """cmdSendLiveCheck_Click / cmdNoLiveCheck_Click: a 'Send Live Check' payroll adjustment of 0 and
     tblTracking.SendLiveCheckColor = 'Red' for the employee's week (or both removed)."""
     rows = [t for t in (db.get(m.Tracking, i) for i in body.tracking_ids) if t is not None]
+    require_company_records(db, payroll_scope_both(request, db, user), rows)      # every selected record must belong to a permitted company, else nothing happens
     rows = [t for t in rows if (t.SendLiveCheckColor is None) == send]       # SendLiveCheck Is Null / = 'X'
     if not rows:
         if send:
@@ -5919,20 +6003,22 @@ class HLBody(BaseModel):
 
 
 @router.post("/assigned-search/hl-color")
-def assigned_hl_color(body: HLBody, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
+def assigned_hl_color(request: Request, body: HLBody, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     """SetHLinkTimesheetColor: the color of the HL (HLinkTimesheetColor) or HL CV (HLinkTimesheetColorCV) link.
     A color on the HL field then runs AutoText2 (the page asks first, then calls /assigned-search/auto-text)."""
     t = db.get(m.Tracking, body.tracking_id) or _404()
+    require_company_records(db, payroll_scope_both(request, db, user), [t])
     setattr(t, "HLinkTimesheetColor" if body.field == "HLinkTimesheet" else "HLinkTimesheetColorCV", body.color)
     db.commit()
     return {"auto_text": body.field == "HLinkTimesheet" and body.color is not None}
 
 
 @router.post("/assigned-search/clear-hl")
-def assigned_clear_hl(body: HLBody, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
+def assigned_clear_hl(request: Request, body: HLBody, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     """cmdClearHL_Click (after 'This will remove the hyperlink value that you have selected.  Continue?'):
     UPDATE tblTracking SET <HLinkTimesheet | HLinkTimesheetCV> = Null."""
     t = db.get(m.Tracking, body.tracking_id) or _404()
+    require_company_records(db, payroll_scope_both(request, db, user), [t])
     before = getattr(t, body.field)
     setattr(t, body.field, None)
     db.commit()
@@ -5976,12 +6062,13 @@ class AutoTextBody(BaseModel):
 
 
 @router.post("/assigned-search/auto-text")
-def assigned_auto_text(body: AutoTextBody, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
+def assigned_auto_text(request: Request, body: AutoTextBody, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     """AutoText2 (time text 8) after a color is put on the HL field."""
     from .. import mailer
 
     num = 8
     t = db.get(m.Tracking, body.tracking_id) or _404()
+    require_company_records(db, payroll_scope_both(request, db, user), [t])
     e, c = t.employee, t.customer
     if not (c and c.UseTextA):
         return {"title": "Cannot Text", "message": f"The customer {c.CustBusName if c else ''} does not allow hours/timesheet texts."}
@@ -6016,13 +6103,14 @@ class SendTextBody(BaseModel):
 
 
 @router.post("/assigned-search/send-text")
-def assigned_send_text(body: SendTextBody, freehand: bool = True, db: Session = Depends(get_db),
+def assigned_send_text(request: Request, body: SendTextBody, freehand: bool = True, db: Session = Depends(get_db),
                        user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     """cmdSendAsText_Click: FreeHandText (fraSendAsText = 1) or TimeText (fraSendAsText = 2), sent from the
     'Timesheet Text Employee' mailbox (T Sheets HL modes)."""
     from .. import mailer
 
     picked = [t for t in (db.get(m.Tracking, i) for i in body.tracking_ids) if t is not None and t.employee is not None]
+    require_company_records(db, payroll_scope_both(request, db, user), picked)        # a text goes to employees only of permitted companies
     sender = _sender(db)
     if freehand:
         if not (body.freehand or "").strip():
@@ -6226,9 +6314,9 @@ class SalesmanReportBody(BaseModel):
     preview: bool = False
 
 
-def _salesman_report(db: Session, body: SalesmanReportBody) -> tuple[str, str, list[dict]]:
+def _salesman_report(db: Session, body: SalesmanReportBody, scope: set | None = None) -> tuple[str, str, list[dict]]:
     name = "rptAllHoursNotIn" if body.report == "hours" else "rptAllTSheetsNotIn"
-    rows = [r for r in _assigned_rows(db, "tsheets", body.start, body.end) if r.get("SalesmanID") == body.salesman_id]
+    rows = [r for r in _assigned_rows(db, "tsheets", body.start, body.end, scope) if r.get("SalesmanID") == body.salesman_id]
     if body.report == "hours":
         rows = [r for r in rows if all(r[f"{d}Hours"] is None for d in ("Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"))]
     else:
@@ -6244,7 +6332,7 @@ def _salesman_report(db: Session, body: SalesmanReportBody) -> tuple[str, str, l
 
 
 @router.post("/assigned-search/email-salesman")
-def assigned_email_salesman(body: SalesmanReportBody, db: Session = Depends(get_db),
+def assigned_email_salesman(request: Request, body: SalesmanReportBody, db: Session = Depends(get_db),
                             user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
     """EmailReportToSalesman("rptAllHoursNotIn" | "rptAllTSheetsNotIn") for cboSelectSalesmanID: the report is the
     message body and is attached as a PDF (strFileName = "<title>.PDF")."""
@@ -6254,7 +6342,7 @@ def assigned_email_salesman(body: SalesmanReportBody, db: Session = Depends(get_
     if body.salesman_id is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please select a Salesperson.")
     sm = db.get(m.PullDownSalesman, body.salesman_id)
-    name, title, rows = _salesman_report(db, body)
+    name, title, rows = _salesman_report(db, body, payroll_scope_both(request, db, user))
     html = render(Report(Report.load(name)), rows, title=title)
     if body.preview:
         return HTMLResponse(html)
@@ -6277,12 +6365,12 @@ def assigned_email_salesman(body: SalesmanReportBody, db: Session = Depends(get_
 
 
 @router.get("/assigned-search/mls-report", response_class=HTMLResponse)
-def assigned_search_mls_report(keys: str | None = None, db: Session = Depends(get_db),
+def assigned_search_mls_report(request: Request, keys: str | None = None, db: Session = Depends(get_db),
                                user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
-    """cmdReport_Click (MLS Job App Problems): rptJobAppProblemsMLS over the datasheet's filtered rows."""
+    """cmdReport_Click (MLS Job App Problems): rptJobAppProblemsMLS over the datasheet's filtered rows - re-derived on the server for the caller's companies; the client's keys can only narrow it."""
     from ..access_reports import Report, render
 
-    rows = _assigned_rows(db, "mls", None, None)
+    rows = _assigned_rows(db, "mls", None, None, payroll_scope_both(request, db, user))
     if keys is not None:
         wanted = set(keys.split(","))
         rows = [r for r in rows if r["key"] in wanted]
@@ -6290,7 +6378,7 @@ def assigned_search_mls_report(keys: str | None = None, db: Session = Depends(ge
 
 
 @router.get("/assigned-search/deleted-report", response_class=HTMLResponse)
-def assigned_search_deleted_report(week: date | None = None, current_week_vs: str | None = None, keys: str | None = None, db: Session = Depends(get_db),
+def assigned_search_deleted_report(request: Request, week: date | None = None, current_week_vs: str | None = None, keys: str | None = None, db: Session = Depends(get_db),
                                    user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """cmdReport_Click (Deleted Employees / Deleted Employees Tracking): rptDeletedEmployees over the datasheet's filtered rows (its record source is tblAssignedEmployeeSearchHolding)."""
     from .. import assigned_modes as am
@@ -6299,7 +6387,7 @@ def assigned_search_deleted_report(week: date | None = None, current_week_vs: st
     we = week_ending(week or date.today())
     vs = current_week_vs if current_week_vs in am.CURRENT_WEEK_VS else am.CURRENT_WEEK_VS[0]
     start, end = am.weeks_from_current_week_vs(we, vs)
-    rows = am.rows_for(db, "Deleted Employees Tracking", week_end=we, work_date=None, start=start, end=end)
+    rows = am.rows_for(db, "Deleted Employees Tracking", week_end=we, work_date=None, start=start, end=end, permitted=payroll_scope_both(request, db, user))
     if keys is not None:
         wanted = set(keys.split(","))
         rows = [r for r in rows if str(r["key"]) in wanted]
@@ -6309,7 +6397,7 @@ def assigned_search_deleted_report(week: date | None = None, current_week_vs: st
 REPORT_NAMES = {"invoice", "schedule", "timesheet", "verify"}
 
 
-@router.get("/report/{name}", response_class=HTMLResponse)
+@router.get("/report/{name}", response_class=HTMLResponse, dependencies=[Depends(customer_scope_guard)])
 def tracking_report(name: str, week: date = Query(...), customer_id: int = Query(...), ids: str | None = None,
                     total_by_job: bool = False, show_rates: bool = False, show_cell: bool = False, show_hours: bool = False,
                     notes: str | None = Query(None, max_length=2000), due_date: date | None = None,
@@ -6474,7 +6562,7 @@ def _presence_permitted(db: Session, user) -> bool:
         m.Feature.ControlName == "txtConcurrentOfficeStaff", m.Feature.FeatureActive.is_(True)).limit(1)).first())
 
 
-@router.post("/presence")
+@router.post("/presence", dependencies=[Depends(customer_scope_guard)])
 def screen_presence(customer_id: int | None = Query(None), week: date | None = Query(None), db: Session = Depends(get_db),
                     user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """basConcurrentOfficeStaff_Tracking.ConcurrentOfficeStaff_Tracking (cboCustomerSelectDropDown / txtAssignDate

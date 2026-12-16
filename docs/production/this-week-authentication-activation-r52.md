@@ -48,10 +48,6 @@ All eight answer 200 with only the person's companies in the isolated flow (Chec
 5. Staging rehearsal passed (step 2); the rollback variables prepared.
 6. Known limits to accept: see `this-week-identity-and-authorization-r51.md` and section 7.
 
-## 7. Additional sensitive-data risks found (not changed in this round)
-Access relies on payroll-company permissions in more places than the eight windows; the website does **not** yet apply them there (the data are visible to any signed-in staff member, including shared-passcode sessions):
-* **Assigned Employee Search** (Job App Problems, MLS, Deleted Employees, Email Addresses, Smart Phone, Attendance, Employee Licenses): employee names, phones and e-mail addresses across all companies; Access limits the company pick-list (`qryPullDownPayrollCoOnSite_Permissions`).
-* **Sick Hours / Vacation Hours reports**: Access joins the permission query in its append queries; the website does not (on real data these are limited by missing approved tables).
-* Employee search / employee pages, the Tracking Search and the 16 customer- or project-keyed routes: Access applies no company join (the restriction is only the main screen's drop-downs), so the website matches Access - but with individual identities these could be tightened.
-* Employee Quick Search returns every permitted-company employee (about 179,000 rows on the real copy, with city, state and mobile phone), as Access does.
-Recommendation: authorize applying `payroll_scope` to the first two groups in the next round (same one-line rule; they would then also answer 403 to shared sessions).
+## 7. Additional sensitive-data risks (updated round 53)
+Closed in round 53 (see `this-week-assigned-search-leave-and-route-security-r53.md`): **Assigned Employee Search** (all modes) and the **Sick / Vacation Hours** reports are now company-scoped on the server (403 for a shared session), with the compensation columns of the leave reports withheld without `financials.view`.
+Still open / documented: the unfiltered `GET /api/tracking` list, the generic employee / customer pages and `employee-notes` are unscoped (as in Access); the 15 customer- or project-keyed routes are guarded only when `REQUIRE_INDIVIDUAL_IDENTITY` is switched on (prepared, off); Employee Quick Search returns every permitted-company employee (about 179,000 rows with city and mobile phone on the real copy), as Access does.

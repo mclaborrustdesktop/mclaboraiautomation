@@ -29,6 +29,7 @@ import WeekSearch, { type WeekKind } from "./WeekSearch";
 import ReportSearch, { type ReportKind } from "./ReportSearch";
 import HoursReport, { type HoursReportKind } from "./HoursReport";
 import ViewSearch, { type ViewKind } from "./ViewSearch";
+import EmployeeDataEntry from "./EmployeeDataEntry";
 import MultipleJobs from "./MultipleJobs";
 import ContractSearch from "./ContractSearch";
 import SentForm, { type SentKind } from "./SentForms";
@@ -221,6 +222,11 @@ function WeekScreen() {
   const [vwsTick, setVwsTick] = useState(0);
   const [mjb, setMjb] = useState<{ date: string } | null>(null);   // frmMultipleJobsPerEmployeeSearch (MultipleJobs)
   const [vws, setVws] = useState<{ kind: ViewKind } | null>(null);   // frmFullTimeEmployeesByMonthSearch / frmYearlyRevenueSearch / frmEmployeeReviewSearch (ViewSearch)
+  const [ede, setEde] = useState<{ id: number; ids: number[] } | null>(null);   // frmEmployeeDataEntry (read-only window), opened by /tracking/week?employeeDataEntry=<id>&ids=<id,id,...>
+  useEffect(() => {
+    const id = Number(params.get("employeeDataEntry"));
+    if (id) setEde({ id, ids: (params.get("ids") ?? "").split(",").map(Number).filter((n) => n > 0) });
+  }, [params]);
   useEffect(() => {   // /tracking/week?projectSearch=OCIP%20Jobs: the frmProjectSearch OpenArgs that no exported menu entry opens (All Jobs / OCIP / Rate / Shift Differential / Job Employees)
     const ps = params.get("projectSearch");
     if (ps && ["All Jobs", "OCIP Jobs", "Rate Jobs", "Shift Differential Jobs", "Job Employees"].includes(ps)) setVws({ kind: ps as ViewKind });
@@ -2450,6 +2456,7 @@ function WeekScreen() {
           }} />
       )}
       {mjb && <MultipleJobs key={mjb.date} week={mjb.date} onClose={() => setMjb(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} ask={setAsk} />}
+      {ede && <EmployeeDataEntry key={ede.id} employeeId={ede.id} ids={ede.ids} onClose={() => setEde(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} />}
       {vws && <ViewSearch key={vws.kind} kind={vws.kind} week={week} onClose={() => setVws(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} ask={setAsk} reloadTick={vwsTick} onNotes={(id, history) => { setNotesCall(history ? "frmEmployeeReviewSearchHolding_All" : "frmEmployeeReviewSearchHolding"); setNotesFor(id); }}
         onGoTo={(to) => window.open(to.type === "customer" ? `/customers/${to.id}` : `/employees/${to.id}`, "_blank")} />}
       {hrp && <HoursReport key={hrp.kind} kind={hrp.kind} onClose={() => setHrp(null)} msg={setMsg} onGoTo={(id) => window.open(`/employees/${id}`, "_blank")} />}

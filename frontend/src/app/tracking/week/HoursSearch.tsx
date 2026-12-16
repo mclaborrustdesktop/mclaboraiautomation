@@ -87,6 +87,7 @@ export default function HoursSearch({ kind, assignDate, thisWeekCustomerId, onCl
   const [cur, setCur] = useState<{ key: string; field?: string } | null>(null);
   const [orderBy] = useState<string>(C.order);
   const week = useRef(assignDate);
+  const loadedLeave = useRef<{ year: string; fill: string }>({ year: "*", fill: "" });   // the request the Sick / Vacation rows on screen came from (the export is revalidated against it on the server)
 
   const load = useCallback(async (o: { year?: string; fill?: string[]; week?: string; cust?: string } = {}) => {
     setLoading(true);
@@ -94,8 +95,9 @@ export default function HoursSearch({ kind, assignDate, thisWeekCustomerId, onCl
       if (sick) {
         const y = o.year ?? year;
         const d = vac ? await api.vacationHours(y, 0) : await api.sickHours(y, 0, (o.fill ?? filled).join(","));   // the payroll co is the form's SetFilter (client side)
+        loadedLeave.current = { year: y, fill: vac ? "" : (o.fill ?? filled).join(",") };
         setRows(d.rows.map((r) => r as Row)); setYears(d.years); setPayCos(d.payroll_cos);
-        if (!vac) setUnavail((d as { unavailable_columns: string[] }).unavailable_columns);
+        setUnavail((d as { unavailable_columns?: string[] }).unavailable_columns ?? []);
         if (vac) { const b = (d as { blocked: string | null }).blocked; setBlocked(b); if (b) msg(b); }
         if (!d.years.some((x) => x.value === y)) setYear("*");
       } else {
@@ -150,6 +152,7 @@ export default function HoursSearch({ kind, assignDate, thisWeekCustomerId, onCl
       const { blob, filename } = await downloadFile("/api/tracking/assigned-search/export", {
         view: viewName || null, headers: cols.map((c) => c.cap), preamble: pre ?? undefined,
         rows: shown.map((r) => cols.map((c) => { const v = c.src ? r[c.src] : null; return c.chk ? !!v : typeof v === "number" ? v : v == null ? null : axFormat(v, c.fmt); })),
+        ...(sick ? { scope: { form: vac ? "Vacation Hours Report" : "Sick Hours Report", args: { year: loadedLeave.current.year, payroll_co_id: 0, fill: loadedLeave.current.fill }, keys: shown.map((r) => String(r.key)) } } : {}),   // payroll-company scoped: revalidated on the server
       });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 60_000);

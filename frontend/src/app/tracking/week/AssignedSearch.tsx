@@ -88,6 +88,7 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
   const [weekVs, setWeekVs] = useState("Last Week");                           // cboCurrentWeekVs
   const [unavail, setUnavail] = useState<string[]>([]);                        // columns the website is not approved to read
   const ctx = useRef({ workDate: "", weekVs: "Last Week" });
+  const loaded = useRef<Record<string, string | number | null>>({});   // the request the rows on screen came from: the export is revalidated against it on the server
   ctx.current = { workDate, weekVs };
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
@@ -178,6 +179,7 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
       if (menuMode) {   // Form_Load / cmdRefresh_Click of the menu modes: the mode's append query over the website data
         const wd = ctx.current.workDate ? (parseUs(ctx.current.workDate) ?? undefined) : undefined;
         const d = await api.assignedSearchMode(mode, { week: assignDate, work_date: attendance ? wd : undefined, current_week_vs: deleted ? ctx.current.weekVs : undefined });
+        loaded.current = { mode, week: assignDate, work_date: attendance ? wd ?? null : null, current_week_vs: deleted ? ctx.current.weekVs : null };
         const rs = d.rows.map((r, i) => ({ ...r, key: String(r.key ?? i) }) as Row);
         setRows(rs); setAux(null); setSelect(new Set()); setUnavail(d.unavailable_columns);
         if (attendance && !ctx.current.workDate) setWorkDate(usDate(d.work_date));
@@ -190,6 +192,7 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
         return rs;
       }
       const d = await api.assignedSearch(tsheets ? "tsheets" : mode === "MLS Job App Problems" ? "mls" : "job_app", start, end);
+      loaded.current = { mode: tsheets ? "tsheets" : mode === "MLS Job App Problems" ? "mls" : "job_app", start: start ?? null, end: end ?? null };
       const rs = d.rows.map((r) => r as Row);
       setRows(rs);
       setAux(d);
@@ -268,6 +271,7 @@ export default function AssignedSearch({ mode, assignDate, onClose, onGoTo, msg,
       const { blob, filename } = await downloadFile("/api/tracking/assigned-search/export", {
         view: viewName || null, headers: cols.map((c) => c.cap),
         rows: shown.map((r) => cols.map((c) => { const v = c.src ? r[c.src] : null; return c.chk ? !!v : typeof v === "number" ? v : v == null ? null : axFormat(v, c.fmt); })),
+        scope: { form: "Assigned Employee Search", args: { ...loaded.current }, keys: shown.map((r) => String(r.key)) },   // payroll-company scoped: revalidated on the server
       });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 60_000);

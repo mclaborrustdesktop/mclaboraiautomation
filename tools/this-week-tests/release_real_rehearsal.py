@@ -79,6 +79,28 @@ with TestClient(app, raise_server_exceptions=False) as c:
     if qrows:
         pc = c.get(f"/api/tracking/empl-quick-search/pcos/{qrows[0]['EmployeeID']}", headers=h)
         out["quick_search"]["pcos_only_permitted"] = all(x["PayrollCoOnSiteID"] in eff for x in pc.json())
+    from datetime import date as _dd, timedelta as _td
+    wk53 = week
+    ars = {}
+    for nm, path in (("job_app", "/api/tracking/assigned-search?mode=job_app"), ("mls", "/api/tracking/assigned-search?mode=mls"),
+                     ("email", f"/api/tracking/assigned-search/mode?mode=Email%20Addresses&week={wk53}"), ("licenses", f"/api/tracking/assigned-search/mode?mode=Employee%20Licenses&week={wk53}"),
+                     ("smart_phone", f"/api/tracking/assigned-search/mode?mode=Smart%20Phone&week={wk53}"), ("attendance", f"/api/tracking/assigned-search/mode?mode=Attendance&week={wk53}&work_date={wk53}"),
+                     ("deleted", f"/api/tracking/assigned-search/mode?mode=Deleted%20Employees%20Tracking&week={wk53}&current_week_vs=Last%2012%20Months")):
+        t0 = time.time()
+        r_ = c.get(path, headers=h)
+        j_ = r_.json() if r_.status_code == 200 else {}
+        rows_ = j_.get("rows", [])
+        ars[nm] = {"status": r_.status_code, "rows": len(rows_), "only_permitted_companies": all(x.get("PayrollCoOnSiteID") in eff for x in rows_), "seconds": round(time.time() - t0, 1)}
+    out["assigned_search_modes"] = ars
+    lv = {}
+    for nm, path in (("sick", "/api/tracking/sick-hours?year=2026"), ("vacation", "/api/tracking/vacation-hours?year=2026")):
+        r_ = c.get(path, headers=h)
+        j_ = r_.json() if r_.status_code == 200 else {}
+        lv[nm] = {"status": r_.status_code, "rows": len(j_.get("rows", [])), "blocked": bool(j_.get("blocked")), "only_permitted_companies": all(x.get("PayrollCoOnSiteID") in eff for x in j_.get("rows", [])),
+                  "unapproved_columns_empty": all(x.get(k) is None for x in j_.get("rows", []) for k in j_.get("unavailable_columns", []))}
+    out["leave_reports"] = lv
+    ed = c.get(f"/api/tracking/employee-data-entry/{qrows[0]['EmployeeID']}", headers=h) if qrows else None
+    out["employee_data_entry"] = {"status": ed.status_code if ed else None, "no_sensitive_keys": bool(ed) and not any(k in ed.json() for k in ("SSNum", "EmAddress", "BaseSalary"))}
     wi = c.get("/api/tracking/wcc-payroll-report/init", headers=h)
     out["wcc_report_init"] = {"status": wi.status_code, "closed_on_real_data": wi.status_code == 403}
     cj = call("current-jobs", f"/api/tracking/project-search/current-jobs?week={week}")

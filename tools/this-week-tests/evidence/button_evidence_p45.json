@@ -1,0 +1,103 @@
+[
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "cmdCopyFullName",
+  "ok": true,
+  "detail": "clipboard 'Ann M Smith..'"
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "txtCopyForMobileApp",
+  "ok": true,
+  "detail": "Ann Smith,6172934069"
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "cmdCopyForMobileApp",
+  "ok": true,
+  "detail": "clipboard 'Ann Smith,6172934069'"
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "cmdHelp",
+  "ok": true,
+  "detail": "dialogs 1 -> 2"
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "cmdShortcuts",
+  "ok": true,
+  "detail": "No Shortcuts: 'No Shortcuts\\nThere are no shortcuts for this screen.\\nOK'"
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "cmdSearchDuplicates (shown for a duplicate)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "cmdSearchDuplicates",
+  "ok": true,
+  "limitation": true,
+  "detail": "opens the website's employee search, not frmEmployeeSearch3 filtered to the duplicates"
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "cmdEmployeeWorkHistory (stated: not mirrored)",
+  "ok": true,
+  "detail": "Work History",
+  "blocked": true,
+  "category": "Implementation limitation"
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "cmdPrevious (first record)",
+  "ok": true,
+  "detail": "Cannot Move Previous"
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "cmdNext",
+  "ok": true,
+  "detail": "Bob Jones"
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "txtCopyForMobileApp (no mobile phone)",
+  "ok": true,
+  "detail": "Bob Jones"
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "cmdSearchDuplicates (no mobile phone)",
+  "ok": true,
+  "detail": "Cannot Search Duplicates"
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "cmdNext (last record)",
+  "ok": true,
+  "detail": "Cannot Move Next"
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "cmdPrevious",
+  "ok": true,
+  "detail": "Bob"
+ }
+]

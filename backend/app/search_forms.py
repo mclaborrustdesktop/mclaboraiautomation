@@ -26,6 +26,7 @@ SICK_BLOCK = 30                    # gvarcSickHoursBlock
 SICK_PER_BLOCK = 1                 # gvarcSickHoursEarnedPerBlock
 VACATION_MISSING = ("tblEmployee.VacationHoursStartDate, tblEmployee.VacationHours, tblEmployee.VacationHoursBlock and tblEmployeeVacationHours are not approved for the website, "
                     "so the Vacation Hours report is not available on real data (request: docs/production/this-week-sick-vacation-column-approval-request.md).")
+COMPENSATION_COLUMNS = ["PayRate", "TravelRate", "TotalDollars", "CoExpVacationPerHr"]     # pay-rate / dollar columns: withheld unless the staff member holds the financials permission
 SICK_UNAVAILABLE = ["SickHoursUsed", "SickHoursBalance", "SickHoursEarnedPY", "SickHoursUsedPY", "SickHoursBalancePY", "ZeroOutHours", "TotalDollars", "OpenSickHours"]
 DAYS = ("Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri")
 # MinWeek - k for the first day with hours: Switch([Day6]>0, Min-6, [Day5]>0, Min-5 ... [Day0]>0, Min-0)  (Day6 = Sat ... Day0 = Fri)
@@ -46,11 +47,15 @@ def sick_years(db: Session) -> list[dict]:
     return [{"value": "*", "label": "<ALL>"}] + [{"value": str(y), "label": str(y)} for y in ys]
 
 
-def sick_hours(db: Session, year: str = "*", payroll_co_id: int = 0, fill: tuple[str, ...] = ()) -> dict:
-    """The holding rows of "Sick Hours Report - All" for the chosen Assign Year ("*" = every year, as the form's own prompt says)."""
+def sick_hours(db: Session, year: str = "*", payroll_co_id: int = 0, fill: tuple[str, ...] = (), permitted: set | None = None, compensation: bool = True) -> dict:
+    """The holding rows of "Sick Hours Report - All" for the chosen Assign Year ("*" = every year, as the form's own prompt says).
+    SECURITY (intentional differences from Access): `permitted` = the payroll companies the request may see (Access joins qryPayrollCoOnSitePermissions in its append queries; every row here is
+    one employee / payroll company / year, so a company that is not permitted never contributes a row, a total or a balance); `compensation` False withholds the pay-rate / dollar columns."""
     T = m.Tracking
     q = (select(T.EmployeeID, T.PayrollCoOnSiteID, T.AssignYear, func.sum(T.TotalHours), func.sum(T.RegularHours), func.sum(T.OvertimeHours))
          .where(T.WeekEndingDate >= SICK_START, T.ExpenseTypeID.is_(None)).group_by(T.EmployeeID, T.PayrollCoOnSiteID, T.AssignYear))
+    if permitted is not None:
+        q = q.where(T.PayrollCoOnSiteID.in_(list(permitted) or [-1]))
     if year != "*":
         q = q.where(T.AssignYear == int(year))
     if payroll_co_id:
@@ -60,6 +65,8 @@ def sick_hours(db: Session, year: str = "*", payroll_co_id: int = 0, fill: tuple
     if m.EmployeeSickHours is not None:                      # qryTracking_EmployeeIDSumOfHours_SickHours_All_PY: regular hours of year - 1
         pq = (select(T.EmployeeID, T.PayrollCoOnSiteID, T.AssignYear, func.sum(T.RegularHours)).where(T.WeekEndingDate >= SICK_START, T.ExpenseTypeID.is_(None))
               .group_by(T.EmployeeID, T.PayrollCoOnSiteID, T.AssignYear))
+        if permitted is not None:
+            pq = pq.where(T.PayrollCoOnSiteID.in_(list(permitted) or [-1]))
         pyreg = {(e, p, y + 1): _f(v) for e, p, y, v in db.execute(pq).all() if y is not None}
     pco = {p.PullDownPayrollCoOnSiteID: p for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()}
     emp = {e.EmployeeID: e for e in db.execute(select(m.Employee).where(m.Employee.EmployeeID.in_({s[0] for s in sums}))).scalars()} if sums else {}
@@ -103,7 +110,14 @@ def sick_hours(db: Session, year: str = "*", payroll_co_id: int = 0, fill: tuple
         _days_worked(db, rows, year)
     if "First Date on Job" in fill:
         _first_date(db, rows)
-    return {"rows": rows, "unavailable_columns": [] if m.EmployeeSickHours is not None else SICK_UNAVAILABLE, "years": sick_years(db)}
+    unavailable = [] if m.EmployeeSickHours is not None else list(SICK_UNAVAILABLE)
+    if not compensation:
+        for r in rows:
+            for c in COMPENSATION_COLUMNS:
+                if c in r:
+                    r[c] = None
+        unavailable = sorted(set(unavailable) | {c for c in COMPENSATION_COLUMNS if c != "CoExpVacationPerHr"})
+    return {"rows": rows, "unavailable_columns": unavailable, "years": sick_years(db)}
 
 
 def _sick_used(db: Session) -> tuple[dict, dict]:
@@ -213,7 +227,7 @@ def invoice_customers(db: Session) -> list[dict]:
 
 
 # ------------------------------------------------------------------------------------------------ frmVacationHoursSearch
-def vacation_hours(db: Session, year: str = "*", payroll_co_id: int = 0) -> dict:
+def vacation_hours(db: Session, year: str = "*", payroll_co_id: int = 0, permitted: set | None = None, compensation: bool = True) -> dict:
     """"Vacation Hours Report - All": the employees with a VacationHoursStartDate, their tblTracking hours on or after that date (expense jobs excluded) by
     Assign Year and payroll company, earned = Int(Regular * (1 / VacationHoursBlock)), used = Sum(EmployeeVacationHoursQuantity) by the year of its date.
     Needs tables / columns that are not approved: returns blocked = <what is missing> on real data."""
@@ -227,6 +241,8 @@ def vacation_hours(db: Session, year: str = "*", payroll_co_id: int = 0) -> dict
         q = q.where(T.AssignYear == int(year))
     if payroll_co_id:
         q = q.where(T.PayrollCoOnSiteID == payroll_co_id)
+    if permitted is not None:                                  # SECURITY: only the permitted companies' hours (Access: qryPayrollCoOnSitePermissions in the append queries)
+        q = q.where(T.PayrollCoOnSiteID.in_(list(permitted) or [-1]))
     agg: dict = defaultdict(lambda: [0.0, 0.0, 0.0])
     for eid, pid, ay, we, tot, reg, ot in db.execute(q).all():
         if _d(we) - timedelta(days=6) < _d(emps[eid].VacationHoursStartDate):     # CDate(DateFromWeek(year, week, 6)) >= VacationHoursStartDate
@@ -262,7 +278,13 @@ def vacation_hours(db: Session, year: str = "*", payroll_co_id: int = 0) -> dict
                      "OpenVacationHours": "Yes" if u > 0 else "No", "CoExpVacationPerHr": None if e.CoExpVacationPerHr is None else float(e.CoExpVacationPerHr),
                      "VacationHoursStartDate": _d(e.VacationHoursStartDate), "VacationHours": e.VacationHours, "VacationHoursBlock": e.VacationHoursBlock})
     _vacation_first_dates(db, rows, emps)
-    return {"rows": rows, "blocked": None, "years": sick_years(db)}
+    unavailable: list = []
+    if not compensation:
+        for r in rows:
+            for c in COMPENSATION_COLUMNS:
+                r[c] = None
+        unavailable = list(COMPENSATION_COLUMNS)
+    return {"rows": rows, "blocked": None, "years": sick_years(db), "unavailable_columns": unavailable}
 
 
 def _vacation_first_dates(db: Session, rows: list[dict], emps: dict) -> None:

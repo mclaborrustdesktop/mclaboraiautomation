@@ -3600,10 +3600,10 @@
   "expected": "opens frmEmployeeSearch3, prompts, refreshes",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
-  "state": "NOT IMPLEMENTED",
-  "category": "Unbuilt but technically implementable",
-  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "actual": "the button works as Access does up to its target; the target is the website's own employee search, not frmEmployeeSearch3 filtered to the duplicates (opens the website's employee search, not frmEmployeeSearch3 filtered to the duplicates)",
+  "state": "PARTIAL",
+  "category": "Implementation limitation",
+  "gap": "the Access duplicate filter of frmEmployeeSearch3 is not mirrored",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -3617,10 +3617,10 @@
   "expected": "prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
-  "state": "NOT IMPLEMENTED",
-  "category": "Unbuilt but technically implementable",
-  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "actual": "a browser test clicks the control and asserts the effect: clipboard 'Ann Smith,6172934069'",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -3991,10 +3991,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
-  "state": "NOT IMPLEMENTED",
-  "category": "Unbuilt but technically implementable",
-  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "actual": "a browser test clicks the control and asserts the effect: No Shortcuts: 'No Shortcuts\\nThere are no shortcuts for this screen.\\nOK'",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -4008,10 +4008,10 @@
   "expected": "no handler found",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
-  "state": "NOT IMPLEMENTED",
-  "category": "Unbuilt but technically implementable",
-  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "actual": "a browser test clicks the control and asserts the effect: dialogs 1 -> 2",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -4144,10 +4144,10 @@
   "expected": "prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
-  "state": "NOT IMPLEMENTED",
-  "category": "Unbuilt but technically implementable",
-  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "actual": "a browser test clicks the control and asserts the effect: clipboard 'Ann M Smith..'",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -4280,10 +4280,10 @@
   "expected": "prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
-  "state": "NOT IMPLEMENTED",
-  "category": "Unbuilt but technically implementable",
-  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "actual": "a browser test clicks the control and asserts the effect: Bob Jones",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {
@@ -4297,10 +4297,10 @@
   "expected": "prompts",
   "writes": false,
   "permission": "tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions",
-  "actual": "the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented)",
-  "state": "NOT IMPLEMENTED",
-  "category": "Unbuilt but technically implementable",
-  "gap": "the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailStreet / City / State / Zip / StateCityID, FiledJobApplicationID, PostEmployeeAsAvailable*, tblEmployeeB.EmployeeOnUnemployment*)",
+  "actual": "a browser test clicks the control and asserts the effect: Bob",
+  "state": "VERIFIED",
+  "category": "",
+  "gap": "",
   "access_parity": "from the exported VBA / queries; not run in Access"
  },
  {

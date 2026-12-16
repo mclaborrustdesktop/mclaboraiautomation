@@ -7,8 +7,8 @@
   "examples": []
  },
  "Employee Review Search": {
-  "access_rows": 35,
-  "website_rows": 35,
+  "access_rows": 34,
+  "website_rows": 34,
   "differences": 0,
   "note": "(Access ran the 19 saved append / update queries in the VBA's order; health notes query skipped: restricted)",
   "examples": []
@@ -64,10 +64,10 @@
   "examples": []
  },
  "Current Jobs (Project Search)": {
-  "access_rows": 405,
-  "website_rows": 405,
+  "access_rows": 399,
+  "website_rows": 399,
   "differences": 0,
-  "note": "(19 weeks, every week of the data: the CurrentJobs select + AppendCurrentJobs saved queries in Access; the 7 unapproved columns are NULL in the local tables)",
+  "note": "(16 weeks, every week of the data: the CurrentJobs select + AppendCurrentJobs saved queries in Access; the 7 unapproved columns are NULL in the local tables)",
   "examples": []
  },
  "Project Search: All Jobs": {
@@ -92,15 +92,15 @@
   "examples": []
  },
  "Project Search: Rate Jobs": {
-  "access_rows": 55,
-  "website_rows": 55,
+  "access_rows": 52,
+  "website_rows": 52,
   "differences": 0,
   "note": "(the AppendRateJobs saved query ran in Access; unapproved columns NULL)",
   "examples": []
  },
  "Project Search: Job Employees": {
-  "access_rows": 823,
-  "website_rows": 823,
+  "access_rows": 819,
+  "website_rows": 819,
   "differences": 0,
   "note": "(the AppendJobEmployees saved query ran in Access; unapproved columns NULL; restricted to the staff member's payroll companies)",
   "examples": []

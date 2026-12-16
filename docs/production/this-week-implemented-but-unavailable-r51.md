@@ -5,18 +5,16 @@ Functionality that is **built and tested** but cannot be used in production toda
 ## A. Waiting for individual authentication (payroll-company / identity authorization)
 Built, tested, answer **403 under the current shared passcode** (they work as soon as the request is tied to one verified person: per-user login, Cloudflare Access identity, or a device approved for that person):
 
-| Form | Authorization |
+| Window | Authorization |
 |---|---|
-| Check Weekly Rates | `tblPayrollCoOnSitePermissions` |
-| Employee Hours By Week / By Month | `tblPayrollCoOnSitePermissions` |
-| Full-Time Employees by Month | `tblPayrollCoOnSitePermissions` (and closed on real data, see C) |
-| Employees On Site | `tblPayrollCoOnSitePermissions` |
-| Job Employees (Project Search mode) | `tblPayrollCoOnSitePermissions` |
-| Multiple Jobs per Employee | `tblPayrollCoOnSitePermissions` |
-| Employee Quick Search (list, company sub-list, folder lookup, export) | `tblPayrollCoOnSitePermissions` INTERSECT FeaturePermission "Payroll Company On Site" |
-| WCC Payroll / Sales Report (init, refresh, export) | the same intersection (and closed on real data, see C) |
+| Check Weekly Rates, Employee Hours By Week / By Month, Employees On Site, Job Employees, Multiple Jobs per Employee | `tblPayrollCoOnSitePermissions` |
+| Full-Time Employees by Month | the same (and closed on real data, see C) |
+| Employee Quick Search, WCC Payroll / Sales Report | `tblPayrollCoOnSitePermissions` INTERSECT FeaturePermission "Payroll Company On Site" (the WCC report is closed on real data, see C) |
+| **Assigned Employee Search** - Job App Problems, MLS Job App Problems, T Sheets HL Tracking, Employee Licenses, Email Addresses, Smart Phone, Attendance, Deleted Employees | the intersection, per assignment |
+| **Sick Hours Report, Vacation Hours Report** | the intersection, per employee / company / year; compensation columns also need `financials.view` (Vacation Hours is closed on real data, see C) |
+| **Employee Data Entry** (read-only window) | the Employee Quick Search visibility rule |
 
-Prepared but **not active** (flag `REQUIRE_INDIVIDUAL_IDENTITY`, default OFF - production behaviour unchanged): the main This Week screen's user-dependent routes (`edit-screen`, `feature-permission`, `show-controls`, `help-topics`).
+Prepared but **not active** (flag `REQUIRE_INDIVIDUAL_IDENTITY`, default OFF - production behaviour unchanged): the main This Week screen's user-dependent routes (`edit-screen`, `feature-permission`, `show-controls`, `help-topics`) and the per-customer guard on 15 customer- / project-keyed routes.
 
 ## B. Waiting for write-back (production writes are OFF; they answer 423 before any code runs)
 Built and tested on isolated databases, with record-level company checks prepared:

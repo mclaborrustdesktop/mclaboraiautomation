@@ -75,7 +75,7 @@ def _base(db: Session):
         s = sm.get(cw.CustomerWeekSalesmanID)
         out[e.EmployeeID] = {
             "e": e, "status": status.get(e.EmEmployeeStatusID), "trade": trade.get(e.EmTradeID),
-            "r": {"EmployeeID": e.EmployeeID, "CustomerID": t.CustomerID, "ProjectID": t.ProjectID, "AssignWeek": t.AssignWeek, "AssignYear": t.AssignYear,
+            "r": {"EmployeeID": e.EmployeeID, "CustomerID": t.CustomerID, "ProjectID": t.ProjectID, "AssignWeek": t.AssignWeek, "AssignYear": t.AssignYear, "PayrollCoOnSiteID": t.PayrollCoOnSiteID,
                   "CustomerBusName": c.CustBusName, "SiteName": p.SiteName if p else None, "SiteCity": p.SiteCity if p else None, "SiteState": p.SiteState if p else None,
                   "EmLastName": e.EmLastName, "EmFirstName": e.EmFirstName, "EmMiddle": e.EmMiddle, "EmMobilePhone": e.EmMobilePhone,
                   "WeekEndingDate": _d(cw.WeekEndingDate), "Grade": t.Grade, "GradeChange": t.GradeChange,
@@ -93,13 +93,20 @@ def _finish(rows: list[dict]) -> list[dict]:
     return rows
 
 
-def rows_for(db: Session, mode: str, *, week_end: date, work_date: date | None = None, start: date | None = None, end: date | None = None) -> list[dict]:
+def _only(rows: list[dict], permitted: set | None) -> list[dict]:
+    """SECURITY FILTER (intentional difference from Access, which joins no company permission in these modes): every row is an ASSIGNMENT (the employee's last tracking record, or the tracking
+    row of the week); it is kept only when that assignment's payroll company is one the staff member may see. A row whose assignment has no company cannot be associated with an authorized
+    company and is dropped, never guessed. permitted=None is the unrestricted Access result (parity comparisons)."""
+    return rows if permitted is None else [r for r in rows if r.get("PayrollCoOnSiteID") in permitted]
+
+
+def rows_for(db: Session, mode: str, *, week_end: date, work_date: date | None = None, start: date | None = None, end: date | None = None, permitted: set | None = None) -> list[dict]:
     if mode not in MODES:
         raise ValueError(mode)
     if mode == "Attendance":
-        return _attendance(db, work_date or date.today())
+        return _attendance(db, work_date or date.today(), permitted)
     if mode == "Deleted Employees Tracking":
-        return _deleted(db, week_end, start, end)
+        return _deleted(db, week_end, start, end, permitted)
     base = _base(db)
     rows: list[dict] = []
     if mode == "Employee Licenses":
@@ -133,10 +140,10 @@ def rows_for(db: Session, mode: str, *, week_end: date, work_date: date | None =
             elif mode == "OSHA":
                 r.update({"FilterID": e.OSHA10StatusID, "FilterText": osha.get(e.OSHA10StatusID), "EmOSHANotes": None})
             rows.append(r)
-    return _finish(rows)
+    return _finish(_only(rows, permitted))
 
 
-def _attendance(db: Session, work: date) -> list[dict]:
+def _attendance(db: Session, work: date, permitted: set | None = None) -> list[dict]:
     """AppendAttendance: this work week's tracking rows (no expense jobs); FilterID / FilterText = the status flag of the work date's day column."""
     from .seed import access_week_year, week_ending
 
@@ -163,11 +170,12 @@ def _attendance(db: Session, work: date) -> list[dict]:
              "WorkDate": work, "EmEmployeeStatusID": e.EmEmployeeStatusID}
         for d in DAY_COL:
             r[f"{d}StatusFlagID"] = getattr(t, f"{d}StatusFlagID")
+        r["PayrollCoOnSiteID"] = t.PayrollCoOnSiteID
         rows.append(r)
-    return _finish(rows)
+    return _finish(_only(rows, permitted))
 
 
-def _deleted(db: Session, week_end: date, start: date | None, end: date | None) -> list[dict]:
+def _deleted(db: Session, week_end: date, start: date | None, end: date | None, permitted: set | None = None) -> list[dict]:
     """AppendDeletedEmployeesTracking: employees tracked in [start, end] (qryTracking_EmployeeIDLastWeekTracking, week/year pairs) that have no tracking
     row this week (qryTracking_EmployeeIDMissingThisWeekTracking); their rows of those weeks (no expense jobs) with the last customer's week."""
     from .seed import access_week_year
@@ -197,5 +205,6 @@ def _deleted(db: Session, week_end: date, start: date | None, end: date | None) 
                      "CustomerBusName": c.CustBusName, "Salesman": f"{s.PullDownSalesmanFName} {s.PullDownSalesmanLName}" if s else " ", "SiteName": p.SiteName,
                      "EmLastName": e.EmLastName, "EmFirstName": e.EmFirstName, "EmMiddle": e.EmMiddle, "EmMobilePhone": e.EmMobilePhone,
                      "WeekEndingDate": _d(cw.WeekEndingDate), "LastWeekEndingDate": last.get(t.EmployeeID), "EmTrade": trade.get(e.EmTradeID),
-                     "AssignmentUserName": t.AssignmentUserName, "AssignmentTimestamp": t.AssignmentTimestamp, "EmEmployeeStatusID": e.EmEmployeeStatusID})
-    return _finish(rows)
+                     "AssignmentUserName": t.AssignmentUserName, "AssignmentTimestamp": t.AssignmentTimestamp, "EmEmployeeStatusID": e.EmEmployeeStatusID,
+                     "PayrollCoOnSiteID": t.PayrollCoOnSiteID})
+    return _finish(_only(rows, permitted))
