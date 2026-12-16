@@ -9,7 +9,7 @@
  * Additional Updates (UpdateLogicList), Change Penalty, the State Rate / Penalty % cells (CalcWccMLSCost), the Select
  * column, the ReportDateSE date block, the view toggles, Save / Delete / Export View and the column tip line. */
 import { openHelp } from "./axHelp";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, describeError, downloadFile } from "@/lib/api";
 import { AccessWindow, applySavedView, axFormat, designLayout } from "./AccessForm";
 import { FORMS } from "./access-forms";
@@ -121,13 +121,16 @@ export default function WccPayrollReport({ week, onClose, msg, ask, hidden }: {
   }, [init, start, end]);
   useEffect(() => { if (!nyShown) setAdjustNY(false); }, [nyShown]);
 
+  const lastReq = useRef<Parameters<typeof api.wccPayrollReportRefresh>[0] | null>(null);   // the request the rows on screen came from (the export is revalidated against it on the server)
   const refresh = useCallback(async (o?: { s?: string; e?: string; states?: number[]; upd?: number[] }) => {   // cmdRefresh_Click
     const s = o?.s ?? start, e = o?.e ?? end;
     setBusy(true);
     try {
-      const r = await api.wccPayrollReportRefresh({ start: s, end: e, state_ids: o?.states ?? stateIds, payroll_co_ids: pcoIds, address_state_type: addr,
-        adjust_ny: adjustNY && nyShown, no_employee_exclusions: noExcl, updates: o?.upd ?? updates });
+      const req = { start: s, end: e, state_ids: o?.states ?? stateIds, payroll_co_ids: pcoIds, address_state_type: addr,
+        adjust_ny: adjustNY && nyShown, no_employee_exclusions: noExcl, updates: o?.upd ?? updates };
+      const r = await api.wccPayrollReportRefresh(req);
       if (r.message) { msg(r.message, r.title); return; }
+      lastReq.current = req;
       setRows((r.rows ?? []) as Row[]);
     } catch (x) { msg(describeError(x)); } finally { setBusy(false); }
   }, [start, end, stateIds, pcoIds, addr, adjustNY, nyShown, noExcl, updates, msg]);
@@ -220,6 +223,7 @@ export default function WccPayrollReport({ week, onClose, msg, ask, hidden }: {
         view: viewName || null, preamble: pre.map((r) => cols.map((_, i) => r[i] ?? null)),
         headers: cols.map((c) => (c.cap === "Total Payroll WC=Reg Payroll+Adj OT for WC+Sick+Vac+Comis+Per De" ? FULL : c.cap)),
         rows: shown.map((r) => cols.map((c) => { const v = r[c.src]; return typeof v === "number" ? v : v == null ? null : String(v); })),
+        ...(lastReq.current ? { scope: { form: "WCC Payroll Report", args: { ...lastReq.current }, keys: shown.map((r) => String((r as { key?: unknown }).key)) } } : {}),   // payroll-company scoped: revalidated on the server
       });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 60_000);

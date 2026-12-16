@@ -22,6 +22,18 @@ def permitted_pcos(db: Session, user) -> set:
     return {p for (p,) in db.execute(select(m.PayrollCoOnSitePermission.PayrollCoOnSiteID).where(m.PayrollCoOnSitePermission.OfficeStaffID == user.OfficeStaffID)).all()}
 
 
+def feature_pcos(db: Session, user) -> set:
+    """The OLDER company-permission model: FeaturePermission(me, "Payroll Company On Site", <PullDownPayrollCoOnSiteID>) = tblOfficeStaffPermission x tblFeature (ObjectName, ControlName =
+    the company id, FeatureActive). Access uses it for pick-lists (qryPullDownPayrollCoOnSite_Permissions: Employee Quick Search rows, the WCC report's company box). It is a separate set of
+    rows from tblPayrollCoOnSitePermissions and is NOT assumed to grant the same companies."""
+    out = set()
+    for (cn,) in db.execute(select(m.Feature.ControlName).join(m.OfficeStaffPermission, m.OfficeStaffPermission.FeatureID == m.Feature.FeatureID)
+                            .where(m.OfficeStaffPermission.OfficeStaffID == user.OfficeStaffID, m.Feature.ObjectName == "Payroll Company On Site", m.Feature.FeatureActive.is_(True))).all():
+        if cn is not None and str(cn).strip().isdigit():
+            out.add(int(str(cn).strip()))
+    return out
+
+
 def _d(v):
     return v.date() if isinstance(v, datetime) else v
 

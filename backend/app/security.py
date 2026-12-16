@@ -173,11 +173,7 @@ def _gateway_user(request: Request, db: Session) -> OfficeStaff:
         if len(secret) < 32 or not hmac.compare_digest(offered.encode(), secret.encode()):
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "This site is only available through the company gateway.")
         email = request.headers.get(settings.gateway_email_header, "").strip().lower()
-    user = None
-    if email:
-        user = db.execute(select(OfficeStaff).where(func.lower(OfficeStaff.OfficeStaffEmail) == email)).scalars().first()
-    if user is None or not user.OfficeStaffActive:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Your account is not an active MC Labor office staff record.")
+    user = staff_for_identity(db, email=email)           # exactly one active record, matched by e-mail only
     require_web_access(user)
     return user
 
@@ -220,7 +216,9 @@ def resolve_site_identity(request: Request, db: Session) -> tuple[OfficeStaff, s
         ident = (settings.site_default_user or "").strip().lower()
     user = None
     try:
-        if ident:
+        if email or cn:                                   # a VERIFIED gateway identity: exactly one active record, e-mail against e-mail / common name against initials (never mixed)
+            user = staff_for_identity(db, email=email, common_name=None if email else cn)
+        elif ident:                                       # the shared SITE_DEFAULT_USER record (initials or e-mail), as before
             user = db.execute(select(OfficeStaff).where(
                 (func.lower(OfficeStaff.Initials) == ident) | (func.lower(OfficeStaff.OfficeStaffEmail) == ident))).scalars().first()
         loaded = user is not None or bool(db.execute(select(OfficeStaff.OfficeStaffID).limit(1)).first())
@@ -330,6 +328,23 @@ def user_has_feature(user: OfficeStaff, object_name: str) -> bool:
     return any(p.feature.ObjectName == object_name for p in user.permissions)
 
 
+def staff_for_identity(db: Session, *, email: str | None = None, common_name: str | None = None) -> OfficeStaff:
+    """The ONE active staff record a verified gateway identity names, or 403. An e-mail (from a verified token / trusted gateway) matches tblOfficeStaff.OfficeStaffEmail ONLY; a
+    certificate common name (service / device certificates) matches Initials ONLY - the two are never mixed, so an e-mail cannot be mistaken for somebody's initials. No active record, or
+    MORE THAN ONE active record with that value, is refused (an ambiguous mapping must never pick a person at random). Inactive duplicates are ignored."""
+    email, cn = (email or "").strip().lower(), (common_name or "").strip().lower()
+    if email:
+        q = select(OfficeStaff).where(func.lower(func.trim(OfficeStaff.OfficeStaffEmail)) == email)
+    elif cn:
+        q = select(OfficeStaff).where(func.lower(func.trim(OfficeStaff.Initials)) == cn)
+    else:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Your access identity is not an active MC Labor office staff record. Ask an administrator.")
+    rows = [u for u in db.execute(q).scalars().all() if u.OfficeStaffActive]
+    if len(rows) != 1:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Your access identity is not an active MC Labor office staff record. Ask an administrator.")
+    return rows[0]
+
+
 def individual_identity(request: Request, user: OfficeStaff) -> bool:
     """Is this request tied to ONE verified person (and not to the shared SITE_DEFAULT_USER record)?
 
@@ -372,6 +387,22 @@ def payroll_scope(request: Request, db: Session, user: OfficeStaff) -> set[int]:
     from .report_forms import permitted_pcos
 
     return permitted_pcos(db, user)
+
+
+def payroll_scope_both(request: Request, db: Session, user: OfficeStaff) -> set[int]:
+    """For the screens whose Access design uses BOTH company-permission models (the WCC Payroll / Sales Report: pick-list = FeaturePermission "Payroll Company On Site", data =
+    qryPayrollCoOnSitePermissions; Employee Quick Search: rows = FeaturePermission, company sub-list = tblPayrollCoOnSitePermissions): the individual-identity rule of payroll_scope, then
+    the INTERSECTION of the two sets. The models are separate tables and are never assumed to grant the same companies (on the 2026-12 copy they agree for all 16 active staff; the
+    intersection keeps it safe if they ever drift)."""
+    from .report_forms import feature_pcos
+
+    return payroll_scope(request, db, user) & feature_pcos(db, user)
+
+
+def require_individual_if_configured(request: Request, user: OfficeStaff) -> None:
+    """Prepared, OFF by default (REQUIRE_INDIVIDUAL_IDENTITY): the main This Week screen's user-dependent routes refuse a session that is not tied to one person."""
+    if settings.require_individual_identity and not individual_identity(request, user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This screen depends on who you are, and this session is not tied to one person. It is not available until each user signs in individually.")
 
 
 def require_feature(object_name: str):

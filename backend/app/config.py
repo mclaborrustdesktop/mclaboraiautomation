@@ -266,6 +266,9 @@ class Settings(BaseSettings):
     # Who the person is behind the site password: the staff record named here (initials or e-mail), unless the request
     # carries a Cloudflare Access identity (certificate common name or e-mail), which always wins and is audited.
     site_default_user: str = ""
+    # Prepared, OFF by default (production behaviour unchanged): when true the user-dependent routes of the main This Week screen (customer list / salesman scope, controls, help topics,
+    # feature checks) refuse (403) a session that is not tied to one verified person instead of acting as the shared SITE_DEFAULT_USER record.
+    require_individual_identity: bool = False
     site_session_minutes: int = 480          # an unlock lasts 8 hours, then the password screen returns
     site_lock_failures: int = 5              # per address, within site_lock_minutes
     site_lock_minutes: int = 15

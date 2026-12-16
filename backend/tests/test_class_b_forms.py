@@ -782,3 +782,285 @@ def test_onsite_employee_totals_count_only_the_permitted_companies(client, admin
         assert indep([1]) != indep([1, 2])                                                                            # the test would fail if the other company's hours leaked into the total
     finally:
         cleanup()
+
+
+# ---------------------------------------------------------------------------------------------------- round 51: Employee Quick Search, WCC Payroll / Sales Report, strict identity mapping, the main-screen gate
+def _feature_scope(engine, companies):
+    """Replace ADMIN's FeaturePermission("Payroll Company On Site", n) rows (the OLDER model) with `companies`; returns the restore function."""
+    from app import models as _m
+    with Session(engine) as s:
+        sid = s.execute(text("SELECT OfficeStaffID FROM tblOfficeStaff WHERE upper(Initials) = 'ADMIN'")).scalar()
+        feats = {int(f.ControlName): f.FeatureID for f in s.query(_m.Feature).filter(_m.Feature.ObjectName == "Payroll Company On Site")}
+        old = [r[0] for r in s.execute(text("SELECT p.FeatureID FROM tblOfficeStaffPermission p JOIN tblFeature f ON f.FeatureID = p.FeatureID WHERE p.OfficeStaffID = :s AND f.ObjectName = 'Payroll Company On Site'"), {"s": sid}).all()]
+        s.execute(text("DELETE FROM tblOfficeStaffPermission WHERE OfficeStaffID = :s AND FeatureID IN (%s)" % ",".join(str(i) for i in feats.values())), {"s": sid})
+        for c in companies:
+            s.add(_m.OfficeStaffPermission(OfficeStaffID=sid, FeatureID=feats[c]))
+        s.commit()
+
+    def restore():
+        with Session(engine) as s2:
+            s2.execute(text("DELETE FROM tblOfficeStaffPermission WHERE OfficeStaffID = :s AND FeatureID IN (%s)" % ",".join(str(i) for i in feats.values())), {"s": sid})
+            for fid in old:
+                s2.add(_m.OfficeStaffPermission(OfficeStaffID=sid, FeatureID=fid))
+            s2.commit()
+    return restore
+
+
+def _quick_search_employees(engine):
+    """E1 only company 1, E2 only company 2, E3 companies 1 and 2, E4 no company record; returns ({name: id}, cleanup)."""
+    from app import models as _m
+    ids = {}
+    with Session(engine) as s:
+        for name in ("E1", "E2", "E3", "E4"):
+            e = _m.Employee(EmFirstName=f"Scope{name}", EmLastName="Qs")
+            s.add(e)
+            s.flush()
+            ids[name] = e.EmployeeID
+        for name, cos in (("E1", (1,)), ("E2", (2,)), ("E3", (1, 2))):
+            for c in cos:
+                s.add(_m.EmployeePayrollCoOnSite(EmployeeID=ids[name], PayrollCoOnSiteID=c))
+        s.commit()
+
+    def cleanup():
+        with Session(engine) as s2:
+            s2.execute(text("DELETE FROM tblEmployeePayrollCoOnSite WHERE EmployeeID IN (%s)" % ",".join(str(i) for i in ids.values())))
+            s2.execute(text("DELETE FROM tblEmployee WHERE EmployeeID IN (%s)" % ",".join(str(i) for i in ids.values())))
+            s2.commit()
+    return ids, cleanup
+
+
+def test_employee_quick_search_visibility_by_company_and_model(client, admin_headers, engine):
+    ids, cleanup = _quick_search_employees(engine)
+    try:
+        def listed(a_cos, f_cos):
+            ra, rf_ = _admin_scope(engine, a_cos), _feature_scope(engine, f_cos)
+            try:
+                r = client.get("/api/tracking/empl-quick-search", headers=admin_headers)
+                assert r.status_code == 200, r.text
+                return {x["EmployeeID"] for x in r.json()}, r.text
+            finally:
+                rf_()
+                ra()
+        mine = set(ids.values())
+        got, _ = listed([1, 2, 3], [1, 2, 3])
+        assert mine <= got                                                          # both models grant everything: all four are listed (E4 has no company record: _Append_NoPCOS)
+        got, body = listed([1], [1])
+        assert ids["E1"] in got and ids["E3"] in got and ids["E4"] in got and ids["E2"] not in got        # company 1 only: E2 (only company 2) is gone; E3 stays (one permitted company is enough); E4 has none
+        assert f'"EmployeeID":{ids["E2"]}' not in body.replace(" ", "")
+        got, _ = listed([2], [2])
+        assert ids["E2"] in got and ids["E3"] in got and ids["E1"] not in got
+        got, _ = listed([1, 2, 3], [2])                                             # the two models DIFFER: the older one grants only company 2 -> the intersection is {2}
+        assert ids["E2"] in got and ids["E1"] not in got
+        got, _ = listed([1], [1, 2, 3])                                             # ... and the other way round
+        assert ids["E1"] in got and ids["E2"] not in got
+        got, body = listed([], [1, 2, 3])                                           # no tblPayrollCoOnSitePermissions rows: nothing
+        assert got == set() and body == "[]"
+        got, body = listed([1, 2, 3], [])                                           # no FeaturePermission rows: nothing
+        assert got == set() and body == "[]"
+        # the company sub-list, the folder lookup and exports for a hidden employee
+        ra, rf_ = _admin_scope(engine, [1]), _feature_scope(engine, [1])
+        try:
+            assert client.get(f"/api/tracking/empl-quick-search/pcos/{ids['E2']}", headers=admin_headers).json() == []                 # looks like "no records"
+            assert client.get(f"/api/tracking/empl-quick-search/folder/{ids['E2']}", headers=admin_headers).status_code == 404         # the same as an unknown employee
+            assert client.get(f"/api/tracking/empl-quick-search/folder/999999999", headers=admin_headers).status_code == 404
+            e3 = client.get(f"/api/tracking/empl-quick-search/pcos/{ids['E3']}", headers=admin_headers).json()
+            assert {x["PayrollCoOnSiteID"] for x in e3} == {1}                      # a two-company employee shows only the permitted company
+            def exp(keys):
+                return client.post("/api/tracking/assigned-search/export", headers=admin_headers, json={"view": "View 01", "preamble": [["Employee Quick Search"], []], "headers": ["K"],
+                                   "rows": [[k] for k in keys], "scope": {"form": "Employee Quick Search", "args": {}, "keys": list(keys)}})
+            assert exp([str(ids["E1"]), str(ids["E3"])]).status_code == 200
+            bad = exp([str(ids["E1"]), str(ids["E2"])])
+            assert bad.status_code == 403 and str(ids["E2"]) not in bad.text
+        finally:
+            rf_()
+            ra()
+    finally:
+        cleanup()
+
+
+def test_employee_quick_search_and_wcc_report_return_403_without_an_individual_identity(client, admin_headers, engine, monkeypatch):
+    from app import models as _m
+    from app import security
+    from app.config import settings
+    from app.main import app
+
+    ids, cleanup = _quick_search_employees(engine)
+    with Session(engine) as s:
+        admin = s.get(_m.OfficeStaff, s.execute(text("SELECT OfficeStaffID FROM tblOfficeStaff WHERE upper(Initials) = 'ADMIN'")).scalar())
+    monkeypatch.setattr(type(settings), "is_production", property(lambda self: True))
+    monkeypatch.setattr(security, "gateway_identity", lambda request: (None, None))
+    app.dependency_overrides[security.get_current_user] = lambda: admin
+    try:
+        monkeypatch.setattr(settings, "access_mode", "passcode")
+        calls = [("GET", "/api/tracking/empl-quick-search", None), (("GET", f"/api/tracking/empl-quick-search/pcos/{ids['E1']}", None)), ("GET", f"/api/tracking/empl-quick-search/folder/{ids['E1']}", None),
+                 ("GET", "/api/tracking/wcc-payroll-report/init", None),
+                 ("POST", "/api/tracking/wcc-payroll-report/refresh", {"start": "2025-04-04", "end": "2025-04-04", "state_ids": [1], "payroll_co_ids": []}),
+                 ("POST", "/api/tracking/assigned-search/export", {"view": "V", "headers": ["A"], "rows": [["x"]], "scope": {"form": "Employee Quick Search", "args": {}, "keys": [str(ids["E1"])]}}),
+                 ("POST", "/api/tracking/assigned-search/export", {"view": "V", "headers": ["A"], "rows": [["x"]], "scope": {"form": "WCC Payroll Report", "args": {"start": "2025-04-04", "end": "2025-04-04"}, "keys": ["0"]}})]
+        for method, url, body in calls:
+            r = client.request(method, url, json=body)
+            assert r.status_code == 403, (url, r.status_code)
+            assert set(r.json()) == {"detail"}, url                                  # no rows, counts, lists or metadata
+        monkeypatch.setattr(security, "gateway_identity", lambda request: ("person@mclabor.example", None))
+        assert client.get("/api/tracking/empl-quick-search").status_code == 200
+        assert client.get("/api/tracking/wcc-payroll-report/init").status_code == 200
+    finally:
+        app.dependency_overrides.pop(security.get_current_user, None)
+        cleanup()
+
+
+def test_wcc_report_uses_both_permission_models_and_revalidates_exports(client, admin_headers, engine):
+    URL = "/api/tracking/wcc-payroll-report"
+
+    def init(a_cos, f_cos):
+        ra, rf_ = _admin_scope(engine, a_cos), _feature_scope(engine, f_cos)
+        try:
+            return client.get(f"{URL}/init", headers=admin_headers).json()
+        finally:
+            rf_()
+            ra()
+    both = {c["id"] for c in init([1, 2, 3], [1, 2, 3])["payroll_cos"]}
+    assert both == {1, 2, 3}
+    assert {c["id"] for c in init([1, 2, 3], [2, 3])["payroll_cos"]} == {2, 3}                      # the pick-list model grants {2, 3}: company 1 is not offered
+    assert {c["id"] for c in init([1, 2], [1, 2, 3])["payroll_cos"]} == {1, 2}                      # the data model grants {1, 2}: company 3 is not offered
+    assert init([], [1, 2, 3])["payroll_cos"] == [] and init([1, 2, 3], [])["payroll_cos"] == []     # no rows in either model: nothing
+    body = {"start": "2025-04-04", "end": "2025-04-04", "state_ids": [1], "payroll_co_ids": []}
+    ra, rf_ = _admin_scope(engine, [1, 2, 3]), _feature_scope(engine, [2])
+    try:
+        assert client.post(f"{URL}/refresh", headers=admin_headers, json={**body, "payroll_co_ids": [1]}).status_code == 403       # company 1 is outside the older model -> refused
+        assert client.post(f"{URL}/refresh", headers=admin_headers, json={**body, "payroll_co_ids": [2, 3]}).status_code == 403     # one forbidden id refuses the whole request
+        ok = client.post(f"{URL}/refresh", headers=admin_headers, json={**body, "payroll_co_ids": [2]})
+        assert ok.status_code == 200
+        # an export whose keys do not exist in the re-derived result is refused; keys that do (here: none may exist this week) pass only when they are in range
+        req = {"view": "V", "headers": ["A"], "rows": [["x"]], "scope": {"form": "WCC Payroll Report", "args": {**body, "payroll_co_ids": [2]}, "keys": ["999999"]}}
+        assert client.post("/api/tracking/assigned-search/export", headers=admin_headers, json=req).status_code == 403
+        forbidden = {**req, "scope": {**req["scope"], "args": {**body, "payroll_co_ids": [1]}, "keys": ["0"]}}
+        assert client.post("/api/tracking/assigned-search/export", headers=admin_headers, json=forbidden).status_code in (403, 422)    # a forbidden company can never be re-derived
+    finally:
+        rf_()
+        ra()
+
+
+def test_gateway_identity_maps_to_exactly_one_active_staff_record(engine):
+    from fastapi import HTTPException
+
+    from app import models as _m
+    from app import security
+
+    made = []
+    with Session(engine) as s:
+        def staff(initials, email, active=True):
+            o = _m.OfficeStaff(Initials=initials, OfficeStaffEmail=email, OfficeStaffActive=active, OfficeStaffFullName=initials, OfficeStaffFirstName=initials, OfficeStaffLastName="Scope")
+            s.add(o)
+            s.flush()
+            made.append(o.OfficeStaffID)
+            return o
+        a = staff("ZA1", "unique.person@mclabor.example")
+        staff("ZA2", "dup.person@mclabor.example")
+        staff("ZA3", "DUP.person@mclabor.example")                                       # a second ACTIVE record with the same e-mail (other case)
+        staff("ZA4", "gone.person@mclabor.example", active=False)
+        staff("ZA5", "old.person@mclabor.example", active=False)
+        b = staff("ZA6", "old.person@mclabor.example")                                   # the inactive duplicate is ignored
+        staff("zb@mclabor.example", "other@mclabor.example")                             # somebody's INITIALS look like an e-mail
+        s.commit()
+        assert security.staff_for_identity(s, email=" Unique.Person@MCLabor.example ").OfficeStaffID == a.OfficeStaffID
+        assert security.staff_for_identity(s, email="old.person@mclabor.example").OfficeStaffID == b.OfficeStaffID
+        for bad in ("dup.person@mclabor.example", "gone.person@mclabor.example", "nobody@mclabor.example", "zb@mclabor.example", "", None):
+            try:
+                security.staff_for_identity(s, email=bad)
+                raise AssertionError(f"{bad!r} must be refused")
+            except HTTPException as e:
+                assert e.status_code == 403
+        assert security.staff_for_identity(s, common_name="za1").OfficeStaffID == a.OfficeStaffID      # a certificate common name matches Initials only
+        try:
+            security.staff_for_identity(s, common_name="unique.person@mclabor.example")                # ... never an e-mail
+            raise AssertionError("a common name must not match an e-mail")
+        except HTTPException as e:
+            assert e.status_code == 403
+        s.execute(text("DELETE FROM tblOfficeStaff WHERE OfficeStaffID IN (%s)" % ",".join(str(i) for i in made)))
+        s.commit()
+
+
+def test_main_screen_identity_gate_is_off_by_default_and_fails_closed_when_on(client, admin_headers, engine, monkeypatch):
+    from app import models as _m
+    from app import security
+    from app.config import settings
+    from app.main import app
+
+    urls = ["/api/tracking/edit-screen", "/api/tracking/feature-permission?object_name=x", "/api/tracking/show-controls?form=frmTrackingEdit", "/api/tracking/help-topics"]
+    for u in urls:
+        assert client.get(u, headers=admin_headers).status_code == 200, u                  # production behaviour unchanged: OFF by default
+    with Session(engine) as s:
+        admin = s.get(_m.OfficeStaff, s.execute(text("SELECT OfficeStaffID FROM tblOfficeStaff WHERE upper(Initials) = 'ADMIN'")).scalar())
+    monkeypatch.setattr(type(settings), "is_production", property(lambda self: True))
+    monkeypatch.setattr(settings, "require_individual_identity", True)
+    monkeypatch.setattr(settings, "access_mode", "passcode")
+    monkeypatch.setattr(security, "gateway_identity", lambda request: (None, None))
+    app.dependency_overrides[security.get_current_user] = lambda: admin
+    try:
+        for u in urls:
+            r = client.get(u)
+            assert r.status_code == 403 and set(r.json()) == {"detail"}, u
+        monkeypatch.setattr(security, "gateway_identity", lambda request: ("person@mclabor.example", None))
+        for u in urls:
+            assert client.get(u).status_code == 200, u
+    finally:
+        app.dependency_overrides.pop(security.get_current_user, None)
+
+
+def test_main_screen_scope_follows_the_individual_identity(client, engine):
+    """The customer list / refusal of the main This Week screen is computed from WHO is signed in (user_scope): two identities get different screens; nothing is shared."""
+    from app import models as _m
+    from app import security
+    from app.main import app
+
+    with Session(engine) as s:
+        with_row = s.execute(text("SELECT s.OfficeStaffID FROM tblPullDownSalesman s JOIN tblOfficeStaff o ON o.OfficeStaffID = s.OfficeStaffID WHERE s.PullDownSalesmanSeeCustomersID IS NOT NULL AND o.OfficeStaffActive = 1 LIMIT 1")).scalar()
+        without = s.execute(text("SELECT o.OfficeStaffID FROM tblOfficeStaff o WHERE o.OfficeStaffActive = 1 AND o.OfficeStaffID NOT IN (SELECT OfficeStaffID FROM tblPullDownSalesman WHERE OfficeStaffID IS NOT NULL) LIMIT 1")).scalar()
+        users = {"salesman": with_row, "not_salesman": without}
+    assert with_row and without and with_row != without
+    from fastapi import Depends
+
+    from app.database import get_db
+    out = {}
+    try:
+        for k, sid in users.items():
+            def acting_as(db=Depends(get_db), sid=sid):
+                return db.get(_m.OfficeStaff, sid)
+            app.dependency_overrides[security.get_current_user] = acting_as
+            r = client.get("/api/tracking/edit-screen")
+            assert r.status_code in (200, 403), (k, r.status_code)
+            out[k] = r.json()
+    finally:
+        app.dependency_overrides.pop(security.get_current_user, None)
+    ns = out["not_salesman"]
+    assert ns["customers"] == [] and ns["customer_refusal"]["title"] == "Assign Cust"            # Access: "The logged in user is not set up as a salesman and cannot view Tracking records."
+    assert out["salesman"]["customers"] and not out["salesman"].get("customer_refusal")
+
+
+def test_a_session_cannot_be_moved_to_another_gateway_identity(engine, monkeypatch):
+    """The token is bound to the verified identity it was issued for: the same token presented while the gateway names somebody else is refused (401); the plain header is not an identity."""
+    from fastapi import HTTPException
+    from fastapi.security import HTTPAuthorizationCredentials
+
+    from app import models as _m
+    from app import security
+    from app.config import settings
+
+    class Req:
+        headers: dict = {}
+        cookies: dict = {}
+        client = None
+    with Session(engine) as s:
+        admin = s.get(_m.OfficeStaff, s.execute(text("SELECT OfficeStaffID FROM tblOfficeStaff WHERE upper(Initials) = 'ADMIN'")).scalar())
+        tok = security.create_site_token(admin, "cloudflare:alice@mclabor.example")
+        creds = HTTPAuthorizationCredentials(scheme="Bearer", credentials=tok)
+        monkeypatch.setattr(settings, "access_mode", "passcode")
+        monkeypatch.setattr(security, "gateway_identity", lambda request: ("alice@mclabor.example", None))
+        assert security._site_user(Req(), creds, s).OfficeStaffID == admin.OfficeStaffID                 # the same identity: accepted
+        monkeypatch.setattr(security, "gateway_identity", lambda request: ("bob@mclabor.example", None))
+        try:
+            security._site_user(Req(), creds, s)
+            raise AssertionError("a token issued to alice must not work for bob")
+        except HTTPException as e:
+            assert e.status_code == 401

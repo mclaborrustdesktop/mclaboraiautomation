@@ -158,7 +158,7 @@ def _group(rows, value) -> dict[tuple, float | None]:
 
 
 def refresh(db: Session, user, *, start: date, end: date, state_ids: list[int], payroll_co_ids: list[int], address_state_type: int = 2,
-            adjust_ny: bool = False, no_employee_exclusions: bool = False, updates: list[int] | None = None) -> list[dict]:
+            adjust_ny: bool = False, no_employee_exclusions: bool = False, updates: list[int] | None = None, permitted: set | None = None) -> list[dict]:
     if not available():
         raise RuntimeError("the report's fields are not approved on real data")
     T = m.Tracking
@@ -184,8 +184,9 @@ def refresh(db: Session, user, *, start: date, end: date, state_ids: list[int], 
         return r.get(state_key) is not None and r[state_key] not in state_ids
 
     # ---- lookups
-    permitted = {p for (p,) in db.execute(select(m.PayrollCoOnSitePermission.PayrollCoOnSiteID)
-                                          .where(m.PayrollCoOnSitePermission.OfficeStaffID == user.OfficeStaffID)).all()}   # qryPayrollCoOnSitePermissions
+    if permitted is None:      # the caller (the route) passes the request's scope: tblPayrollCoOnSitePermissions INTERSECT the FeaturePermission pick-list model
+        permitted = {p for (p,) in db.execute(select(m.PayrollCoOnSitePermission.PayrollCoOnSiteID)
+                                              .where(m.PayrollCoOnSitePermission.OfficeStaffID == user.OfficeStaffID)).all()}   # qryPayrollCoOnSitePermissions
     wcc_by_code: dict[str, list] = defaultdict(list)
     for w in db.execute(select(m.PullDownWCC).order_by(m.PullDownWCC.PullDownWCCID)).scalars():
         if w.PullDownWCC is not None:

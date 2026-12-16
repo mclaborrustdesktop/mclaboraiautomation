@@ -171,8 +171,11 @@ def test_refresh_follows_cmdRefresh_Click(client, admin_headers, scenario):
     assert _by(mail, sc["c1"], "T9001")["TotalRegPayroll"] == 5000
     assert _by(mail, sc["c2"], "T9002")["TotalCommissions"] is None and _by(mail, sc["c2"], "T9002")["TotalSick"] is None
     # a payroll company the rows do not belong to: nothing is left
-    other = _refresh(client, admin_headers, payroll_co_ids=[8 if sc["pco"] != 8 else 1])["rows"]
+    other = _refresh(client, admin_headers, payroll_co_ids=[next(c for c in (2, 3) if c != sc["pco"])])["rows"]
     assert [r for r in other if r["WCC"] in ("T9001", "T9002")] == []
+    # round 51: a company the caller may not pick (not in the pick-list: id 8 is never offered, or outside either permission model) is refused, not silently emptied
+    r = client.post(f"{URL}/refresh", headers=admin_headers, json={"start": W1.isoformat(), "end": W1.isoformat(), "state_ids": [MA], "payroll_co_ids": [8]})
+    assert r.status_code == 403 and set(r.json()) == {"detail"}
 
 
 def test_additional_updates_total_sales_and_costs(client, admin_headers, scenario):

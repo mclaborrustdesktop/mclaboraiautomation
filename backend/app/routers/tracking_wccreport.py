@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date
 from decimal import InvalidOperation
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -31,16 +31,16 @@ def _require_available() -> None:
 
 
 @router.get("/init")
-def init(db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+def init(request: Request, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """Form_Load's lists: lblStateFilterSelect (tblPullDownStates by Sort, State), lblPayrollCoOnSiteFilterSelect
     (qryPullDownPayrollCoOnSite_Permissions without 8; 1 reads 'IPG + HDE'), cboAssignYear, the Additional Updates and the
     MA / Others WC Report states."""
     _require_available()
-    from .tracking import _permitted_pcos
+    from ..security import payroll_scope_both
 
     states = [{"id": s.PullDownStateID, "state": s.PullDownState}
               for s in db.execute(select(m.PullDownState).order_by(m.PullDownState.PullDownStateSort, m.PullDownState.PullDownState)).scalars()]
-    allowed = _permitted_pcos(db, user)
+    allowed = payroll_scope_both(request, db, user)     # pick-list (FeaturePermission) INTERSECT data (tblPayrollCoOnSitePermissions); 403 unless tied to a person
     cos = [{"id": c.PullDownPayrollCoOnSiteID, "initials": "IPG + HDE" if c.PullDownPayrollCoOnSiteID == 1 else c.PullDownPayrollCoOnSiteInitials,
             "active": "Active" if c.PullDownPayrollCoOnSiteActive else "Inactive", "name": c.PullDownPayrollCoOnSiteName,
             "sort": c.PullDownPayrollCoOnSiteSort or 0, "raw": c.PullDownPayrollCoOnSiteInitials or ""}
@@ -66,9 +66,14 @@ class RefreshIn(BaseModel):
 
 
 @router.post("/refresh")
-def refresh(body: RefreshIn, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+def refresh(request: Request, body: RefreshIn, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """cmdRefresh_Click. The Access prompts come back as {"message", "title"} (HTTP 200), the rows otherwise."""
     _require_available()
+    from ..security import payroll_scope_both
+
+    scope = payroll_scope_both(request, db, user)       # 403 unless tied to a person; a company the caller may not pick (either permission model) is refused, never silently widened
+    if any(i not in scope for i in body.payroll_co_ids):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not permitted for this payroll company.")
     if not body.state_ids:
         return {"title": "Refresh", "message": "Please select a value for State" + ("" if body.payroll_co_ids else ", and a Payroll Company (if needed)")
                 + ".\r\n\r\nAnd then click the Refresh button.."}
@@ -81,7 +86,7 @@ def refresh(body: RefreshIn, db: Session = Depends(get_db), user: m.OfficeStaff 
     try:
         rows = wccreport.refresh(db, user, start=body.start, end=body.end, state_ids=body.state_ids, payroll_co_ids=body.payroll_co_ids,
                                  address_state_type=body.address_state_type, adjust_ny=body.adjust_ny,
-                                 no_employee_exclusions=body.no_employee_exclusions, updates=body.updates)
+                                 no_employee_exclusions=body.no_employee_exclusions, updates=body.updates, permitted=scope)
     except (InvalidOperation, ValueError):   # ParseSickTime's CCur on a note without an amount: Access stops the refresh there
         return {"title": "ParseSickTime()", "message": "13 Type mismatch"}
     audit.record(user, "report.wcc_payroll_by_customer", "tblTracking", None, None, None,

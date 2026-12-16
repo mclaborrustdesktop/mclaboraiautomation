@@ -17,7 +17,9 @@ from ..integrity import validate_references
 from ..schemas import Page, TrackingCreate, TrackingOut, TrackingSummary, TrackingUpdate
 from ..search import DEFAULT_PAGE_SIZE, TRACKING_MAX_PAGE_SIZE, search_tracking, tracking_summary
 from ..seed import access_week_year, week_ending
-from ..security import payroll_scope, require_feature
+from typing import Any
+
+from ..security import payroll_scope, payroll_scope_both, require_feature, require_individual_if_configured
 
 router = APIRouter(prefix="/api/tracking", tags=["tracking"])
 
@@ -285,9 +287,10 @@ def semus_reset(body: SemusResetBody, db: Session = Depends(get_db), user: m.Off
 
 
 @router.get("/edit-screen")
-def edit_screen(week: date | None = Query(None), customer_id: int | None = Query(None),
+def edit_screen(request: Request, week: date | None = Query(None), customer_id: int | None = Query(None),
                 project_id: int | None = Query(None), db: Session = Depends(get_db),
                 _: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    require_individual_if_configured(request, _)          # prepared, OFF by default (REQUIRE_INDIVIDUAL_IDENTITY): the customer / salesman scope below depends on WHO is signed in
     we = week_ending(week or date.today())
     d = we.date() if isinstance(we, datetime) else we
     bounds = (m.Tracking.WeekEndingDate >= d) & (m.Tracking.WeekEndingDate < d + timedelta(days=1))
@@ -1465,15 +1468,17 @@ def feature_permission(db: Session, user, object_name: str, control_name: str | 
 
 
 @router.get("/feature-permission")
-def feature_permission_check(object_name: str = Query(..., max_length=255), control_name: str | None = Query(None, max_length=255),
+def feature_permission_check(request: Request, object_name: str = Query(..., max_length=255), control_name: str | None = Query(None, max_length=255),
                              db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """FeaturePermission(GetOfficeStaffID(), object, control) for the page (its message is shown by the caller)."""
+    require_individual_if_configured(request, user)
     return {"ok": feature_permission(db, user, object_name, control_name)}
 
 
 @router.get("/show-controls")
-def show_controls(form: str = Query(..., max_length=255), db: Session = Depends(get_db),
+def show_controls(request: Request, form: str = Query(..., max_length=255), db: Session = Depends(get_db),
                   user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    require_individual_if_configured(request, user)
     """basOfficeStaff.ShowControls: for every active tblFeature row of the form with a ControlName, the control is Visible only
     when this office staff member has that feature (tblOfficeStaffPermission)."""
     rows = db.execute(select(m.Feature).where(m.Feature.ObjectName == form, m.Feature.ControlName.is_not(None),
@@ -1489,7 +1494,8 @@ def _help_out(t) -> dict:
 
 
 @router.get("/help-topics")
-def help_topics(db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+def help_topics(request: Request, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    require_individual_if_configured(request, user)
     """frmHelpTopicTitlesHolding RecordSource: tblHelpTopics WHERE HelpTopicAdmin Like IIf(FeaturePermission(me,
     "frmHelpTopics","")=True,"*",False) ORDER BY HelpTopicSort - admin topics only for staff with a frmHelpTopics feature.
     The screen filter ((HelpTopicObjectName='Tracking') OR HelpTopicID In (8,17)) and SEARCH are the form's Filter."""
@@ -1906,17 +1912,33 @@ def _permitted_pcos(db: Session, user) -> set[int]:
     return ids
 
 
+def _employee_companies(db: Session) -> dict[int, set]:
+    out: dict[int, set] = {}
+    for eid, pid in db.execute(select(m.EmployeePayrollCoOnSite.EmployeeID, m.EmployeePayrollCoOnSite.PayrollCoOnSiteID)).all():
+        out.setdefault(eid, set()).add(pid)
+    return out
+
+
+def _quick_search_visible(db: Session, employee_id: int, allowed: set) -> bool:
+    """qryEmployeeQuickSearchHolding_Append (+ _NoPCOS): an employee is listed when AT LEAST ONE of his payroll companies is permitted (DISTINCT over the permitted join), or when he has no
+    payroll-company record at all. An employee whose companies are ALL outside the scope is never visible - in the list, the company sub-list or the folder lookup."""
+    if not allowed:                                         # a staff member with no permitted company sees no employee at all (Access would still list the employees without any company record)
+        return False
+    rows = {pid for (pid,) in db.execute(select(m.EmployeePayrollCoOnSite.PayrollCoOnSiteID).where(m.EmployeePayrollCoOnSite.EmployeeID == employee_id)).all()}
+    return not rows or bool(rows & allowed)
+
+
 @router.get("/empl-quick-search")
-def empl_quick_search(fill_last_customer: bool = False, db: Session = Depends(get_db),
+def empl_quick_search(request: Request, fill_last_customer: bool = False, db: Session = Depends(get_db),
                       user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmEmployeeQuickSearch cmdRefresh: qryEmployeeQuickSearchHolding_Append (DISTINCT employees with a payroll company on
     site this office staff member is permitted to see) + _Append_NoPCOS (employees with no payroll-company record at all),
     then the status / grade / profile type / FullName updates; Fill Last Customer = the MaxTrackingID row's customer.
     Week Ending = tblEmployee.MaxWeekEndingDate; PayrollCoOnSite = the constant text 'Payroll Co On Site'."""
-    allowed = _permitted_pcos(db, user)
-    pcos: dict[int, set] = {}
-    for eid, pid in db.execute(select(m.EmployeePayrollCoOnSite.EmployeeID, m.EmployeePayrollCoOnSite.PayrollCoOnSiteID)).all():
-        pcos.setdefault(eid, set()).add(pid)
+    allowed = payroll_scope_both(request, db, user)       # 403 unless tied to a person; the two company-permission models INTERSECTED (see security.payroll_scope_both)
+    if not allowed:
+        return []                                         # no permitted company: no employees (an intentional website rule; see _quick_search_visible)
+    pcos = _employee_companies(db)
     stat = {s.PullDownEmployeeStatusID: s.PullDownEmployeeStatus for s in db.execute(select(m.PullDownEmployeeStatus)).scalars()}
     grade = {g.PullDownGradeID: g.PullDownGrade for g in db.execute(select(m.PullDownGrade)).scalars()}
     prof = {p.PullDownEmployeeProfileTypeID: p.PullDownEmployeeProfileType for p in db.execute(select(m.PullDownEmployeeProfileType)).scalars()}
@@ -1940,13 +1962,14 @@ def empl_quick_search(fill_last_customer: bool = False, db: Session = Depends(ge
 
 
 @router.get("/empl-quick-search/pcos/{employee_id}")
-def empl_quick_search_pcos(employee_id: int, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+def empl_quick_search_pcos(request: Request, employee_id: int, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmEmployeeQuickSearchPayrollCoOnSite: the employee's tblEmployeePayrollCoOnSite rows for the payroll companies in this
     office staff member's tblPayrollCoOnSitePermissions, with the job-application status, the last assignment week and
     customer (EmployeePayrollCoOnSiteMaxTrackingID) and the payroll-info-sent fields; ORDER BY Default, payroll company."""
     P = m.EmployeePayrollCoOnSite
-    allowed = {pid for (pid,) in db.execute(select(m.PayrollCoOnSitePermission.PayrollCoOnSiteID).where(
-        m.PayrollCoOnSitePermission.OfficeStaffID == user.OfficeStaffID)).all()}
+    allowed = payroll_scope_both(request, db, user)
+    if not _quick_search_visible(db, employee_id, allowed):
+        return []                                            # an employee outside the scope looks exactly like one without company records: no existence oracle
     names = {p.PullDownPayrollCoOnSiteID: p.PullDownPayrollCoOnSiteName for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()}
     jas = {j.PullDownJobApplicationStatusID: j for j in db.execute(select(m.PullDownJobApplicationStatus)).scalars()}
     rows = []
@@ -1970,9 +1993,11 @@ def empl_quick_search_pcos(employee_id: int, db: Session = Depends(get_db), user
 
 
 @router.get("/empl-quick-search/folder/{employee_id}")
-def empl_quick_search_folder(employee_id: int, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+def empl_quick_search_folder(request: Request, employee_id: int, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """txtEmLastName_DblClick: EmployeeFolder Null -> "The folder path has not been created." (Open Employee Face Sheet
     Failed); otherwise OpenEmployeeFaceSheet opens the face sheet in the office folder, which the website cannot reach."""
+    if not _quick_search_visible(db, employee_id, payroll_scope_both(request, db, user)):
+        _404()                                               # the same answer as an unknown employee
     e = db.get(m.Employee, employee_id) or _404()
     if not e.EmployeeFolder:
         return {"ok": False, "title": "Open Employee Face Sheet Failed", "message": "The folder path has not been created."}
@@ -5769,18 +5794,28 @@ def _scoped_keys(db: Session, form: str, args: dict, scope: set) -> set[str]:
         rows = rf.job_employees(db, scope)
     elif form == "Multiple Jobs":
         rows = rf.multiple_jobs(db, week_ending(d("week") or date.today()), scope)
+    elif form == "Employee Quick Search":
+        allowed_e = scope
+        comp = _employee_companies(db)
+        rows = [{"key": str(e.EmployeeID)} for e in db.execute(select(m.Employee)).scalars() if allowed_e and (comp.get(e.EmployeeID) is None or comp[e.EmployeeID] & allowed_e)]
+    elif form == "WCC Payroll Report":
+        from .. import wccreport
+
+        rows = wccreport.refresh(db, None, start=d("start"), end=d("end"), state_ids=[int(x) for x in args.get("state_ids", [])], payroll_co_ids=[int(x) for x in args.get("payroll_co_ids", [])],
+                                 address_state_type=int(args.get("address_state_type") or 2), adjust_ny=bool(args.get("adjust_ny")), no_employee_exclusions=bool(args.get("no_employee_exclusions")),
+                                 updates=[int(x) for x in args.get("updates", [])], permitted=scope)
     else:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown export scope.")
     return {str(r["key"]) for r in rows}
 
 
 SCOPED_EXPORT_TITLES = {"Check Weekly Rates", "Employee Hours By Week Report", "Employee Hours By Month Report", "Full-Time Employees by Month", "Employees On Site Per Week Report",
-                        "Job Employees", "Multiple Jobs per Employee"}
+                        "Job Employees", "Multiple Jobs per Employee", "Employee Quick Search", "WCC Payroll / Sales Report By Customer"}
 
 
 class ExportScope(BaseModel):
     form: str = Field(..., max_length=80)
-    args: dict[str, str | int | None] = Field(default_factory=dict)
+    args: dict[str, Any] = Field(default_factory=dict)
     keys: list[str] = Field(..., max_length=20000)          # the record keys of the exported rows, in order
 
 
@@ -5807,7 +5842,7 @@ def assigned_export(request: Request, body: ExportBody, db: Session = Depends(ge
 
     first_cell = (body.preamble[0][0] if body.preamble and body.preamble[0] else None) or body.title
     if body.scope is not None:
-        scope = payroll_scope(request, db, user)
+        scope = payroll_scope_both(request, db, user) if body.scope.form in ("Employee Quick Search", "WCC Payroll Report") else payroll_scope(request, db, user)
         allowed = _scoped_keys(db, body.scope.form, dict(body.scope.args), scope)
         if len(body.scope.keys) != len(body.rows) or any(k not in allowed for k in body.scope.keys):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "This export contains records outside the payroll companies you may see.")

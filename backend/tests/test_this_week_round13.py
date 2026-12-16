@@ -310,8 +310,11 @@ def test_employee_quick_search(client, admin_headers, engine):
     p = client.get(f"{Q}/pcos/{r0['EmployeeID']}", headers=admin_headers).json()
     with Session(engine) as s:
         mine = {x.PayrollCoOnSiteID for x in s.query(m.PayrollCoOnSitePermission).filter_by(OfficeStaffID=me)}
+        feat = {int(f.ControlName) for f in s.query(m.Feature).join(m.OfficeStaffPermission, m.OfficeStaffPermission.FeatureID == m.Feature.FeatureID)
+                .filter(m.OfficeStaffPermission.OfficeStaffID == me, m.Feature.ObjectName == "Payroll Company On Site", m.Feature.FeatureActive.is_(True))}
         theirs = {x.PayrollCoOnSiteID for x in s.query(m.EmployeePayrollCoOnSite).filter_by(EmployeeID=r0["EmployeeID"])}
-    assert {x["PayrollCoOnSiteID"] for x in p} == theirs & mine                # tblPayrollCoOnSitePermissions of this user
+    assert mine - feat                                                          # the test took a company away from the older (FeaturePermission) model only
+    assert {x["PayrollCoOnSiteID"] for x in p} == theirs & mine & feat          # round 51: tblPayrollCoOnSitePermissions INTERSECT FeaturePermission (the two models are never assumed equal)
     f = client.get(f"{Q}/folder/{r0['EmployeeID']}", headers=admin_headers).json()
     assert (f["title"], f["message"]) == ("Open Employee Face Sheet Failed", "The folder path has not been created.")
 

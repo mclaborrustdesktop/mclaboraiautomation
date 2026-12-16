@@ -89,6 +89,7 @@ export default function EmployeeQuickSearch({ onClose, msg, onOpenTracking, onOp
       const { blob, filename } = await downloadFile("/api/tracking/assigned-search/export", {
         view: viewName, preamble: [pad(["Employee Quick Search"]), pad([])], headers: cols.map((c) => c.cap),
         rows: shown.map((r) => cols.map((c) => { const v = (r as Record<string, unknown>)[c.src]; return typeof v === "number" ? v : v == null ? null : axFormat(v, c.fmt); })),
+        scope: { form: "Employee Quick Search", args: {}, keys: shown.map((r) => String((r as { key?: unknown }).key)) },   // payroll-company scoped: revalidated on the server
       });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
     } catch (e) { msg(describeError(e)); }

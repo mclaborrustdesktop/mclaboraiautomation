@@ -33,3 +33,10 @@ With one shared passcode every session acts as the staff record named by `SITE_D
 1. Option A or B (or C).
 2. The pilot people and the e-mail addresses to map.
 3. Whether the WCC Payroll / Sales Report, Employee Quick Search and the main screen's salesman scope should get the same fail-closed rule once identity exists (they are listed in the round-50 review; they are not changed now).
+
+## Update - round 51 (preparation, still nothing applied)
+* The e-mail -> staff mapping is now strict (`security.staff_for_identity`): exactly one active record, e-mail against e-mail only, common name against initials only.
+* `tools/identity/check_staff_mapping.py <url>` is the read-only readiness check (counts only). On the 2026-12 copy it reports 16 active staff, **2 without an e-mail and 4 sharing an e-mail with another active record** (refused by the strict mapping - the office must fix the e-mail column first), and identical company permissions in both models for all 16.
+* `REQUIRE_INDIVIDUAL_IDENTITY` (default off) is ready to gate the main This Week screen when identities go live.
+* Added to the rollout: (0) fix the 6 staff e-mail records, (1) run the check tool on staging, (2) approve and enable the gateway, (3) enable `REQUIRE_INDIVIDUAL_IDENTITY`, (4) retire or keep the shared passcode.
+Full detail: `this-week-identity-and-authorization-r51.md`.
