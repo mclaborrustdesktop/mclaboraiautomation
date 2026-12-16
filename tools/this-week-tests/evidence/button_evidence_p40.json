@@ -5,7 +5,7 @@
   "button": "Toggle10",
   "case": "Toggle10",
   "ok": true,
-  "detail": "'All Hours Not In': grid 5 rows, Access predicate keeps 5 of 46; pressed=true",
+  "detail": "'All Hours Not In': grid 9 rows, Access predicate keeps 9 of 54; pressed=true",
   "limitation": false
  },
  {
@@ -14,7 +14,7 @@
   "button": "Toggle27",
   "case": "Toggle27",
   "ok": true,
-  "detail": "'All Hours In': grid 41 rows, Access predicate keeps 41 of 46; pressed=true",
+  "detail": "'All Hours In': grid 45 rows, Access predicate keeps 45 of 54; pressed=true",
   "limitation": false
  },
  {
@@ -23,7 +23,7 @@
   "button": "Toggle11",
   "case": "Toggle11",
   "ok": true,
-  "detail": "'All T Sheets Not In': grid 46 rows, Access predicate keeps 46 of 46; pressed=true",
+  "detail": "'All T Sheets Not In': grid 54 rows, Access predicate keeps 54 of 54; pressed=true",
   "limitation": false
  },
  {
@@ -32,7 +32,7 @@
   "button": "Toggle25",
   "case": "Toggle25",
   "ok": true,
-  "detail": "'All T Sheets In': grid 0 rows, Access predicate keeps 0 of 46; pressed=true",
+  "detail": "'All T Sheets In': grid 0 rows, Access predicate keeps 0 of 54; pressed=true",
   "limitation": false
  },
  {
@@ -41,7 +41,7 @@
   "button": "Toggle39",
   "case": "Toggle39",
   "ok": true,
-  "detail": "'All Verify Not Sent': grid 46 rows, Access predicate keeps 46 of 46; pressed=true",
+  "detail": "'All Verify Not Sent': grid 54 rows, Access predicate keeps 54 of 54; pressed=true",
   "limitation": false
  },
  {
@@ -50,7 +50,7 @@
   "button": "Toggle38",
   "case": "Toggle38",
   "ok": true,
-  "detail": "'All Verify Sent': grid 0 rows, Access predicate keeps 0 of 46; pressed=true",
+  "detail": "'All Verify Sent': grid 0 rows, Access predicate keeps 0 of 54; pressed=true",
   "limitation": false
  },
  {
@@ -59,7 +59,7 @@
   "button": "Toggle48",
   "case": "Toggle48",
   "ok": true,
-  "detail": "'Co Verify Not In': grid 46 rows, Access predicate keeps 46 of 46; pressed=true",
+  "detail": "'Co Verify Not In': grid 54 rows, Access predicate keeps 54 of 54; pressed=true",
   "limitation": false
  },
  {
@@ -68,7 +68,7 @@
   "button": "Toggle49",
   "case": "Toggle49",
   "ok": true,
-  "detail": "'Co Verify In': grid 0 rows, Access predicate keeps 0 of 46; pressed=true",
+  "detail": "'Co Verify In': grid 0 rows, Access predicate keeps 0 of 54; pressed=true",
   "limitation": false
  },
  {
@@ -77,7 +77,7 @@
   "button": "Toggle26",
   "case": "Toggle26",
   "ok": true,
-  "detail": "'All': grid 46 rows, Access predicate keeps 46 of 46; pressed=true",
+  "detail": "'All': grid 54 rows, Access predicate keeps 54 of 54; pressed=true",
   "limitation": false
  },
  {
@@ -86,7 +86,7 @@
   "button": "cmdSelectAll",
   "case": "cmdSelectAll",
   "ok": true,
-  "detail": "46 of 46 rows marked",
+  "detail": "54 of 54 rows marked",
   "limitation": false
  },
  {
@@ -230,7 +230,7 @@
   "button": "Toggle20",
   "case": "Toggle20",
   "ok": true,
-  "detail": "'Last Week' 2026-12-11: grid 4 rows, Access filter 'Nz(FilterID,0) Not In(7,15) AND WeekEndingDate=...' keeps 4 of 347",
+  "detail": "'Last Week' 2026-12-11: grid 3 rows, Access filter 'Nz(FilterID,0) Not In(7,15) AND WeekEndingDate=...' keeps 3 of 354",
   "limitation": false
  },
  {
@@ -239,7 +239,7 @@
   "button": "Toggle21",
   "case": "Toggle21",
   "ok": true,
-  "detail": "'This Week' 2026-12-18: grid 6 rows, Access filter 'Nz(FilterID,0) Not In(7,15) AND WeekEndingDate=...' keeps 6 of 347",
+  "detail": "'This Week' 2026-12-18: grid 10 rows, Access filter 'Nz(FilterID,0) Not In(7,15) AND WeekEndingDate=...' keeps 10 of 354",
   "limitation": false
  },
  {
@@ -248,7 +248,7 @@
   "button": "Toggle22",
   "case": "Toggle22",
   "ok": true,
-  "detail": "'Next Week' 2026-12-25: grid 10 rows, Access filter 'Nz(FilterID,0) Not In(7,15) AND WeekEndingDate=...' keeps 10 of 347",
+  "detail": "'Next Week' 2026-12-25: grid 3 rows, Access filter 'Nz(FilterID,0) Not In(7,15) AND WeekEndingDate=...' keeps 3 of 354",
   "limitation": false
  },
  {

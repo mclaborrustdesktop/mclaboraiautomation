@@ -6,7 +6,7 @@
  * Clear Filters, the ReportDateSE date block (Assign Year, Start / End, Previous / Now / Next, report and payroll-check
  * days), Save / Delete / Export View (with the ReportDateSE export titles). */
 import { openHelp, openShortcuts } from "./axHelp";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, describeError, downloadFile } from "@/lib/api";
 import { AccessWindow, applySavedView, axFormat, designLayout } from "./AccessForm";
 import { FORMS } from "./access-forms";
@@ -53,8 +53,9 @@ export default function OnSiteSearch({ week, onClose, msg, hidden }: { week: str
   const [views, setViews] = useState<{ view: string; note: string | null }[]>([]);
   const [cur, setCur] = useState<string | null>(null);
 
+  const loadedArgs = useRef({ start, end });                // the weeks the rows on screen were loaded for (the export is revalidated against them)
   const refresh = useCallback(async (s = start, e = end) => {   // cmdRefresh_Click
-    try { setData(await api.onsiteSearch(s, e)); } catch (x) { msg(describeError(x)); }
+    try { setData(await api.onsiteSearch(s, e)); loadedArgs.current = { start: s, end: e }; } catch (x) { msg(describeError(x)); }
   }, [start, end, msg]);
   useEffect(() => { refresh(); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -102,6 +103,7 @@ export default function OnSiteSearch({ week, onClose, msg, hidden }: { week: str
       const { blob, filename } = await downloadFile("/api/tracking/assigned-search/export", {
         view: viewName || null, preamble: pre.map((r) => cols.map((_, i) => r[i] ?? null)), headers: cols.map((c) => c.cap),
         rows: rows.map((r) => cols.map((c) => { const v = r[c.src]; return c.chk ? !!v : typeof v === "number" ? v : v == null ? null : axFormat(v, c.fmt); })),
+        scope: { form: "Employees On Site", args: { start: loadedArgs.current.start, end: loadedArgs.current.end }, keys: rows.map((r) => String(r.key)) },   // payroll-company scoped: revalidated on the server
       });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 60_000);

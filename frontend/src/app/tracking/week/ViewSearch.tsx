@@ -5,7 +5,7 @@
  *   frmYearlyRevenueSearch             ("Yearly Revenue", Reports):            opens loaded (Form_Load -> cmdRefresh); Name search (live, or by the Search button), Years of No Business
  *   frmEmployeeReviewSearch            ("Employee Review Search", Admin):      opens loaded; Name search, Show Completed Reviews (default No), First and Last Weeks Assigned
  * All three: the view toggles (fraViewName), view combo / Save / Delete / Export View, Clear Filters, Zero (= Clear Filters + Form_Load), Go To column. Backend: app/report_forms.py. */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, describeError, downloadFile } from "@/lib/api";
 import { AccessWindow, applySavedView, axFormat, designLayout } from "./AccessForm";
 import { FORMS } from "./access-forms";
@@ -69,6 +69,7 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, r
   const [scroll, setScroll] = useState({ top: 0, h: 600 });
   const [sel, setSel] = useState<Set<string>>(new Set());     // ActionSelect = 'X' (txtActionSelect_Click toggles it)
 
+  const loadedYear = useRef(year);                          // the year the Full-Time rows on screen were loaded for (the export is revalidated against it)
   const fetchRows = useCallback(async (wa = weeksAssigned, yr = year): Promise<boolean> => {
     try {
       let d: Loaded;
@@ -77,6 +78,7 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, r
       else if (PROJECT_MODES.includes(kind)) d = await api.projectJobs(kind);
       else if (kind === "Employee Review Search") d = await api.employeeReviews(wa);
       else d = await api.fullTimeByMonth(Number(yr));
+      loadedYear.current = yr;
       setRows(d.rows.map((r) => r as Row)); setCaptions(d.captions ?? []); setBlocked(d.blocked ?? null); setLoaded(true);
       if (d.years) setYears(d.years);
       if (d.payroll_cos) setPcos(d.payroll_cos);
@@ -130,6 +132,7 @@ export default function ViewSearch({ kind, onClose, onGoTo, onNotes, msg, ask, r
       const { blob, filename } = await downloadFile("/api/tracking/assigned-search/export", {
         view: viewName || null, preamble: [[C.form.caption ?? kind], []], headers: vis.map((c) => c.cap),
         rows: shown.map((r) => vis.map((c) => { const v = c.src ? r[c.src] : null; return typeof v === "number" ? v : v == null ? null : axFormat(v, c.fmt); })),
+        ...(kind === "Full-Time Employees by Month" || kind === "Job Employees" ? { scope: { form: kind, args: kind === "Full-Time Employees by Month" ? { year: Number(loadedYear.current) } : {}, keys: shown.map((r) => String(r.key)) } } : {}),   // payroll-company scoped: revalidated on the server
       });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 60_000);

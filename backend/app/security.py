@@ -330,15 +330,44 @@ def user_has_feature(user: OfficeStaff, object_name: str) -> bool:
     return any(p.feature.ObjectName == object_name for p in user.permissions)
 
 
+def individual_identity(request: Request, user: OfficeStaff) -> bool:
+    """Is this request tied to ONE verified person (and not to the shared SITE_DEFAULT_USER record)?
+
+    * gateway / per-user login: yes (the identity is the person's own account).
+    * device mode: yes when the session is bound to an APPROVED device that an administrator approved for exactly this staff member (tblWebDevices.staff_id) - the device is the person.
+    * passcode mode: only with a verified gateway identity (Cloudflare Access certificate / e-mail); the shared password alone says nothing about who is asking.
+    Nothing here ever falls back to SITE_DEFAULT_USER."""
+    mode = settings.access
+    if mode in ("gateway", "login"):
+        return True
+    if mode == "passcode":
+        return any(gateway_identity(request))
+    if mode == "device":
+        auth = request.headers.get("Authorization", "")
+        if not auth.lower().startswith("bearer "):
+            return False
+        try:
+            payload = jwt.decode(auth[7:].strip(), settings.jwt_secret, algorithms=[settings.jwt_algorithm])
+        except jwt.PyJWTError:
+            return False
+        dev = payload.get("dev")
+        if not dev:
+            return False
+        from . import devices
+
+        d = devices.get(int(dev))
+        return d is not None and d.status == "approved" and d.staff_id is not None and int(d.staff_id) == int(user.OfficeStaffID)
+    return False
+
+
 def payroll_scope(request: Request, db: Session, user: OfficeStaff) -> set[int]:
     """The payroll companies on site this REQUEST may see (tblPayrollCoOnSitePermissions of the signed-in staff member), enforced on the server.
 
-    With real data / in production the scope is only established when the request is tied to an individual: the per-user login, the gateway, or a passcode / device session whose request
-    carries a verified gateway identity. A passcode or device session without one acts as the shared SITE_DEFAULT_USER record - the shared password does not say who is asking - so this
-    FAILS CLOSED (403) instead of using that record's permissions or defaulting to everything. An empty permission list means no company, i.e. no rows."""
+    With real data / in production the scope is only established when the request is tied to an individual (see individual_identity). A session that is not - the shared passcode with no
+    gateway identity, acting as the shared SITE_DEFAULT_USER record - FAILS CLOSED: 403 and nothing else (no rows, counts, totals or lists), never that record's permissions and never
+    "everything". An empty permission list means no company, i.e. no rows."""
     if settings.is_real_data or settings.is_production:
-        individual = settings.access in ("gateway", "login") or (settings.access in ("passcode", "device") and any(gateway_identity(request)))
-        if not individual:
+        if not individual_identity(request, user):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available until each user signs in individually.")
     from .report_forms import permitted_pcos
 

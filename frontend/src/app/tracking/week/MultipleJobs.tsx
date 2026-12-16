@@ -4,7 +4,7 @@
  * SaveAsText geometry with the office saved views of its holding datasheet. Ported: the ReportDateWE block (week ending Friday, Previous / Now / Next, Refresh), Search by name (live, or by the Search
  * button when "Use Button" is Yes), Clear Filters, Zero (= Clear Filters + Form_Load), the Select column with All / Clear, Delete Assignments (prompts of cmdDelete_Click; the deletes are website writes:
  * refused while the site is search-only), Add Spacers (two blank rows between employees), the five view toggles, Save / Delete / Export View. Backend: report_forms.multiple_jobs. */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, describeError, downloadFile } from "@/lib/api";
 import { AccessWindow, applySavedView, axFormat, designLayout } from "./AccessForm";
 import { FORMS } from "./access-forms";
@@ -45,8 +45,9 @@ export default function MultipleJobs({ week, onClose, msg, ask }: { week: string
   const [views, setViews] = useState<{ view: string; note: string | null }[]>([]);
   const [cur, setCur] = useState<string | null>(null);
 
+  const loadedWe = useRef(we);                             // the week the rows on screen were loaded for (the export is revalidated against it)
   const refresh = useCallback(async (w: string) => {      // cmdRefresh_Click: the holding rows of the week (and SetNotMostRecent)
-    try { const d = await api.multipleJobs(w); setRows(d.rows.map((r) => r as Row)); setLoaded(true); setSel(new Set()); setSpacers(false); } catch (e) { msg(describeError(e)); }
+    try { const d = await api.multipleJobs(w); loadedWe.current = w; setRows(d.rows.map((r) => r as Row)); setLoaded(true); setSel(new Set()); setSpacers(false); } catch (e) { msg(describeError(e)); }
   }, [msg]);
   useEffect(() => { void refresh(we); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -92,6 +93,7 @@ export default function MultipleJobs({ week, onClose, msg, ask }: { week: string
       const { blob, filename } = await downloadFile("/api/tracking/assigned-search/export", {
         view: viewName || null, preamble: [[FORM.caption ?? "Multiple Jobs per Employee Search"], [`Week Ending: ${axFormat(we, "Long Date")}`], []], headers: cols.map((c) => c.cap),
         rows: shown.map((r) => cols.map((c) => { const v = c.src ? r[c.src] : null; return typeof v === "number" ? v : v == null ? null : axFormat(v, c.fmt); })),
+        scope: { form: "Multiple Jobs", args: { week: loadedWe.current }, keys: shown.map((r) => String(r.key)) },      // the server re-derives the permitted rows and refuses anything else
       });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
@@ -105,7 +107,7 @@ export default function MultipleJobs({ week, onClose, msg, ask }: { week: string
     if (!ids.length) { msg("Please select one or more assignments by clicking in the Select column.", "Delete Assignments"); return; }
     ask({ title: "Delete Assignments(s)?", text: `This will delete the ${ids.length} selected assignment(s).\n\nContinue?`, onYes: async () => {
       try {
-        for (const id of ids) await api.deleteTracking(Number(id));
+        await api.deleteAssignments(ids.map(Number));        // one request: the server checks every record's payroll company
         await refresh(we);
         msg(ids.length === 1 ? "1 assignment has been deleted." : `${ids.length} assignments have been deleted.`, "Delete Assignments");
       } catch (e) { msg(describeError(e)); await refresh(we); }

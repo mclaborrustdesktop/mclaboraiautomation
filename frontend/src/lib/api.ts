@@ -660,6 +660,8 @@ export const api = {
   tsHistoryHoursNote: (trackingId: number, note: string | null) =>
     request<{ HoursNote: string | null }>(`/api/tracking/ts-history/hours-note/${trackingId}`, { method: "PUT", body: json({ note }) }),
   deleteTracking: (id: number) => request<void>(`/api/tracking/${id}`, { method: "DELETE" }),
+  /** frmMultipleJobsPerEmployeeSearch cmdDelete: one request, the server checks the payroll-company scope of EVERY record (a write: 423 while write-back is OFF) */
+  deleteAssignments: (ids: number[]) => request<{ deleted: number }>(`/api/tracking/multiple-jobs/delete-assignments`, { method: "POST", body: JSON.stringify({ tracking_ids: ids }) }),
 
   // accounts receivable (read-only report)
   accountsReceivable: (params: Record<string, string | number | boolean | null | undefined>) => request<ARReport>(`/api/accounts-receivable${buildQuery(params)}`),

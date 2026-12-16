@@ -5,7 +5,7 @@
  *   frmWCCOnSiteSearch        ("WCC On Site", cboReports):       number of assignments per WCC description for the week; opens with NO data until a refresh (Form_Load)
  * Ported: the ReportDateWE block (week ending Friday, report / payroll-check days, Previous / Now / Next, Refresh), Clear Filters, Zero (= Clear Filters + Form_Load),
  * the five view toggles (fraViewName), Save / Delete / Export View. Backend: app/search_forms.py. */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, describeError, downloadFile } from "@/lib/api";
 import { AccessWindow, applySavedView, axFormat, designLayout } from "./AccessForm";
 import { FORMS } from "./access-forms";
@@ -61,8 +61,9 @@ export default function WeekSearch({ kind, week, onClose, msg, onGoTo, ask }: { 
   const [sel, setSel] = useState<Set<string>>(new Set());     // ActionSelect = 'X'
   const [filter, setFilter] = useState("");                // the datasheet filter (Clear Filters empties it)
 
+  const loadedWe = useRef(we);                             // the week the rows on screen were loaded for (the Check Weekly Rates export is revalidated against it)
   const refresh = useCallback(async (w: string) => {      // cmdRefresh_Click: the holding rows for the week ending
-    try { const d = await C.load(w); setRows(d.rows.map((r) => r as Row)); setLoaded(true); setExtra({ salesmen: (d as Partial<Extra>).salesmen ?? [], payroll_cos: (d as Partial<Extra>).payroll_cos ?? [] }); } catch (e) { msg(describeError(e)); }
+    try { const d = await C.load(w); loadedWe.current = w; setRows(d.rows.map((r) => r as Row)); setLoaded(true); setExtra({ salesmen: (d as Partial<Extra>).salesmen ?? [], payroll_cos: (d as Partial<Extra>).payroll_cos ?? [] }); } catch (e) { msg(describeError(e)); }
   }, [C, msg]);
   useEffect(() => { if (C.autoLoad) void refresh(we); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -104,6 +105,7 @@ export default function WeekSearch({ kind, week, onClose, msg, onGoTo, ask }: { 
       const { blob, filename } = await downloadFile("/api/tracking/assigned-search/export", {
         view: viewName || null, preamble: [[C.form.caption ?? kind], [`Week Ending: ${axFormat(we, "Long Date")}`], []], headers: cols.map((c) => c.cap),
         rows: shown.map((r) => cols.map((c) => { const v = c.src ? r[c.src] : null; return typeof v === "number" ? v : v == null ? null : axFormat(v, c.fmt); })),
+        ...(kind === "Check Weekly Rates" ? { scope: { form: "Check Weekly Rates", args: { week: loadedWe.current }, keys: shown.map((r) => String(r.key)) } } : {}),   // payroll-company scoped: revalidated on the server
       });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 60_000);

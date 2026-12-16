@@ -17,7 +17,7 @@ from ..integrity import validate_references
 from ..schemas import Page, TrackingCreate, TrackingOut, TrackingSummary, TrackingUpdate
 from ..search import DEFAULT_PAGE_SIZE, TRACKING_MAX_PAGE_SIZE, search_tracking, tracking_summary
 from ..seed import access_week_year, week_ending
-from ..security import require_feature
+from ..security import payroll_scope, require_feature
 
 router = APIRouter(prefix="/api/tracking", tags=["tracking"])
 
@@ -1060,12 +1060,13 @@ def onsite_per_week(week: date | None = Query(None), payroll_co_id: int | None =
 
 
 @router.get("/onsite-search")
-def onsite_search(start: date | None = None, end: date | None = None, db: Session = Depends(get_db),
+def onsite_search(request: Request, start: date | None = None, end: date | None = None, db: Session = Depends(get_db),
                   user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmEmployeesOnSitePerWeekSearch cmdRefresh_Click (ReportDateSE_Valid first): the holding rows and the
     per-week counts (sfrEmployeesOnSitePerWeekSearchCounts) between the Start and End week ending Fridays."""
     from .. import onsite
 
+    scope = payroll_scope(request, db, user)           # first: a session that cannot be tied to a person gets 403 before anything (even a validation message) is computed
     if start is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please enter a value for Start Week Ending Friday.")
     if end is None:
@@ -1075,10 +1076,10 @@ def onsite_search(start: date | None = None, end: date | None = None, db: Sessio
                             "Please enter a value for End Week Ending Friday that is greater than or equal to Start Week Ending Friday.")
     from .. import report_forms as rf
 
-    rows, counts = onsite.rows(db, start, end, rf.permitted_pcos(db, user))
+    rows, counts = onsite.rows(db, start, end, scope)
     cos = [{"id": c.PullDownPayrollCoOnSiteID, "initials": c.PullDownPayrollCoOnSiteInitials, "name": c.PullDownPayrollCoOnSiteName,
             "active": "Active" if c.PullDownPayrollCoOnSiteActive else "Inactive", "sort": c.PullDownPayrollCoOnSiteSort or 0}
-           for c in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()]
+           for c in db.execute(select(m.PullDownPayrollCoOnSite)).scalars() if c.PullDownPayrollCoOnSiteID in scope]      # the company list is limited too
     cos.sort(key=lambda c: (c["active"], c["sort"], c["initials"] or ""))
     return {"rows": rows, "counts": counts, "years": onsite.years(db), "payroll_cos": cos}
 
@@ -5009,27 +5010,29 @@ def margin_by_week_rows(start: date, end: date | None = None, db: Session = Depe
 
 
 @router.get("/employee-hours")
-def employee_hours_rows(kind: str, year: int, quarter: str | None = None, start: date | None = None, end: date | None = None, hours_type: str = "Regular Hours",
+def employee_hours_rows(request: Request, kind: str, year: int, quarter: str | None = None, start: date | None = None, end: date | None = None, hours_type: str = "Regular Hours",
                         work_hours: str | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmEmployeeHoursByWeekSearch / frmEmployeeHoursByMonthSearch (kind = week | month): hours per employee and payroll company by week of the year / month."""
     from .. import report_forms as rf
 
+    scope = payroll_scope(request, db, user)
     if kind not in ("week", "month"):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "kind must be week or month")
-    return {"rows": rf.employee_hours(db, kind, year, quarter, start, end, hours_type, work_hours, rf.permitted_pcos(db, user)), "years": rf.hours_years(db),
+    return {"rows": rf.employee_hours(db, kind, year, quarter, start, end, hours_type, work_hours, scope), "years": rf.hours_years(db),
             "payroll_cos": [{"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials} for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()
-                            if p.PullDownPayrollCoOnSiteID in rf.permitted_pcos(db, user)]}
+                            if p.PullDownPayrollCoOnSiteID in scope]}
 
 
 @router.get("/full-time-employees-by-month")
-def full_time_employees_by_month_rows(year: int, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+def full_time_employees_by_month_rows(request: Request, year: int, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmFullTimeEmployeesByMonthSearch: per payroll company and month of the year, the employees with 130 or more hours (full time), the part-time hours and their full-time equivalent."""
     from .. import report_forms as rf
 
-    out = rf.full_time_employees_by_month(db, year, rf.permitted_pcos(db, user))
+    scope = payroll_scope(request, db, user)
+    out = rf.full_time_employees_by_month(db, year, scope)
     return {**out, "years": rf.hours_years(db),
             "payroll_cos": [{"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials} for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()
-                            if p.PullDownPayrollCoOnSiteID in rf.permitted_pcos(db, user)]}
+                            if p.PullDownPayrollCoOnSiteID in scope]}
 
 
 @router.get("/yearly-revenue")
@@ -5061,10 +5064,39 @@ def multiple_jobs_rows(request: Request, week: date | None = None, db: Session =
     """frmMultipleJobsPerEmployeeSearch: the employees assigned to more than one job in the week - limited, on the server, to the payroll companies the signed-in staff member may see
     (an intentional difference from the Access query; 403 when the session cannot be tied to a person)."""
     from .. import report_forms as rf
-    from ..security import payroll_scope
 
     we = week_ending(week or date.today())
     return {"rows": rf.multiple_jobs(db, we, payroll_scope(request, db, user)), "week_ending": we}
+
+
+class DeleteAssignments(BaseModel):
+    tracking_ids: list[int] = Field(..., min_length=1, max_length=2000)
+
+
+@router.post("/multiple-jobs/delete-assignments")
+def multiple_jobs_delete_assignments(request: Request, body: DeleteAssignments, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
+    """cmdDelete_Click of frmMultipleJobsPerEmployeeSearch: delete the selected assignments. A WRITE: refused (423) while production write-back is disabled (the middleware answers before
+    this code runs). Prepared for the day writes are enabled, NOT enabled now: the caller's payroll-company scope must be established (403 otherwise) and EVERY record must exist and belong
+    to a permitted company - one record outside the scope refuses the whole request, nothing is deleted, and the answer does not reveal which record or company. Locked weeks and the
+    delete-rights rule are the same as the single delete."""
+    scope = payroll_scope(request, db, user)
+    rows = [db.get(m.Tracking, i) for i in dict.fromkeys(body.tracking_ids)]
+    if any(t is None for t in rows):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not permitted for this payroll company.")           # same answer as "outside the scope": no existence oracle
+    require_company_records(db, scope, rows)
+    for t in rows:
+        _refuse_locked(t.WeekEndingDate)
+        if t.TotalHours and not user.OfficeStaffCanDelete:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Only users with delete rights can remove a week with hours entered")
+    logs = []
+    for t in rows:
+        logs.append((t.TrackingID, audit.snapshot(t), f"{t.employee.full_name if t.employee else ''} @ {t.project.SiteName if t.project else ''} week ending {t.WeekEndingDate}"))
+        db.delete(t)
+        db.add(m.OfficeStaffActivity(OfficeStaffID=user.OfficeStaffID, OfficeStaffActivityObjectName="tracking.delete", OfficeStaffActivityObjectID=t.TrackingID))
+    db.commit()
+    for tid, before, summary in logs:
+        audit.record(user, "tracking.delete", "tblTracking", tid, before, None, summary=summary)
+    return {"deleted": len(rows)}
 
 
 @router.get("/project-search/current-jobs")
@@ -5086,7 +5118,7 @@ def project_search_jobs(mode: str, request: Request, db: Session = Depends(get_d
     if mode == "All Jobs":
         rows = rf.all_jobs(db)
     elif mode == "Job Employees":
-        rows = rf.job_employees(db, rf.permitted_pcos(db, user))
+        rows = rf.job_employees(db, payroll_scope(request, db, user))          # employee names / phones: limited to the permitted payroll companies, 403 for a shared session
     else:
         rows = rf.flagged_jobs(db, mode)
     unavailable = list(rf.PROJECT_UNAPPROVED) + (list(rf.RATE_REPORT_UNAPPROVED) if mode == "Rate Jobs" else [])
@@ -5101,12 +5133,12 @@ def project_search_jobs(mode: str, request: Request, db: Session = Depends(get_d
 
 
 @router.get("/check-weekly-rates")
-def check_weekly_rates_rows(week: date | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+def check_weekly_rates_rows(request: Request, week: date | None = None, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmCheckWeeklyRatesSearch ("Check Weekly Rates"): the week's assignments with pay / bill rates, margin, company expenses and the salesmen."""
     from .. import report_forms as rf
 
     we = week_ending(week or date.today())
-    return {**rf.check_weekly_rates(db, we, rf.permitted_pcos(db, user)), "week_ending": we}
+    return {**rf.check_weekly_rates(db, we, payroll_scope(request, db, user)), "week_ending": we}
 
 
 class CheckRatesSalesman(BaseModel):
@@ -5116,10 +5148,13 @@ class CheckRatesSalesman(BaseModel):
 
 
 @router.post("/check-weekly-rates/salesman")
-def check_weekly_rates_salesman(body: CheckRatesSalesman, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
-    """cboSalesmanID_AfterUpdate: the customer's salesman and the salesman of its customer weeks from that week on. A WRITE: refused (423) while the site is search-only."""
+def check_weekly_rates_salesman(request: Request, body: CheckRatesSalesman, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.edit"))):
+    """cboSalesmanID_AfterUpdate: the customer's salesman and the salesman of its customer weeks from that week on. A WRITE: refused (423) while the site is search-only.
+    Prepared for the day writes are enabled (not enabled now): the scope must be established and EVERY assignment of the customer's week must belong to a permitted payroll company."""
     from .. import report_forms as rf
 
+    require_company_records(db, payroll_scope(request, db, user), [t for t in db.execute(select(m.Tracking).where(
+        m.Tracking.CustomerID == body.customer_id, m.Tracking.WeekEndingDate == week_ending(body.week_ending))).scalars()])
     if body.salesman_id is not None and db.get(m.PullDownSalesman, body.salesman_id) is None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown salesman")
     try:
@@ -5705,22 +5740,79 @@ def contract_report_open(body: ContractOpenBody, db: Session = Depends(get_db),
     return {"results": out}
 
 
+def require_company_records(db: Session, scope: set, rows) -> None:
+    """Record-level company authorization (used by the writes that are prepared but not enabled): EVERY record must belong to a payroll company in `scope`; a record without a company,
+    or of another company, refuses the WHOLE request with 403 (no partial change, and the answer does not say which record or company)."""
+    for t in rows:
+        if t.PayrollCoOnSiteID is None or t.PayrollCoOnSiteID not in scope:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Not permitted for this payroll company.")
+
+
+# the six payroll-company-scoped forms: how the server re-derives their authorized rows (an export is revalidated against this, never against what the client says)
+def _scoped_keys(db: Session, form: str, args: dict, scope: set) -> set[str]:
+    from .. import onsite
+    from .. import report_forms as rf
+
+    def d(k):
+        v = args.get(k)
+        return date.fromisoformat(str(v)[:10]) if v else None
+    if form == "Check Weekly Rates":
+        rows = rf.check_weekly_rates(db, week_ending(d("week") or date.today()), scope)["rows"]
+    elif form in ("Employee Hours By Week Report", "Employee Hours By Month Report"):
+        rows = rf.employee_hours(db, "week" if form.endswith("Week Report") else "month", int(args.get("year")), args.get("quarter") or None, d("start"), d("end"),
+                                 args.get("hours_type") or "Regular Hours", args.get("work_hours") or None, scope)
+    elif form == "Full-Time Employees by Month":
+        rows = rf.full_time_employees_by_month(db, int(args.get("year")), scope)["rows"]
+    elif form == "Employees On Site":
+        rows = onsite.rows(db, d("start"), d("end"), scope)[0]
+    elif form == "Job Employees":
+        rows = rf.job_employees(db, scope)
+    elif form == "Multiple Jobs":
+        rows = rf.multiple_jobs(db, week_ending(d("week") or date.today()), scope)
+    else:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Unknown export scope.")
+    return {str(r["key"]) for r in rows}
+
+
+SCOPED_EXPORT_TITLES = {"Check Weekly Rates", "Employee Hours By Week Report", "Employee Hours By Month Report", "Full-Time Employees by Month", "Employees On Site Per Week Report",
+                        "Job Employees", "Multiple Jobs per Employee"}
+
+
+class ExportScope(BaseModel):
+    form: str = Field(..., max_length=80)
+    args: dict[str, str | int | None] = Field(default_factory=dict)
+    keys: list[str] = Field(..., max_length=20000)          # the record keys of the exported rows, in order
+
+
 class ExportBody(BaseModel):
     view: str | None = Field(None, max_length=100)
     title: str | None = Field(None, max_length=100)     # frmContractReportSearch: two rows inserted, A1 = the form's OpenArgs
     preamble: list[list[str | None]] | None = Field(None, max_length=10)   # rows Access inserts above the headers (ReportDateSE titles)
     headers: list[str] = Field(..., max_length=300)
     rows: list[list[str | float | int | bool | None]] = Field(..., max_length=20000)
+    scope: ExportScope | None = None                    # REQUIRED for the payroll-company-scoped forms (revalidated here, see assigned_export)
 
 
 @router.post("/assigned-search/export")
-def assigned_export(body: ExportBody, user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+def assigned_export(request: Request, body: ExportBody, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """cmdExportView_Click -> ExportView: the visible columns of the saved view, in its order, over the
-    datasheet's filtered and sorted records, written to ExportView.xlsx (the page sends what it shows)."""
+    datasheet's filtered and sorted records, written to ExportView.xlsx (the page sends what it shows).
+
+    The payroll-company-scoped forms (Check Weekly Rates, Employee Hours, Full-Time by Month, Employees On Site, Job Employees, Multiple Jobs) send `scope`: the server re-establishes the
+    caller's company scope (403 for a session that cannot be tied to a person), re-derives the rows that scope may see and refuses (403, generic message) an export containing any record outside
+    it or a different number of rows than keys. The client's keys / rows are never proof of authorization. An export that names one of these forms (title / preamble) without `scope` is refused."""
     from fastapi.responses import Response
 
     from ..xlsx_writer import workbook
 
+    first_cell = (body.preamble[0][0] if body.preamble and body.preamble[0] else None) or body.title
+    if body.scope is not None:
+        scope = payroll_scope(request, db, user)
+        allowed = _scoped_keys(db, body.scope.form, dict(body.scope.args), scope)
+        if len(body.scope.keys) != len(body.rows) or any(k not in allowed for k in body.scope.keys):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "This export contains records outside the payroll companies you may see.")
+    elif first_cell in SCOPED_EXPORT_TITLES:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This export must be generated from the signed-in session's payroll-company scope.")
     if not body.view:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please select a view before attempting to Export.")
     if body.preamble:

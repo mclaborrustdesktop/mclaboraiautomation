@@ -69,6 +69,8 @@ def rows(db: Session, start: date, end: date, permitted: set | None = None) -> t
         for t in db.execute(select(m.Tracking).where(m.Tracking.EmployeeID.in_(emps))).scalars():
             if t.ExpenseTypeID is not None:
                 continue
+            if permitted is not None and t.PayrollCoOnSiteID not in permitted:    # SECURITY FILTER (intentional difference from Access): the employee-level totals count only the permitted companies' rows
+                continue
             w = _d(t.WeekEndingDate)
             if t.EmployeeID not in fwa or w < fwa[t.EmployeeID]:
                 fwa[t.EmployeeID] = w

@@ -5,7 +5,7 @@
   "button": "cmdRefresh",
   "case": "cmdRefresh",
   "ok": true,
-  "detail": "17 rows after the new request"
+  "detail": "16 rows after the new request"
  },
  {
   "form": "frmActiveCustomersSearch",
@@ -13,7 +13,7 @@
   "button": "cmdWeekEndingDateRefresh",
   "case": "cmdWeekEndingDateRefresh",
   "ok": true,
-  "detail": "17 rows after the new request"
+  "detail": "16 rows after the new request"
  },
  {
   "form": "frmActiveCustomersSearch",
@@ -77,7 +77,7 @@
   "button": "cmdExportView",
   "case": "cmdExportView",
   "ok": true,
-  "detail": "21 sheet rows for 17 grid rows (+ header / preamble 3)"
+  "detail": "20 sheet rows for 16 grid rows (+ header / preamble 3)"
  },
  {
   "form": "frmActiveCustomersSearch",
@@ -85,7 +85,7 @@
   "button": "cmdZero",
   "case": "cmdZero",
   "ok": true,
-  "detail": "17 rows after Zero"
+  "detail": "16 rows after Zero"
  },
  {
   "form": "frmActiveCustomersSearch",
@@ -125,7 +125,7 @@
   "button": "cmdClearFilters",
   "case": "cmdClearFilters",
   "ok": true,
-  "detail": "17 rows before and after"
+  "detail": "16 rows before and after"
  },
  {
   "form": "frmActiveCustomersSearch",
@@ -149,7 +149,7 @@
   "button": "cmdRefresh",
   "case": "cmdRefresh",
   "ok": true,
-  "detail": "21 rows after the new request"
+  "detail": "25 rows after the new request"
  },
  {
   "form": "frmWCCOnSiteSearch",
@@ -157,7 +157,7 @@
   "button": "cmdWeekEndingDateRefresh",
   "case": "cmdWeekEndingDateRefresh",
   "ok": true,
-  "detail": "21 rows after the new request"
+  "detail": "25 rows after the new request"
  },
  {
   "form": "frmWCCOnSiteSearch",
@@ -221,7 +221,7 @@
   "button": "cmdExportView",
   "case": "cmdExportView",
   "ok": true,
-  "detail": "25 sheet rows for 21 grid rows (+ header / preamble 3)"
+  "detail": "29 sheet rows for 25 grid rows (+ header / preamble 3)"
  },
  {
   "form": "frmWCCOnSiteSearch",
@@ -269,7 +269,7 @@
   "button": "cmdClearFilters",
   "case": "cmdClearFilters",
   "ok": true,
-  "detail": "21 rows before and after"
+  "detail": "25 rows before and after"
  },
  {
   "form": "frmWCCOnSiteSearch",
@@ -293,7 +293,7 @@
   "button": "cmdRefresh",
   "case": "cmdRefresh",
   "ok": true,
-  "detail": "46 rows after the new request"
+  "detail": "54 rows after the new request"
  },
  {
   "form": "frmCheckWeeklyRatesSearch",
@@ -301,7 +301,7 @@
   "button": "cmdWeekEndingDateRefresh",
   "case": "cmdWeekEndingDateRefresh",
   "ok": true,
-  "detail": "46 rows after the new request"
+  "detail": "54 rows after the new request"
  },
  {
   "form": "frmCheckWeeklyRatesSearch",
@@ -325,7 +325,7 @@
   "button": "cmdClearFilters",
   "case": "cmdClearFilters",
   "ok": true,
-  "detail": "46 -> 0 -> 46"
+  "detail": "54 -> 0 -> 54"
  },
  {
   "form": "frmCheckWeeklyRatesSearch",
@@ -333,7 +333,7 @@
   "button": "cmdZero",
   "case": "cmdZero",
   "ok": true,
-  "detail": "46 rows after Zero"
+  "detail": "54 rows after Zero"
  },
  {
   "form": "frmCheckWeeklyRatesSearch",
@@ -557,7 +557,7 @@
   "button": "cmdRefresh",
   "case": "cmdRefresh",
   "ok": true,
-  "detail": "342 rows after the new request"
+  "detail": "346 rows after the new request"
  },
  {
   "form": "frmEmployeeHoursByWeekSearch",
@@ -565,7 +565,7 @@
   "button": "cmdRunFilter1",
   "case": "cmdRunFilter1",
   "ok": true,
-  "detail": "342 rows after the new request"
+  "detail": "346 rows after the new request"
  },
  {
   "form": "frmEmployeeHoursByWeekSearch",
@@ -573,7 +573,7 @@
   "button": "cmdRunFilter2",
   "case": "cmdRunFilter2",
   "ok": true,
-  "detail": "342 rows after the new request"
+  "detail": "346 rows after the new request"
  },
  {
   "form": "frmEmployeeHoursByWeekSearch",
@@ -621,7 +621,7 @@
   "button": "cmdRefresh",
   "case": "cmdRefresh",
   "ok": true,
-  "detail": "342 rows after the new request"
+  "detail": "346 rows after the new request"
  },
  {
   "form": "frmEmployeeHoursByMonthSearch",
@@ -629,7 +629,7 @@
   "button": "cmdRunFilter1",
   "case": "cmdRunFilter1",
   "ok": true,
-  "detail": "342 rows after the new request"
+  "detail": "346 rows after the new request"
  },
  {
   "form": "frmEmployeeHoursByMonthSearch",
@@ -637,7 +637,7 @@
   "button": "cmdRunFilter2",
   "case": "cmdRunFilter2",
   "ok": true,
-  "detail": "342 rows after the new request"
+  "detail": "346 rows after the new request"
  },
  {
   "form": "frmEmployeeHoursByMonthSearch",
@@ -925,7 +925,7 @@
   "button": "cmdRefresh",
   "case": "cmdRefresh",
   "ok": true,
-  "detail": "347 rows after the new request"
+  "detail": "354 rows after the new request"
  },
  {
   "form": "frmSickHoursSearch",
@@ -933,7 +933,7 @@
   "button": "cmdRunFilter1",
   "case": "cmdRunFilter1",
   "ok": true,
-  "detail": "347 rows after the new request"
+  "detail": "354 rows after the new request"
  },
  {
   "form": "frmSickHoursSearch",
@@ -1149,7 +1149,7 @@
   "button": "cmdExportView",
   "case": "cmdExportView",
   "ok": true,
-  "detail": "350 sheet rows for 347 grid rows (+ header / preamble 2)"
+  "detail": "357 sheet rows for 354 grid rows (+ header / preamble 2)"
  },
  {
   "form": "frmSickHoursSearch",
@@ -1189,7 +1189,7 @@
   "button": "cmdRefresh",
   "case": "cmdRefresh",
   "ok": true,
-  "detail": "41 rows after the new request"
+  "detail": "32 rows after the new request"
  },
  {
   "form": "frmAssignedEmployeeSearch",
@@ -1197,7 +1197,7 @@
   "button": "cmdCurrentWeekVsRefresh",
   "case": "cmdCurrentWeekVsRefresh",
   "ok": true,
-  "detail": "41 rows after the new request"
+  "detail": "32 rows after the new request"
  },
  {
   "form": "frmAssignedEmployeeSearch",
@@ -1277,7 +1277,7 @@
   "button": "cmdReport",
   "case": "cmdReport",
   "ok": true,
-  "detail": "the report opened (45073 bytes) with the grid's employees ['Jessica', 'Timothy', 'Tracy']"
+  "detail": "the report opened (35845 bytes) with the grid's employees ['Briana', 'Paul', 'Stephen']"
  },
  {
   "form": "frmAssignedEmployeeSearch",
@@ -1349,7 +1349,7 @@
   "button": "cmdRefresh",
   "case": "cmdRefresh",
   "ok": true,
-  "detail": "46 rows after the new request"
+  "detail": "54 rows after the new request"
  },
  {
   "form": "frmAssignedEmployeeSearch",
@@ -1493,7 +1493,7 @@
   "button": "cmdRefresh",
   "case": "cmdRefresh",
   "ok": true,
-  "detail": "17 rows after the new request"
+  "detail": "16 rows after the new request"
  },
  {
   "form": "frmIAndTSearch",
@@ -1517,7 +1517,7 @@
   "button": "cmdExportView",
   "case": "cmdExportView",
   "ok": true,
-  "detail": "18 sheet rows for 17 grid rows (+ header / preamble 2)"
+  "detail": "17 sheet rows for 16 grid rows (+ header / preamble 2)"
  },
  {
   "form": "frmIAndTSearch",
@@ -1549,7 +1549,7 @@
   "button": "cmdRefresh",
   "case": "cmdRefresh",
   "ok": true,
-  "detail": "5 rows after the new request"
+  "detail": "9 rows after the new request"
  },
  {
   "form": "frmAssignedEmployeeSearch",
@@ -1557,7 +1557,7 @@
   "button": "cmdQuickRefresh",
   "case": "cmdQuickRefresh",
   "ok": true,
-  "detail": "5 rows after the new request"
+  "detail": "9 rows after the new request"
  },
  {
   "form": "frmAssignedEmployeeSearch",
@@ -1565,7 +1565,7 @@
   "button": "cmdWeekEndingDateRefresh",
   "case": "cmdWeekEndingDateRefresh",
   "ok": true,
-  "detail": "5 rows after the new request"
+  "detail": "9 rows after the new request"
  },
  {
   "form": "frmAssignedEmployeeSearch",
@@ -1637,7 +1637,7 @@
   "button": "cmdExportView",
   "case": "cmdExportView",
   "ok": true,
-  "detail": "6 sheet rows for 5 grid rows (+ header / preamble 3)"
+  "detail": "10 sheet rows for 9 grid rows (+ header / preamble 3)"
  },
  {
   "form": "frmAssignedEmployeeSearch",
@@ -1645,7 +1645,7 @@
   "button": "cmdZero",
   "case": "cmdZero",
   "ok": true,
-  "detail": "5 rows after Zero"
+  "detail": "9 rows after Zero"
  },
  {
   "form": "frmAssignedEmployeeSearch",
@@ -1661,7 +1661,7 @@
   "button": "cmdSelectAll",
   "case": "cmdSelectAll",
   "ok": true,
-  "detail": "5 of 5 rows marked"
+  "detail": "9 of 9 rows marked"
  },
  {
   "form": "frmAssignedEmployeeSearch",
@@ -1693,7 +1693,7 @@
   "button": "cmdRefresh",
   "case": "cmdRefresh",
   "ok": true,
-  "detail": "6 rows after the new request"
+  "detail": "10 rows after the new request"
  },
  {
   "form": "frmAssignedEmployeeSearch",
@@ -1741,7 +1741,7 @@
   "button": "cmdRefresh",
   "case": "cmdRefresh",
   "ok": true,
-  "detail": "20 rows after the new request"
+  "detail": "19 rows after the new request"
  },
  {
   "form": "frmProjectSearch",
@@ -1765,7 +1765,7 @@
   "button": "cmdExportView",
   "case": "cmdExportView",
   "ok": true,
-  "detail": "23 sheet rows for 20 grid rows (+ header / preamble 2)"
+  "detail": "22 sheet rows for 19 grid rows (+ header / preamble 2)"
  },
  {
   "form": "frmProjectSearch",
@@ -1773,7 +1773,7 @@
   "button": "cmdClearFilters",
   "case": "cmdClearFilters",
   "ok": true,
-  "detail": "20 -> 0 -> 20"
+  "detail": "19 -> 0 -> 19"
  },
  {
   "form": "frmProjectSearch",
@@ -1781,7 +1781,7 @@
   "button": "cmdZero",
   "case": "cmdZero",
   "ok": true,
-  "detail": "20 rows after Zero"
+  "detail": "19 rows after Zero"
  },
  {
   "form": "frmProjectSearch",
@@ -1805,7 +1805,7 @@
   "button": "cmdClearFilters",
   "case": "cmdClearFilters (both boxes)",
   "ok": true,
-  "detail": "20 rows again"
+  "detail": "19 rows again"
  },
  {
   "form": "frmProjectSearch",
@@ -2193,7 +2193,7 @@
   "button": "cmdRefresh",
   "case": "cmdRefresh",
   "ok": true,
-  "detail": "75 rows after the new request"
+  "detail": "74 rows after the new request"
  },
  {
   "form": "frmProjectSearch",
@@ -2217,7 +2217,7 @@
   "button": "cmdExportView",
   "case": "cmdExportView",
   "ok": true,
-  "detail": "78 sheet rows for 75 grid rows (+ header / preamble 2)"
+  "detail": "77 sheet rows for 74 grid rows (+ header / preamble 2)"
  },
  {
   "form": "frmProjectSearch",
@@ -2225,7 +2225,7 @@
   "button": "cmdClearFilters",
   "case": "cmdClearFilters",
   "ok": true,
-  "detail": "75 -> 0 -> 75"
+  "detail": "74 -> 0 -> 74"
  },
  {
   "form": "frmProjectSearch",
@@ -2233,7 +2233,7 @@
   "button": "cmdZero",
   "case": "cmdZero",
   "ok": true,
-  "detail": "75 rows after Zero"
+  "detail": "74 rows after Zero"
  },
  {
   "form": "frmProjectSearch",
@@ -2257,7 +2257,7 @@
   "button": "cmdClearFilters",
   "case": "cmdClearFilters (both boxes)",
   "ok": true,
-  "detail": "75 rows again"
+  "detail": "74 rows again"
  },
  {
   "form": "frmProjectSearch",
@@ -2355,7 +2355,7 @@
   "button": "cmdRefresh",
   "case": "cmdRefresh",
   "ok": true,
-  "detail": "55 rows after the new request"
+  "detail": "52 rows after the new request"
  },
  {
   "form": "frmProjectSearch",
@@ -2379,7 +2379,7 @@
   "button": "cmdExportView",
   "case": "cmdExportView",
   "ok": true,
-  "detail": "58 sheet rows for 55 grid rows (+ header / preamble 2)"
+  "detail": "55 sheet rows for 52 grid rows (+ header / preamble 2)"
  },
  {
   "form": "frmProjectSearch",
@@ -2387,7 +2387,7 @@
   "button": "cmdClearFilters",
   "case": "cmdClearFilters",
   "ok": true,
-  "detail": "55 -> 0 -> 55"
+  "detail": "52 -> 0 -> 52"
  },
  {
   "form": "frmProjectSearch",
@@ -2395,7 +2395,7 @@
   "button": "cmdZero",
   "case": "cmdZero",
   "ok": true,
-  "detail": "55 rows after Zero"
+  "detail": "52 rows after Zero"
  },
  {
   "form": "frmProjectSearch",
@@ -2411,7 +2411,7 @@
   "button": "txtSearchForJob",
   "case": "txtSearchForJob",
   "ok": true,
-  "detail": "9 rows for 'Lee ' (SiteName Like), expected 9"
+  "detail": "7 rows for 'Will' (SiteName Like), expected 7"
  },
  {
   "form": "frmProjectSearch",
@@ -2419,7 +2419,7 @@
   "button": "cmdClearFilters",
   "case": "cmdClearFilters (both boxes)",
   "ok": true,
-  "detail": "55 rows again"
+  "detail": "52 rows again"
  },
  {
   "form": "frmProjectSearch",
@@ -2519,7 +2519,7 @@
   "button": "cmdRefresh",
   "case": "cmdRefresh",
   "ok": true,
-  "detail": "59 rows after the new request"
+  "detail": "62 rows after the new request"
  },
  {
   "form": "frmProjectSearch",
@@ -2543,7 +2543,7 @@
   "button": "cmdExportView",
   "case": "cmdExportView",
   "ok": true,
-  "detail": "62 sheet rows for 59 grid rows (+ header / preamble 2)"
+  "detail": "65 sheet rows for 62 grid rows (+ header / preamble 2)"
  },
  {
   "form": "frmProjectSearch",
@@ -2551,7 +2551,7 @@
   "button": "cmdClearFilters",
   "case": "cmdClearFilters",
   "ok": true,
-  "detail": "59 -> 0 -> 59"
+  "detail": "62 -> 0 -> 62"
  },
  {
   "form": "frmProjectSearch",
@@ -2559,7 +2559,7 @@
   "button": "cmdZero",
   "case": "cmdZero",
   "ok": true,
-  "detail": "59 rows after Zero"
+  "detail": "62 rows after Zero"
  },
  {
   "form": "frmProjectSearch",
@@ -2575,7 +2575,7 @@
   "button": "txtSearchForJob",
   "case": "txtSearchForJob",
   "ok": true,
-  "detail": "9 rows for 'Watk' (SiteName Like), expected 9"
+  "detail": "11 rows for 'Watk' (SiteName Like), expected 11"
  },
  {
   "form": "frmProjectSearch",
@@ -2583,7 +2583,7 @@
   "button": "cmdClearFilters",
   "case": "cmdClearFilters (both boxes)",
   "ok": true,
-  "detail": "59 rows again"
+  "detail": "62 rows again"
  },
  {
   "form": "frmProjectSearch",
@@ -2705,7 +2705,7 @@
   "button": "cmdExportView",
   "case": "cmdExportView",
   "ok": true,
-  "detail": "834 sheet rows for 89 grid rows (+ header / preamble 2)"
+  "detail": "823 sheet rows for 89 grid rows (+ header / preamble 2)"
  },
  {
   "form": "frmProjectSearch",
@@ -2737,7 +2737,7 @@
   "button": "txtSearchForJob",
   "case": "txtSearchForJob",
   "ok": true,
-  "detail": "26 rows for 'Watk' (SiteName Like), expected 26"
+  "detail": "24 rows for 'Watk' (SiteName Like), expected 24"
  },
  {
   "form": "frmProjectSearch",

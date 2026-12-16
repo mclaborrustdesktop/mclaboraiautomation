@@ -550,8 +550,29 @@ def test_multiple_jobs_scope_fails_closed_without_an_individual_identity(client,
                     raise AssertionError(f"{mode} without an individual identity must fail closed")
                 except HTTPException as e:
                     assert e.status_code == 403
-                monkeypatch.setattr(security, "gateway_identity", lambda request: ("person@mclabor.example", None))   # a verified gateway identity names the person
-                assert security.payroll_scope(Req(), s, user) is not None
+                if mode == "passcode":
+                    monkeypatch.setattr(security, "gateway_identity", lambda request: ("person@mclabor.example", None))   # a verified gateway identity names the person
+                    assert security.payroll_scope(Req(), s, user) is not None
+            monkeypatch.setattr(settings, "access_mode", "device")                    # device mode: the session must be bound to an approved device approved for THIS staff member
+            import jwt as _jwt
+            from types import SimpleNamespace
+
+            from app import devices
+
+            tok = _jwt.encode({"sub": str(admin), "dev": 7, "mode": "site"}, settings.jwt_secret, algorithm=settings.jwt_algorithm)
+
+            class DevReq:
+                headers = {"Authorization": f"Bearer {tok}"}
+                cookies: dict = {}
+            monkeypatch.setattr(devices, "get", lambda i: SimpleNamespace(status="approved", staff_id=admin))
+            assert security.payroll_scope(DevReq(), s, user) is not None
+            for dev in (SimpleNamespace(status="revoked", staff_id=admin), SimpleNamespace(status="approved", staff_id=admin + 1000), SimpleNamespace(status="approved", staff_id=None), None):
+                monkeypatch.setattr(devices, "get", lambda i, dev=dev: dev)             # revoked / approved for somebody else / for nobody / unknown device: refused
+                try:
+                    security.payroll_scope(DevReq(), s, user)
+                    raise AssertionError("an unbound device must fail closed")
+                except HTTPException as e:
+                    assert e.status_code == 403
             monkeypatch.setattr(settings, "access_mode", "login")                     # the per-user login: the signed-in account's own permissions
             assert security.payroll_scope(Req(), s, user) is not None
         # the route itself: the same session is refused with no rows
@@ -563,5 +584,201 @@ def test_multiple_jobs_scope_fails_closed_without_an_individual_identity(client,
             assert r.status_code == 403 and "rows" not in r.json()
         finally:
             app.dependency_overrides.pop(security.get_current_user, None)
+    finally:
+        cleanup()
+
+
+# ---------------------------------------------------------------------------------------------------- round 50: the payroll-company scope on all six scoped forms
+def _scoped_urls(engine, client, headers):
+    wk = _start_week(engine)
+    yr = _year(client, headers)
+    d = date.fromisoformat(wk)
+    return {
+        "Check Weekly Rates": f"/api/tracking/check-weekly-rates?week={wk}",
+        "Employee Hours By Week": f"/api/tracking/employee-hours?kind=week&year={yr}",
+        "Employee Hours By Month": f"/api/tracking/employee-hours?kind=month&year={yr}",
+        "Full-Time Employees by Month": f"/api/tracking/full-time-employees-by-month?year={yr}",
+        "Employees On Site": f"/api/tracking/onsite-search?start={d - timedelta(days=28)}&end={wk}",
+        "Job Employees": "/api/tracking/project-search/jobs?mode=Job%20Employees",
+        "Multiple Jobs": "/api/tracking/multiple-jobs?week=2025-04-04",
+    }
+
+
+def _companies_of(form, rows):
+    """the payroll-company ids present in a form's rows (Job Employees / Multiple Jobs carry none: checked through independent SQL below)"""
+    return {r["PayrollCoOnSiteID"] for r in rows if r.get("PayrollCoOnSiteID") is not None}
+
+
+def test_scoped_forms_partition_by_company_and_never_leak(client, admin_headers, engine):
+    week, ids, cleanup = _company_week(engine)                       # also gives Multiple Jobs and Job Employees rows in two companies
+    try:
+        urls = _scoped_urls(engine, client, admin_headers)
+
+        def fetch(url, cos):
+            restore = _admin_scope(engine, cos)
+            try:
+                r = client.get(url, headers=admin_headers)
+                assert r.status_code == 200, (url, r.text[:200])
+                return r.json()
+            finally:
+                restore()
+        for form, url in urls.items():
+            full = fetch(url, [1, 2, 3])
+            by_co = {c: fetch(url, [c]) for c in (1, 2, 3)}
+            none = fetch(url, [])
+            assert none["rows"] == [] and none.get("payroll_cos", []) == [] and none.get("counts", []) == [], form       # no permission rows = nothing, no totals / counts / company list
+            if form in ("Job Employees", "Multiple Jobs"):
+                continue
+            assert full["rows"], form
+            for c in (1, 2, 3):
+                assert _companies_of(form, by_co[c]["rows"]) <= {c}, (form, c)                                          # a single permitted company shows only itself
+                assert {x["id"] for x in by_co[c].get("payroll_cos", [])} <= {c}, form                                   # the company pick-list too
+            keys = [{str(r["key"]) for r in by_co[c]["rows"]} for c in (1, 2, 3)]
+            assert sum(len(k) for k in keys) == len(full["rows"]) and set().union(*keys) == {str(r["key"]) for r in full["rows"]}, form      # the three scopes partition the full result
+            if form == "Employees On Site":                                                                             # counts / totals are scoped as well
+                tot = lambda d: sum(int(x["CountTotal"]) for x in d["counts"])   # noqa: E731
+                assert tot(full) > 0 and sum(tot(by_co[c]) for c in (1, 2, 3)) == tot(full), form
+        # Job Employees: independent SQL - the distinct (project, employee) pairs of the permitted company's assignments (INNER JOIN of the customer week)
+        def pairs(cos):
+            with Session(engine) as s:
+                return {(r[0], r[1]) for r in s.execute(text(
+                    "SELECT DISTINCT t.ProjectID, t.EmployeeID FROM tblTracking t JOIN tblCustomerWeeks w ON w.CustomerID = t.CustomerID AND w.AssignYear = t.AssignYear AND w.AssignWeek = t.AssignWeek "
+                    "JOIN tblProject p ON p.ProjectID = t.ProjectID JOIN tblEmployee e ON e.EmployeeID = t.EmployeeID WHERE t.PayrollCoOnSiteID IN (%s)" % ",".join(str(c) for c in cos))).all()}
+        for cos in ([1], [2], [3], [1, 2]):
+            got = {(r["ProjectID"], r["EmployeeID"]) for r in fetch(urls["Job Employees"], cos)["rows"]}
+            assert got == pairs(cos), cos
+        # the fixture's employee B works only for company 2: invisible to company 1, visible to company 2
+        emp_b = {(r["EmployeeID"]) for r in fetch(urls["Job Employees"], [2])["rows"]}
+        assert emp_b and not ({r["EmployeeID"] for r in fetch(urls["Job Employees"], [1])["rows"]} & {e for e in emp_b if e not in {r["EmployeeID"] for r in fetch(urls["Job Employees"], [1, 3])["rows"]}})
+    finally:
+        cleanup()
+
+
+def test_scoped_forms_return_403_without_an_individual_identity_and_leak_nothing(client, admin_headers, engine, monkeypatch):
+    from app import models as _m
+    from app import security
+    from app.config import settings
+    from app.main import app
+
+    urls = _scoped_urls(engine, client, admin_headers)
+    with Session(engine) as s:
+        admin = s.get(_m.OfficeStaff, s.execute(text("SELECT OfficeStaffID FROM tblOfficeStaff WHERE upper(Initials) = 'ADMIN'")).scalar())
+    monkeypatch.setattr(type(settings), "is_production", property(lambda self: True))
+    monkeypatch.setattr(security, "gateway_identity", lambda request: (None, None))
+    app.dependency_overrides[security.get_current_user] = lambda: admin
+    try:
+        for mode in ("passcode", "device"):
+            monkeypatch.setattr(settings, "access_mode", mode)
+            for form, url in urls.items():
+                r = client.get(url)
+                assert r.status_code == 403, (mode, form, r.status_code)
+                assert set(r.json()) == {"detail"}, (mode, form, "the refusal must carry no rows, counts, totals or lists")
+            # an unknown identity (a gateway names someone who is not an active staff record) is refused by the access layer itself
+        monkeypatch.setattr(settings, "access_mode", "passcode")
+        # the export and the delete are refused the same way
+        body = {"view": "View 01", "headers": ["A"], "rows": [["x"]], "scope": {"form": "Check Weekly Rates", "args": {"week": "2026-01-02"}, "keys": ["1"]}}
+        assert client.post("/api/tracking/assigned-search/export", json=body).status_code == 403
+        assert client.post("/api/tracking/multiple-jobs/delete-assignments", json={"tracking_ids": [1]}).status_code == 403
+        # a verified individual identity (gateway) establishes the scope again
+        monkeypatch.setattr(security, "gateway_identity", lambda request: ("person@mclabor.example", None))
+        for form, url in urls.items():
+            assert client.get(url).status_code == 200, form
+    finally:
+        app.dependency_overrides.pop(security.get_current_user, None)
+
+
+def test_scoped_exports_are_revalidated_on_the_server(client, admin_headers, engine):
+    week, ids, cleanup = _company_week(engine)
+    try:
+        def export(rows_keys, form="Multiple Jobs", args=None, title="Multiple Jobs per Employee", with_scope=True):
+            b = {"view": "View 01", "preamble": [[title], []], "headers": ["Key"], "rows": [[k] for k in rows_keys]}
+            if with_scope:
+                b["scope"] = {"form": form, "args": args or {"week": str(week)}, "keys": list(rows_keys)}
+            return client.post("/api/tracking/assigned-search/export", json=b, headers=admin_headers)
+        a_keys = [str(i) for i in ids["A"]]
+        b_keys = [str(i) for i in ids["B"]]
+        restore = _admin_scope(engine, [1])
+        try:
+            ok = export(a_keys)
+            assert ok.status_code == 200 and ok.content[:2] == b"PK"                                   # permitted rows export
+            bad = export(a_keys + b_keys)                                                              # one company-2 record among them: refused as a whole
+            assert bad.status_code == 403 and set(bad.json()) == {"detail"} and str(b_keys[0]) not in bad.text
+            assert export(b_keys).status_code == 403                                                   # the other company's rows, as the only rows
+            assert export(["999999999"]).status_code == 403                                            # an invented key
+            two = {"view": "View 01", "headers": ["Key"], "rows": [["x"]], "scope": {"form": "Multiple Jobs", "args": {"week": str(week)}, "keys": a_keys}}
+            assert client.post("/api/tracking/assigned-search/export", json=two, headers=admin_headers).status_code == 403   # keys and rows do not match in number
+            assert export(a_keys, with_scope=False).status_code == 403                                 # a scoped form's export without a scope is refused
+            assert export(a_keys, form="Nonsense").status_code == 422
+            plain = client.post("/api/tracking/assigned-search/export", json={"view": "View 01", "preamble": [["Some other form"], []], "headers": ["A"], "rows": [["x"]]}, headers=admin_headers)
+            assert plain.status_code == 200                                                            # the unscoped forms are unchanged
+        finally:
+            restore()
+        restore = _admin_scope(engine, [1, 2])                                                         # both companies: the same keys are fine now
+        try:
+            assert export(a_keys + b_keys).status_code == 200
+        finally:
+            restore()
+        restore = _admin_scope(engine, [])                                                             # no permission rows: nothing may be exported
+        try:
+            assert export(a_keys).status_code == 403
+        finally:
+            restore()
+    finally:
+        cleanup()
+
+
+def test_delete_assignments_and_the_salesman_write_check_every_record_before_any_change(client, admin_headers, engine):
+    """The writes are refused (423) while write-back is OFF; this is the record-level company check they will run the day writes are enabled (the test environment allows writes)."""
+    from app import models as _m
+
+    week, ids, cleanup = _company_week(engine)
+    try:
+        restore = _admin_scope(engine, [1])
+        try:
+            mixed = client.post("/api/tracking/multiple-jobs/delete-assignments", json={"tracking_ids": ids["A"] + ids["B"]}, headers=admin_headers)
+            assert mixed.status_code == 403 and set(mixed.json()) == {"detail"}                        # one company-2 record: nothing is deleted
+            ghost = client.post("/api/tracking/multiple-jobs/delete-assignments", json={"tracking_ids": ids["A"] + [999999999]}, headers=admin_headers)
+            assert ghost.status_code == 403 and ghost.json() == mixed.json()                           # an unknown id answers exactly like an unauthorized one
+            with Session(engine) as s:
+                assert s.execute(text("SELECT COUNT(*) FROM tblTracking WHERE TrackingID IN (%s)" % ",".join(str(i) for i in ids["A"] + ids["B"]))).scalar() == 4
+            # the salesman write: the customer's week has company-2 assignments, so a company-1-only user may not change it
+            with Session(engine) as s:
+                cust = s.execute(text("SELECT CustomerID FROM tblTracking WHERE TrackingID = :i"), {"i": ids["A"][0]}).scalar()
+            r = client.post("/api/tracking/check-weekly-rates/salesman", json={"customer_id": cust, "week_ending": str(week), "salesman_id": None}, headers=admin_headers)
+            assert r.status_code == 403
+            ok = client.post("/api/tracking/multiple-jobs/delete-assignments", json={"tracking_ids": ids["A"]}, headers=admin_headers)
+            assert ok.status_code == 200 and ok.json() == {"deleted": 2}
+            with Session(engine) as s:
+                assert s.execute(text("SELECT COUNT(*) FROM tblTracking WHERE TrackingID IN (%s)" % ",".join(str(i) for i in ids["A"]))).scalar() == 0
+                assert s.execute(text("SELECT COUNT(*) FROM tblTracking WHERE TrackingID IN (%s)" % ",".join(str(i) for i in ids["B"]))).scalar() == 2
+        finally:
+            restore()
+    finally:
+        cleanup()
+
+
+def test_onsite_employee_totals_count_only_the_permitted_companies(client, admin_headers, engine):
+    """Employees On Site shows each employee's first week assigned and total hours worked: an employee-level total over ALL their assignments in Access. The website counts only the permitted companies' rows."""
+    week, ids, cleanup = _company_week(engine)
+    try:
+        with Session(engine) as s:
+            s.execute(text("UPDATE tblTracking SET TotalHours = 10 WHERE TrackingID = :i"), {"i": ids["C"][0]})      # C: company 1, 10 hours
+            s.execute(text("UPDATE tblTracking SET TotalHours = 20 WHERE TrackingID = :i"), {"i": ids["C"][1]})      # C: company 2, 20 hours
+            emp = s.execute(text("SELECT EmployeeID FROM tblTracking WHERE TrackingID = :i"), {"i": ids["C"][0]}).scalar()
+            s.commit()
+
+        def indep(cos):
+            with Session(engine) as s:
+                return float(s.execute(text("SELECT COALESCE(SUM(TotalHours), 0) FROM tblTracking WHERE EmployeeID = :e AND ExpenseTypeID IS NULL AND TotalHours > 0 AND PayrollCoOnSiteID IN (%s)" % ",".join(str(c) for c in cos)), {"e": emp}).scalar())
+        for cos in ([1], [1, 2], [2]):
+            restore = _admin_scope(engine, cos)
+            try:
+                rows = client.get(f"/api/tracking/onsite-search?start={week}&end={week}", headers=admin_headers).json()["rows"]
+            finally:
+                restore()
+            mine = [r for r in rows if r["EmployeeID"] == emp]
+            assert {r["PayrollCoOnSiteID"] for r in mine} == set(cos) & {1, 2}, cos
+            assert all(abs(float(r["TotalHoursWorked"]) - indep(cos)) < 1e-6 for r in mine), (cos, [r["TotalHoursWorked"] for r in mine], indep(cos))
+        assert indep([1]) != indep([1, 2])                                                                            # the test would fail if the other company's hours leaked into the total
     finally:
         cleanup()
