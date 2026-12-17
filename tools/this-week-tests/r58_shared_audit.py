@@ -25,6 +25,9 @@ EMP = re.compile(r"(phone|cell|mobile|email|address|street|zip|birth|dob|ssn|soc
 IDS_ONLY = re.compile(r"(^id$|_id$|id$)", re.I)
 PCO_KEYS = ("PayrollCoOnSiteID", "payroll_co_id", "payroll_co_on_site_id")
 
+VISIBLE = json.loads(Path(sys.argv[5]).read_text(encoding="utf-8")) if len(sys.argv) > 5 else None   # {"customers": [...], "employees": [...], "tracking": [...]} computed from the database
+VIS = {k: set(v) for k, v in VISIBLE.items()} if VISIBLE else None
+ID_KEYS = {"CustomerID": "customers", "customer_id": "customers", "EmployeeID": "employees", "employee_id": "employees", "TrackingID": "tracking", "tracking_id": "tracking"}
 c = httpx.Client(base_url=BASE, timeout=240)
 r = c.post("/api/auth/unlock", json={"password": PW}, headers={"X-Forwarded-For": "198.51.100.120"})
 assert r.status_code == 200, r.text
@@ -38,14 +41,21 @@ def nonempty(v):
     return v not in (None, "", " ", 0, 0.0, False, [], {}) and not (isinstance(v, str) and not v.strip())
 
 
+ALLKEYS = set()
+LEAKS = defaultdict(set)
+
+
 def walk(o, keys, pcos, depth=0):
     if depth > 6:
         return
     if isinstance(o, list):
-        for x in o[:20000]:
+        for x in o[:200000]:
             walk(x, keys, pcos, depth + 1)
     elif isinstance(o, dict):
         for k, v in o.items():
+            ALLKEYS.add(k)
+            if VIS is not None and k in ID_KEYS and isinstance(v, int) and v not in VIS[ID_KEYS[k]]:
+                LEAKS[ID_KEYS[k]].add(v)
             if isinstance(v, (dict, list)):
                 walk(v, keys, pcos, depth + 1)
             else:
@@ -126,7 +136,13 @@ for label, url, q in todo:
     if resp.status_code == 200 and ct.startswith("application/json"):
         j = resp.json()
         keys, pcos = defaultdict(int), set()
+        ALLKEYS.clear()
+        LEAKS.clear()
         walk(j, keys, pcos)
+        if LEAKS:
+            entry["ID_OUTSIDE_SCOPE"] = {k: sorted(v)[:5] + (["..."] if len(v) > 5 else []) for k, v in LEAKS.items()}
+            OUTJ["violations"].append({"route": label, "ids_outside_scope": {k: len(v) for k, v in LEAKS.items()}})
+        entry["all_keys"] = sorted(ALLKEYS)
         n = len(j.get("rows")) if isinstance(j, dict) and isinstance(j.get("rows"), list) else (len(j) if isinstance(j, list) else None)
         entry["rows"] = n
         fin = {k: v for k, v in keys.items() if FIN.search(k) and not IDS_ONLY.search(k)}

@@ -49,6 +49,15 @@ def document_scope(request: Request, db: Session, user: m.OfficeStaff, entity: s
     """The same per-customer / per-company authorization for the stored office documents (timesheet copies, customer contract / W-9 / WC / GL files) so a document link cannot be
     used to get around the guard of the routes above. PREPARED, OFF by default (REQUIRE_INDIVIDUAL_IDENTITY). A tracking document also needs the record's payroll company in the
     caller's tblPayrollCoOnSitePermissions scope; refusals use the same answer as an unknown id for the company check (404) and 403 for the customer check."""
+    from .. import company_scope
+
+    if company_scope.current(db) is not None:
+        # round 59: on real data every stored document of a customer / assignment follows the CALLER'S company scope (the shared password's approved companies, or the person's own): the
+        # owner record is looked up through the scoped session, so a customer outside SHARED_CONTRACT_WITH or an assignment outside SHARED_PAYROLL_COMPANIES answers 404 exactly like an
+        # unknown id (no existence oracle) and its files cannot be listed or fetched by id.
+        owner = db.get(m.Customer, entity_id) if entity == "customer" else (db.get(m.Tracking, entity_id) if entity == "tracking" else None)
+        if owner is None:
+            _404()
     if not settings.require_individual_identity:
         return
     customer_id = entity_id if entity == "customer" else None
@@ -362,6 +371,11 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
     refusal = None
     if not scope["salesmen"]:
         customers, refusal = [], {"title": "Assign Cust", "message": "The logged in user is not set up as a salesman and cannot view Tracking records."}
+    from .. import company_scope as _cs
+
+    _sc = _cs.current(db)
+    if refusal is None and _sc is not None and _sc["shared"] and not _sc["companies"] and not _sc["unassigned_employees"]:
+        refusal = {"title": "Payroll companies", "message": "The shared password has not been given access to any payroll company yet, so no assignments are shown. The owner chooses the companies (SHARED_PAYROLL_COMPANIES)."}
     kept = []
     for cr in customers:
         sid, csid, pcid = cr.pop("_s")
@@ -1992,7 +2006,7 @@ def empl_quick_search(request: Request, fill_last_customer: bool = False, db: Se
         r = {"key": e.EmployeeID, "EmployeeID": e.EmployeeID, "EmFirstName": e.EmFirstName, "EmLastName": e.EmLastName, "EmMiddle": e.EmMiddle,
              "EmCity": e.EmCity, "EmState": e.EmState, "EmMobilePhone": e.EmMobilePhone, "EmEmployeeStatusID": e.EmEmployeeStatusID,
              "EmEmployeeStatus": stat.get(e.EmEmployeeStatusID), "EmLicensedIn": e.EmLicensedIn, "EmGradeID": e.EmGradeID, "EmGrade": grade.get(e.EmGradeID),
-             "BaseSalary": None if e.BaseSalary is None else float(e.BaseSalary), "MaxTrackingID": e.MaxTrackingID, "WeekEndingDate": e.MaxWeekEndingDate,
+             "BaseSalary": None if (e.BaseSalary is None or getattr(request.state, "strip_financial", False)) else float(e.BaseSalary), "MaxTrackingID": e.MaxTrackingID, "WeekEndingDate": e.MaxWeekEndingDate,
              "PayrollCoOnSite": "Payroll Co On Site", "EmployeeProfileType": prof.get(e.EmployeeProfileTypeID),
              "FullName": f"{e.EmFirstName or ''} {e.EmLastName or ''}", "CustomerID": None, "CustomerBusName": None}
         if fill_last_customer and e.MaxTrackingID:
@@ -6016,6 +6030,14 @@ def assigned_export(request: Request, body: ExportBody, db: Session = Depends(ge
         raise HTTPException(status.HTTP_403_FORBIDDEN, "This export must be generated from the signed-in session's payroll-company scope.")
     if not body.view:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please select a view before attempting to Export.")
+    if getattr(request.state, "strip_financial", False):
+        # the shared password's export carries no financial column, whatever the page sent (the page's own data was already withheld; this also stops a hand-made request)
+        from .. import financial_policy as _fp
+
+        keep = [i for i, h in enumerate(body.headers) if not _fp.is_financial_header(h)]
+        if len(keep) != len(body.headers):
+            body.headers = [body.headers[i] for i in keep]
+            body.rows = [[r[i] for i in keep if i < len(r)] for r in body.rows]
     if body.preamble:
         pre = [list(r) for r in body.preamble]
         return Response(workbook("ExportView", pre[0], pre[1:] + [body.headers] + body.rows),

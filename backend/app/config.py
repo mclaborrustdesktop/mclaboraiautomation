@@ -277,6 +277,10 @@ class Settings(BaseSettings):
     # Phone) are CLOSED (403) for it unless the owner names the payroll companies the link may show: SHARED_PAYROLL_COMPANIES = "" (closed, the default) | "default-user" (the permissions of the
     # SITE_DEFAULT_USER record, still limited by both permission tables) | "3,5,9" (these PayrollCoOnSiteIDs, still limited to what the SITE_DEFAULT_USER record may see).
     shared_payroll_companies: str = ""
+    # The customer dimension of the SAME decision (a different company relationship: the customer's "Contract With" payroll company, tblPullDownContractWith_PayrollCo, as in Access's
+    # qryContractWithPermissions): which customers (and their jobs) the shared link may see. "" = none (default), "default-user" = the SITE_DEFAULT_USER record's own Contract With permissions,
+    # "2,4" = exactly these ids, still never more than the default user's own permissions. The two lists are never inferred from each other.
+    shared_contract_with: str = ""
     # Pay / bill / payroll / margin columns of Work History, Sick Hours and Vacation Hours are withheld from the shared profile unless this is true (an individual identity is not affected).
     shared_financials: bool = False
     site_session_minutes: int = 480          # an unlock lasts 8 hours, then the password screen returns
@@ -684,8 +688,11 @@ class Settings(BaseSettings):
             if not 5 <= int(self.site_session_minutes) <= 720:
                 p.append("SITE_SESSION_MINUTES must be between 5 and 720 (12 hours).")
         spc = (self.shared_payroll_companies or "").strip().lower()
-        if spc and spc != "default-user" and not all(x.strip().isdigit() for x in spc.split(",")):
-            p.append('SHARED_PAYROLL_COMPANIES must be empty, "default-user", or a comma-separated list of PayrollCoOnSiteID numbers.')
+        if spc and spc != "default-user" and not all(x.strip().isdigit() or x.strip() == "unassigned" for x in spc.split(",")):
+            p.append('SHARED_PAYROLL_COMPANIES must be empty, "default-user", or a comma-separated list of PayrollCoOnSiteID numbers (optionally with the word unassigned).')
+        scw = (self.shared_contract_with or "").strip().lower()
+        if scw and scw != "default-user" and not all(x.strip().isdigit() or x.strip() == "unassigned" for x in scw.split(",")):
+            p.append('SHARED_CONTRACT_WITH must be empty, "default-user", or a comma-separated list of PullDownContractWith_PayrollCoID numbers (optionally with the word unassigned).')
         if self.require_gateway_identity:
             cf_ok = (self.gateway_platform or "").strip().lower() == "cloudflare-access" and bool((self.cloudflare_access_team_domain or "").strip()) and bool((self.cloudflare_access_aud or "").strip())
             if mode != "passcode" or not cf_ok:

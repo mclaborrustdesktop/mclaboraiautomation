@@ -5,12 +5,13 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.exc import TimeoutError as PoolTimeout
 
 from sqlalchemy import text
 
+from . import financial_policy
 from . import search as search_service
 from . import webauth
 from .ai import ai_mode
@@ -101,7 +102,10 @@ for r in (auth, users, lookups, employees, customers, projects, tracking_kickbac
 
 
 # These never write to the business database (sign-in and web passwords use the local web sign-in store).
-_READ_ONLY_ALLOWED_POSTS = ("/api/auth/login", "/api/auth/unlock", "/api/auth/change-password", "/password", "/api/search", "/check-duplicates", "/web-access")
+_READ_ONLY_ALLOWED_POSTS = ("/api/auth/login", "/api/auth/unlock", "/api/auth/change-password", "/password", "/api/search", "/check-duplicates", "/web-access",
+                            # Export View (round 59): builds an .xlsx from the rows the page sends and never touches the business database. It is a POST only because it carries the rows; the
+                            # handler re-validates scoped forms against the caller's company scope and withholds financial columns (assigned_export). Every other POST stays refused.
+                            "/api/tracking/assigned-search/export")
 # Menu writes that live in the website's OWN store (webstore.py, same database as the sign-in and audit
 # tables): week locks, the home sheets' texts (Edit Policies / Edit Notes) and the View Map list. Like
 # /web-access above they never touch the business database or the mirror, so administrators keep them on
@@ -190,6 +194,30 @@ async def _production_read_only(request: Request, call_next):
         # a record changed: forget remembered counts, filter counts and result ids so the next search is exact
         search_service.clear_result_cache()
     return response
+
+
+# Whole reports whose content IS company financial figures: refused to the shared password while SHARED_FINANCIALS is false (every other response has its financial fields nulled, see financial_policy.py)
+_FINANCIAL_REPORTS = ("/api/tracking/yearly-revenue", "/api/tracking/invoices-by-week", "/api/tracking/margin-by-week", "/api/tracking/margin-calc", "/api/tracking/wcc-rates-edit",
+                      "/api/tracking/compare-weeks", "/api/tracking/referral-invoices", "/api/tracking/check-weekly-rates", "/api/menu/tracking-report", "/api/tracking/tracking-export")
+
+
+@app.middleware("http")
+async def _shared_financial_policy(request: Request, call_next):
+    response = await call_next(request)
+    if not getattr(request.state, "strip_financial", False):
+        return response
+    path = request.url.path
+    if path.startswith(_FINANCIAL_REPORTS):          # whatever the handler answered (even a validation message): the report is not available, and nothing about it is revealed
+        return JSONResponse(status_code=403, content={"detail": "This report shows the company's financial figures (revenue, invoices, margin, rates). The shared password is not authorized to view them."})
+    if response.status_code >= 300:
+        return response
+    ctype = response.headers.get("content-type", "")
+    if "json" not in ctype:
+        return response
+    chunks = [c async for c in response.body_iterator]
+    body = financial_policy.strip_json_bytes(b"".join(chunks))
+    headers = {k: v for k, v in response.headers.items() if k.lower() not in ("content-length", "content-type")}
+    return Response(content=body, status_code=response.status_code, headers=headers, media_type=ctype.split(";")[0])
 
 
 @app.exception_handler(ProductionWriteBlocked)

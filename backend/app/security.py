@@ -288,6 +288,16 @@ def get_current_user(
     creds: HTTPAuthorizationCredentials | None = Depends(_bearer),
     db: Session = Depends(get_db),
 ) -> OfficeStaff:
+    """The signed-in staff record, and - on real data / production - the company scope of this request is attached to the request's database session (company_scope.py), so every
+    query of the request is limited to what this caller may see."""
+    user = _resolve_user(request, creds, db)
+    from . import company_scope
+
+    company_scope.attach(request, db, user)
+    return user
+
+
+def _resolve_user(request: Request, creds: HTTPAuthorizationCredentials | None, db: Session) -> OfficeStaff:
     if settings.access == "gateway":
         return _gateway_user(request, db)  # web sign-in tokens are not accepted in this mode
     if settings.access == "passcode":
@@ -381,12 +391,10 @@ def individual_identity(request: Request, user: OfficeStaff) -> bool:
 
 def shared_profile_companies() -> set[int] | None | str:
     """The owner's decision for the SHARED password profile (SHARED_PAYROLL_COMPANIES): None = closed, "default-user" = the SITE_DEFAULT_USER record's own companies, else a set of ids."""
-    v = (settings.shared_payroll_companies or "").strip().lower()
-    if not v:
-        return None
-    if v == "default-user":
-        return "default-user"
-    return {int(x) for x in v.split(",") if x.strip().isdigit()}
+    from . import company_scope
+
+    v = company_scope.shared_payroll_companies()
+    return v if v is None or v == "default-user" else v[0]
 
 
 def compensation_allowed(request: Request, user: OfficeStaff) -> bool:
@@ -440,3 +448,6 @@ def require_feature(object_name: str):
         return user
 
     return _dep
+
+
+from . import company_scope  # noqa: E402,F401  (registers the do_orm_execute hook that applies the request's company scope)

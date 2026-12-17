@@ -330,8 +330,8 @@ export interface DashboardStats {
   projects_active: number;
   assignments_this_week: number;
   hours_this_week: number;
-  invoice_this_week: number;
-  payroll_this_week: number;
+  invoice_this_week: number | null;   // null for the shared password (financial policy)
+  payroll_this_week: number | null;
   margin_this_week: number | null;
   users_total: number;
   licenses_expiring_90d: number;

@@ -183,9 +183,18 @@ def clear_result_cache() -> None:
         _ids_cache.clear()
 
 
+def _scope_fingerprint(db: Session) -> tuple | None:
+    """The company scope of this request's session (company_scope.py) as a cache-key part: result ids, facet counts and the suggestion lists are cached across requests, and a result computed
+    for one scope must never be served to another."""
+    sc = db.info.get("company_scope") if hasattr(db, "info") else None
+    if sc is None:
+        return None
+    return (tuple(sorted(sc["companies"])), tuple(sorted(sc["contract"])), bool(sc["unassigned_employees"]), bool(sc["unassigned_customers"]), bool(sc["shared"]))
+
+
 def _cache_key(db: Session, kind: str, entity: str, f: dict[str, Any], keywords: list[str], strict: bool) -> tuple:
     bind = str(db.get_bind().url) if hasattr(db, "get_bind") else "recorder"
-    return (settings.environment, bind, kind, entity, tuple(sorted((k, str(v)) for k, v in f.items() if v is not None)), tuple(keywords), strict)
+    return (settings.environment, bind, kind, entity, tuple(sorted((k, str(v)) for k, v in f.items() if v is not None)), tuple(keywords), strict, _scope_fingerprint(db))
 
 
 def _cached(key: tuple, compute):
@@ -407,7 +416,7 @@ def _customers_named_in(db: Session, text: str) -> list[str]:
 
 
 def vocab(db: Session, entity: str | None = None, query: str | None = None) -> dict[str, list[str]]:
-    key = str(db.get_bind().url) if hasattr(db, "get_bind") else "recorder"
+    key = (str(db.get_bind().url) if hasattr(db, "get_bind") else "recorder") + "|" + repr(_scope_fingerprint(db))
     now = time.monotonic()
     with _vocab_lock:
         hit = _vocab_cache.get(key)
@@ -517,6 +526,12 @@ def search_employees(db: Session, f: dict[str, Any], keywords: list[str], page: 
     keywords = clean_keywords(keywords)
     if settings.is_real_data:  # restricted columns cannot be filtered on
         f = {k: v for k, v in f.items() if k not in ("us_citizen", "i9_complete")}
+    sc = db.info.get("company_scope") if hasattr(db, "info") else None
+    if sc is not None and sc["shared"] and not settings.shared_financials:
+        # the shared password may not see compensation, so it may not search or sort by it either (a filter on a hidden number would reveal it)
+        f = {k: v for k, v in f.items() if k not in ("min_rate", "max_rate")}
+        if sort == "rate":
+            sort = "name"
     conditions = _employee_conditions(db, f)
     kw_pred, kw_rank = _employee_keyword_sql(db, keywords) if keywords else (None, literal(0.0))
     years = func.coalesce(E.YearsInTrade, 0)

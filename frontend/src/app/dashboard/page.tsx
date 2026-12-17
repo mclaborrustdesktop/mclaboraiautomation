@@ -30,7 +30,7 @@ function Dashboard() {
 
   if (error) return <ErrorBox message={error} />;
   if (!stats) return <Spinner label="Loading dashboard…" />;
-  const showMoney = hasFeature("payroll.view") && !user?.OfficeStaffHideHours;
+  const showMoney = hasFeature("payroll.view") && !user?.OfficeStaffHideHours && stats?.invoice_this_week != null;   // the shared password gets null money figures (financial policy): hide the tiles, never show a $0
 
   const weekly = stats.weekly_hours.map((w) => ({
     label: formatDate(w.week_ending, { month: "numeric", day: "numeric" }),
@@ -67,9 +67,9 @@ function Dashboard() {
 
       {showMoney && (
         <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Money label="Invoice this week" value={stats.invoice_this_week} />
-          <Money label="Gross payroll this week" value={stats.payroll_this_week} />
-          <Money label="Gross margin" value={stats.invoice_this_week - stats.payroll_this_week} sub={formatPercent(stats.margin_this_week)} />
+          <Money label="Invoice this week" value={stats.invoice_this_week ?? 0} />
+          <Money label="Gross payroll this week" value={stats.payroll_this_week ?? 0} />
+          <Money label="Gross margin" value={(stats.invoice_this_week ?? 0) - (stats.payroll_this_week ?? 0)} sub={formatPercent(stats.margin_this_week)} />
         </div>
       )}
 
