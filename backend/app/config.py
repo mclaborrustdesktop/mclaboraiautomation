@@ -272,6 +272,13 @@ class Settings(BaseSettings):
     # Prepared, OFF by default: ACCESS_MODE=passcode behind Cloudflare Access. When true the shared password is only a SECOND factor: an unlock needs a VERIFIED Cloudflare identity that maps to
     # exactly one active staff record (no fallback to SITE_DEFAULT_USER), and a session without the identity of the person it was issued to is refused on every request.
     require_gateway_identity: bool = False
+    # The SHARED password profile (ACCESS_MODE=passcode without individual identity). The shared password does not say whose permissions apply, so the payroll-company windows (Employee Quick
+    # Search, Assigned Employee Search, Sick Hours, Employees On Site, Employee Hours, Check Weekly Rates, Multiple Jobs, Job Employees, Employee Data Entry, Work History, Duplicate Mobile
+    # Phone) are CLOSED (403) for it unless the owner names the payroll companies the link may show: SHARED_PAYROLL_COMPANIES = "" (closed, the default) | "default-user" (the permissions of the
+    # SITE_DEFAULT_USER record, still limited by both permission tables) | "3,5,9" (these PayrollCoOnSiteIDs, still limited to what the SITE_DEFAULT_USER record may see).
+    shared_payroll_companies: str = ""
+    # Pay / bill / payroll / margin columns of Work History, Sick Hours and Vacation Hours are withheld from the shared profile unless this is true (an individual identity is not affected).
+    shared_financials: bool = False
     site_session_minutes: int = 480          # an unlock lasts 8 hours, then the password screen returns
     site_lock_failures: int = 5              # per address, within site_lock_minutes
     site_lock_minutes: int = 15
@@ -676,6 +683,9 @@ class Settings(BaseSettings):
                 p.append("ACCESS_MODE=device needs SITE_DEFAULT_USER (the staff record the first bootstrap device acts as).")
             if not 5 <= int(self.site_session_minutes) <= 720:
                 p.append("SITE_SESSION_MINUTES must be between 5 and 720 (12 hours).")
+        spc = (self.shared_payroll_companies or "").strip().lower()
+        if spc and spc != "default-user" and not all(x.strip().isdigit() for x in spc.split(",")):
+            p.append('SHARED_PAYROLL_COMPANIES must be empty, "default-user", or a comma-separated list of PayrollCoOnSiteID numbers.')
         if self.require_gateway_identity:
             cf_ok = (self.gateway_platform or "").strip().lower() == "cloudflare-access" and bool((self.cloudflare_access_team_domain or "").strip()) and bool((self.cloudflare_access_aud or "").strip())
             if mode != "passcode" or not cf_ok:

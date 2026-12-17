@@ -5019,13 +5019,13 @@ def employee_work_history(request: Request, employee_id: int, start: date | None
     (403); only assignments of payroll companies the caller may see are returned and the employee must be visible (Employee Quick Search rule, else 404); pay / bill / payroll columns need financials.view.
     tblPayrollCheckNotes and tblEmployeeAdvances are not approved: PayrollCheckNote / EmployeeAdvanceAmount are None."""
     from .. import assigned_modes as am
-    from ..security import FINANCIALS_FEATURE, user_has_feature
+    from ..security import compensation_allowed
 
     scope = payroll_scope_both(request, db, user)
     if not _quick_search_visible(db, employee_id, scope):
         _404()
     e = db.get(m.Employee, employee_id) or _404()
-    comp = user_has_feature(user, FINANCIALS_FEATURE)
+    comp = compensation_allowed(request, user)      # shared password profile: withheld unless the owner allowed it (SHARED_FINANCIALS)
     start_d = week_ending(start) if start else None
     end_d = week_ending(end) if end else None
     rows = am.work_history(db, employee_id, start_d, end_d, adjustments, scope, comp)
@@ -5063,7 +5063,7 @@ def sick_hours_rows(request: Request, year: str = "*", payroll_co_id: int = 0, f
     """frmSickHoursSearch ("Sick Hours Report - All"): the holding rows for the Assign Year; fill = "Days Worked" / "First Date on Job" (cmdRunFilter2).
     The used / balance / zero-out / dollar columns read tblEmployeeSickHours, which the website is not approved to read: None + unavailable_columns."""
     from .. import search_forms as sf
-    from ..security import FINANCIALS_FEATURE, user_has_feature
+    from ..security import compensation_allowed
 
     scope = payroll_scope_both(request, db, user)           # 403 unless tied to a person; leave rows are per payroll company, so only the permitted ones exist for this caller
     if year != "*" and not year.isdigit():
@@ -5071,7 +5071,7 @@ def sick_hours_rows(request: Request, year: str = "*", payroll_co_id: int = 0, f
     if payroll_co_id and payroll_co_id not in scope:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Not permitted for this payroll company.")
     payco = [p for p in db.execute(select(m.PullDownPayrollCoOnSite).order_by(m.PullDownPayrollCoOnSite.PullDownPayrollCoOnSiteSort)).scalars() if p.PullDownPayrollCoOnSiteID in scope]
-    out = sf.sick_hours(db, year, payroll_co_id, tuple(x for x in fill.split(",") if x), permitted=scope, compensation=user_has_feature(user, FINANCIALS_FEATURE))
+    out = sf.sick_hours(db, year, payroll_co_id, tuple(x for x in fill.split(",") if x), permitted=scope, compensation=compensation_allowed(request, user))
     out["payroll_cos"] = [{"id": 0, "initials": "<Payroll Co>", "active": "", "name": ""}] + [
         {"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials, "name": getattr(p, "PullDownPayrollCoOnSiteName", None),
          "active": "Active" if getattr(p, "PullDownPayrollCoOnSiteActive", True) else "Inactive"} for p in payco]
@@ -5345,14 +5345,14 @@ def vacation_hours_rows(request: Request, year: str = "*", payroll_co_id: int = 
                         user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmVacationHoursSearch ("Vacation Hours Report - All"). On real data the report is closed (blocked = what is not approved)."""
     from .. import search_forms as sf
-    from ..security import FINANCIALS_FEATURE, user_has_feature
+    from ..security import compensation_allowed
 
     scope = payroll_scope_both(request, db, user)
     if year != "*" and not year.isdigit():
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Please select a value for Assign Year.  If you select the first value, then data for all of the years will be retrieved.")
     if payroll_co_id and payroll_co_id not in scope:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Not permitted for this payroll company.")
-    out = sf.vacation_hours(db, year, payroll_co_id, permitted=scope, compensation=user_has_feature(user, FINANCIALS_FEATURE))
+    out = sf.vacation_hours(db, year, payroll_co_id, permitted=scope, compensation=compensation_allowed(request, user))
     payco = [p for p in db.execute(select(m.PullDownPayrollCoOnSite).order_by(m.PullDownPayrollCoOnSite.PullDownPayrollCoOnSiteSort)).scalars() if p.PullDownPayrollCoOnSiteID in scope]
     out["payroll_cos"] = [{"id": 0, "initials": "<Payroll Co>", "active": "", "name": ""}] + [
         {"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials, "name": getattr(p, "PullDownPayrollCoOnSiteName", None),

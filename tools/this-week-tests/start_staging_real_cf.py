@@ -46,6 +46,10 @@ def main() -> None:
                       SITE_DEFAULT_USER="RMV", GATEWAY_PLATFORM="cloudflare-access", CLOUDFLARE_ACCESS_TEAM_DOMAIN=TEAM, CLOUDFLARE_ACCESS_AUD=AUD,
                       REQUIRE_GATEWAY_IDENTITY=INDIVIDUAL, REQUIRE_INDIVIDUAL_IDENTITY=INDIVIDUAL, SITE_LOCK_FAILURES="100000", ACCESS_SEAT_LIMIT="1000",
                       CORS_ORIGINS="http://localhost:3000,http://127.0.0.1:3000")
+    if os.environ.get("R57_SHARED_ONLY"):   # round 57: the ORIGINAL model - shared password only, no Cloudflare / gateway identity at all; SHARED_PAYROLL_COMPANIES / SHARED_FINANCIALS from R57_SHARED / R57_FIN
+        for k in ("GATEWAY_PLATFORM", "CLOUDFLARE_ACCESS_TEAM_DOMAIN", "CLOUDFLARE_ACCESS_AUD"):
+            os.environ[k] = ""
+        os.environ.update(REQUIRE_GATEWAY_IDENTITY="false", REQUIRE_INDIVIDUAL_IDENTITY="false", SHARED_PAYROLL_COMPANIES=os.environ.get("R57_SHARED", ""), SHARED_FINANCIALS=os.environ.get("R57_FIN", "false"))
     for k in ("DATABASE_URL", "STAGING_DB_SERVER", "DB_SHAPE", "REQUIRED_SCHEMA_JSON", "SCHEMA_CSV_DIR", "SITE_PASSWORD_HASH", "FACE_SHEET_ENABLED"):
         os.environ.pop(k, None)
     from sqlalchemy import select
@@ -63,6 +67,7 @@ def main() -> None:
         def get_signing_key_from_jwt(self, token):
             return type("Key", (), {"key": private.public_key()})()
     cloudflare_access._jwk_client = lambda issuer: Jwks()
+    print(f"shared-only={bool(os.environ.get('R57_SHARED_ONLY'))} shared_payroll_companies={settings.shared_payroll_companies!r} shared_financials={settings.shared_financials} gateway={settings.gateway_platform!r}", flush=True)
     print("Staging release candidate (real-data mirror + individual authentication) on :8000 (Ctrl+C to stop)", flush=True)
     import uvicorn
 

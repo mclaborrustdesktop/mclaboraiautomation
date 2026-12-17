@@ -1,0 +1,31 @@
+{
+ "label": "list 1,3 (no financials)",
+ "unlock": 200,
+ "email_addresses": {
+  "status": 200,
+  "rows": 447,
+  "companies": [
+   1
+  ]
+ },
+ "quick_search": 200,
+ "sick_hours": {
+  "status": 200,
+  "rows": 7905,
+  "pay_columns_present": true
+ },
+ "work_history": {
+  "status": 200,
+  "rows": 131,
+  "pay_or_bill_values_shown": 0
+ },
+ "duplicate_phone": 422,
+ "employee_data_entry": 200,
+ "wcc_report": 403,
+ "vacation_hours": {
+  "status": 200,
+  "rows": 0,
+  "blocked_notice": true
+ },
+ "write_refused": 423
+}

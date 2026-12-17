@@ -379,17 +379,41 @@ def individual_identity(request: Request, user: OfficeStaff) -> bool:
     return False
 
 
+def shared_profile_companies() -> set[int] | None | str:
+    """The owner's decision for the SHARED password profile (SHARED_PAYROLL_COMPANIES): None = closed, "default-user" = the SITE_DEFAULT_USER record's own companies, else a set of ids."""
+    v = (settings.shared_payroll_companies or "").strip().lower()
+    if not v:
+        return None
+    if v == "default-user":
+        return "default-user"
+    return {int(x) for x in v.split(",") if x.strip().isdigit()}
+
+
+def compensation_allowed(request: Request, user: OfficeStaff) -> bool:
+    """financials.view for the caller - and, for the shared password profile (no individual identity on real data), only when the owner allowed it (SHARED_FINANCIALS)."""
+    if not user_has_feature(user, FINANCIALS_FEATURE):
+        return False
+    if (settings.is_real_data or settings.is_production) and not individual_identity(request, user):
+        return bool(settings.shared_financials)
+    return True
+
+
 def payroll_scope(request: Request, db: Session, user: OfficeStaff) -> set[int]:
     """The payroll companies on site this REQUEST may see (tblPayrollCoOnSitePermissions of the signed-in staff member), enforced on the server.
 
     With real data / in production the scope is only established when the request is tied to an individual (see individual_identity). A session that is not - the shared passcode with no
-    gateway identity, acting as the shared SITE_DEFAULT_USER record - FAILS CLOSED: 403 and nothing else (no rows, counts, totals or lists), never that record's permissions and never
-    "everything". An empty permission list means no company, i.e. no rows."""
-    if settings.is_real_data or settings.is_production or settings.require_individual_identity:
-        if not individual_identity(request, user):
-            raise HTTPException(status.HTTP_403_FORBIDDEN, "This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available until each user signs in individually.")
+    gateway identity, acting as the shared SITE_DEFAULT_USER record - gets NOTHING (403, no rows, counts, totals or lists) unless the owner named the payroll companies the shared link may show
+    (SHARED_PAYROLL_COMPANIES, see shared_profile_companies): then exactly those companies, and never more than the SITE_DEFAULT_USER record's own permissions. It is never "everything" by default.
+    REQUIRE_INDIVIDUAL_IDENTITY (prepared, off) makes the shared session 403 regardless. An empty permission list means no company, i.e. no rows."""
     from .report_forms import permitted_pcos
 
+    if settings.is_real_data or settings.is_production or settings.require_individual_identity:
+        if not individual_identity(request, user):
+            shared = None if settings.require_individual_identity else shared_profile_companies()
+            if shared is None:
+                raise HTTPException(status.HTTP_403_FORBIDDEN, "This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available to the shared password until the owner names the payroll companies it may show.")
+            own = permitted_pcos(db, user)
+            return own if shared == "default-user" else (own & shared)
     return permitted_pcos(db, user)
 
 

@@ -1440,3 +1440,61 @@ def test_work_history_and_duplicate_phone_routes(client, admin_headers, engine):
             restore()
     finally:
         cleanup()
+
+
+def test_shared_password_profile_is_closed_until_the_owner_names_payroll_companies(client, admin_headers, engine, monkeypatch):
+    """round 56: the original model - shared password, no individual identity (REQUIRE_* off). The payroll-company windows stay closed (403) unless SHARED_PAYROLL_COMPANIES names the
+    companies; then they open ONLY for those (and never beyond the default user's own permissions); pay / bill columns need SHARED_FINANCIALS."""
+    from app import models as _m
+    from app import security
+    from app.config import settings
+    from app.main import app
+
+    ids, cleanup = _quick_search_employees(engine)
+    with Session(engine) as s:
+        admin = s.get(_m.OfficeStaff, s.execute(text("SELECT OfficeStaffID FROM tblOfficeStaff WHERE upper(Initials) = 'ADMIN'")).scalar())
+    monkeypatch.setattr(type(settings), "is_production", property(lambda self: True))
+    monkeypatch.setattr(security, "gateway_identity", lambda request: (None, None))
+    app.dependency_overrides[security.get_current_user] = lambda: admin
+    restore = _both(engine, [1, 2])
+    try:
+        monkeypatch.setattr(settings, "access_mode", "passcode")
+        assert settings.require_individual_identity is False and settings.require_gateway_identity is False
+        E1, E2 = ids["E1"], ids["E2"]
+        wh = lambda e: client.get(f"/api/tracking/employee-work-history/{e}?adjustments=2").status_code
+        for v in ("", "  "):                                                           # default: closed, nothing leaks
+            monkeypatch.setattr(settings, "shared_payroll_companies", v)
+            assert wh(E1) == 403 and client.get("/api/tracking/empl-quick-search").status_code == 403
+        monkeypatch.setattr(settings, "shared_payroll_companies", "1")                # the named company only
+        assert wh(E1) == 200 and wh(E2) == 404
+        qs = client.get("/api/tracking/empl-quick-search")
+        assert qs.status_code == 200
+        monkeypatch.setattr(settings, "shared_payroll_companies", "2")
+        assert wh(E1) == 404 and wh(E2) == 200
+        monkeypatch.setattr(settings, "shared_payroll_companies", "999")              # a company nobody holds: nothing
+        assert wh(E1) == 404 and wh(E2) == 404
+        monkeypatch.setattr(settings, "shared_payroll_companies", "default-user")     # the default user's own companies (both models)
+        assert wh(E1) == 200 and wh(E2) == 200
+        restore()
+        restore = _both(engine, [1])                                                   # never wider than the default user's own permissions
+        monkeypatch.setattr(settings, "shared_payroll_companies", "1,2")
+        assert wh(E1) == 200 and wh(E2) == 404
+        # (the WCC report and Vacation Hours stay closed on real data by their own rule; checked on the real-data mirror)
+        # pay / bill columns: withheld from the shared profile unless allowed
+        monkeypatch.setattr(settings, "shared_payroll_companies", "default-user")
+        r = client.get(f"/api/tracking/employee-work-history/{E1}?adjustments=2")
+        assert r.status_code == 200 and all(x.get("PayRate") is None and x.get("BillRate") is None for x in r.json()["rows"])
+        monkeypatch.setattr(settings, "shared_financials", True)
+        assert client.get(f"/api/tracking/employee-work-history/{E1}?adjustments=2").status_code == 200
+        # strict mode (prepared) still refuses the shared session whatever is named
+        monkeypatch.setattr(settings, "require_individual_identity", True)
+        assert wh(E1) == 403
+        # an individual identity is unaffected by the shared list
+        monkeypatch.setattr(settings, "require_individual_identity", False)
+        monkeypatch.setattr(settings, "shared_payroll_companies", "")
+        monkeypatch.setattr(security, "gateway_identity", lambda request: ("person@mclabor.example", None))
+        assert wh(E1) == 200
+    finally:
+        restore()
+        cleanup()
+        app.dependency_overrides.pop(security.get_current_user, None)

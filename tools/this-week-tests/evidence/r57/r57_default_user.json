@@ -1,0 +1,138 @@
+{
+ "RMV": {
+  "customers_in_dropdown": 1701,
+  "ryan_company_listed": true,
+  "this_week_rows": 26,
+  "menu": {
+   "Empl Quick Search": {
+    "opened": true,
+    "window": "Employee Quick Search",
+    "grid_rows": 0,
+    "seconds": 5.1
+   },
+   "Job App Problems": {
+    "opened": true,
+    "window": "Job App Problems",
+    "grid_rows": 0,
+    "seconds": 5.1
+   },
+   "OnSite": {
+    "opened": true,
+    "window": "Employees On Site Per Week Report",
+    "grid_rows": 0,
+    "seconds": 5.1
+   },
+   "T Sheets HL": {
+    "opened": true,
+    "window": "T Sheets Linked",
+    "grid_rows": 0,
+    "seconds": 5.1
+   },
+   "Check Weekly Rates": {
+    "opened": true,
+    "window": "Check Weekly Rates",
+    "grid_rows": 243,
+    "seconds": 5.2
+   },
+   "Employee Hours By Week Report": {
+    "opened": true,
+    "window": "Employee Hours By Week Report",
+    "grid_rows": 0,
+    "seconds": 5.1
+   },
+   "Employee Hours By Month Report": {
+    "opened": true,
+    "window": "Employee Hours By Month Report",
+    "grid_rows": 0,
+    "seconds": 5.1
+   },
+   "Full-Time Employees by Month": {
+    "opened": true,
+    "window": "Full-Time Employees by Month",
+    "grid_rows": 0,
+    "seconds": 5.1
+   },
+   "Multiple Jobs per Employee": {
+    "opened": true,
+    "window": "Multiple Jobs per Employee",
+    "grid_rows": 32,
+    "seconds": 5.1
+   },
+   "WCC Payroll / Sales Report": {
+    "menu": "not found"
+   },
+   "Sick Hours Report - All": {
+    "opened": true,
+    "window": "Sick Hours Report - All",
+    "grid_rows": 831,
+    "seconds": 5.2
+   },
+   "Vacation Hours Report": {
+    "opened": false,
+    "stated": "Microsoft Access tblEmployee.VacationHoursStartDate, tblEmployee.VacationHours, tblEmployee.VacationHoursBlock and tblEmployeeVacationHours are not approved for the website, so the Vacation Hours repo",
+    "seconds": 5.1
+   },
+   "Yearly Revenue": {
+    "opened": true,
+    "window": "Yearly Revenue",
+    "grid_rows": 90,
+    "seconds": 5.1
+   },
+   "Active Customers": {
+    "opened": true,
+    "window": "Active Customers",
+    "grid_rows": 82,
+    "seconds": 5.1
+   },
+   "Employee Review Search": {
+    "opened": true,
+    "window": "Employee Review Search",
+    "grid_rows": 46,
+    "seconds": 5.1
+   },
+   "WCC On Site": {
+    "opened": true,
+    "window": "WCC On Site",
+    "grid_rows": 0,
+    "seconds": 5.1
+   },
+   "Current Jobs": {
+    "opened": true,
+    "window": "Current Jobs",
+    "grid_rows": 121,
+    "seconds": 5.1
+   },
+   "Employee Licenses": {
+    "opened": true,
+    "window": "Employee Licenses",
+    "grid_rows": 476,
+    "seconds": 5.1
+   },
+   "Email Addresses": {
+    "opened": true,
+    "window": "Email Addresses",
+    "grid_rows": 463,
+    "seconds": 5.1
+   },
+   "Smart Phone": {
+    "opened": true,
+    "window": "Smart Phone",
+    "grid_rows": 463,
+    "seconds": 5.1
+   },
+   "Attendance": {
+    "opened": true,
+    "window": "Attendance",
+    "grid_rows": 0,
+    "seconds": 5.1
+   },
+   "Deleted Employees": {
+    "opened": true,
+    "window": "Deleted Employees",
+    "grid_rows": 9,
+    "seconds": 5.1
+   }
+  },
+  "page_errors": []
+ }
+}
