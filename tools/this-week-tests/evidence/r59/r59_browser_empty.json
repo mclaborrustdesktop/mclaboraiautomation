@@ -1,0 +1,127 @@
+{
+ "RMV": {
+  "page_crashes_in_headless_browser": [],
+  "main_screen_notice": "Payroll companies The shared password has not been given access to any payroll company yet, so no assignments are shown. The owner chooses the companies (SHARED_PAYROLL_COMPANIES). OK",
+  "customers_in_dropdown": 0,
+  "ryan_company_listed": false,
+  "this_week_rows": 0,
+  "menu": {
+   "Empl Quick Search": {
+    "opened": false,
+    "stated": "Microsoft Access This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available to the shared passw",
+    "seconds": 5.1
+   },
+   "Job App Problems": {
+    "opened": false,
+    "stated": "Microsoft Access This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available to the shared passw",
+    "seconds": 5.1
+   },
+   "OnSite": {
+    "opened": false,
+    "stated": "Microsoft Access This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available to the shared passw",
+    "seconds": 5.1
+   },
+   "T Sheets HL": {
+    "opened": false,
+    "stated": "Microsoft Access This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available to the shared passw",
+    "seconds": 5.1
+   },
+   "Check Weekly Rates": {
+    "opened": false,
+    "stated": "Microsoft Access This report shows the company's financial figures (revenue, invoices, margin, rates). The shared password is not authorized to view them. OK",
+    "seconds": 5.0
+   },
+   "Employee Hours By Week Report": {
+    "opened": true,
+    "window": "Employee Hours By Week Report",
+    "grid_rows": 0,
+    "seconds": 5.1
+   },
+   "Employee Hours By Month Report": {
+    "opened": true,
+    "window": "Employee Hours By Month Report",
+    "grid_rows": 0,
+    "seconds": 5.1
+   },
+   "Full-Time Employees by Month": {
+    "opened": true,
+    "window": "Full-Time Employees by Month",
+    "grid_rows": 0,
+    "seconds": 5.1
+   },
+   "Multiple Jobs per Employee": {
+    "opened": false,
+    "stated": "Microsoft Access This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available to the shared passw",
+    "seconds": 5.0
+   },
+   "WCC Payroll / Sales Report": {
+    "menu": "not found"
+   },
+   "Sick Hours Report - All": {
+    "opened": false,
+    "stated": "Microsoft Access This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available to the shared passw",
+    "seconds": 5.0
+   },
+   "Vacation Hours Report": {
+    "opened": false,
+    "stated": "Microsoft Access This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available to the shared passw",
+    "seconds": 5.1
+   },
+   "Yearly Revenue": {
+    "opened": false,
+    "stated": "Microsoft Access This report shows the company's financial figures (revenue, invoices, margin, rates). The shared password is not authorized to view them. OK",
+    "seconds": 5.0
+   },
+   "Active Customers": {
+    "opened": true,
+    "window": "Active Customers",
+    "grid_rows": 1,
+    "seconds": 5.1
+   },
+   "Employee Review Search": {
+    "opened": true,
+    "window": "Employee Review Search",
+    "grid_rows": 1,
+    "seconds": 5.1
+   },
+   "WCC On Site": {
+    "opened": true,
+    "window": "WCC On Site",
+    "grid_rows": 0,
+    "seconds": 5.1
+   },
+   "Current Jobs": {
+    "opened": true,
+    "window": "Current Jobs",
+    "grid_rows": 1,
+    "seconds": 5.1
+   },
+   "Employee Licenses": {
+    "opened": false,
+    "stated": "Microsoft Access This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available to the shared passw",
+    "seconds": 5.0
+   },
+   "Email Addresses": {
+    "opened": false,
+    "stated": "Microsoft Access This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available to the shared passw",
+    "seconds": 5.0
+   },
+   "Smart Phone": {
+    "opened": false,
+    "stated": "Microsoft Access This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available to the shared passw",
+    "seconds": 5.0
+   },
+   "Attendance": {
+    "opened": false,
+    "stated": "Microsoft Access This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available to the shared passw",
+    "seconds": 5.0
+   },
+   "Deleted Employees": {
+    "opened": false,
+    "stated": "Microsoft Access This list is limited by payroll company, and this session is not tied to one person (the shared password does not say whose permissions apply). It is not available to the shared passw",
+    "seconds": 5.0
+   }
+  },
+  "page_errors": []
+ }
+}

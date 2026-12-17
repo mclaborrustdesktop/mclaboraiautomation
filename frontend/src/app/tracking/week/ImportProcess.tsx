@@ -186,6 +186,7 @@ export default function ImportProcess({ kind, onClose, msg, ask }: {
   const [picker, setPicker] = useState<{ id: number; col: SheetCol } | null>(null);
   const [cityLists, setCityLists] = useState<CityLists | null>(null);
   const nextId = useRef(1);
+  const lastNew = useRef<{ id: number; ctl: string; text: string; at: number } | null>(null);   // the row the last new-record keystroke created
   const nextMatch = useRef(1);
   const [show, setShow] = useState<Record<string, boolean>>({});
   const [bar, setBar] = useState<{ title: string; text: string; done: boolean } | null>(null);
@@ -398,7 +399,17 @@ export default function ImportProcess({ kind, onClose, msg, ask }: {
             if (off) return <td key={c.ctl} />;
             const add = (v: string) => {
               if (v === "") return;
+              const prev = lastNew.current;
+              if (prev && prev.ctl === c.ctl && c.kind !== "combo" && Date.now() - prev.at < 400) {
+                // keystrokes that arrive before focus has moved into the row just created (a fast typist, a paste, an automated test) continue THAT row, as in Access, instead of starting one row per key
+                const text = prev.text + v;
+                lastNew.current = { ...prev, text, at: Date.now() };
+                setHold((h0) => h0.map((x) => rowId(x) === prev.id ? { ...x, [c.key]: numeric(x, c.key) && !Number.isNaN(Number(text)) ? Number(text) : text } : x));
+                setTimeout(() => { const el = document.querySelector(`[aria-label="${c.cap} row ${prev.id}"]`) as HTMLInputElement | null; el?.focus(); if (el && el.tagName === "INPUT") el.setSelectionRange(text.length, text.length); }, 0);
+                return;
+              }
               const id = nextId.current++;
+              lastNew.current = { id, ctl: c.ctl, text: v, at: Date.now() };
               const blank: Row = Object.fromEntries(sheet.filter((x) => x.key && !CITY_COLS[x.key]).map((x) => [x.key, null]));
               const val: Cell = c.kind === "combo" ? (Number.isNaN(Number(v)) ? v : Number(v)) : numeric(blank, c.key) && !Number.isNaN(Number(v)) ? Number(v) : v;
               setHold((h0) => [...h0, { ...blank, ...(kind === "customers-3c" ? { _multi: [] } : {}), [cfg.pk]: id, [c.key]: val }]);

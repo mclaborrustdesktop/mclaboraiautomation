@@ -1,0 +1,208 @@
+{
+ "scope": {
+  "payroll": [
+   1
+  ],
+  "unassigned_employees": true,
+  "contract": [
+   4
+  ],
+  "unassigned_customers": false
+ },
+ "expected": {
+  "employees": 174648,
+  "customers": 2469,
+  "projects": 14619,
+  "assignments": 142514
+ },
+ "checks": {
+  "the shared password still enters (link + password)": {
+   "ok": true,
+   "detail": 200
+  },
+  "Employees page: the total never exceeds the visible employees (the page also applies its own status filter)": {
+   "ok": true,
+   "detail": "171978 <= 174648"
+  },
+  "Employees page: every employee listed is inside the scope": {
+   "ok": true,
+   "detail": "100/100"
+  },
+  "Customers page total": {
+   "ok": true,
+   "detail": "2469 vs 2469"
+  },
+  "Projects page total": {
+   "ok": true,
+   "detail": "14619 vs 14619"
+  },
+  "Tracking page total": {
+   "ok": true,
+   "detail": "142514 vs 142514"
+  },
+  "Dashboard counts follow the scope (employees / customers / projects)": {
+   "ok": true,
+   "detail": "(174648, 2469, 14619)"
+  },
+  "Dashboard money is withheld (SHARED_FINANCIALS=false)": {
+   "ok": true,
+   "detail": ""
+  },
+  "outside the scope: GET /api/tracking/{id} answers 404": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: history-update answers 404": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: tracking documents answers 404": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: timesheet file answers 404": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: customer record answers 404": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: customer documents answers 404": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: customer contract answers 404": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: employee record answers 404/403": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: employee notes answers 404/403": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: face sheet answers 404/403": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: employee data entry answers 404/403": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: work history answers 404/403": {
+   "ok": true,
+   "detail": 404
+  },
+  "inside the scope: the record opens": {
+   "ok": true,
+   "detail": ""
+  },
+  "inside the scope: pay / bill / invoice are null for the shared password": {
+   "ok": true,
+   "detail": ""
+  },
+  "inside the scope: customer documents list opens": {
+   "ok": true,
+   "detail": ""
+  },
+  "main screen 2026-12-11: pay / bill / invoice withheld": {
+   "ok": true,
+   "detail": ""
+  },
+  "main screen 2026-12-04: pay / bill / invoice withheld": {
+   "ok": true,
+   "detail": ""
+  },
+  "main screen 2026-11-27: pay / bill / invoice withheld": {
+   "ok": true,
+   "detail": ""
+  },
+  "main screen 2026-11-20: pay / bill / invoice withheld": {
+   "ok": true,
+   "detail": ""
+  },
+  "main screen 2026-11-13: pay / bill / invoice withheld": {
+   "ok": true,
+   "detail": ""
+  },
+  "main screen 2026-11-06: pay / bill / invoice withheld": {
+   "ok": true,
+   "detail": ""
+  },
+  "main screen (6 latest weeks): every row is inside the scope": {
+   "ok": true,
+   "detail": "1350 rows seen, 0 outside"
+  },
+  "main screen: customers listed are inside the Contract With scope": {
+   "ok": true,
+   "detail": "1273 customers"
+  },
+  "financial report yearly-revenue is closed to the shared password": {
+   "ok": true,
+   "detail": 403
+  },
+  "financial report invoices-by-week is closed to the shared password": {
+   "ok": true,
+   "detail": 403
+  },
+  "financial report margin-by-week is closed to the shared password": {
+   "ok": true,
+   "detail": 403
+  },
+  "financial report wcc-rates-edit is closed to the shared password": {
+   "ok": true,
+   "detail": 403
+  },
+  "financial report check-weekly-rates is closed to the shared password": {
+   "ok": true,
+   "detail": 403
+  },
+  "financial report compare-weeks is closed to the shared password": {
+   "ok": true,
+   "detail": 403
+  },
+  "Employee Quick Search lists only visible employees": {
+   "ok": true,
+   "detail": "174648 rows"
+  },
+  "Employee Quick Search withholds BaseSalary": {
+   "ok": true,
+   "detail": ""
+  },
+  "WCC report and Vacation Hours stay closed on the real data": {
+   "ok": true,
+   "detail": ""
+  },
+  "Export View works (200 xlsx)": {
+   "ok": true,
+   "detail": 200
+  },
+  "Export View drops the Pay Rate column": {
+   "ok": true,
+   "detail": ""
+  },
+  "Export View refuses a forged record key": {
+   "ok": true,
+   "detail": 403
+  },
+  "write /api/tracking/save stays refused (423 search-only)": {
+   "ok": true,
+   "detail": 423
+  },
+  "write /api/tracking/tracking-export stays refused (423 search-only)": {
+   "ok": true,
+   "detail": 423
+  },
+  "write /api/employees stays refused (423 search-only)": {
+   "ok": true,
+   "detail": 423
+  },
+  "write /api/tracking stays refused (423 search-only)": {
+   "ok": true,
+   "detail": 423
+  }
+ }
+}

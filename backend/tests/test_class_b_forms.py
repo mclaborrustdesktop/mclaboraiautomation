@@ -116,7 +116,9 @@ def test_check_weekly_rates_rows_and_margin_dollars(client, admin_headers, engin
     for tid, name, first, bill, margin in exp:
         r = got[tid]
         assert r["CustomerBusName"] == name and r["EmFirstName"] == first
-        want = None if bill is None or margin is None else round(float(bill) * float(margin) / 100 + 1e-9, 2)
+        # Access's Format(x, "#.##"): the Double's 15 significant digits, half away from zero (an independent calculation, not the application's helper) - verified against real Access in round 59
+        from decimal import ROUND_HALF_UP, Decimal
+        want = None if bill is None or margin is None else float(Decimal(format(float(bill) * float(margin) / 100, ".15g")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
         assert (r["MarginDollars"] is None) == (want is None) and (want is None or abs(r["MarginDollars"] - want) < 0.006)
     keys = [((r["CustomerBusName"] or "").lower(), str(r["WeekEndingDate"]), (r["EmFirstName"] or "").lower(), (r["EmLastName"] or "").lower(), (r["EmMiddle"] or "").lower()) for r in j["rows"]]
     assert keys == sorted(keys)                                   # the INSERT's ORDER BY = the default order (CheckWeeklyRatesSearchHoldingID)

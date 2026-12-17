@@ -277,7 +277,8 @@ def round_to_larger(v, places: int):
     if v is None:
         return None
     q = Decimal(1).scaleb(-places)
-    return float(Decimal(str(v)).quantize(q, rounding=ROUND_HALF_UP))
+    # VBA's Format works on the Double's 15 significant digits: -3.2349999999999994 is "-3.235" there, so it rounds to -3.24 (round 59: the shortest repr, 17 digits, rounded it to -3.23)
+    return float(Decimal(format(float(v), ".15g")).quantize(q, rounding=ROUND_HALF_UP))
 
 
 # --- the office helper functions the report expressions call (ported from basMcLabor / basSUBEmployee)

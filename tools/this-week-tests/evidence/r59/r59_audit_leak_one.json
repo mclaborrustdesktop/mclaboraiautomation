@@ -1,0 +1,2558 @@
+{
+ "allowed_companies": [
+  4
+ ],
+ "main_screen": {
+  "rows_sampled": 32,
+  "by_payroll_company_initials": {
+   "MLS": 32
+  },
+  "fields_with_values": {
+   "payroll_initials": 32,
+   "first": 32,
+   "middle": 24,
+   "last": 32,
+   "sent_email": 20
+  }
+ },
+ "get_routes": {
+  "/api/auth/me": {
+   "status": 200,
+   "all_keys": [
+    "Initials",
+    "OfficeStaffActive",
+    "OfficeStaffCanDelete",
+    "OfficeStaffEmail",
+    "OfficeStaffEmployeeResearch",
+    "OfficeStaffFirstName",
+    "OfficeStaffFullName",
+    "OfficeStaffHideHours",
+    "OfficeStaffID",
+    "OfficeStaffLastName",
+    "OfficeStaffTitle",
+    "OfficeStaffTrackingReportEmailReceive",
+    "Profile",
+    "feature_ids",
+    "features",
+    "search_only",
+    "web_access",
+    "web_access_source"
+   ],
+   "rows": null,
+   "employee_fields_with_values": {
+    "OfficeStaffFirstName": 1,
+    "OfficeStaffLastName": 1,
+    "OfficeStaffFullName": 1,
+    "OfficeStaffEmail": 1
+   }
+  },
+  "/api/auth/device/status": {
+   "status": 404
+  },
+  "/api/auth/devices": {
+   "status": 403
+  },
+  "/api/auth/unlock-log": {
+   "status": 403
+  },
+  "/api/users/access-summary": {
+   "status": 403
+  },
+  "/api/users": {
+   "status": 403
+  },
+  "/api/users/{user_id}": {
+   "status": 403
+  },
+  "/api/lookups": {
+   "status": 200,
+   "all_keys": [
+    "active",
+    "cities",
+    "contact_titles",
+    "customer_statuses",
+    "customer_types",
+    "division_id",
+    "divisions",
+    "employee_statuses",
+    "environment",
+    "experience",
+    "extra",
+    "features",
+    "id",
+    "initials",
+    "label",
+    "license_types",
+    "name",
+    "note_types",
+    "payroll_companies",
+    "payroll_on_site",
+    "project_statuses",
+    "qualifications",
+    "restricted_fields",
+    "sales_statuses",
+    "salesmen",
+    "site_mode",
+    "state",
+    "state_id",
+    "states",
+    "trades",
+    "wcc"
+   ],
+   "rows": null,
+   "employee_fields_with_values": {
+    "name": 54
+   }
+  },
+  "/api/employees": {
+   "status": 200,
+   "all_keys": [
+    "BaseSalary",
+    "EmCity",
+    "EmEmail",
+    "EmFirstName",
+    "EmLastName",
+    "EmLicenseDateExpires",
+    "EmMobilePhone",
+    "EmState",
+    "EmployeeID",
+    "OSHA10",
+    "PostEmployeeAsAvailable",
+    "YearsInTrade",
+    "ai",
+    "experience_name",
+    "facets",
+    "full_name",
+    "items",
+    "last_week_ending",
+    "license_count",
+    "page",
+    "page_size",
+    "qualification_name",
+    "reasons",
+    "score",
+    "status_name",
+    "total",
+    "trade_name"
+   ],
+   "rows": null,
+   "employee_fields_with_values": {
+    "EmFirstName": 19,
+    "EmLastName": 19,
+    "full_name": 19,
+    "status_name": 19,
+    "trade_name": 17,
+    "last_week_ending": 14,
+    "qualification_name": 4,
+    "experience_name": 1,
+    "license_count": 1
+   }
+  },
+  "/api/employees/search-screen": {
+   "status": 200,
+   "all_keys": [
+    "AgencyReferralRatePerHr",
+    "BaseSalary",
+    "CallNumber",
+    "CallNumberID",
+    "CoExpHealthInsPerHr",
+    "CoExpSpare1PerHr",
+    "CoExpVacationPerHr",
+    "ContactHistoryCount",
+    "EmApplComplete",
+    "EmContractWith_PayrollCoID",
+    "EmEmployeeStatusID",
+    "EmEntryTimestamp",
+    "EmEntryUserName",
+    "EmExperience",
+    "EmExperienceID",
+    "EmFirstName",
+    "EmGradeID",
+    "EmHowReferredID",
+    "EmLastName",
+    "EmLicensedIn",
+    "EmMiddle",
+    "EmPlaceholder",
+    "EmQualification",
+    "EmQualificationID",
+    "EmSalesNotes",
+    "EmSmartPhone",
+    "EmTrade",
+    "EmTradeID",
+    "EmUseTextA",
+    "EmUserFlag2",
+    "EmployeeContactCell",
+    "EmployeeContactEmail",
+    "EmployeeContactEmergency",
+    "EmployeeContactName",
+    "EmployeeContactRelationship",
+    "EmployeeDuplicate",
+    "EmployeeFolder",
+    "EmployeeID",
+    "EmployeeNoCommunication",
+    "EmployeeNotesCount",
+    "EmployeeProfileTypeID",
+    "EmployeeStatus",
+    "ExcludeSickTime",
+    "ExcludeWorkersComp",
+    "FaceMeeting",
+    "FullName",
+    "JobApplComplete",
+    "LastActionDate",
+    "LastActionNote",
+    "LastActionUser",
+    "LicenseNumber",
+    "MaxTrackingID",
+    "MaxWeekEndingDate",
+    "OSHA10",
+    "OSHA10StatusID",
+    "PostEmployeeAsAvailable",
+    "Recruiter",
+    "ReferralAgencyID",
+    "SubTrade1",
+    "SubTrade1ID",
+    "TextVerifiedUserName",
+    "WeekEndingDate",
+    "YearsInTrade",
+    "YearsInTradeID",
+    "call_numbers",
+    "cell",
+    "city",
+    "email",
+    "employee_id",
+    "extra",
+    "first",
+    "id",
+    "interview_numbers",
+    "last",
+    "name",
+    "rows",
+    "shown",
+    "state",
+    "status_id",
+    "statuses",
+    "total",
+    "trades"
+   ],
+   "rows": 25,
+   "employee_fields_with_values": {
+    "name": 113,
+    "first": 25,
+    "last": 25,
+    "EmFirstName": 25,
+    "EmLastName": 25,
+    "EmEntryUserName": 25,
+    "FullName": 25,
+    "EmployeeContactName": 25,
+    "LastActionDate": 18,
+    "LastActionNote": 18,
+    "LastActionUser": 18,
+    "EmMiddle": 14,
+    "EmployeeContactEmail": 14,
+    "EmployeeContactCell": 13
+   }
+  },
+  "/api/employees/search-screen/export": {
+   "status": 200,
+   "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "bytes": 1663
+  },
+  "/api/employees/{employee_id}": {
+   "status": 200,
+   "all_keys": [
+    "AssignWeek",
+    "AssignYear",
+    "BaseSalary",
+    "BillRate",
+    "CalcProfitMargin",
+    "CustomerID",
+    "DirVerified",
+    "EmAdminNotes",
+    "EmApplComplete",
+    "EmCity",
+    "EmContractWith_PayrollCoID",
+    "EmDOB",
+    "EmEmail",
+    "EmEmployeeStatusID",
+    "EmEntryTimestamp",
+    "EmEntryUserName",
+    "EmExperienceID",
+    "EmFirstName",
+    "EmGrossPayroll",
+    "EmHomePhone",
+    "EmLastName",
+    "EmLicenseDateExpires",
+    "EmLicenseNum",
+    "EmLicensedIn",
+    "EmMiddle",
+    "EmMobilePhone",
+    "EmQualificationID",
+    "EmReferredBy",
+    "EmSalesNotes",
+    "EmState",
+    "EmStateCityID",
+    "EmStreet",
+    "EmTradeID",
+    "EmZip",
+    "EmployeeID",
+    "EmployeeLicenseCopyOnFile",
+    "EmployeeLicenseExpDate",
+    "EmployeeLicenseID",
+    "EmployeeLicenseNotes",
+    "EmployeeLicenseNumber",
+    "EmployeeLicenseStateID",
+    "EmployeeLicenseTradeID",
+    "EmployeeLicenseTypeID",
+    "EmployeeNoCommunication",
+    "Grade",
+    "I9Complete",
+    "InvoiceAmount",
+    "JobApplComplete",
+    "OSHA10",
+    "OvertimeHours",
+    "PayRate",
+    "Placeholder",
+    "PostEmployeeAsAvailable",
+    "ProjectID",
+    "Recruiter",
+    "ReferrerEmployeeID",
+    "RegularHours",
+    "SubTrade1ID",
+    "SubTrade2ID",
+    "TotalHours",
+    "TrackingID",
+    "USCitizen",
+    "WeekEndingDate",
+    "WillTravel",
+    "YearsInTrade",
+    "customer_name",
+    "employee_name",
+    "experience_name",
+    "full_name",
+    "license_type_name",
+    "licenses",
+    "notes",
+    "payroll_co_name",
+    "payroll_on_site",
+    "qualification_name",
+    "recent_assignments",
+    "site_name",
+    "state_code",
+    "status_name",
+    "sub_trade1_name",
+    "sub_trade2_name",
+    "trade_name",
+    "version"
+   ],
+   "rows": null,
+   "financial_fields_with_values": {
+    "payroll_on_site": 12
+   },
+   "employee_fields_with_values": {
+    "employee_name": 12,
+    "customer_name": 12,
+    "site_name": 12,
+    "trade_name": 2,
+    "EmFirstName": 1,
+    "EmLastName": 1,
+    "EmMiddle": 1,
+    "EmLicensedIn": 1,
+    "EmSalesNotes": 1,
+    "full_name": 1,
+    "status_name": 1,
+    "qualification_name": 1,
+    "EmEntryUserName": 1,
+    "EmployeeLicenseNumber": 1
+   }
+  },
+  "/api/customers": {
+   "status": 200,
+   "all_keys": [
+    "City",
+    "ContractOnFile",
+    "CustBusName",
+    "CustEmail",
+    "CustomerID",
+    "Industry",
+    "OnHold",
+    "Phone",
+    "RevenuePerYear",
+    "State",
+    "active_project_count",
+    "ai",
+    "facets",
+    "items",
+    "page",
+    "page_size",
+    "project_count",
+    "reasons",
+    "sales_status_name",
+    "salesman_name",
+    "score",
+    "status_name",
+    "total",
+    "type_name"
+   ],
+   "rows": null,
+   "employee_fields_with_values": {
+    "CustBusName": 5,
+    "City": 5,
+    "status_name": 5,
+    "type_name": 5,
+    "Phone": 2,
+    "CustEmail": 2,
+    "salesman_name": 2
+   }
+  },
+  "/api/customers/{customer_id}": {
+   "status": 200,
+   "all_keys": [
+    "BillRateOTMultiplier",
+    "City",
+    "CollectionsNote",
+    "ContractAmount",
+    "ContractDate",
+    "ContractOnFile",
+    "CreditLimit",
+    "CustBusName",
+    "CustContractWith_PayrollCoID",
+    "CustEmail",
+    "CustEntryTimestamp",
+    "CustEntryUserName",
+    "CustFaxNum",
+    "CustStatusID",
+    "CustWebSiteHLink",
+    "CustomerContactCell",
+    "CustomerContactEmail",
+    "CustomerContactFName",
+    "CustomerContactID",
+    "CustomerContactLName",
+    "CustomerContactNotes",
+    "CustomerContactOfficePhone",
+    "CustomerContactPriority",
+    "CustomerContactTitleID",
+    "CustomerDescription",
+    "CustomerID",
+    "CustomerLicenseNumber",
+    "CustomerNote",
+    "CustomerTypeID",
+    "EmployeeSize",
+    "EndDate",
+    "FutureCall",
+    "FutureSales",
+    "Industry",
+    "InvoiceNote",
+    "JobBeingManned",
+    "LaborRateAFrom",
+    "LaborRateATo",
+    "LaborRateBFrom",
+    "LaborRateBTo",
+    "NumberOfEmployees",
+    "OnHold",
+    "Phone",
+    "ProjectID",
+    "RevenuePerYear",
+    "SalesStatusID",
+    "SalesmanID",
+    "SiteCity",
+    "SiteName",
+    "SiteState",
+    "StartDate",
+    "State",
+    "StateCityID",
+    "Street",
+    "Zip",
+    "assigned_count",
+    "contacts",
+    "customer_name",
+    "notes",
+    "payroll_co_name",
+    "projects",
+    "reasons",
+    "sales_status_name",
+    "salesman_name",
+    "score",
+    "status_name",
+    "title_name",
+    "type_name",
+    "version",
+    "wcc_code"
+   ],
+   "rows": null,
+   "financial_fields_with_values": {
+    "payroll_co_name": 1
+   },
+   "employee_fields_with_values": {
+    "status_name": 6,
+    "CustomerContactEmail": 5,
+    "title_name": 5,
+    "customer_name": 5,
+    "SiteName": 5,
+    "SiteCity": 5,
+    "CustomerContactFName": 4,
+    "CustomerContactLName": 4,
+    "CustBusName": 1,
+    "Street": 1,
+    "City": 1,
+    "CustEmail": 1,
+    "type_name": 1,
+    "salesman_name": 1
+   }
+  },
+  "/api/projects": {
+   "status": 200,
+   "all_keys": [
+    "ContractAmount",
+    "CustomerID",
+    "EndDate",
+    "JobBeingManned",
+    "NumberOfEmployees",
+    "ProjectID",
+    "SiteCity",
+    "SiteName",
+    "SiteState",
+    "StartDate",
+    "ai",
+    "assigned_count",
+    "customer_name",
+    "facets",
+    "items",
+    "page",
+    "page_size",
+    "reasons",
+    "score",
+    "status_name",
+    "total",
+    "wcc_code"
+   ],
+   "rows": null,
+   "employee_fields_with_values": {
+    "customer_name": 8,
+    "SiteName": 8,
+    "SiteCity": 8,
+    "status_name": 8
+   }
+  },
+  "/api/projects/{project_id}": {
+   "status": 200,
+   "all_keys": [
+    "ARateQty",
+    "AssignWeek",
+    "AssignYear",
+    "BRateQty",
+    "BillRate",
+    "CRateQty",
+    "CalcProfitMargin",
+    "ContractAmount",
+    "ContractBalanceOwed",
+    "ContractTotalPayments",
+    "CustomerContact",
+    "CustomerEmail",
+    "CustomerID",
+    "CustomerPhone",
+    "DirVerified",
+    "EmGrossPayroll",
+    "EmployeeID",
+    "EndDate",
+    "GCOnSite",
+    "Grade",
+    "InvoiceAmount",
+    "JobBeingManned",
+    "JobNote",
+    "NumberOfEmployees",
+    "OCIPJob",
+    "OvertimeHours",
+    "ParentProjectID",
+    "PayRate",
+    "Placeholder",
+    "ProjNote",
+    "ProjOfficeNote",
+    "ProjStartTime",
+    "ProjStatusID",
+    "ProjectEntryTimestamp",
+    "ProjectEntryUserName",
+    "ProjectID",
+    "ProjectWCCID",
+    "RateJob",
+    "RegularHours",
+    "ShiftDifferential",
+    "SiteCity",
+    "SiteName",
+    "SiteState",
+    "SiteStateCityID",
+    "SiteStreet",
+    "SiteZip",
+    "StartDate",
+    "TotalHours",
+    "TrackingID",
+    "WeekEndingDate",
+    "assignments",
+    "customer_name",
+    "employee_name",
+    "payroll_on_site",
+    "site_name",
+    "status_name",
+    "version",
+    "wcc_code",
+    "wcc_desc"
+   ],
+   "rows": null,
+   "financial_fields_with_values": {
+    "payroll_on_site": 60
+   },
+   "employee_fields_with_values": {
+    "customer_name": 61,
+    "employee_name": 60,
+    "site_name": 60,
+    "SiteName": 1,
+    "SiteStreet": 1,
+    "SiteCity": 1,
+    "status_name": 1,
+    "ProjectEntryUserName": 1
+   }
+  },
+  "/api/tracking/kickbacks/{kind}": {
+   "status": 404
+  },
+  "/api/tracking/kickbacks/{kind}/template": {
+   "status": 404
+  },
+  "/api/tracking/wcc-rates-edit": {
+   "status": 403
+  },
+  "/api/tracking/wcc-payroll-report/init": {
+   "status": 403
+  },
+  "/api/tracking/email-templates": {
+   "status": 200,
+   "all_keys": [
+    "form",
+    "id",
+    "name",
+    "queries",
+    "reports",
+    "rows"
+   ],
+   "rows": 0,
+   "employee_fields_with_values": {
+    "name": 1
+   }
+  },
+  "/api/tracking/email-templates/meta/query-fields": {
+   "status": 200,
+   "all_keys": [],
+   "rows": 0
+  },
+  "/api/tracking/email-templates/meta/company-addresses": {
+   "status": 200,
+   "all_keys": [
+    "address",
+    "modified",
+    "name"
+   ],
+   "rows": 12,
+   "employee_fields_with_values": {
+    "name": 12,
+    "address": 12
+   }
+  },
+  "/api/tracking/email-templates/{template_id}": {
+   "status": 200,
+   "all_keys": [
+    "message",
+    "ok",
+    "title"
+   ],
+   "rows": null
+  },
+  "/api/tracking/email-templates/meta/name-check": {
+   "status": 200,
+   "all_keys": [
+    "exists"
+   ],
+   "rows": null
+  },
+  "/api/tracking/email-templates/meta/next-sort": {
+   "status": 200,
+   "all_keys": [
+    "sort"
+   ],
+   "rows": null
+  },
+  "/api/tracking/email-templates/{template_id}/preview": {
+   "status": 200,
+   "all_keys": [
+    "body",
+    "caption",
+    "label",
+    "ok",
+    "subject",
+    "subject_visible"
+   ],
+   "rows": null
+  },
+  "/api/tracking/email-templates/images/{kind}/{name}": {
+   "status": 404
+  },
+  "/api/tracking/imports/{kind}/meta": {
+   "status": 404
+  },
+  "/api/tracking/imports/{kind}/template": {
+   "status": 404
+  },
+  "/api/tracking/imports/city-state/lists": {
+   "status": 200,
+   "all_keys": [
+    "active",
+    "cities",
+    "city",
+    "id",
+    "name",
+    "state",
+    "state_id",
+    "states",
+    "valid"
+   ],
+   "rows": null,
+   "employee_fields_with_values": {
+    "city": 4858,
+    "name": 54
+   }
+  },
+  "/api/tracking/weeks": {
+   "status": 200,
+   "all_keys": [
+    "current",
+    "weeks"
+   ],
+   "rows": null
+  },
+  "/api/tracking": {
+   "status": 200,
+   "all_keys": [
+    "AssignWeek",
+    "AssignYear",
+    "BillRate",
+    "CalcProfitMargin",
+    "CustomerID",
+    "DirVerified",
+    "EmGrossPayroll",
+    "EmployeeID",
+    "Grade",
+    "InvoiceAmount",
+    "OvertimeHours",
+    "PayRate",
+    "Placeholder",
+    "ProjectID",
+    "RegularHours",
+    "TotalHours",
+    "TrackingID",
+    "WeekEndingDate",
+    "ai",
+    "customer_name",
+    "employee_name",
+    "facets",
+    "items",
+    "page",
+    "page_size",
+    "payroll_on_site",
+    "site_name",
+    "total"
+   ],
+   "rows": null,
+   "financial_fields_with_values": {
+    "payroll_on_site": 50
+   },
+   "employee_fields_with_values": {
+    "employee_name": 50,
+    "customer_name": 50,
+    "site_name": 50
+   }
+  },
+  "/api/tracking/edit-screen": {
+   "status": 200,
+   "all_keys": [
+    "CustomerID",
+    "assigned_customers",
+    "bill_rates",
+    "contract_date",
+    "contract_on_file",
+    "contract_problems",
+    "cpm",
+    "customer_info",
+    "customer_refusal",
+    "customer_week",
+    "customers",
+    "desc",
+    "display",
+    "expired_gl",
+    "expired_wc",
+    "flag",
+    "glx_date",
+    "health_ins_alarm",
+    "id",
+    "initials",
+    "jobapp_problem_employee_ids",
+    "latest_week_ending",
+    "locked",
+    "margin_history",
+    "missing_gl",
+    "missing_wc",
+    "name",
+    "payroll_co",
+    "payroll_cos",
+    "projects",
+    "rows",
+    "see_customer",
+    "sort",
+    "status",
+    "status_flags",
+    "time_texts",
+    "total_hours",
+    "total_invoice",
+    "total_payroll",
+    "total_wcc_tracking_profit",
+    "totals",
+    "wcx_date",
+    "week_ending"
+   ],
+   "rows": 0,
+   "financial_fields_with_values": {
+    "payroll_co": 3
+   },
+   "employee_fields_with_values": {
+    "name": 16
+   }
+  },
+  "/api/tracking/copy-forward/preview": {
+   "status": 200,
+   "all_keys": [
+    "already_in_target",
+    "ended_employees_to_free",
+    "from_assign_week",
+    "from_assign_year",
+    "from_week",
+    "inactive_customers",
+    "target_locked",
+    "to_assign_week",
+    "to_assign_year",
+    "to_week",
+    "will_copy"
+   ],
+   "rows": null
+  },
+  "/api/tracking/onsite-per-week": {
+   "status": 200,
+   "all_keys": [
+    "id",
+    "initials",
+    "name",
+    "payroll_cos",
+    "rows",
+    "week_ending"
+   ],
+   "rows": 0,
+   "employee_fields_with_values": {
+    "name": 13
+   }
+  },
+  "/api/tracking/onsite-search": {
+   "status": 422
+  },
+  "/api/tracking/{tracking_id}/history-update": {
+   "status": 200,
+   "all_keys": [
+    "AgencyReferralRatePerHr",
+    "AssignWeek",
+    "AssignYear",
+    "BillRate",
+    "BillRateOT",
+    "CoExpHealthInsPerHr",
+    "CoExpParkingPerHr",
+    "CoExpSchoolingPerHr",
+    "CoExpSpare1PerHr",
+    "CoExpSpare2PerHr",
+    "CoExpToolsPerHr",
+    "CoExpTravelPerHr",
+    "CustomerID",
+    "CustomerWeekBillRateOTMultiplier",
+    "CustomerWeekContractWith_PayrollCoID",
+    "EmFirstName",
+    "EmLastName",
+    "EmMiddle",
+    "EmployeeReferralRatePerHr",
+    "Grade",
+    "GradeChange",
+    "OTPayRate",
+    "PayRate",
+    "SiteName",
+    "SiteState",
+    "SiteStateID",
+    "WCC",
+    "WCCDesc",
+    "WccCode",
+    "WccTracking",
+    "X1",
+    "X2",
+    "X3",
+    "bill_rates",
+    "desc",
+    "multipliers",
+    "tracking_id",
+    "version",
+    "wcc",
+    "wccs"
+   ],
+   "rows": null,
+   "employee_fields_with_values": {
+    "EmFirstName": 1,
+    "EmMiddle": 1,
+    "EmLastName": 1,
+    "SiteName": 1
+   }
+  },
+  "/api/tracking/wcc-rates": {
+   "status": 200,
+   "all_keys": [
+    "code",
+    "desc",
+    "tracking"
+   ],
+   "rows": null
+  },
+  "/api/tracking/job-info/{project_id}": {
+   "status": 200,
+   "all_keys": [
+    "text"
+   ],
+   "rows": null
+  },
+  "/api/tracking/unassigned-to-available": {
+   "status": 403
+  },
+  "/api/tracking/date-time": {
+   "status": 422
+  },
+  "/api/tracking/employees-on-job": {
+   "status": 200,
+   "all_keys": [
+    "names",
+    "site_name"
+   ],
+   "rows": null,
+   "employee_fields_with_values": {
+    "site_name": 1
+   }
+  },
+  "/api/tracking/feature-permission": {
+   "status": 200,
+   "all_keys": [
+    "ok"
+   ],
+   "rows": null
+  },
+  "/api/tracking/show-controls": {
+   "status": 200,
+   "all_keys": [],
+   "rows": null
+  },
+  "/api/tracking/help-topics": {
+   "status": 200,
+   "all_keys": [
+    "HelpTopicAdmin",
+    "HelpTopicID",
+    "HelpTopicObjectName",
+    "HelpTopicSort",
+    "HelpTopicStepByStepPath",
+    "HelpTopicText",
+    "HelpTopicTitle"
+   ],
+   "rows": 297,
+   "employee_fields_with_values": {
+    "HelpTopicObjectName": 297
+   }
+  },
+  "/api/tracking/help-topics/report": {
+   "status": 200,
+   "content_type": "text/html",
+   "bytes": 625645
+  },
+  "/api/tracking/referral-invoices/view": {
+   "status": 403
+  },
+  "/api/tracking/empl-quick-search": {
+   "status": 200,
+   "all_keys": [
+    "BaseSalary",
+    "CustomerBusName",
+    "CustomerID",
+    "EmCity",
+    "EmEmployeeStatus",
+    "EmEmployeeStatusID",
+    "EmFirstName",
+    "EmGrade",
+    "EmGradeID",
+    "EmLastName",
+    "EmLicensedIn",
+    "EmMiddle",
+    "EmMobilePhone",
+    "EmState",
+    "EmployeeID",
+    "EmployeeProfileType",
+    "FullName",
+    "MaxTrackingID",
+    "PayrollCoOnSite",
+    "WeekEndingDate",
+    "key"
+   ],
+   "rows": 25,
+   "financial_fields_with_values": {
+    "PayrollCoOnSite": 25
+   },
+   "employee_fields_with_values": {
+    "EmFirstName": 25,
+    "EmLastName": 25,
+    "FullName": 25,
+    "EmMiddle": 14,
+    "EmLicensedIn": 3
+   }
+  },
+  "/api/tracking/empl-quick-search/pcos/{employee_id}": {
+   "status": 200,
+   "all_keys": [
+    "CustomerBusName",
+    "EmployeePayrollCoOnSiteDefault",
+    "EmployeePayrollCoOnSiteJobApplicationDate",
+    "EmployeePayrollCoOnSiteMaxWeekEndingDate",
+    "EmployeePayrollCoOnSitePayrollInfoSent",
+    "EmployeePayrollCoOnSitePayrollInfoSentNotes",
+    "EmployeePayrollCoOnSitePayrollInfoSentTimestamp",
+    "EmployeePayrollCoOnSitePayrollInfoSentUserName",
+    "JobApplicationStatus",
+    "PayrollCoOnSiteID",
+    "PullDownPayrollCoOnSiteName",
+    "key"
+   ],
+   "rows": 1,
+   "financial_fields_with_values": {
+    "PullDownPayrollCoOnSiteName": 1,
+    "EmployeePayrollCoOnSiteJobApplicationDate": 1,
+    "EmployeePayrollCoOnSiteMaxWeekEndingDate": 1,
+    "EmployeePayrollCoOnSitePayrollInfoSent": 1,
+    "EmployeePayrollCoOnSitePayrollInfoSentUserName": 1,
+    "EmployeePayrollCoOnSitePayrollInfoSentTimestamp": 1
+   },
+   "employee_fields_with_values": {
+    "PullDownPayrollCoOnSiteName": 1,
+    "CustomerBusName": 1,
+    "EmployeePayrollCoOnSitePayrollInfoSentUserName": 1
+   },
+   "payroll_companies_in_rows": [
+    4
+   ]
+  },
+  "/api/tracking/employee-data-entry/{employee_id}": {
+   "status": 200,
+   "all_keys": [
+    "CopyForMobileApp",
+    "EmEmployeeStatusID",
+    "EmEntryTimestamp",
+    "EmEntryUserName",
+    "EmFirstName",
+    "EmGradeID",
+    "EmLastName",
+    "EmMiddle",
+    "EmMobilePhone",
+    "EmUseTextA",
+    "EmployeeDuplicate",
+    "EmployeeID",
+    "Placeholder",
+    "Recruiter",
+    "grades",
+    "id",
+    "label",
+    "statuses"
+   ],
+   "rows": null,
+   "employee_fields_with_values": {
+    "EmFirstName": 1,
+    "EmMiddle": 1,
+    "EmLastName": 1,
+    "EmEntryUserName": 1,
+    "CopyForMobileApp": 1
+   }
+  },
+  "/api/tracking/empl-quick-search/folder/{employee_id}": {
+   "status": 200,
+   "all_keys": [
+    "message",
+    "ok",
+    "title"
+   ],
+   "rows": null
+  },
+  "/api/tracking/office-staff-notes": {
+   "status": 200,
+   "all_keys": [
+    "OfficeStaffNote",
+    "OfficeStaffNoteCompleted",
+    "OfficeStaffNoteCompletedTimestamp",
+    "OfficeStaffNoteCompletedUserName",
+    "OfficeStaffNoteTimestamp",
+    "OfficeStaffNoteTo",
+    "OfficeStaffNoteUserName",
+    "OfficeStaffNotesID",
+    "initials",
+    "key",
+    "name",
+    "rows",
+    "to"
+   ],
+   "rows": 16,
+   "employee_fields_with_values": {
+    "OfficeStaffNoteUserName": 16,
+    "name": 14
+   }
+  },
+  "/api/tracking/margin-calc/lists": {
+   "status": 403
+  },
+  "/api/tracking/margin-calc/per-diem": {
+   "status": 403
+  },
+  "/api/tracking/margin-calc/health-policies": {
+   "status": 403
+  },
+  "/api/tracking/shortcuts": {
+   "status": 200,
+   "all_keys": [
+    "ObjectName",
+    "ShortcutID",
+    "ShortcutObjectName",
+    "ShortcutObjectTitle",
+    "ShortcutSort",
+    "ShortcutType",
+    "ShortcutViewType"
+   ],
+   "rows": 12,
+   "employee_fields_with_values": {
+    "ObjectName": 12,
+    "ShortcutObjectName": 12
+   }
+  },
+  "/api/tracking/menus": {
+   "status": 200,
+   "all_keys": [
+    "cboAdmin",
+    "cboJobApplication",
+    "cboReports",
+    "cboReports2",
+    "cboSearch",
+    "function",
+    "item"
+   ],
+   "rows": null
+  },
+  "/api/tracking/customer-menu/first-day": {
+   "status": 200,
+   "all_keys": [
+    "1"
+   ],
+   "rows": null
+  },
+  "/api/tracking/job-app-status": {
+   "status": 200,
+   "all_keys": [],
+   "rows": 0
+  },
+  "/api/tracking/customer-menu": {
+   "status": 200,
+   "all_keys": [
+    "AllHoursIn",
+    "CompanyProfitMargin",
+    "CustBusName",
+    "CustColorFlag",
+    "CustomerID",
+    "PayrollCoColor",
+    "PayrollCoFore",
+    "PayrollCoInitials",
+    "Placeholders",
+    "all_placeholders",
+    "back",
+    "count",
+    "counts",
+    "customers",
+    "fore",
+    "initials",
+    "ok",
+    "setup",
+    "show_job_app",
+    "show_setup",
+    "week_ending"
+   ],
+   "rows": null,
+   "financial_fields_with_values": {
+    "PayrollCoInitials": 1,
+    "PayrollCoColor": 1,
+    "PayrollCoFore": 1
+   },
+   "employee_fields_with_values": {
+    "CustBusName": 1
+   }
+  },
+  "/api/tracking/referral-agencies": {
+   "status": 200,
+   "all_keys": [
+    "id",
+    "name"
+   ],
+   "rows": 21,
+   "employee_fields_with_values": {
+    "name": 21
+   }
+  },
+  "/api/tracking/import-hunter/meta": {
+   "status": 200,
+   "all_keys": [
+    "control",
+    "default",
+    "desc",
+    "field",
+    "fields",
+    "hidden",
+    "hunters",
+    "id",
+    "match",
+    "name",
+    "required",
+    "sort"
+   ],
+   "rows": null,
+   "employee_fields_with_values": {
+    "name": 51
+   }
+  },
+  "/api/tracking/import-hunter/template": {
+   "status": 200,
+   "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "bytes": 1638
+  },
+  "/api/tracking/import-carriers/meta": {
+   "status": 200,
+   "all_keys": [
+    "address",
+    "carrier",
+    "carriers",
+    "control",
+    "default",
+    "desc",
+    "field",
+    "fields",
+    "hidden",
+    "id",
+    "match",
+    "prefix_one",
+    "required",
+    "sort"
+   ],
+   "rows": null,
+   "employee_fields_with_values": {
+    "address": 16
+   }
+  },
+  "/api/tracking/import-carriers/template": {
+   "status": 200,
+   "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "bytes": 1696
+  },
+  "/api/tracking/directions": {
+   "status": 404
+  },
+  "/api/tracking/compare-weeks": {
+   "status": 403
+  },
+  "/api/tracking/edit-salesman-report": {
+   "status": 200,
+   "all_keys": [
+    "ContractSalesmanFullName",
+    "ContractSalesmanID",
+    "CustBusName",
+    "CustomerID",
+    "SalesmanID",
+    "id",
+    "key",
+    "name",
+    "rows",
+    "salesmen"
+   ],
+   "rows": 5,
+   "employee_fields_with_values": {
+    "name": 51,
+    "CustBusName": 5,
+    "ContractSalesmanFullName": 3
+   }
+  },
+  "/api/tracking/ts-history/{employee_id}": {
+   "status": 200,
+   "all_keys": [
+    "AutoTextTimestamp1",
+    "AutoTextTimestamp2",
+    "CustomerBusName",
+    "EmCellCarrierID",
+    "EmMobilePhone",
+    "EmSmartPhone",
+    "EmployeeID",
+    "EmployeeNote",
+    "EmployeeNoteTimestamp",
+    "FullName",
+    "HLinkTimesheetCV",
+    "HLinkTimesheetColorCV",
+    "HoursNote",
+    "TextMsgAddress",
+    "TrackingID",
+    "WeekEndingDate",
+    "address",
+    "carrier",
+    "carriers",
+    "employee",
+    "id",
+    "key",
+    "rows"
+   ],
+   "rows": 7,
+   "employee_fields_with_values": {
+    "address": 16,
+    "CustomerBusName": 7,
+    "FullName": 1
+   }
+  },
+  "/api/tracking/salesmen": {
+   "status": 200,
+   "all_keys": [
+    "email",
+    "first",
+    "id",
+    "name"
+   ],
+   "rows": 22,
+   "employee_fields_with_values": {
+    "first": 22,
+    "name": 22,
+    "email": 11
+   }
+  },
+  "/api/tracking/future-calls": {
+   "status": 404
+  },
+  "/api/tracking/employee-face-sheet/{employee_id}": {
+   "status": 200,
+   "all_keys": [
+    "message",
+    "ok",
+    "restricted",
+    "title"
+   ],
+   "rows": null
+  },
+  "/api/tracking/customer-document/{kind}": {
+   "status": 404
+  },
+  "/api/tracking/timesheet-file/{tracking_id}/{field}": {
+   "status": 404
+  },
+  "/api/tracking/employee-menu": {
+   "status": 200,
+   "all_keys": [
+    "CustBusName",
+    "CustomerID",
+    "EmFirstName",
+    "EmLastName",
+    "EmMobilePhone",
+    "EmQualification",
+    "EmTrade",
+    "EmployeeID",
+    "EmployeeMenuSearchHoldingID",
+    "FullName",
+    "GradeChange",
+    "ReferralAgency",
+    "UniqueID",
+    "WCCDesc",
+    "WeekEndingDate",
+    "key",
+    "rows",
+    "week_ending"
+   ],
+   "rows": 8,
+   "employee_fields_with_values": {
+    "CustBusName": 8,
+    "EmFirstName": 8,
+    "EmLastName": 8,
+    "FullName": 8
+   }
+  },
+  "/api/tracking/s2-list": {
+   "status": 200,
+   "all_keys": [
+    "active",
+    "id",
+    "s2"
+   ],
+   "rows": 2
+  },
+  "/api/tracking/s2-notes/{employee_id}": {
+   "status": 200,
+   "all_keys": [],
+   "rows": 0
+  },
+  "/api/tracking/new-assignment/check": {
+   "status": 403
+  },
+  "/api/tracking/assignment-candidates": {
+   "status": 403
+  },
+  "/api/tracking/employee-notes/{employee_id}": {
+   "status": 200,
+   "all_keys": [
+    "active",
+    "customers",
+    "full_name",
+    "id",
+    "name",
+    "notes",
+    "open_review",
+    "review_types",
+    "types"
+   ],
+   "rows": null,
+   "employee_fields_with_values": {
+    "name": 16,
+    "full_name": 1
+   }
+  },
+  "/api/tracking/employee-assignment-search": {
+   "status": 403
+  },
+  "/api/tracking/future-assignments": {
+   "status": 403
+  },
+  "/api/tracking/transfer/candidates": {
+   "status": 403
+  },
+  "/api/tracking/transfer/customers": {
+   "status": 403
+  },
+  "/api/tracking/transfer/jobs": {
+   "status": 403
+  },
+  "/api/tracking/views/{form}": {
+   "status": 404
+  },
+  "/api/tracking/views/{form}/{view}": {
+   "status": 404
+  },
+  "/api/tracking/assigned-search": {
+   "status": 422
+  },
+  "/api/tracking/duplicate-mobile-phone/{employee_id}": {
+   "status": 422
+  },
+  "/api/tracking/employee-work-history/{employee_id}": {
+   "status": 200,
+   "all_keys": [
+    "AccumulatedReferral",
+    "AccumulatedReferralEmployeeID",
+    "AccumulatedReferralEmployeeName",
+    "AccumulatedReferralStartDate",
+    "AgencyReferralRatePerHr",
+    "AssignWeek",
+    "AssignYear",
+    "AssignmentDate",
+    "BillRate",
+    "CoExpHealthInsPerHr",
+    "CoExpOther3PerHr",
+    "CoExpParkingPerHr",
+    "CoExpSchoolingPerHr",
+    "CoExpSpare1PerHr",
+    "CoExpSpare2PerHr",
+    "CoExpToolsPerHr",
+    "CoExpTravelPerHr",
+    "CoExpVacationPerHr",
+    "CustomerBusName",
+    "CustomerID",
+    "Description",
+    "EmFirstName",
+    "EmGrossPayroll",
+    "EmLastName",
+    "EmMiddle",
+    "EmMobilePhone",
+    "EmployeeAdvanceAmount",
+    "EmployeeID",
+    "EmployeeNotesHistory",
+    "FriHours",
+    "FriStatusFlagID",
+    "GradeChange",
+    "MonHours",
+    "MonStatusFlagID",
+    "OvertimeHours",
+    "PayRate",
+    "PayrollAdjustmentAmount",
+    "PayrollAdjustmentNote",
+    "PayrollAdjustmentOfficeNote",
+    "PayrollCheckNote",
+    "PayrollCoOnSiteColorID",
+    "PayrollCoOnSiteID",
+    "PayrollCoOnSiteInitials",
+    "ProjectID",
+    "ReferralAgency",
+    "ReferralAgencyID",
+    "RegularHours",
+    "Salesman",
+    "SatHours",
+    "SatStatusFlagID",
+    "SickTime",
+    "SiteCity",
+    "SiteName",
+    "SiteState",
+    "SunHours",
+    "SunStatusFlagID",
+    "ThuHours",
+    "ThuStatusFlagID",
+    "TotalHours",
+    "TotalReferralCostPaidToAgent",
+    "TrackMargin",
+    "TueHours",
+    "TueStatusFlagID",
+    "WCC",
+    "WCCDesc",
+    "WedHours",
+    "WedStatusFlagID",
+    "WeekEndingDate",
+    "active",
+    "full_name",
+    "id",
+    "initials",
+    "key",
+    "name",
+    "payroll_cos",
+    "rows",
+    "sort",
+    "unavailable_columns",
+    "years"
+   ],
+   "rows": 419,
+   "financial_fields_with_values": {
+    "PayrollCoOnSiteInitials": 419
+   },
+   "employee_fields_with_values": {
+    "CustomerBusName": 419,
+    "SiteName": 419,
+    "EmLastName": 419,
+    "EmFirstName": 419,
+    "EmMiddle": 419,
+    "SiteCity": 419,
+    "EmployeeNotesHistory": 419,
+    "full_name": 1,
+    "name": 1
+   },
+   "payroll_companies_in_rows": [
+    4
+   ]
+  },
+  "/api/tracking/assigned-search/mode": {
+   "status": 404
+  },
+  "/api/tracking/sick-hours": {
+   "status": 200,
+   "all_keys": [
+    "AssignYear",
+    "CustomerBusName",
+    "DaysWorked",
+    "EmFirstName",
+    "EmLastName",
+    "EmMiddle",
+    "EmMobilePhone",
+    "EmQualification",
+    "EmTrade",
+    "EmployeeID",
+    "FirstDateOnJob",
+    "LastWeekEndingDate",
+    "OpenSickHours",
+    "OvertimeHoursToDate",
+    "PayRate",
+    "PayrollCoOnSiteColorID",
+    "PayrollCoOnSiteID",
+    "PayrollCoOnSiteInitials",
+    "ReferralAgency",
+    "RegularHoursToDate",
+    "SickHoursBalance",
+    "SickHoursBalancePY",
+    "SickHoursEarned",
+    "SickHoursEarnedPY",
+    "SickHoursUsed",
+    "SickHoursUsedPY",
+    "TotalDollars",
+    "TotalHoursToDate",
+    "TravelRate",
+    "ZeroOutHours",
+    "active",
+    "id",
+    "initials",
+    "key",
+    "label",
+    "name",
+    "payroll_cos",
+    "rows",
+    "this_year",
+    "unavailable_columns",
+    "value",
+    "years"
+   ],
+   "rows": 96,
+   "financial_fields_with_values": {
+    "PayrollCoOnSiteInitials": 96,
+    "ReferralAgency": 4
+   },
+   "employee_fields_with_values": {
+    "EmFirstName": 96,
+    "EmLastName": 96,
+    "CustomerBusName": 96,
+    "LastWeekEndingDate": 96,
+    "EmMiddle": 64,
+    "name": 1
+   },
+   "payroll_companies_in_rows": [
+    4
+   ]
+  },
+  "/api/tracking/tracking-search": {
+   "status": 200,
+   "all_keys": [
+    "rows",
+    "this_week"
+   ],
+   "rows": 0
+  },
+  "/api/tracking/tracking-search/customers": {
+   "status": 200,
+   "all_keys": [
+    "customers",
+    "flagship",
+    "id",
+    "name"
+   ],
+   "rows": null,
+   "employee_fields_with_values": {
+    "name": 5
+   }
+  },
+  "/api/tracking/invoice-search/invoices": {
+   "status": 422
+  },
+  "/api/tracking/invoices-by-week": {
+   "status": 403
+  },
+  "/api/tracking/margin-by-week": {
+   "status": 403
+  },
+  "/api/tracking/employee-hours": {
+   "status": 422
+  },
+  "/api/tracking/full-time-employees-by-month": {
+   "status": 200,
+   "all_keys": [
+    "blocked",
+    "id",
+    "initials",
+    "payroll_cos",
+    "rows",
+    "years"
+   ],
+   "rows": 0
+  },
+  "/api/tracking/yearly-revenue": {
+   "status": 403
+  },
+  "/api/tracking/employee-reviews": {
+   "status": 200,
+   "all_keys": [
+    "rows"
+   ],
+   "rows": 0
+  },
+  "/api/tracking/multiple-jobs": {
+   "status": 200,
+   "all_keys": [
+    "rows",
+    "week_ending"
+   ],
+   "rows": 0
+  },
+  "/api/tracking/project-search/current-jobs": {
+   "status": 200,
+   "all_keys": [
+    "rows",
+    "unavailable",
+    "week_ending"
+   ],
+   "rows": 0
+  },
+  "/api/tracking/project-search/jobs": {
+   "status": 400
+  },
+  "/api/tracking/check-weekly-rates": {
+   "status": 403
+  },
+  "/api/tracking/active-customers": {
+   "status": 200,
+   "all_keys": [
+    "rows",
+    "week_ending"
+   ],
+   "rows": 0
+  },
+  "/api/tracking/wcc-on-site": {
+   "status": 200,
+   "all_keys": [
+    "rows",
+    "week_ending"
+   ],
+   "rows": 0
+  },
+  "/api/tracking/vacation-hours": {
+   "status": 200,
+   "all_keys": [
+    "active",
+    "blocked",
+    "id",
+    "initials",
+    "label",
+    "name",
+    "payroll_cos",
+    "rows",
+    "value",
+    "years"
+   ],
+   "rows": 0,
+   "employee_fields_with_values": {
+    "name": 1
+   }
+  },
+  "/api/tracking/contract-report": {
+   "status": 200,
+   "all_keys": [
+    "rows"
+   ],
+   "rows": 0
+  },
+  "/api/tracking/sent/{kind}": {
+   "status": 404
+  },
+  "/api/tracking/email-drafts/{did}/attachment": {
+   "status": 404
+  },
+  "/api/tracking/sent/verify/report": {
+   "status": 200,
+   "content_type": "text/html",
+   "bytes": 22433
+  },
+  "/api/tracking/assigned-search/mls-report": {
+   "status": 200,
+   "content_type": "text/html",
+   "bytes": 21520
+  },
+  "/api/tracking/assigned-search/deleted-report": {
+   "status": 200,
+   "content_type": "text/html",
+   "bytes": 9859
+  },
+  "/api/tracking/report/{name}": {
+   "status": 404
+  },
+  "/api/tracking/{tracking_id}": {
+   "status": 200,
+   "all_keys": [
+    "AssignWeek",
+    "AssignYear",
+    "AssignmentTimestamp",
+    "AssignmentUserName",
+    "BillRate",
+    "BillRateOT",
+    "CalcProfitMargin",
+    "CustomerID",
+    "DirVerified",
+    "DirectionsSentEmail",
+    "DirectionsSentText",
+    "EmGrossPayroll",
+    "EmployeeID",
+    "FriHours",
+    "Grade",
+    "HoursNote",
+    "InvoiceAmount",
+    "MonHours",
+    "OTPayRate",
+    "OvertimeHours",
+    "PayRate",
+    "PayrollCoOnSiteID",
+    "PayrollInfoSent",
+    "Placeholder",
+    "ProjectID",
+    "RegularHours",
+    "SatHours",
+    "SunHours",
+    "ThuHours",
+    "TotalHours",
+    "TrackingID",
+    "TueHours",
+    "WCC",
+    "WedHours",
+    "WeekEndingDate",
+    "customer_name",
+    "employee_name",
+    "payroll_on_site",
+    "site_name",
+    "version"
+   ],
+   "rows": null,
+   "financial_fields_with_values": {
+    "PayrollInfoSent": 1,
+    "payroll_on_site": 1
+   },
+   "employee_fields_with_values": {
+    "DirectionsSentEmail": 1,
+    "employee_name": 1,
+    "customer_name": 1,
+    "site_name": 1,
+    "AssignmentUserName": 1
+   },
+   "payroll_companies_in_rows": [
+    4
+   ]
+  },
+  "/api/accounts-receivable": {
+   "status": 403
+  },
+  "/api/accounts-receivable/filters": {
+   "status": 403
+  },
+  "/api/accounts-receivable/{customer_id}/invoices": {
+   "status": 403
+  },
+  "/api/search/status": {
+   "status": 200,
+   "all_keys": [
+    "customers",
+    "employees",
+    "examples",
+    "mode",
+    "projects"
+   ],
+   "rows": null
+  },
+  "/api/dashboard": {
+   "status": 200,
+   "all_keys": [
+    "action",
+    "ai_mode",
+    "assignments_this_week",
+    "count",
+    "customers_active",
+    "customers_total",
+    "employees_active",
+    "employees_available",
+    "employees_total",
+    "hours",
+    "hours_this_week",
+    "invoice",
+    "invoice_this_week",
+    "licenses_expiring_90d",
+    "margin_this_week",
+    "object_id",
+    "payroll",
+    "payroll_this_week",
+    "projects_active",
+    "projects_total",
+    "recent_activity",
+    "top_trades",
+    "trade",
+    "user",
+    "users_total",
+    "week_ending",
+    "weekly_hours",
+    "when",
+    "workers"
+   ],
+   "rows": null
+  },
+  "/api/system/status": {
+   "status": 403
+  },
+  "/api/audit": {
+   "status": 403
+  },
+  "/api/audit/{entity}/{record_id}": {
+   "status": 404
+  },
+  "/api/sync/runs": {
+   "status": 403
+  },
+  "/api/sync/counts": {
+   "status": 404
+  },
+  "/api/sync/status": {
+   "status": 200,
+   "all_keys": [
+    "age_hours",
+    "applies",
+    "automatic_refresh",
+    "error",
+    "last_run",
+    "last_success_at",
+    "level",
+    "message",
+    "next_expected_at",
+    "refresh_interval_hours",
+    "search_only",
+    "source",
+    "stale",
+    "stale_after_hours",
+    "started_at",
+    "status"
+   ],
+   "rows": null,
+   "employee_fields_with_values": {
+    "last_success_at": 1
+   }
+  },
+  "/api/sync/upload-ping": {
+   "status": 404
+  },
+  "/api/sync/upload/{export_id}": {
+   "status": 404
+  },
+  "/api/sync/uploads": {
+   "status": 403
+  },
+  "/api/sync/writeback": {
+   "status": 404
+  },
+  "/api/menu/locks": {
+   "status": 200,
+   "all_keys": [
+    "items",
+    "locked",
+    "set_at",
+    "set_by",
+    "week_ending"
+   ],
+   "rows": null
+  },
+  "/api/menu/content": {
+   "status": 200,
+   "all_keys": [
+    "history.brand",
+    "history.first_week",
+    "history.handbook_note",
+    "history.org_date",
+    "history.payroll",
+    "history.sql_note",
+    "history.tax_id",
+    "policy.company_address",
+    "policy.company_name",
+    "policy.hillside_ein",
+    "policy.offices",
+    "policy.org_date",
+    "policy.phones",
+    "policy.tax_id"
+   ],
+   "rows": null
+  },
+  "/api/menu/maps": {
+   "status": 200,
+   "all_keys": [
+    "items"
+   ],
+   "rows": null
+  },
+  "/api/menu/tracking-report": {
+   "status": 403
+  },
+  "/api/menu/chromedriver": {
+   "status": 200,
+   "all_keys": [
+    "for_office_chrome",
+    "list_reachable",
+    "office",
+    "stable"
+   ],
+   "rows": null
+  },
+  "/api/menu/writeback": {
+   "status": 403
+  },
+  "/api/menu/documents/{entity}/{entity_id}": {
+   "status": 200,
+   "all_keys": [
+    "items"
+   ],
+   "rows": null
+  },
+  "/api/menu/documents/{entity}/{entity_id}/{kind}": {
+   "status": 404
+  },
+  "/api/menu/searches": {
+   "status": 200,
+   "all_keys": [
+    "items"
+   ],
+   "rows": null
+  },
+  "/api/menu/call-log/{employee_id}": {
+   "status": 200,
+   "all_keys": [
+    "items"
+   ],
+   "rows": null
+  },
+  "/api/health": {
+   "status": 200,
+   "all_keys": [
+    "access_mode",
+    "ai_mode",
+    "app",
+    "build",
+    "database",
+    "demo",
+    "environment",
+    "schema_tables",
+    "site_mode",
+    "status",
+    "web_store",
+    "writes"
+   ],
+   "rows": null
+  },
+  "/api/ready": {
+   "status": 200,
+   "all_keys": [
+    "checks",
+    "database",
+    "environment",
+    "sign_in_store",
+    "status"
+   ],
+   "rows": null
+  },
+  "/api/tracking/assigned-search [mode=job_app]": {
+   "status": 422
+  },
+  "/api/tracking/assigned-search [mode=mls]": {
+   "status": 422
+  },
+  "/api/tracking/assigned-search [mode=tsheets&start=2026-12-11&end=2026-1]": {
+   "status": 422
+  },
+  "/api/tracking/project-search/jobs [mode=Job%20Employees]": {
+   "status": 422
+  },
+  "/api/tracking/project-search/jobs [mode=All%20Jobs]": {
+   "status": 422
+  },
+  "/api/tracking/assigned-search/mode [mode=Employee%20Licenses&week=2026-12-11]": {
+   "status": 422
+  },
+  "/api/tracking/assigned-search/mode [mode=Email%20Addresses&week=2026-12-11&w]": {
+   "status": 422
+  },
+  "/api/tracking/assigned-search/mode [mode=Smart%20Phone&week=2026-12-11&work_]": {
+   "status": 422
+  },
+  "/api/tracking/assigned-search/mode [mode=Face%20Meeting&week=2026-12-11&work]": {
+   "status": 422
+  },
+  "/api/tracking/assigned-search/mode [mode=OSHA&week=2026-12-11&work_date=2026]": {
+   "status": 422
+  },
+  "/api/tracking/assigned-search/mode [mode=Attendance&week=2026-12-11&work_dat]": {
+   "status": 422
+  },
+  "/api/tracking/assigned-search/mode [mode=Deleted%20Employees%20Tracking&week]": {
+   "status": 422
+  },
+  "/api/tracking/employee-hours [kind=week&year=2026]": {
+   "status": 422
+  },
+  "/api/tracking/employee-hours [kind=month&year=2026]": {
+   "status": 422
+  },
+  "/api/tracking/vacation-hours [year=2026]": {
+   "status": 200,
+   "all_keys": [
+    "active",
+    "blocked",
+    "id",
+    "initials",
+    "label",
+    "name",
+    "payroll_cos",
+    "rows",
+    "value",
+    "years"
+   ],
+   "rows": 0,
+   "employee_fields_with_values": {
+    "name": 1
+   }
+  },
+  "/api/tracking/sick-hours [year=*]": {
+   "status": 200,
+   "all_keys": [
+    "AssignYear",
+    "CustomerBusName",
+    "DaysWorked",
+    "EmFirstName",
+    "EmLastName",
+    "EmMiddle",
+    "EmMobilePhone",
+    "EmQualification",
+    "EmTrade",
+    "EmployeeID",
+    "FirstDateOnJob",
+    "LastWeekEndingDate",
+    "OpenSickHours",
+    "OvertimeHoursToDate",
+    "PayRate",
+    "PayrollCoOnSiteColorID",
+    "PayrollCoOnSiteID",
+    "PayrollCoOnSiteInitials",
+    "ReferralAgency",
+    "RegularHoursToDate",
+    "SickHoursBalance",
+    "SickHoursBalancePY",
+    "SickHoursEarned",
+    "SickHoursEarnedPY",
+    "SickHoursUsed",
+    "SickHoursUsedPY",
+    "TotalDollars",
+    "TotalHoursToDate",
+    "TravelRate",
+    "ZeroOutHours",
+    "active",
+    "id",
+    "initials",
+    "key",
+    "label",
+    "name",
+    "payroll_cos",
+    "rows",
+    "this_year",
+    "unavailable_columns",
+    "value",
+    "years"
+   ],
+   "rows": 96,
+   "financial_fields_with_values": {
+    "PayrollCoOnSiteInitials": 96,
+    "ReferralAgency": 4
+   },
+   "employee_fields_with_values": {
+    "EmFirstName": 96,
+    "EmLastName": 96,
+    "CustomerBusName": 96,
+    "LastWeekEndingDate": 96,
+    "EmMiddle": 64,
+    "name": 1
+   },
+   "payroll_companies_in_rows": [
+    4
+   ]
+  },
+  "/api/tracking/employee-work-history/25926 [adjustments=1]": {
+   "status": 200,
+   "all_keys": [
+    "AccumulatedReferral",
+    "AccumulatedReferralEmployeeID",
+    "AccumulatedReferralEmployeeName",
+    "AccumulatedReferralStartDate",
+    "AgencyReferralRatePerHr",
+    "AssignWeek",
+    "AssignYear",
+    "AssignmentDate",
+    "BillRate",
+    "CoExpHealthInsPerHr",
+    "CoExpOther3PerHr",
+    "CoExpParkingPerHr",
+    "CoExpSchoolingPerHr",
+    "CoExpSpare1PerHr",
+    "CoExpSpare2PerHr",
+    "CoExpToolsPerHr",
+    "CoExpTravelPerHr",
+    "CoExpVacationPerHr",
+    "CustomerBusName",
+    "CustomerID",
+    "Description",
+    "EmFirstName",
+    "EmGrossPayroll",
+    "EmLastName",
+    "EmMiddle",
+    "EmMobilePhone",
+    "EmployeeAdvanceAmount",
+    "EmployeeID",
+    "EmployeeNotesHistory",
+    "FriHours",
+    "FriStatusFlagID",
+    "GradeChange",
+    "MonHours",
+    "MonStatusFlagID",
+    "OvertimeHours",
+    "PayRate",
+    "PayrollAdjustmentAmount",
+    "PayrollAdjustmentNote",
+    "PayrollAdjustmentOfficeNote",
+    "PayrollCheckNote",
+    "PayrollCoOnSiteColorID",
+    "PayrollCoOnSiteID",
+    "PayrollCoOnSiteInitials",
+    "ProjectID",
+    "ReferralAgency",
+    "ReferralAgencyID",
+    "RegularHours",
+    "Salesman",
+    "SatHours",
+    "SatStatusFlagID",
+    "SickTime",
+    "SiteCity",
+    "SiteName",
+    "SiteState",
+    "SunHours",
+    "SunStatusFlagID",
+    "ThuHours",
+    "ThuStatusFlagID",
+    "TotalHours",
+    "TotalReferralCostPaidToAgent",
+    "TrackMargin",
+    "TueHours",
+    "TueStatusFlagID",
+    "WCC",
+    "WCCDesc",
+    "WedHours",
+    "WedStatusFlagID",
+    "WeekEndingDate",
+    "active",
+    "full_name",
+    "id",
+    "initials",
+    "key",
+    "name",
+    "payroll_cos",
+    "rows",
+    "sort",
+    "unavailable_columns",
+    "years"
+   ],
+   "rows": 419,
+   "financial_fields_with_values": {
+    "PayrollCoOnSiteInitials": 419
+   },
+   "employee_fields_with_values": {
+    "CustomerBusName": 419,
+    "SiteName": 419,
+    "EmLastName": 419,
+    "EmFirstName": 419,
+    "EmMiddle": 419,
+    "SiteCity": 419,
+    "EmployeeNotesHistory": 419,
+    "full_name": 1,
+    "name": 1
+   },
+   "payroll_companies_in_rows": [
+    4
+   ]
+  },
+  "/api/tracking/employee-work-history/25926 [adjustments=3]": {
+   "status": 200,
+   "all_keys": [
+    "AccumulatedReferral",
+    "AccumulatedReferralEmployeeID",
+    "AccumulatedReferralEmployeeName",
+    "AccumulatedReferralStartDate",
+    "AgencyReferralRatePerHr",
+    "AssignWeek",
+    "AssignYear",
+    "AssignmentDate",
+    "BillRate",
+    "CoExpHealthInsPerHr",
+    "CoExpOther3PerHr",
+    "CoExpParkingPerHr",
+    "CoExpSchoolingPerHr",
+    "CoExpSpare1PerHr",
+    "CoExpSpare2PerHr",
+    "CoExpToolsPerHr",
+    "CoExpTravelPerHr",
+    "CoExpVacationPerHr",
+    "CustomerBusName",
+    "CustomerID",
+    "Description",
+    "EmFirstName",
+    "EmGrossPayroll",
+    "EmLastName",
+    "EmMiddle",
+    "EmMobilePhone",
+    "EmployeeAdvanceAmount",
+    "EmployeeID",
+    "EmployeeNotesHistory",
+    "FriHours",
+    "FriStatusFlagID",
+    "GradeChange",
+    "MonHours",
+    "MonStatusFlagID",
+    "OvertimeHours",
+    "PayRate",
+    "PayrollAdjustmentAmount",
+    "PayrollAdjustmentNote",
+    "PayrollAdjustmentOfficeNote",
+    "PayrollCheckNote",
+    "PayrollCoOnSiteColorID",
+    "PayrollCoOnSiteID",
+    "PayrollCoOnSiteInitials",
+    "ProjectID",
+    "ReferralAgency",
+    "ReferralAgencyID",
+    "RegularHours",
+    "Salesman",
+    "SatHours",
+    "SatStatusFlagID",
+    "SickTime",
+    "SiteCity",
+    "SiteName",
+    "SiteState",
+    "SunHours",
+    "SunStatusFlagID",
+    "ThuHours",
+    "ThuStatusFlagID",
+    "TotalHours",
+    "TotalReferralCostPaidToAgent",
+    "TrackMargin",
+    "TueHours",
+    "TueStatusFlagID",
+    "WCC",
+    "WCCDesc",
+    "WedHours",
+    "WedStatusFlagID",
+    "WeekEndingDate",
+    "active",
+    "full_name",
+    "id",
+    "initials",
+    "key",
+    "name",
+    "payroll_cos",
+    "rows",
+    "sort",
+    "unavailable_columns",
+    "years"
+   ],
+   "rows": 419,
+   "financial_fields_with_values": {
+    "PayrollCoOnSiteInitials": 419
+   },
+   "employee_fields_with_values": {
+    "CustomerBusName": 419,
+    "SiteName": 419,
+    "EmLastName": 419,
+    "EmFirstName": 419,
+    "EmMiddle": 419,
+    "SiteCity": 419,
+    "EmployeeNotesHistory": 419,
+    "full_name": 1,
+    "name": 1
+   },
+   "payroll_companies_in_rows": [
+    4
+   ]
+  }
+ },
+ "writes": {
+  "PUT /api/users/{user_id}/web-access": 403,
+  "POST /api/users": 423,
+  "PUT /api/users/{user_id}": 423,
+  "DELETE /api/users/{user_id}": 423,
+  "POST /api/users/{user_id}/password": 403,
+  "POST /api/employees": 423,
+  "POST /api/employees/check-duplicates": 200,
+  "PUT /api/employees/{employee_id}": 423,
+  "DELETE /api/employees/{employee_id}": 423,
+  "POST /api/employees/{employee_id}/notes": 423,
+  "POST /api/employees/merge": 423,
+  "POST /api/customers": 423,
+  "POST /api/customers/check-duplicates": 200,
+  "PUT /api/customers/{customer_id}": 423,
+  "DELETE /api/customers/{customer_id}": 423,
+  "POST /api/customers/{customer_id}/notes": 423,
+  "POST /api/projects": 423,
+  "PUT /api/projects/{project_id}": 423,
+  "DELETE /api/projects/{project_id}": 423,
+  "POST /api/tracking/kickbacks/{kind}/browse": 423,
+  "POST /api/tracking/kickbacks/{kind}/rows": 423,
+  "PUT /api/tracking/kickbacks/{kind}/rows/{row_id}": 423,
+  "DELETE /api/tracking/kickbacks/{kind}/rows/{row_id}": 423,
+  "POST /api/tracking/kickbacks/{kind}/reset": 423,
+  "POST /api/tracking/kickbacks/{kind}/check": 423,
+  "POST /api/tracking/kickbacks/{kind}/apply": 423,
+  "PUT /api/tracking/wcc-rates-edit/row": 423,
+  "POST /api/tracking/wcc-rates-edit/autofill": 423,
+  "POST /api/tracking/wcc-rates-edit/delete": 423,
+  "PUT /api/tracking/wcc-rates-edit/notes": 423,
+  "POST /api/tracking/wcc-payroll-report/refresh": 423,
+  "POST /api/tracking/email-templates": 423,
+  "POST /api/tracking/email-templates/move": 423,
+  "POST /api/tracking/email-templates/delete": 423,
+  "POST /api/tracking/email-templates/images": 423,
+  "POST /api/tracking/imports/{kind}/read": 423,
+  "POST /api/tracking/imports/{kind}/analyze": 423,
+  "POST /api/tracking/imports/{kind}/check": 423,
+  "POST /api/tracking/imports/{kind}/import": 423,
+  "POST /api/tracking/imports/state-city": 423,
+  "POST /api/tracking/imports/city-state/request-validation": 423,
+  "POST /api/tracking": 423,
+  "POST /api/tracking/bulk": 423,
+  "POST /api/tracking/semus-reset": 423,
+  "POST /api/tracking/copy-forward": 423,
+  "POST /api/tracking/{tracking_id}/end": 423,
+  "POST /api/tracking/delete-selected": 423,
+  "POST /api/tracking/delete-future": 423,
+  "POST /api/tracking/{tracking_id}/grade-change": 423,
+  "POST /api/tracking/customer-week": 423,
+  "POST /api/tracking/unassigned-to-available": 423,
+  "POST /api/tracking/date-time": 422,
+  "POST /api/tracking/refresh": 423,
+  "POST /api/tracking/tracking-export": 423,
+  "POST /api/tracking/pass-code": 423,
+  "POST /api/tracking/help-topics": 423,
+  "PUT /api/tracking/help-topics/{topic_id}": 423,
+  "POST /api/tracking/help-topics/delete": 423,
+  "POST /api/tracking/help-topics/move": 423,
+  "POST /api/tracking/referral-invoices/open": 423,
+  "POST /api/tracking/referral-invoices/email": 423,
+  "POST /api/tracking/office-staff-notes": 423,
+  "PUT /api/tracking/office-staff-notes/{note_id}": 423,
+  "POST /api/tracking/margin-calc/health-quote": 423,
+  "POST /api/tracking/margin-calc/calculate": 423,
+  "POST /api/tracking/customer-menu/reset-colors": 423,
+  "POST /api/tracking/salesman-send-text": 423,
+  "POST /api/tracking/text-verify-on-job": 423,
+  "POST /api/tracking/referral-send-text": 423,
+  "POST /api/tracking/referral-text-directions": 423,
+  "POST /api/tracking/text-directions-salesmen": 423,
+  "POST /api/tracking/import-hours": 423,
+  "POST /api/tracking/import-hunter/read": 423,
+  "POST /api/tracking/import-hunter/check": 423,
+  "POST /api/tracking/import-hunter/import": 423,
+  "POST /api/tracking/import-carriers/read": 423,
+  "POST /api/tracking/import-carriers/analyze": 423,
+  "POST /api/tracking/import-carriers/check": 423,
+  "POST /api/tracking/import-carriers/import": 423,
+  "POST /api/tracking/email-directions-salesmen": 423,
+  "POST /api/tracking/send-directions/rates": 423,
+  "POST /api/tracking/send-directions": 423,
+  "PUT /api/tracking/edit-salesman-report/{customer_id}": 423,
+  "PUT /api/tracking/ts-history/{employee_id}": 423,
+  "PUT /api/tracking/ts-history/hours-note/{tracking_id}": 423,
+  "POST /api/tracking/email-report": 423,
+  "POST /api/tracking/email-vhours": 423,
+  "POST /api/tracking/email-future-calls": 423,
+  "POST /api/tracking/customer-week/ready": 423,
+  "POST /api/tracking/timesheet-file": 423,
+  "POST /api/tracking/customer-hyperlinks/{customer_id}": 423,
+  "POST /api/tracking/{tracking_id}/s2": 423,
+  "PUT /api/tracking/s2-notes/note/{note_id}": 423,
+  "POST /api/tracking/s2-notes/delete": 423,
+  "POST /api/tracking/new-assignment": 423,
+  "PUT /api/tracking/{tracking_id}/referral-agency-name": 423,
+  "POST /api/tracking/employee-notes/{employee_id}": 423,
+  "PUT /api/tracking/employee-notes/note/{note_id}": 423,
+  "POST /api/tracking/employee-notes/{employee_id}/delete": 423,
+  "POST /api/tracking/employee-notes/{employee_id}/review": 423,
+  "PUT /api/tracking/assigned-search/emnote5/{employee_id}": 423,
+  "PUT /api/tracking/assigned-search/health-notes/{employee_id}": 423,
+  "POST /api/tracking/employee-assignment-search/check": 423,
+  "POST /api/tracking/future-assignments": 423,
+  "POST /api/tracking/transfer": 423,
+  "PUT /api/tracking/views/{form}/{view}": 422,
+  "DELETE /api/tracking/views/{form}/{view}": 404,
+  "POST /api/tracking/multiple-jobs/delete-assignments": 423,
+  "POST /api/tracking/check-weekly-rates/salesman": 423,
+  "POST /api/tracking/sent/schedules/email": 423,
+  "POST /api/tracking/sent/verify/email": 423,
+  "POST /api/tracking/email-invoice": 423,
+  "POST /api/tracking/email-drafts/{did}/send": 423,
+  "DELETE /api/tracking/email-drafts/{did}": 423,
+  "POST /api/tracking/sent/invoices/email": 423,
+  "POST /api/tracking/sent/invoices/ready": 423,
+  "POST /api/tracking/sent/invoices/set-all-ready": 423,
+  "PUT /api/tracking/contract-report/{customer_id}/note": 423,
+  "POST /api/tracking/contract-report/open": 423,
+  "POST /api/tracking/assigned-search/export": 422,
+  "POST /api/tracking/assigned-search/live-check": 423,
+  "POST /api/tracking/assigned-search/hl-color": 423,
+  "POST /api/tracking/assigned-search/clear-hl": 423,
+  "POST /api/tracking/assigned-search/auto-text": 423,
+  "POST /api/tracking/assigned-search/send-text": 423,
+  "POST /api/tracking/time-text": 423,
+  "POST /api/tracking/hrs-autotext": 423,
+  "POST /api/tracking/send-as-text": 423,
+  "POST /api/tracking/assigned-search/email-salesman": 423,
+  "PUT /api/tracking/{tracking_id}": 423,
+  "DELETE /api/tracking/{tracking_id}": 423,
+  "POST /api/tracking/presence": 200,
+  "POST /api/tracking/presence/leave": 200,
+  "POST /api/search": 422,
+  "PUT /api/menu/locks/{week}": 403,
+  "POST /api/menu/delete-week": 423,
+  "POST /api/menu/delete-blank-employees": 423,
+  "PUT /api/menu/content/{key}": 403,
+  "POST /api/menu/maps": 403,
+  "PUT /api/menu/maps/{map_id}": 403,
+  "DELETE /api/menu/maps/{map_id}": 403,
+  "POST /api/menu/send-tracking-report": 403,
+  "POST /api/menu/chromedriver/report": 404,
+  "POST /api/menu/searches": 403,
+  "DELETE /api/menu/searches/{search_id}": 403,
+  "POST /api/menu/send-schedule": 403,
+  "POST /api/menu/send-verify-hours": 403,
+  "POST /api/menu/send-hours-autotext": 403,
+  "POST /api/menu/send-employee-message": 403,
+  "POST /api/menu/call-log/last": 422,
+  "POST /api/menu/call-log/{employee_id}": 422
+ },
+ "documents": {
+  "MLS": {
+   "customer documents": 200,
+   "tracking documents": 200,
+   "timesheet file": 404,
+   "customer contract": 404,
+   "face sheet": 200,
+   "employee quick-search entry": 200
+  }
+ },
+ "violations": [],
+ "get_status_counts": {
+  "200": 86,
+  "404": 22,
+  "403": 33,
+  "422": 20,
+  "400": 1
+ },
+ "write_status_counts": {
+  "403": 14,
+  "423": 125,
+  "200": 4,
+  "422": 6,
+  "404": 2
+ },
+ "writes_answered_200": [
+  "POST /api/employees/check-duplicates",
+  "POST /api/customers/check-duplicates",
+  "POST /api/tracking/presence",
+  "POST /api/tracking/presence/leave"
+ ]
+}

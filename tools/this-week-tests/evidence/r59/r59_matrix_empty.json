@@ -1,0 +1,172 @@
+{
+ "scope": {
+  "payroll": [],
+  "unassigned_employees": false,
+  "contract": [],
+  "unassigned_customers": false
+ },
+ "expected": {
+  "employees": 0,
+  "customers": 0,
+  "projects": 0,
+  "assignments": 0
+ },
+ "checks": {
+  "the shared password still enters (link + password)": {
+   "ok": true,
+   "detail": 200
+  },
+  "Employees page: the total never exceeds the visible employees (the page also applies its own status filter)": {
+   "ok": true,
+   "detail": "0 <= 0"
+  },
+  "Employees page: every employee listed is inside the scope": {
+   "ok": true,
+   "detail": "0/0"
+  },
+  "Customers page total": {
+   "ok": true,
+   "detail": "0 vs 0"
+  },
+  "Projects page total": {
+   "ok": true,
+   "detail": "0 vs 0"
+  },
+  "Tracking page total": {
+   "ok": true,
+   "detail": "0 vs 0"
+  },
+  "Dashboard counts follow the scope (employees / customers / projects)": {
+   "ok": true,
+   "detail": "(0, 0, 0)"
+  },
+  "Dashboard money is withheld (SHARED_FINANCIALS=false)": {
+   "ok": true,
+   "detail": ""
+  },
+  "outside the scope: GET /api/tracking/{id} answers 404": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: history-update answers 404": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: tracking documents answers 404": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: timesheet file answers 404": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: customer record answers 404": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: customer documents answers 404": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: customer contract answers 404": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: employee record answers 404/403": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: employee notes answers 404/403": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: face sheet answers 404/403": {
+   "ok": true,
+   "detail": 404
+  },
+  "outside the scope: employee data entry answers 404/403": {
+   "ok": true,
+   "detail": 403
+  },
+  "outside the scope: work history answers 404/403": {
+   "ok": true,
+   "detail": 403
+  },
+  "main screen (6 latest weeks): every row is inside the scope": {
+   "ok": true,
+   "detail": "0 rows seen, 0 outside"
+  },
+  "main screen: customers listed are inside the Contract With scope": {
+   "ok": true,
+   "detail": "0 customers"
+  },
+  "nothing approved: the main screen shows no assignment": {
+   "ok": true,
+   "detail": ""
+  },
+  "nothing approved: the screen says why": {
+   "ok": true,
+   "detail": ""
+  },
+  "financial report yearly-revenue is closed to the shared password": {
+   "ok": true,
+   "detail": 403
+  },
+  "financial report invoices-by-week is closed to the shared password": {
+   "ok": true,
+   "detail": 403
+  },
+  "financial report margin-by-week is closed to the shared password": {
+   "ok": true,
+   "detail": 403
+  },
+  "financial report wcc-rates-edit is closed to the shared password": {
+   "ok": true,
+   "detail": 403
+  },
+  "financial report check-weekly-rates is closed to the shared password": {
+   "ok": true,
+   "detail": 403
+  },
+  "financial report compare-weeks is closed to the shared password": {
+   "ok": true,
+   "detail": 403
+  },
+  "nothing approved: Employee Quick Search / Sick Hours / Assigned Search answer 403": {
+   "ok": true,
+   "detail": ""
+  },
+  "WCC report and Vacation Hours stay closed on the real data": {
+   "ok": true,
+   "detail": ""
+  },
+  "Export View works (200 xlsx)": {
+   "ok": true,
+   "detail": 200
+  },
+  "Export View drops the Pay Rate column": {
+   "ok": true,
+   "detail": ""
+  },
+  "Export View refuses a forged record key": {
+   "ok": true,
+   "detail": 403
+  },
+  "write /api/tracking/save stays refused (423 search-only)": {
+   "ok": true,
+   "detail": 423
+  },
+  "write /api/tracking/tracking-export stays refused (423 search-only)": {
+   "ok": true,
+   "detail": 423
+  },
+  "write /api/employees stays refused (423 search-only)": {
+   "ok": true,
+   "detail": 423
+  },
+  "write /api/tracking stays refused (423 search-only)": {
+   "ok": true,
+   "detail": 423
+  }
+ }
+}

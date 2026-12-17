@@ -260,3 +260,11 @@ def test_export_view_is_the_only_post_the_search_only_site_allows(shared, engine
     good = shared.client.post("/api/tracking/assigned-search/export", headers=shared.h, json={"view": "V", "headers": ["A"], "rows": [["x"]],
                                                                                            "scope": {"form": "Employee Quick Search", "args": {}, "keys": [str(emp)]}})
     assert good.status_code == 403 or good.status_code == 200      # a one-row export whose key set differs from the full list is refused (rows must equal the authorized rows)
+
+
+def test_round_to_larger_follows_vba_format_on_15_significant_digits():
+    """round 59 (Access comparison, Check Weekly Rates): Format(-3.2349999999999994, "#.##") is -3.24 in Access (15 significant digits = -3.235, half away from zero)."""
+    from app.access_reports import round_to_larger
+    assert round_to_larger(-3.2349999999999994, 2) == -3.24
+    assert round_to_larger(3.2349999999999994, 2) == 3.24
+    assert round_to_larger(0.285, 2) == 0.29 and round_to_larger(-0.285, 2) == -0.29 and round_to_larger(2.5, 0) == 3.0 and round_to_larger(None, 2) is None

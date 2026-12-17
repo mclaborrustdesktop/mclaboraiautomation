@@ -37,7 +37,7 @@ ITEMS = ["Check Weekly Rates", "Employee Hours By Week Report", "Employee Hours 
          "Email Addresses", "Smart Phone", "Attendance", "Deleted Employees"]
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = p.chromium.launch(args=["--disable-gpu", "--disable-dev-shm-usage"])
 
     def open_session(email, password=PASSWORD, header=True):
         ctx = b.new_context(viewport={"width": 1920, "height": 1080}, accept_downloads=True, extra_http_headers={"Cf-Access-Jwt-Assertion": gateway_token(email)} if header and email else {})
@@ -67,6 +67,11 @@ with sync_playwright() as p:
         t0 = time.time()
         pg.goto(f"{FE}/tracking/week", wait_until="networkidle")
         pg.wait_for_timeout(2500)
+        notice = None
+        if pg.locator("[role=alertdialog]").count():          # the screen's own notice (nothing approved yet / not set up as a salesman): record it, then close it like a person would
+            notice = " ".join(pg.locator("[role=alertdialog]").first.inner_text().split())[:240]
+            pg.locator("[role=alertdialog] button").first.click()
+            pg.wait_for_timeout(500)
         d = pg.locator('input[data-ax="txtAssignDate"]')
         d.first.click()
         d.first.press("Control+A")
@@ -115,25 +120,50 @@ with sync_playwright() as p:
                 out[item] = {"opened": dlg.count() > 0, "window": dlg.get_attribute("aria-label") if dlg.count() else None, "grid_rows": dlg.locator("tbody tr").count() if dlg.count() else 0,
                              "seconds": round(time.time() - t1, 1)}
             close_all()
+        crashes = []
+
+        def recover(item):                                    # headless Chromium sometimes loses the renderer ("Page crashed") on a refusal-heavy run: record it, open a fresh page of the same session, go on
+            global pg
+            crashes.append(item)
+            out[item] = {"page_crashed": True}
+            pg = ctx.new_page()
+            pg.on("pageerror", lambda e: errors.append(str(e)))
+            pg.goto(f"{FE}/tracking/week", wait_until="networkidle")
+            pg.wait_for_timeout(2500)
+            if pg.locator("[role=alertdialog]").count():
+                pg.locator("[role=alertdialog] button").first.click()
+                pg.wait_for_timeout(500)
         for item in BUTTONS:                                  # windows opened by a button of the main screen
-            close_all()
-            b_ = pg.get_by_role("button", name=item, exact=True)
-            if not b_.count():
-                out[item] = {"button": "not found"}
-                continue
-            t1 = time.time()
-            b_.first.click()
-            observe(item, t1)
+            try:
+                close_all()
+                b_ = pg.get_by_role("button", name=item, exact=True)
+                if not b_.count():
+                    out[item] = {"button": "not found"}
+                    continue
+                t1 = time.time()
+                b_.first.click()
+                observe(item, t1)
+            except Exception as ex:                           # noqa: BLE001
+                if "crash" in str(ex).lower() or "closed" in str(ex).lower():
+                    recover(item)
+                else:
+                    raise
         for item in ITEMS:
             hit = next((o for o in opts if o[1].replace(NB, " ").strip() == item), None) or next((o for o in opts if item.lower() in o[1].replace(NB, " ").lower()), None)
             if not hit:
                 out[item] = {"menu": "not found"}
                 continue
-            close_all()
-            t1 = time.time()
-            pg.locator(f'select[data-ax="{hit[0]}"]').first.select_option(label=hit[1])
-            observe(item, t1)
-        REPORT[ini] = {"customers_in_dropdown": len(_labels) - 1, "ryan_company_listed": has_ryan, "this_week_rows": rows, "menu": out, "page_errors": errors[:3]}
+            try:
+                close_all()
+                t1 = time.time()
+                pg.locator(f'select[data-ax="{hit[0]}"]').first.select_option(label=hit[1])
+                observe(item, t1)
+            except Exception as ex:                           # noqa: BLE001
+                if "crash" in str(ex).lower() or "closed" in str(ex).lower():
+                    recover(item)
+                else:
+                    raise
+        REPORT[ini] = {"page_crashes_in_headless_browser": crashes, "main_screen_notice": notice, "customers_in_dropdown": len(_labels) - 1, "ryan_company_listed": has_ryan, "this_week_rows": rows, "menu": out, "page_errors": errors[:3]}
         check(f"{ini}: no page errors", not errors, str(errors[:2]))
         ctx.close()
     b.close()
