@@ -1,0 +1,102 @@
+{
+ "password alone (no company sign-in) is refused at the Railway origin": {
+  "ok": true,
+  "detail": 403
+ },
+ "plain e-mail header (cf-access-authenticated-user-email) is not an identity": {
+  "ok": true,
+  "detail": 403
+ },
+ "x-forwarded-email header is not an identity": {
+  "ok": true,
+  "detail": 403
+ },
+ "a token signed with someone else's key is refused": {
+  "ok": true,
+  "detail": 401
+ },
+ "a token for a different Access application (audience) is refused": {
+  "ok": true,
+  "detail": 401
+ },
+ "a token from a different Cloudflare team (issuer) is refused": {
+  "ok": true,
+  "detail": 401
+ },
+ "an expired token is refused": {
+  "ok": true,
+  "detail": 401
+ },
+ "an unsigned (alg none) token is refused": {
+  "ok": true,
+  "detail": 401
+ },
+ "a valid token for an e-mail that is not a staff record is refused": {
+  "ok": true,
+  "detail": 403
+ },
+ "second factor: right person, wrong shared password is refused": {
+  "ok": true,
+  "detail": 401
+ },
+ "second factor: RMV with the right shared password signs in": {
+  "ok": true,
+  "detail": 200
+ },
+ "second person (EOH) with the right shared password signs in": {
+  "ok": true,
+  "detail": 200
+ },
+ "RMV's session acts as RMV": {
+  "ok": true,
+  "detail": 200
+ },
+ "EOH's session acts as EOH": {
+  "ok": true,
+  "detail": 200
+ },
+ "protected window works for both authorized users: /api/tracking/empl-quick-search": {
+  "ok": true,
+  "detail": "RMV 200, EOH 200"
+ },
+ "protected window works for both authorized users: /api/tracking/sick-hours": {
+  "ok": true,
+  "detail": "RMV 200, EOH 200"
+ },
+ "protected window works for both authorized users: /api/tracking/assigned-search/mode": {
+  "ok": true,
+  "detail": "RMV 200, EOH 200"
+ },
+ "a session token replayed at the origin WITHOUT the company sign-in is refused: /api/auth/me": {
+  "ok": true,
+  "detail": 401
+ },
+ "a session token replayed at the origin WITHOUT the company sign-in is refused: /api/tracking/empl-quick-search": {
+  "ok": true,
+  "detail": 401
+ },
+ "a session token replayed at the origin WITHOUT the company sign-in is refused: /api/tracking/sick-hours": {
+  "ok": true,
+  "detail": 401
+ },
+ "a session token replayed at the origin WITHOUT the company sign-in is refused: /api/tracking/assigned-search/mode": {
+  "ok": true,
+  "detail": 401
+ },
+ "a session token plus a plain e-mail header (no signed token) is refused": {
+  "ok": true,
+  "detail": 401
+ },
+ "RMV's session token with EOH's signed identity is refused (no borrowing)": {
+  "ok": true,
+  "detail": 401
+ },
+ "a signed company identity alone (no password session) is refused": {
+  "ok": true,
+  "detail": 401
+ },
+ "protected window without the password session is refused": {
+  "ok": true,
+  "detail": 401
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "shared password alone signs in again (today's behaviour)": {
+  "ok": true,
+  "detail": 200
+ },
+ "statuses": {
+  "/api/tracking/empl-quick-search": 403,
+  "/api/tracking/sick-hours": 403,
+  "/api/tracking/assigned-search/mode": 403,
+  "/api/tracking/employee-work-history/1": 403,
+  "/api/tracking/duplicate-mobile-phone/1": 403,
+  "/api/tracking/wcc-payroll-report/init": 403,
+  "/api/tracking/vacation-hours": 403,
+  "/api/tracking/employees-on-site": 422,
+  "/api/tracking/employee-data-entry/1": 403
+ },
+ "/api/tracking/wcc-payroll-report/init stays closed on the real data": {
+  "ok": true,
+  "detail": 403
+ },
+ "/api/tracking/vacation-hours stays closed on the real data": {
+  "ok": true,
+  "detail": 403
+ },
+ "exposure_sample_rows": 16,
+ "exposure": {
+  "menu documents (customer)": {
+   "200": 16
+  },
+  "menu documents (tracking)": {
+   "200": 16
+  },
+  "timesheet file": {
+   "404": 16
+  },
+  "customer contract": {
+   "200": 16
+  },
+  "job info": {
+   "200": 16
+  },
+  "face sheet": {
+   "200": 16
+  },
+  "customer record": {
+   "200": 16
+  }
+ },
+ "writes stay refused (search-only)": {
+  "ok": true,
+  "detail": 423
+ }
+}

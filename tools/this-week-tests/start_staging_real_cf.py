@@ -15,7 +15,8 @@ import socket
 import sys
 from pathlib import Path
 
-BACKEND = Path(__file__).resolve().parents[2] / "backend"
+BACKEND = Path(os.environ.get("R56_BACKEND") or Path(__file__).resolve().parents[2] / "backend")   # R56_BACKEND: a different backend folder (rollback test of the previous release)
+INDIVIDUAL = os.environ.get("R56_INDIVIDUAL", "true")   # "false" rehearses the rollback that switches individual authentication off
 PASSWORD = "Staging-Release-Candidate-2026"
 TEAM, AUD = "mclabor-staging.cloudflareaccess.com", "aud-tag-staging-0123456789"
 
@@ -43,7 +44,7 @@ def main() -> None:
     os.environ.update(DATA_SOURCE="staging", STAGING_DATABASE_URL=pg, WEB_AUTH_DATABASE_URL=pg, JWT_SECRET="staging-release-candidate-secret-not-production", ACCESS_MODE="passcode",
                       ANTHROPIC_API_KEY="", MCLABOR_ENV_FILE="none", SEED_ON_STARTUP="false", SITE_MODE="search-only", SYNC_EXPECTED_SOURCE="COMP-27/McLabor via Access export",
                       SITE_DEFAULT_USER="RMV", GATEWAY_PLATFORM="cloudflare-access", CLOUDFLARE_ACCESS_TEAM_DOMAIN=TEAM, CLOUDFLARE_ACCESS_AUD=AUD,
-                      REQUIRE_GATEWAY_IDENTITY="true", REQUIRE_INDIVIDUAL_IDENTITY="true", SITE_LOCK_FAILURES="100000", ACCESS_SEAT_LIMIT="1000",
+                      REQUIRE_GATEWAY_IDENTITY=INDIVIDUAL, REQUIRE_INDIVIDUAL_IDENTITY=INDIVIDUAL, SITE_LOCK_FAILURES="100000", ACCESS_SEAT_LIMIT="1000",
                       CORS_ORIGINS="http://localhost:3000,http://127.0.0.1:3000")
     for k in ("DATABASE_URL", "STAGING_DB_SERVER", "DB_SHAPE", "REQUIRED_SCHEMA_JSON", "SCHEMA_CSV_DIR", "SITE_PASSWORD_HASH", "FACE_SHEET_ENABLED"):
         os.environ.pop(k, None)
