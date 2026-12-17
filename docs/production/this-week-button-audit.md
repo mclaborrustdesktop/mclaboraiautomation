@@ -5,7 +5,7 @@ Every visible command / toggle button of the forms reachable from the 71 visible
 **State rules.** VERIFIED = the website control exists AND a browser suite presses it and asserts the effect against the Access VBA / query behaviour (never just 'a window opened'); the modes it was asserted in are listed. PARTIAL = the control exists but its effect is not asserted, or it is limited (stated). BLOCKED = the entry's data or action is withheld, with its CATEGORY. NOT IMPLEMENTED = no website control, or the website's own page replaces the Access form.
 **Access parity.** 'from the exported VBA / queries' means the expected behaviour was read from the Access export; the buttons were NOT run in Access. The direct Access comparisons (saved queries executed in real Access, geometry of the real forms) are in this-week-access-inventory.md.
 
-**Totals (701 form x button): VERIFIED 249, PARTIAL 21, BLOCKED 430, NOT IMPLEMENTED 1.**
+**Totals (701 form x button): VERIFIED 251, PARTIAL 20, BLOCKED 430, NOT IMPLEMENTED 0.**
 
 | State | Category | Buttons |
 |---|---|---|
@@ -13,11 +13,10 @@ Every visible command / toggle button of the forms reachable from the 71 visible
 | BLOCKED | Intentional security restriction | 110 |
 | BLOCKED | Pending owner approval | 256 |
 | BLOCKED | Unavailable database fields | 59 |
-| NOT IMPLEMENTED | Unbuilt but technically implementable | 1 |
 | PARTIAL | Disabled write-back | 1 |
-| PARTIAL | Implementation limitation | 4 |
+| PARTIAL | Implementation limitation | 3 |
 | PARTIAL | Pending owner approval | 16 |
-| VERIFIED | - | 249 |
+| VERIFIED | - | 251 |
 
 ## Blocked entries: the exact reason and what would unblock them
 
@@ -117,16 +116,16 @@ entries: Attendance, Deleted Employees, Email Addresses, Employee Licenses, Face
 | Toggle48 | Co Verify Not In | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
 | Toggle49 | Co Verify In | no handler found |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
 | cmdAction | OK | closes, prompts |  |  | asserted in: Attendance, Deleted Employees, Email Addresses, Employee Licenses, Job App Problems, Smart Phone, T Sheets  | VERIFIED |  |
-| cmdCancel | Cancel | closes, prompts |  |  | asserted in: Attendance, Deleted Employees, Email Addresses, Employee Licenses, Job App Problems, Smart Phone, T Sheets  | VERIFIED |  |
+| cmdCancel | Cancel | closes, prompts |  |  | asserted in: Attendance, Deleted Employees, Email Addresses, Employee Licenses, Employee Work History, Job App Problems, | VERIFIED |  |
 | cmdClearHL | Clear HL | queries / writes, prompts | yes |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
 | cmdClearSelect | Clear | queries / writes, prompts, refreshes | yes |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
 | cmdCurrentWeekVsRefresh | Refresh | prompts, refreshes |  |  | asserted in: Deleted Employees | VERIFIED |  |
 | cmdDeleteView | Delete View | queries / writes, prompts, refreshes | yes |  | asserted in: Attendance, Deleted Employees, Email Addresses, Employee Licenses, Job App Problems, Smart Phone, T Sheets  | VERIFIED |  |
 | cmdEmailAllHoursNotIn | Email All Hours Not In | prompts |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
 | cmdEmailAllTSheetsNotIn | Email All T Sheets Not In | prompts |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
-| cmdExportView | Export View | export, filters, prompts | yes |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
+| cmdExportView | Export View | export, filters, prompts | yes |  | asserted in: Employee Work History, T Sheets HL Tracking | VERIFIED |  |
 | cmdHLinkTimesheetBrowse | Browse | queries / writes, prompts | yes | tracking.edit + production write-back enabled (refused 423 while the site is search-only) | asserted in: T Sheets HL Tracking; the website states the limitation | PARTIAL | Implementation limitation: Browse picks a timesheet file on the office drives and links it to the HL field; it is don |
-| cmdHelp | &Help | no handler found |  |  | asserted in: Attendance, Deleted Employees, Email Addresses, Employee Licenses, Job App Problems, Smart Phone, T Sheets  | VERIFIED |  |
+| cmdHelp | &Help | no handler found |  |  | asserted in: Attendance, Deleted Employees, Email Addresses, Employee Licenses, Employee Work History, Job App Problems, | VERIFIED |  |
 | cmdNoLiveCheck | No Live Check | queries / writes, prompts | yes |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
 | cmdQuickRefresh | Quick Refresh | queries, prompts, refreshes |  |  | asserted in: T Sheets HL Tracking | VERIFIED |  |
 | cmdRefresh | Refresh | queries / writes, prompts, refreshes | yes |  | asserted in: Attendance, Deleted Employees, Email Addresses, Employee Licenses, Job App Problems, Smart Phone, T Sheets  | VERIFIED |  |
@@ -300,7 +299,7 @@ entries: Employee Advance Report
 | tglView05 | View 05 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeAdvances, tblPayrollAdjustments.EmployeeAdvanceID, g | BLOCKED | Pending owner approval: owner approval of 2 tables + 1 column |
 | tglView06 | View 06 | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry answers with its restriction message; no data: tblEmployeeAdvances, tblPayrollAdjustments.EmployeeAdvanceID, g | BLOCKED | Pending owner approval: owner approval of 2 tables + 1 column |
 
-## frmEmployeeDataEntry - 38 BLOCKED, 6 VERIFIED, 1 NOT IMPLEMENTED, 1 PARTIAL
+## frmEmployeeDataEntry - 38 BLOCKED, 8 VERIFIED
 entries: New Employee MLS, New SUB
 
 | Button | Caption | Expected (Access) | Writes | Permission | Actual (website) | State | Category / gap |
@@ -319,7 +318,7 @@ entries: New Employee MLS, New SUB
 | cmdDeleteTextHistory | Delete Text History | no handler found |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented) | BLOCKED | Intentional security restriction: the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailS |
 | cmdEditEmFullName | Edit | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented) | BLOCKED | Intentional security restriction: the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailS |
 | cmdEmployeeDuplicate | Is Duplicate? | queries, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented) | BLOCKED | Intentional security restriction: the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailS |
-| cmdEmployeeWorkHistory | Work History | opens frmAssignedEmployeeSearch, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented) | NOT IMPLEMENTED | Unbuilt but technically implementable: the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailS |
+| cmdEmployeeWorkHistory | Work History | opens frmAssignedEmployeeSearch, prompts |  |  | a browser test clicks the control and asserts the effect: opens frmAssignedEmployeeSearch in its Employee Work History m | VERIFIED |  |
 | cmdFormLetter | Form Letter | opens frmFormLetterEmployee, queries, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented) | BLOCKED | Intentional security restriction: the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailS |
 | cmdHelp | &Help | no handler found |  |  | a browser test clicks the control and asserts the effect: dialogs 1 -> 2 | VERIFIED |  |
 | cmdJobApplicationScreen | Job Application Screen | opens frmJobApplication, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented) | BLOCKED | Intentional security restriction: the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailS |
@@ -328,7 +327,7 @@ entries: New Employee MLS, New SUB
 | cmdPopulateAll | Populate All | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented) | BLOCKED | Intentional security restriction: the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailS |
 | cmdPrevious | Previous | prompts |  |  | a browser test clicks the control and asserts the effect: Bob | VERIFIED |  |
 | cmdSave | Save | queries, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented) | BLOCKED | Intentional security restriction: the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailS |
-| cmdSearchDuplicates | Search Duplicates | opens frmEmployeeSearch3, prompts, refreshes |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the button works as Access does up to its target; the target is the website's own employee search, not frmEmployeeSearch | PARTIAL | Implementation limitation: the Access duplicate filter of frmEmployeeSearch3 is not mirrored |
+| cmdSearchDuplicates | Search Duplicates | opens frmEmployeeSearch3, prompts, refreshes |  |  | a browser test clicks the control and asserts the effect: opens the Duplicate Mobile Phone list (frmEmployeeSearch3 filt | VERIFIED |  |
 | cmdSeeRegularSUB | See Regular / SUB | prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented) | BLOCKED | Intentional security restriction: the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailS |
 | cmdShortcuts | &Shortcuts | no handler found |  |  | a browser test clicks the control and asserts the effect: No Shortcuts: 'No Shortcuts\nThere are no shortcuts for this s | VERIFIED |  |
 | cmdUIHistory | H | opens frmEmployeeOnUnemploymentNotesEdit, prompts |  | tracking.view; payroll-company permissions where Access joins qryPayrollCoOnSitePermissions | the entry opens the website's own employee page; the Access form is not mirrored (and is not counted as implemented) | BLOCKED | Intentional security restriction: the form edits the employee master record; its core fields are restricted or unapproved in the mirror (tblEmployee.SSNum, EmAddress, EmMailS |

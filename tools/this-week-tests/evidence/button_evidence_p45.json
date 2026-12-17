@@ -44,19 +44,37 @@
  {
   "form": "frmEmployeeDataEntry",
   "mode": "Employees",
-  "button": "cmdSearchDuplicates",
+  "button": "cmdSearchDuplicates (states why the list is withheld)",
   "ok": true,
-  "limitation": true,
-  "detail": "opens the website's employee search, not frmEmployeeSearch3 filtered to the duplicates"
+  "detail": "Cannot Search Duplicates: Cannot Search Duplicates\nThe list of duplicates needs the 'Include Admin-Only Re"
  },
  {
   "form": "frmEmployeeDataEntry",
   "mode": "Employees",
-  "button": "cmdEmployeeWorkHistory (stated: not mirrored)",
+  "button": "cmdSearchDuplicates (opens the Duplicate Mobile Phone list)",
   "ok": true,
-  "detail": "Work History",
-  "blocked": true,
-  "category": "Implementation limitation"
+  "detail": "1 row(s)"
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "cmdSearchDuplicates",
+  "ok": true,
+  "detail": "opens the Duplicate Mobile Phone list (frmEmployeeSearch3 filtered to the mobile phone); states why it is withheld without the admin-only permission"
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "cmdEmployeeWorkHistory (opens the Employee Work History window)",
+  "ok": true,
+  "detail": "windows 1"
+ },
+ {
+  "form": "frmEmployeeDataEntry",
+  "mode": "Employees",
+  "button": "cmdEmployeeWorkHistory",
+  "ok": true,
+  "detail": "opens frmAssignedEmployeeSearch in its Employee Work History mode (every button of that window: tw_pass46)"
  },
  {
   "form": "frmEmployeeDataEntry",

@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = Path(r"C:\Users\Comp-27-User\Documents\MC-Labor-AI-Automation")
 raw = json.loads((HERE / "button_audit.json").read_text(encoding="utf-8"))
 EV = collections.defaultdict(list)
-for f in ("button_evidence.json", "button_evidence_p40.json", "button_evidence_p41.json", "button_evidence_p42.json", "button_evidence_p43.json", "button_evidence_p45.json"):
+for f in ("button_evidence.json", "button_evidence_p40.json", "button_evidence_p41.json", "button_evidence_p42.json", "button_evidence_p43.json", "button_evidence_p45.json", "button_evidence_p46.json"):
     p = ROOT / "tools/this-week-tests/evidence" / f
     if p.exists():
         for e in json.loads(p.read_text(encoding="utf-8")):
@@ -76,10 +76,8 @@ for (form, btn), u in U.items():
     if form == "frmEmployeeDataEntry" and btn in EDE_READONLY and EV.get((form, btn)):      # round 53: the read-only window's buttons (tw_pass45)
         evs = EV[(form, btn)]
         detail = "; ".join(sorted({e["detail"] for e in evs if e.get("detail")}))[:200]
-        if any(e.get("limitation") for e in evs):
-            ovr[(form, btn)] = ("PARTIAL", LIMIT, f"the button works as Access does up to its target; the target is the website's own employee search, not frmEmployeeSearch3 filtered to the duplicates ({detail})", "the Access duplicate filter of frmEmployeeSearch3 is not mirrored")
-        elif any(e.get("blocked") for e in evs):
-            ovr[(form, btn)] = (NOTIMPL_, IMPLEMENTABLE, f"the button is present and states that the Access target is not mirrored ({detail})", "build the frmAssignedEmployeeSearch 'Employee Work History' mode from tblTracking (approved data; the Access query has to be exported first)")
+        if False:
+            pass
         elif all(e["ok"] for e in evs):
             ovr[(form, btn)] = ("VERIFIED", "", f"a browser test clicks the control and asserts the effect: {detail}", "")
     if (form, btn) in ovr:

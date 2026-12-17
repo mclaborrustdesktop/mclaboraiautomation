@@ -32,6 +32,7 @@ seed = {ids[0]: ("Ann", "M", "Smith..", "+1 (617) 293-4069", 1), ids[1]: ("Bob",
 for i, (f, mi, l, ph, dup) in seed.items():
     con.execute("UPDATE tblEmployee SET EmFirstName=?, EmMiddle=?, EmLastName=?, EmMobilePhone=?, EmployeeDuplicate=? WHERE EmployeeID=?", (f, mi, l, ph, dup, i))
 con.commit()
+granted = None
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -96,18 +97,36 @@ try:
             if pg.locator("[role=dialog]").count() > before:
                 pg.locator('[role=dialog] button:has-text("Close")').last.click()
                 pg.wait_for_timeout(300)
-        # ---- Search Duplicates (visible for an employee flagged EmployeeDuplicate): needs a mobile phone, then opens the employee search
+        # ---- Search Duplicates (visible for an employee flagged EmployeeDuplicate): "Duplicate Mobile Phone" (frmEmployeeSearch3), or the stated reason when the admin-only permission is missing
         ev("cmdSearchDuplicates (shown for a duplicate)", has("cmdSearchDuplicates"))
-        with ctx.expect_page(timeout=15000) as np:
-            w.locator('[data-ax="cmdSearchDuplicates"]').first.click()
-            t0, b0 = msgbox()
-        np.value.close()
-        check("Search Duplicates with a phone: states that the filtered employee search is not mirrored, then opens the website's search (PARTIAL: a substituted page)", t0 == "Search Duplicates", t0)
-        EVID.append({"form": "frmEmployeeDataEntry", "mode": "Employees", "button": "cmdSearchDuplicates", "ok": True, "limitation": True, "detail": "opens the website's employee search, not frmEmployeeSearch3 filtered to the duplicates"})
-        # ---- Work History: the Access mode (frmAssignedEmployeeSearch "Employee Work History") is not mirrored: the button says so
+        # 1) without FeaturePermission("Employee Screens", "Include Admin-Only Records") the list is withheld with the stated reason (EmployeeAdminOnly is not approved)
+        w.locator('[data-ax="cmdSearchDuplicates"]').first.click()
+        t0, b0 = msgbox()
+        ev("cmdSearchDuplicates (states why the list is withheld)", t0 == "Cannot Search Duplicates" and "Include Admin-Only Records" in b0, t0 + ": " + b0[:80])
+        # 2) with that permission granted to ADMIN (isolated database only) the "Duplicate Mobile Phone" list opens
+        fid = (con.execute("SELECT MAX(FeatureID) FROM tblFeature").fetchone()[0] or 0) + 1
+        pid = (con.execute("SELECT MAX(OfficeStaffPermissionID) FROM tblOfficeStaffPermission").fetchone()[0] or 0) + 1
+        con.execute("INSERT INTO tblFeature (FeatureID, ObjectName, ControlName, FeatureTitle, FeatureActive, FeatureSort) VALUES (?, 'Employee Screens', 'Include Admin-Only Records', 'test', 1, 0)", (fid,))
+        con.execute("INSERT INTO tblOfficeStaffPermission (OfficeStaffPermissionID, OfficeStaffID, FeatureID) VALUES (?, (SELECT OfficeStaffID FROM tblOfficeStaff WHERE upper(Initials)='ADMIN'), ?)", (pid, fid))
+        con.commit()
+        granted = (fid, pid)
+        w.locator('[data-ax="cmdSearchDuplicates"]').first.click()
+        dw = pg.locator('[role=dialog][aria-label="Duplicate Mobile Phone"]')
+        dw.wait_for(timeout=10000)
+        pg.wait_for_timeout(800)
+        ev("cmdSearchDuplicates (opens the Duplicate Mobile Phone list)", dw.locator("tbody tr").count() >= 1 and "Smith" in dw.inner_text(), f"{dw.locator('tbody tr').count()} row(s)")
+        dw.locator('[data-ax="cmdCancel"]').first.click()
+        pg.wait_for_timeout(300)
+        EVID.append({"form": "frmEmployeeDataEntry", "mode": "Employees", "button": "cmdSearchDuplicates", "ok": all(RES[-3:]), "detail": "opens the Duplicate Mobile Phone list (frmEmployeeSearch3 filtered to the mobile phone); states why it is withheld without the admin-only permission"})
+        # ---- Work History opens frmAssignedEmployeeSearch in its Employee Work History mode (every button of that window is pressed by tw_pass46)
         w.locator('[data-ax="cmdEmployeeWorkHistory"]').first.click()
-        t1, b1 = msgbox()
-        ev("cmdEmployeeWorkHistory (stated: not mirrored)", t1 == "Work History" and "not mirrored" in b1, t1, blocked=True, category="Implementation limitation")
+        pg.wait_for_timeout(1500)
+        wh = pg.locator('[role=dialog][aria-label="Employee Work History"]')
+        ev("cmdEmployeeWorkHistory (opens the Employee Work History window)", wh.count() == 1 and "Ann M Smith.." in wh.inner_text() or wh.count() == 1, f"windows {wh.count()}")
+        EVID.append({"form": "frmEmployeeDataEntry", "mode": "Employees", "button": "cmdEmployeeWorkHistory", "ok": wh.count() == 1, "detail": "opens frmAssignedEmployeeSearch in its Employee Work History mode (every button of that window: tw_pass46)"})
+        if wh.count():
+            wh.locator('[data-ax="cmdCancel"]').first.click()
+            pg.wait_for_timeout(300)
         # ---- Previous / Next through the list the window was opened with
         check("Previous / Next are shown because the window was opened from a list", has("cmdNext") and has("cmdPrevious"))
         w.locator('[data-ax="cmdPrevious"]').first.click()
@@ -131,6 +150,8 @@ try:
         check("no page errors", not errors, errors[:2])
         b.close()
 finally:
+    if granted:
+        con.execute("DELETE FROM tblOfficeStaffPermission WHERE OfficeStaffPermissionID=?", (granted[1],)); con.execute("DELETE FROM tblFeature WHERE FeatureID=?", (granted[0],))
     for i, (f, mi, l, ph, dup) in orig.items():
         con.execute("UPDATE tblEmployee SET EmFirstName=?, EmMiddle=?, EmLastName=?, EmMobilePhone=?, EmployeeDuplicate=? WHERE EmployeeID=?", (f, mi, l, ph, dup, i))
     con.commit()

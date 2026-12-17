@@ -83,25 +83,47 @@ def _latest_tracking(db: Session) -> dict:
     return out
 
 
+def _bulk(db: Session, tracks) -> tuple[dict, dict, dict, dict]:
+    """The employees, jobs, customer names and customer weeks the given tracking records point to, read in chunks of 500 ids (no tuple IN: it must run on SQL Server too)."""
+    tracks = list(tracks)
+
+    def chunks(ids):
+        ids = sorted({i for i in ids if i is not None})
+        for i in range(0, len(ids), 500):
+            yield ids[i:i + 500]
+    emps, projs, custs, cws = {}, {}, {}, {}
+    for c in chunks(t.EmployeeID for t in tracks):
+        emps.update({e.EmployeeID: e for e in db.execute(select(m.Employee).where(m.Employee.EmployeeID.in_(c))).scalars()})
+    for c in chunks(t.ProjectID for t in tracks):
+        projs.update({p.ProjectID: p for p in db.execute(select(m.Project).where(m.Project.ProjectID.in_(c))).scalars()})
+    years = sorted({t.AssignYear for t in tracks if t.AssignYear is not None})
+    for c in chunks(t.CustomerID for t in tracks):
+        custs.update(dict(db.execute(select(m.Customer.CustomerID, m.Customer.CustBusName).where(m.Customer.CustomerID.in_(c))).all()))
+        for w in db.execute(select(m.CustomerWeek).where(m.CustomerWeek.CustomerID.in_(c), m.CustomerWeek.AssignYear.in_(years or [-1]))).scalars():
+            cws[(w.CustomerID, w.AssignWeek, w.AssignYear)] = w
+    return emps, projs, custs, cws
+
+
 def job_app_problems(db: Session, *, mls: bool, assigned_status_id: int) -> list[dict]:
     lk = _lookups(db)
     latest = _latest_tracking(db)                             # the MAX tracking record per employee / payroll co
     from sqlalchemy import func
 
     note_counts = dict(db.execute(select(m.EmployeeNote.EmployeeID, func.count(m.EmployeeNote.EmployeeNoteID)).group_by(m.EmployeeNote.EmployeeID)).all())      # one query instead of one per row
-    cache: dict = {}
     out = []
+    # bulk reads (one query per 500 ids instead of one per row): the employees, jobs, customers and customer weeks of the winning tracking records
+    emps, projs, custs, cws = _bulk(db, latest.values())
     for epc in db.execute(select(m.EmployeePayrollCoOnSite)).scalars():
         t = latest.get((epc.EmployeeID, epc.PayrollCoOnSiteID))
         pc = lk["pco"].get(epc.PayrollCoOnSiteID)
         if t is None or pc is None:                          # INNER JOIN tblProject / tblPullDownPayrollCoOnSite
             continue
-        e, p = t.employee, t.project
+        e, p = emps.get(t.EmployeeID), projs.get(t.ProjectID)
         if e is None or p is None:
             continue
         if mls and e.EmEmployeeStatusID != assigned_status_id:   # WHERE EmEmployeeStatusID = 17
             continue
-        cw = _cw(db, cache, t)
+        cw = cws.get((t.CustomerID, t.AssignWeek, t.AssignYear))
         if cw is None:                                        # INNER JOIN tblCustomerWeeks
             continue
         sm = lk["sm"].get(cw.CustomerWeekSalesmanID)
@@ -110,7 +132,7 @@ def job_app_problems(db: Session, *, mls: bool, assigned_status_id: int) -> list
         r = {"key": f"{epc.EmployeeID}-{epc.PayrollCoOnSiteID}", "EmployeeID": e.EmployeeID, "PayrollCoOnSiteID": epc.PayrollCoOnSiteID,
              "PayrollCoOnSiteInitials": pc.PullDownPayrollCoOnSiteInitials, "PayrollCoOnSiteColorID": getattr(pc, "PullDownPayrollCoOnSiteColorID", None),
              "AssignWeek": t.AssignWeek, "AssignYear": t.AssignYear, "CustomerID": t.CustomerID, "ProjectID": t.ProjectID,
-             "CustomerBusName": t.customer.CustBusName if t.customer else None,
+             "CustomerBusName": custs.get(t.CustomerID),
              "Salesman": f"{sm.PullDownSalesmanFName} {sm.PullDownSalesmanLName}" if sm else " ",
              "SiteName": p.SiteName, "SiteStreet": p.SiteStreet, "SiteCity": p.SiteCity, "SiteState": p.SiteState,
              "SiteForemanName": fm.CustomerForeman if fm else None, "SiteForemanPhone": fm.CustomerForemanPhone if fm else None,

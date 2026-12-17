@@ -637,8 +637,112 @@ def _projectmodes(wr):
         report("Project Search: " + mode, len(acc), len(web), diffs, f"(the {qname} saved query ran in Access; unapproved columns NULL" + ("; restricted to the staff member's payroll companies" if mode == "Job Employees" else "") + ")")
 
 
+# ============================================================================ Employee Work History (round 54): the three saved queries in real Access
+def _sqltype(t):
+    t = (t or "").upper()
+    return "l" if t.startswith("INT") or t == "BIGINT" else "d" if any(k in t for k in ("FLOAT", "NUMERIC", "DECIMAL", "REAL")) else "t" if "DATE" in t else "b" if "BOOL" in t else "m" if "TEXT" in t else "s"
+
+
+def workhistory():
+    import sqlite3 as _s3
+    wr = _s3.connect(DB)
+    # the demo data has no payroll adjustments: seed some in the ISOLATED test database (two for one week), remove them afterwards
+    emp = q("SELECT EmployeeID FROM tblTracking GROUP BY EmployeeID ORDER BY COUNT(*) DESC LIMIT 1")[0][0]
+    wk = q("SELECT AssignWeek, AssignYear, PayrollCoOnSiteID, substr(WeekEndingDate,1,10) FROM tblTracking WHERE EmployeeID = ? AND PayrollCoOnSiteID IS NOT NULL ORDER BY WeekEndingDate DESC LIMIT 1", emp)[0]
+    ids = []
+    for i, (note, amt) in enumerate((("Bonus", 125.5), ("Correction", -20.25))):
+        cur = wr.execute("INSERT INTO tblPayrollAdjustments (EmployeeID, PayrollAdjustmentPayrollCoOnSiteID, WeekEndingDate, AssignWeek, AssignYear, PayrollAdjustmentNote, PayrollAdjustmentAmount, PayrollAdjustmentOfficeNote) VALUES (?,?,?,?,?,?,?,?)",
+                         (emp, wk[2], wk[3], wk[0], wk[1], note, amt, f"office {i}"))
+        ids.append(cur.lastrowid)
+    wr.commit()
+    try:
+        tinfo = {r[1]: _sqltype(r[2]) for r in wr.execute("PRAGMA table_info(tblTracking)")}
+        tcols = ["TrackingID", "EmployeeID", "PayrollCoOnSiteID", "CustomerID", "ProjectID", "AssignWeek", "AssignYear", "WeekEndingDate", "ExpenseTypeID", "AccumulatedReferralEmployeeID", "ReferralAgencyID", "TotalHours",
+                 "RegularHours", "OvertimeHours", "PayRate", "BillRate", "EmGrossPayroll", "InvoiceAmount", "WccTrackingProfit", "TrackMargin", "SickTime", "GradeChange", "WCC", "WCCDesc", "AccumulatedReferral",
+                 "AccumulatedReferralStartDate", "AgencyReferralRatePerHr", "TotalReferralCostPaidToAgent"] + [f"{d}{s}" for d in ("Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri") for s in ("Hours", "StatusFlagID")] + \
+                [f"CoExp{n}PerHr" for n in ("HealthIns", "Travel", "Vacation", "Other3", "Schooling", "Tools", "Spare1", "Spare2", "Parking")]
+        den = ["CustomerBusName", "SiteName", "EmLastName", "EmFirstName", "EmMiddle", "EmMobilePhone", "SiteCity", "SiteState"]     # tblTracking's denormalized columns (derived on the website)
+        sel = ", ".join(f"t.{c}" for c in tcols)
+        rows = [list(r) for r in q(f"""SELECT {sel}, c.CustBusName, p.SiteName, e.EmLastName, e.EmFirstName, e.EmMiddle, e.EmMobilePhone, p.SiteCity, p.SiteState FROM tblTracking t
+                 LEFT JOIN tblCustomer c ON c.CustomerID = t.CustomerID LEFT JOIN tblProject p ON p.ProjectID = t.ProjectID LEFT JOIN tblEmployee e ON e.EmployeeID = t.EmployeeID""")]
+        for r in rows:
+            for i, cn in enumerate(tcols):
+                if cn in ("WeekEndingDate", "AccumulatedReferralStartDate") and r[i] is not None:
+                    r[i] = str(r[i])[:10]
+        tspec = {"name": "tblTracking", "cols": [[c, tinfo.get(c, "s")] for c in tcols] + [[c, "s"] for c in den], "rows": rows}
+        base = [
+            {"name": "tblProject", "cols": [["ProjectID", "l"], ["SiteName", "s"], ["ExpenseTypeID", "l"]], "rows": q("SELECT ProjectID, SiteName, ExpenseTypeID FROM tblProject")},
+            {"name": "tblCustomerWeeks", "cols": [["CustomerID", "l"], ["WeekEndingDate", "t"], ["CustomerWeekSalesmanID", "l"]], "rows": q("SELECT CustomerID, substr(WeekEndingDate,1,10), CustomerWeekSalesmanID FROM tblCustomerWeeks")},
+            {"name": "tblPullDownSalesman", "cols": [["PullDownSalesmanID", "l"], ["PullDownSalesmanFName", "s"], ["PullDownSalesmanLName", "s"]], "rows": q("SELECT PullDownSalesmanID, PullDownSalesmanFName, PullDownSalesmanLName FROM tblPullDownSalesman")},
+            {"name": "tblPullDownPayrollCoOnSite", "cols": [["PullDownPayrollCoOnSiteID", "l"], ["PullDownPayrollCoOnSiteInitials", "s"], ["PullDownPayrollCoOnSiteColorID", "l"]],
+             "rows": q("SELECT PullDownPayrollCoOnSiteID, PullDownPayrollCoOnSiteInitials, PullDownPayrollCoOnSiteColorID FROM tblPullDownPayrollCoOnSite")},
+            {"name": "tblPullDownReferralAgencies", "cols": [["PullDownReferralAgencyID", "l"], ["PullDownReferralAgency", "s"]], "rows": q("SELECT PullDownReferralAgencyID, PullDownReferralAgency FROM tblPullDownReferralAgencies")},
+            {"name": "tblEmployee", "cols": [["EmployeeID", "l"], ["EmFirstName", "s"], ["EmMiddle", "s"], ["EmLastName", "s"]], "rows": q("SELECT EmployeeID, EmFirstName, EmMiddle, EmLastName FROM tblEmployee")},
+            {"name": "tblPayrollAdjustments", "cols": [["EmployeeID", "l"], ["PayrollAdjustmentPayrollCoOnSiteID", "l"], ["AssignWeek", "l"], ["AssignYear", "l"], ["PayrollAdjustmentNote", "s"], ["PayrollAdjustmentAmount", "d"], ["PayrollAdjustmentOfficeNote", "s"]],
+             "rows": q("SELECT EmployeeID, PayrollAdjustmentPayrollCoOnSiteID, AssignWeek, AssignYear, PayrollAdjustmentNote, PayrollAdjustmentAmount, PayrollAdjustmentOfficeNote FROM tblPayrollAdjustments")},
+            {"name": "tblPayrollCheckNotes", "cols": [["EmployeeID", "l"], ["PayrollCoOnSiteID", "l"], ["AssignWeek", "l"], ["AssignYear", "l"], ["PayrollCheckNote", "s"]], "rows": []}]
+        hold = ["EmployeeID", "PayrollCoOnSiteID", "PayrollCoOnSiteInitials", "PayrollCoOnSiteColorID", "CustomerID", "ProjectID", "AssignWeek", "AssignYear", "CustomerBusName", "Salesman", "SiteName", "EmLastName",
+                "EmFirstName", "EmMiddle", "EmMobilePhone", "WeekEndingDate", "TotalHours", "RegularHours", "OvertimeHours", "PayRate", "BillRate", "EmGrossPayroll", "InvoiceAmount", "WccTrackingProfit", "TrackMargin",
+                "SickTime", "GradeChange", "PayrollAdjustmentNote", "PayrollAdjustmentAmount", "PayrollAdjustmentOfficeNote", "PayrollCheckNote", "SiteCity", "SiteState", "WCC", "WCCDesc", "AccumulatedReferral",
+                "AccumulatedReferralStartDate", "AccumulatedReferralEmployeeID", "AccumulatedReferralEmployeeName", "ReferralAgencyID", "ReferralAgency", "AgencyReferralRatePerHr", "TotalReferralCostPaidToAgent"] + \
+               [f"{d}{s}" for d in ("Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri") for s in ("Hours", "StatusFlagID")] + [f"CoExp{n}PerHr" for n in ("HealthIns", "Travel", "Vacation", "Other3", "Schooling", "Tools", "Spare1", "Spare2", "Parking")]
+        htypes = {"EmployeeID": "l", "PayrollCoOnSiteID": "l", "PayrollCoOnSiteColorID": "l", "CustomerID": "l", "ProjectID": "l", "AssignWeek": "l", "AssignYear": "l", "WeekEndingDate": "t", "AccumulatedReferralStartDate": "t",
+                  "AccumulatedReferralEmployeeID": "l", "ReferralAgencyID": "l"}
+        hcols = [[c, htypes.get(c, "l" if c.endswith("StatusFlagID") else "d" if any(k in c for k in ("Hours", "Rate", "Amount", "Payroll", "Invoice", "Profit", "Margin", "SickTime", "Cost", "AccumulatedReferral")) and c not in ("AccumulatedReferralEmployeeName",) else "s")] for c in hold]
+        hcols = [[c, "s" if c in ("PayrollAdjustmentNote", "PayrollAdjustmentOfficeNote", "PayrollCheckNote", "GradeChange", "WCC", "WCCDesc") else t] for c, t in hcols]
+        holding = {"name": "tblAssignedEmployeeSearchHolding", "cols": hcols, "rows": []}
+
+        def run_option(opt, start, end, tag):
+            repl = [("GetEmployeeID()", str(emp)), ("CDate([Forms]![frmAssignedEmployeeSearch]![txtStartWeekEndingDate])", "#" + start + "#"), ("CDate([Forms]![frmAssignedEmployeeSearch]![txtEndWeekEndingDate])", "#" + end + "#")]
+
+            def sq(n):
+                s_ = sql_of(n, repl, "r54")
+                return s_
+            steps = []
+            if opt == 1:
+                steps.append({"q": "wh1", "sql": sq("qryAssignedEmployeeSearchHolding_AppendEmployeeWorkHistory")})
+            elif opt == 2:
+                steps.append({"q": "wh2", "sql": sq("qryAssignedEmployeeSearchHolding_AppendEmployeeWorkHistoryWH")})
+            else:
+                steps.append({"q": "wh3", "sql": sq("qryAssignedEmployeeSearchHolding_AppendEmployeeWorkHistoryWeek")})
+                steps.append({"q": "wh3m", "sql": sq("qryAssignedEmployeeSearchHolding_UpdateEmployeeWorkHistoryMargin").replace("CDbl(RoundToLarger([WccTrackingProfit]/[InvoiceAmount],4))*100", 'CDbl(Val(Format([WccTrackingProfit]/[InvoiceAmount],"#.####")))*100')})
+            out = run(f"wh_{tag}", {"tables": [tspec] + base + [holding], "steps": steps, "dump": ["tblAssignedEmployeeSearchHolding"]})
+            return arr(out["tblAssignedEmployeeSearchHolding"])
+        lo, hi = "1/1/2000", "12/31/2030"
+        mid_lo, mid_hi = "1/1/2026", "6/30/2026"
+        diffs, n_acc, n_web = [], 0, 0
+        for opt, start, end in ((1, lo, hi), (1, mid_lo, mid_hi), (2, lo, hi), (3, lo, hi)):
+            tag = f"o{opt}_{start.replace('/', '')}"
+            acc = run_option(opt, start, end, tag)
+            def iso(s_):
+                mm, dd, yy = s_.split("/")
+                return f"{yy}-{int(mm):02d}-{int(dd):02d}"
+            web = api(f"/api/tracking/employee-work-history/{emp}?start={iso(start)}&end={iso(end)}&adjustments={opt}")["rows"]
+            n_acc += len(acc)
+            n_web += len(web)
+
+            def sig(r):
+                f = lambda v: None if v is None else (round(float(v), 4) if isinstance(v, (int, float)) else str(v)[:10] if "-" in str(v)[:5] and len(str(v)) >= 10 and str(v)[4] == "-" else str(v))   # noqa: E731
+                return (str(r.get("WeekEndingDate"))[:10], r.get("PayrollCoOnSiteID"), r.get("CustomerID"), r.get("ProjectID"), f(r.get("TotalHours")), f(r.get("PayRate")), f(r.get("BillRate")), f(r.get("EmGrossPayroll")),
+                        r.get("PayrollAdjustmentNote"), f(r.get("PayrollAdjustmentAmount")), f(r.get("TrackMargin")), r.get("ReferralAgency"), r.get("CustomerBusName"), r.get("SiteName"), r.get("Salesman"))
+            from collections import Counter
+            ca, cw = Counter(sig(r) for r in acc), Counter(sig(r) for r in web)
+            if ca != cw:
+                for k in list((ca - cw))[:4]:
+                    diffs.append(f"option {opt} {start}..{end}: Access only {k}")
+                for k in list((cw - ca))[:4]:
+                    diffs.append(f"option {opt} {start}..{end}: website only {k}")
+            if opt == 3:      # the second query: TrackMargin; the form has no date range for it
+                pass
+        report("Employee Work History", n_acc, n_web, diffs, f"(employee {emp}, option 1 over all weeks and over 2026-H1, option 2, option 3: the saved queries ran in Access; 2 payroll adjustments seeded for one week in the isolated database; PayrollCheckNote / EmployeeAdvanceAmount not approved: empty)")
+    finally:
+        wr.execute("DELETE FROM tblPayrollAdjustments WHERE PayrollAdjustmentID IN (%s)" % ",".join(str(i) for i in ids))
+        wr.commit()
+        wr.close()
+
+
 if __name__ == "__main__":
-    for fn in (yearly, review, fulltime, rates, weeknums, hoursweek, invmargin, multijobs, currentjobs, projectmodes):
+    for fn in (yearly, review, fulltime, rates, weeknums, hoursweek, invmargin, multijobs, currentjobs, projectmodes, workhistory):
         if len(sys.argv) > 1 and fn.__name__ not in sys.argv[1:]:
             continue
         try:

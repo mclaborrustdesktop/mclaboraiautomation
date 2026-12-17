@@ -222,6 +222,7 @@ function WeekScreen() {
   const [vwsTick, setVwsTick] = useState(0);
   const [mjb, setMjb] = useState<{ date: string } | null>(null);   // frmMultipleJobsPerEmployeeSearch (MultipleJobs)
   const [vws, setVws] = useState<{ kind: ViewKind } | null>(null);   // frmFullTimeEmployeesByMonthSearch / frmYearlyRevenueSearch / frmEmployeeReviewSearch (ViewSearch)
+  const [whOpen, setWhOpen] = useState<{ employeeId: number } | null>(null);   // frmAssignedEmployeeSearch "Employee Work History" (cmdEmployeeWorkHistory of frmEmployeeDataEntry: SetEmployeeID, OpenAForm ..., "Employee Work History", True)
   const [ede, setEde] = useState<{ id: number; ids: number[] } | null>(null);   // frmEmployeeDataEntry (read-only window), opened by /tracking/week?employeeDataEntry=<id>&ids=<id,id,...>
   useEffect(() => {
     const id = Number(params.get("employeeDataEntry"));
@@ -2456,7 +2457,9 @@ function WeekScreen() {
           }} />
       )}
       {mjb && <MultipleJobs key={mjb.date} week={mjb.date} onClose={() => setMjb(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} ask={setAsk} />}
-      {ede && <EmployeeDataEntry key={ede.id} employeeId={ede.id} ids={ede.ids} onClose={() => setEde(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} />}
+      {ede && <EmployeeDataEntry key={ede.id} employeeId={ede.id} ids={ede.ids} onClose={() => setEde(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} onWorkHistory={(id) => setWhOpen({ employeeId: id })} />}
+      {whOpen && <AssignedSearch key={`wh|${whOpen.employeeId}`} mode="Employee Work History" employeeId={whOpen.employeeId} assignDate={week} onClose={() => setWhOpen(null)}
+        msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} ask={setAsk} onGoTo={(w, cid) => { setWhOpen(null); setWeek(w); setCustomerId(cid); setProjectId(""); }} />}
       {vws && <ViewSearch key={vws.kind} kind={vws.kind} week={week} onClose={() => setVws(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} ask={setAsk} reloadTick={vwsTick} onNotes={(id, history) => { setNotesCall(history ? "frmEmployeeReviewSearchHolding_All" : "frmEmployeeReviewSearchHolding"); setNotesFor(id); }}
         onGoTo={(to) => window.open(to.type === "customer" ? `/customers/${to.id}` : `/employees/${to.id}`, "_blank")} />}
       {hrp && <HoursReport key={hrp.kind} kind={hrp.kind} onClose={() => setHrp(null)} msg={setMsg} onGoTo={(id) => window.open(`/employees/${id}`, "_blank")} />}

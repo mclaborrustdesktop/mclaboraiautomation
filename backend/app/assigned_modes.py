@@ -208,3 +208,111 @@ def _deleted(db: Session, week_end: date, start: date | None, end: date | None, 
                      "AssignmentUserName": t.AssignmentUserName, "AssignmentTimestamp": t.AssignmentTimestamp, "EmEmployeeStatusID": e.EmEmployeeStatusID,
                      "PayrollCoOnSiteID": t.PayrollCoOnSiteID})
     return _finish(_only(rows, permitted))
+
+
+# ------------------------------------------------------------------------------------------------ round 54: "Employee Work History" (opened from frmEmployeeDataEntry cmdEmployeeWorkHistory)
+WORK_HISTORY = "Employee Work History"
+WORK_HISTORY_UNAVAILABLE = ["PayrollCheckNote", "EmployeeAdvanceAmount"]      # tblPayrollCheckNotes and tblEmployeeAdvances are not approved: empty, never zero
+# pay / bill / payroll / profit columns: withheld unless the staff member holds financials.view (an intentional difference from Access)
+WORK_HISTORY_COMPENSATION = ["PayRate", "BillRate", "CoExpHealthInsPerHr", "CoExpTravelPerHr", "CoExpVacationPerHr", "CoExpOther3PerHr", "CoExpSchoolingPerHr", "CoExpToolsPerHr", "CoExpSpare1PerHr",
+                             "CoExpSpare2PerHr", "CoExpParkingPerHr", "EmGrossPayroll", "GradeChange", "PayrollAdjustmentNote", "PayrollAdjustmentAmount", "PayrollAdjustmentOfficeNote",
+                             "AccumulatedReferral", "AccumulatedReferralStartDate", "AccumulatedReferralEmployeeID", "AccumulatedReferralEmployeeName", "ReferralAgencyID", "ReferralAgency",
+                             "AgencyReferralRatePerHr", "TotalReferralCostPaidToAgent", "TrackMargin", "InvoiceAmount", "WccTrackingProfit"]
+_WH_FLOATS = ("PayRate", "BillRate", "CoExpHealthInsPerHr", "CoExpTravelPerHr", "CoExpVacationPerHr", "CoExpOther3PerHr", "CoExpSchoolingPerHr", "CoExpToolsPerHr", "CoExpSpare1PerHr", "CoExpSpare2PerHr",
+              "CoExpParkingPerHr", "EmGrossPayroll", "AgencyReferralRatePerHr", "TotalReferralCostPaidToAgent", "TrackMargin")
+
+
+def work_history(db: Session, employee_id: int, start: date | None, end: date | None, adjustments: int = 1, permitted: set | None = None, compensation: bool = True) -> list[dict]:
+    """frmAssignedEmployeeSearch "Employee Work History": the holding rows of the option picked in fraAdjustments -
+    1 = qryAssignedEmployeeSearchHolding_AppendEmployeeWorkHistory (+ UpdateEmployeeAdvanceAmount): the employee's tblTracking rows (INNER JOIN tblProject, the customer week, the payroll company; LEFT JOIN the
+        payroll adjustments of the company / year / week, the referral employee, the salesman and the referral agency) whose customer week ends between the Start and End week ending dates, DISTINCT;
+    2 = ..._AppendEmployeeWorkHistoryWH: the same without the payroll adjustments, and without expense jobs (tblProject.ExpenseTypeID Is Null);
+    3 = ..._AppendEmployeeWorkHistoryWeek + ..._UpdateEmployeeWorkHistoryMargin: one row per week and payroll company (ExpenseTypeID Is Null): Sum(TotalHours), First(PayRate / BillRate),
+        Sum(EmGrossPayroll / InvoiceAmount / WccTrackingProfit); TrackMargin = IIf(InvoiceAmount = 0, Null, RoundToLarger(Profit / Invoice, 4) * 100). That query has NO date range (all weeks), exactly as in Access.
+    Ordered WeekEndingDate, CustomerBusName, SiteName. SECURITY (intentional differences): rows of companies outside `permitted` are dropped; `compensation` False withholds the pay / bill / payroll columns.
+    tblPayrollCheckNotes (PayrollCheckNote) and tblEmployeeAdvances (EmployeeAdvanceAmount) are not approved: those columns are None."""
+    from .access_reports import round_to_larger
+
+    T = m.Tracking
+    pco = {p.PullDownPayrollCoOnSiteID: p for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars()}
+    emp = db.get(m.Employee, employee_id)
+    rows: list[dict] = []
+    if emp is None:
+        return rows
+    base = {"EmLastName": emp.EmLastName, "EmFirstName": emp.EmFirstName, "EmMiddle": emp.EmMiddle, "EmMobilePhone": emp.EmMobilePhone}
+
+    def ok_co(c):
+        return permitted is None or c in permitted
+
+    if adjustments == 3:
+        agg: dict = {}
+        for t in db.execute(select(T).where(T.EmployeeID == employee_id, T.ExpenseTypeID.is_(None))).scalars():
+            if t.PayrollCoOnSiteID not in pco or not ok_co(t.PayrollCoOnSiteID):
+                continue
+            k = (t.PayrollCoOnSiteID, t.AssignWeek, t.AssignYear, _d(t.WeekEndingDate))
+            a = agg.setdefault(k, {"TotalHours": 0.0, "PayRate": t.PayRate, "BillRate": t.BillRate, "EmGrossPayroll": 0.0, "InvoiceAmount": 0.0, "WccTrackingProfit": 0.0})
+            a["TotalHours"] += float(t.TotalHours or 0)
+            a["EmGrossPayroll"] += float(t.EmGrossPayroll or 0)
+            a["InvoiceAmount"] += float(t.InvoiceAmount or 0)
+            a["WccTrackingProfit"] += float(t.WccTrackingProfit or 0)
+        for (co, aw, ay, we), a in agg.items():
+            margin = None if a["InvoiceAmount"] == 0 else float(round_to_larger(a["WccTrackingProfit"] / a["InvoiceAmount"], 4)) * 100
+            rows.append({"EmployeeID": employee_id, "PayrollCoOnSiteID": co, "PayrollCoOnSiteInitials": pco[co].PullDownPayrollCoOnSiteInitials, "PayrollCoOnSiteColorID": getattr(pco[co], "PullDownPayrollCoOnSiteColorID", None),
+                         "AssignWeek": aw, "AssignYear": ay, **base, "WeekEndingDate": we, "TotalHours": a["TotalHours"], "PayRate": None if a["PayRate"] is None else float(a["PayRate"]),
+                         "BillRate": None if a["BillRate"] is None else float(a["BillRate"]), "EmGrossPayroll": a["EmGrossPayroll"], "InvoiceAmount": a["InvoiceAmount"],
+                         "WccTrackingProfit": a["WccTrackingProfit"], "TrackMargin": margin})
+    else:
+        sm = {s.PullDownSalesmanID: s for s in db.execute(select(m.PullDownSalesman)).scalars()}
+        agencies = {a.PullDownReferralAgencyID: a.PullDownReferralAgency for a in db.execute(select(m.PullDownReferralAgency)).scalars()}
+        adj: dict = {}
+        if adjustments == 1:
+            for x in db.execute(select(m.PayrollAdjustment).where(m.PayrollAdjustment.EmployeeID == employee_id)).scalars():
+                adj.setdefault((x.PayrollAdjustmentPayrollCoOnSiteID, x.AssignYear, x.AssignWeek), []).append(x)
+        q = (select(T, m.Customer, m.Project).join(m.Project, m.Project.ProjectID == T.ProjectID).join(m.Customer, m.Customer.CustomerID == T.CustomerID, isouter=True).where(T.EmployeeID == employee_id))
+        cws = {(w.CustomerID, w.AssignYear, w.AssignWeek): w for w in db.execute(select(m.CustomerWeek).where(m.CustomerWeek.CustomerID.in_(select(T.CustomerID).where(T.EmployeeID == employee_id)))).scalars()}
+        seen = set()
+        refs: dict = {}
+        for t, c, p in db.execute(q).all():
+            cw = cws.get((t.CustomerID, t.AssignYear, t.AssignWeek))        # INNER JOIN tblCustomerWeeks (the customer's week of the assignment)
+            if cw is None or t.PayrollCoOnSiteID not in pco or not ok_co(t.PayrollCoOnSiteID):
+                continue
+            if adjustments == 2 and p.ExpenseTypeID is not None:      # the WH query: tblProject.ExpenseTypeID Is Null (no expense jobs)
+                continue
+            wk_ = _d(cw.WeekEndingDate)
+            if (start is not None and wk_ < start) or (end is not None and wk_ > end):      # Between CDate(txtStartWeekEndingDate) And CDate(txtEndWeekEndingDate)
+                continue
+            s_ = sm.get(cw.CustomerWeekSalesmanID)
+            rid = t.AccumulatedReferralEmployeeID
+            if rid and rid not in refs:
+                re_ = db.get(m.Employee, rid)
+                refs[rid] = None if re_ is None else (f"{re_.EmFirstName or ''} {re_.EmMiddle or ''}".strip() + " " + (re_.EmLastName or ""))
+            r = {"EmployeeID": employee_id, "PayrollCoOnSiteID": t.PayrollCoOnSiteID, "PayrollCoOnSiteInitials": pco[t.PayrollCoOnSiteID].PullDownPayrollCoOnSiteInitials,
+                 "PayrollCoOnSiteColorID": getattr(pco[t.PayrollCoOnSiteID], "PullDownPayrollCoOnSiteColorID", None), "CustomerID": t.CustomerID, "ProjectID": t.ProjectID,
+                 "AssignWeek": t.AssignWeek, "AssignYear": t.AssignYear, "CustomerBusName": c.CustBusName if c else None,
+                 "Salesman": f"{s_.PullDownSalesmanFName} {s_.PullDownSalesmanLName}" if s_ else None, "SiteName": p.SiteName, **base, "WeekEndingDate": _d(cw.WeekEndingDate),
+                 **{f"{d}Hours": getattr(t, f"{d}Hours") for d in DAY_COL}, "RegularHours": t.RegularHours, "OvertimeHours": t.OvertimeHours, "TotalHours": t.TotalHours,
+                 **{f"{d}StatusFlagID": getattr(t, f"{d}StatusFlagID") for d in DAY_COL},
+                 **{k: (None if getattr(t, k) is None else float(getattr(t, k))) for k in _WH_FLOATS},
+                 "SickTime": t.SickTime, "GradeChange": t.GradeChange, "SiteCity": p.SiteCity, "SiteState": p.SiteState, "WCC": t.WCC, "WCCDesc": t.WCCDesc,
+                 "AccumulatedReferral": t.AccumulatedReferral, "AccumulatedReferralStartDate": _d(t.AccumulatedReferralStartDate), "AccumulatedReferralEmployeeID": rid,
+                 "AccumulatedReferralEmployeeName": refs.get(rid) if rid else None, "ReferralAgencyID": t.ReferralAgencyID, "ReferralAgency": agencies.get(t.ReferralAgencyID),
+                 "PayrollAdjustmentNote": None, "PayrollAdjustmentAmount": None, "PayrollAdjustmentOfficeNote": None}
+            for x in (adj.get((t.PayrollCoOnSiteID, t.AssignYear, t.AssignWeek)) or [None]):
+                rr = dict(r)
+                if x is not None:
+                    rr.update({"PayrollAdjustmentNote": x.PayrollAdjustmentNote, "PayrollAdjustmentAmount": None if x.PayrollAdjustmentAmount is None else float(x.PayrollAdjustmentAmount),
+                               "PayrollAdjustmentOfficeNote": x.PayrollAdjustmentOfficeNote})
+                ident = tuple(sorted((k, str(v)) for k, v in rr.items()))
+                if ident in seen:                                                   # SELECT DISTINCT
+                    continue
+                seen.add(ident)
+                rows.append(rr)
+    for r in rows:
+        for c in WORK_HISTORY_UNAVAILABLE:
+            r[c] = None
+        if not compensation:
+            for c in WORK_HISTORY_COMPENSATION:
+                if c in r:
+                    r[c] = None
+    rows.sort(key=lambda r: (str(r["WeekEndingDate"]), (r.get("CustomerBusName") or "").lower(), (r.get("SiteName") or "").lower()))
+    return _finish(rows)

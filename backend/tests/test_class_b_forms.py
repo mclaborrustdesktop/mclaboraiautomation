@@ -1337,6 +1337,16 @@ def test_customer_and_project_keyed_routes_follow_the_individual_scope_when_enab
         denied = client.get(f"/api/tracking/customer-document/contract?customer_id={other}")
         assert denied.status_code == 403 and set(denied.json()) == {"detail"}                      # a customer of company 2 / 3: refused
         assert client.get(f"/api/tracking/new-assignment/check?customer_id={other}").status_code == 403
+        # document links take the same guard: a customer document of another company's customer, and a tracking document of one of its jobs
+        assert client.get(f"/api/menu/documents/customer/{other}").status_code == 403
+        assert client.get(f"/api/menu/documents/customer/{other}/contract").status_code == 403
+        assert client.get(f"/api/menu/documents/customer/{cust}").status_code == 200
+        with Session(engine) as s:
+            tid = s.execute(text("SELECT TrackingID FROM tblTracking WHERE CustomerID = :c LIMIT 1"), {"c": other}).scalar()
+        if tid:
+            assert client.get(f"/api/menu/documents/tracking/{tid}").status_code in (403, 404)
+            assert client.get(f"/api/tracking/timesheet-file/{tid}/HLinkTimesheet").status_code in (403, 404)
+            assert client.get("/api/tracking/timesheet-file/999999999/HLinkTimesheet").status_code == 404
     finally:
         app.dependency_overrides.pop(security.get_current_user, None)
         with Session(engine) as s:
@@ -1396,3 +1406,37 @@ def test_assigned_reports_modes_and_new_routes_return_403_without_an_individual_
             assert client.get(u).status_code in (200, 404), u
     finally:
         app.dependency_overrides.pop(security.get_current_user, None)
+
+
+def test_work_history_and_duplicate_phone_routes(client, admin_headers, engine):
+    """round 54: Employee Work History (frmAssignedEmployeeSearch) and Duplicate Mobile Phone (frmEmployeeSearch3) follow the Employee Quick Search visibility rule."""
+    from app import models as _m
+    ids, cleanup = _quick_search_employees(engine)
+    try:
+        with Session(engine) as s:
+            for k in ("E1", "E2"):
+                e = s.get(_m.Employee, ids[k])
+                e.EmMobilePhone = "555-010-1234"
+            s.commit()
+        restore = _both(engine, [1])
+        try:
+            for opt in (1, 2, 3):
+                r = client.get(f"/api/tracking/employee-work-history/{ids['E1']}?adjustments={opt}", headers=admin_headers)
+                assert r.status_code == 200 and "rows" in r.json() and all(x["PayrollCoOnSiteID"] == 1 for x in r.json()["rows"])
+                assert all(x.get("PayrollCheckNote") is None and x.get("EmployeeAdvanceAmount") is None for x in r.json()["rows"])
+            assert client.get(f"/api/tracking/employee-work-history/{ids['E2']}", headers=admin_headers).status_code == 404       # company-2 only employee
+            assert client.get("/api/tracking/employee-work-history/999999999", headers=admin_headers).status_code == 404
+            assert client.get(f"/api/tracking/duplicate-mobile-phone/{ids['E2']}", headers=admin_headers).status_code == 404
+            r = client.get(f"/api/tracking/duplicate-mobile-phone/{ids['E1']}", headers=admin_headers)
+            assert r.status_code in (200, 409)                                                       # 409 = no "Include Admin-Only Records" permission (EmployeeAdminOnly is not approved)
+            if r.status_code == 200:
+                assert ids["E2"] not in [x["EmployeeID"] for x in r.json()["rows"]]                  # the company-2 employee sharing the phone is not listed
+        finally:
+            restore()
+        restore = _both(engine, [])
+        try:
+            assert client.get(f"/api/tracking/employee-work-history/{ids['E1']}", headers=admin_headers).status_code == 404
+        finally:
+            restore()
+    finally:
+        cleanup()

@@ -2,7 +2,7 @@
 /* frmEmployeeDataEntry as a READ-ONLY window (round 53). The Access form edits the employee master record; most of it is SSN, addresses, unemployment / post-as-available, compensation
  * and notes, which the website is not approved to read or write. This window shows only the approved, non-sensitive header (name, status, grade, placeholder flag) and the buttons that need
  * nothing else: Previous / Next (through the list it was opened with), Help, Shortcuts, Copy (full name), Copy for Mobile App, and the two navigation buttons whose targets are not mirrored
- * (Search Duplicates opens the website's employee search, Work History is stated as not built). Everything else of the Access form is hidden - never shown empty.
+ * (Search Duplicates opens the "Duplicate Mobile Phone" list, Work History opens frmAssignedEmployeeSearch in its Employee Work History mode). Everything else of the Access form is hidden - never shown empty.
  * Layout: the real frmEmployeeDataEntry geometry (access-forms.ts). Backend: GET /api/tracking/employee-data-entry/{id} (payroll-company scoped, 403 without an individual identity). */
 import { useEffect, useMemo, useState } from "react";
 import { api, describeError } from "@/lib/api";
@@ -10,17 +10,19 @@ import { FORMS } from "./access-forms";
 import { AccessWindow } from "./AccessForm";
 import type { Bind } from "./AccessHeader";
 import { openHelp, openShortcuts } from "./axHelp";
+import DuplicatePhone from "./DuplicatePhone";
 
 type Data = Awaited<ReturnType<typeof api.employeeDataEntry>>;
 const FORM = FORMS.frmEmployeeDataEntry;
 const SHOW = new Set(["txtEmLastName", "txtEmFirstName", "txtEmMiddle", "cboEmEmployeeStatusID", "cboEmGradeID", "chkPlaceholder", "cmdCopyFullName", "cmdCopyForMobileApp", "txtCopyForMobileApp",
   "cmdEmployeeWorkHistory", "cmdShortcuts", "cmdHelp", "tabMain"]);
 
-export default function EmployeeDataEntry({ employeeId, ids, onClose, msg, onOpenEmployee }: {
-  employeeId: number; ids: number[]; onClose: () => void; msg: (t: string, title?: string) => void; onOpenEmployee?: (id: number) => void;
+export default function EmployeeDataEntry({ employeeId, ids, onClose, msg, onOpenEmployee, onWorkHistory }: {
+  employeeId: number; ids: number[]; onClose: () => void; msg: (t: string, title?: string) => void; onOpenEmployee?: (id: number) => void; onWorkHistory?: (id: number) => void;
 }) {
   const [id, setId] = useState(employeeId);
   const [d, setD] = useState<Data | null>(null);
+  const [dup, setDup] = useState(false);                                   // frmEmployeeSearch3 "Duplicate Mobile Phone"
   useEffect(() => { setD(null); api.employeeDataEntry(id).then(setD).catch((e) => { msg(describeError(e)); onClose(); }); // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
   // the form with its (Visible = False) footer section shown: the Previous / Next buttons live there
@@ -49,12 +51,14 @@ export default function EmployeeDataEntry({ employeeId, ids, onClose, msg, onOpe
       cmdNext: { shown: ids.length > 1, onClick: () => move(1) }, cmdPrevious: { shown: ids.length > 1, onClick: () => move(-1) },
       cmdSearchDuplicates: { shown: d.EmployeeDuplicate, onClick: () => {
         if (!d.EmMobilePhone) { msg("This employee does not have a Mobile Phone value to check against.  The duplicates may be in this employee's contacts or references.", "Cannot Search Duplicates"); return; }
-        msg("The duplicate search lists the employees that share this mobile phone number in frmEmployeeSearch3, which is not mirrored with this filter yet - the website's own employee search is opened instead.", "Search Duplicates");
-        window.open("/employees/search", "_blank");
+        setDup(true);                                                        // OpenAForm "frmEmployeeSearch3", Null, Me.Name, False
       } },
-      cmdEmployeeWorkHistory: { onClick: () => msg("Employee Work History (frmAssignedEmployeeSearch in its Employee Work History mode) is not mirrored on the website yet.", "Work History") },
+      cmdEmployeeWorkHistory: { onClick: () => { if (onWorkHistory) onWorkHistory(d.EmployeeID); } },      // SetEmployeeID(txtEmployeeID), OpenAForm "frmAssignedEmployeeSearch", Null, "Employee Work History", True
     } as Record<string, Bind | undefined>;
   }, [d, form, ids, pos]);   // eslint-disable-line react-hooks/exhaustive-deps
   void onOpenEmployee;
-  return <AccessWindow form={form} binds={binds} onClose={onClose} title="Employees" sections={["FormHeader", "Section", "FormFooter"]} />;
+  return (<>
+    <AccessWindow form={form} binds={binds} onClose={onClose} title="Employees" sections={["FormHeader", "Section", "FormFooter"]} />
+    {dup && <DuplicatePhone employeeId={id} onClose={() => setDup(false)} msg={msg} onOpenEmployee={(to) => { setDup(false); setId(to); }} />}
+  </>);
 }

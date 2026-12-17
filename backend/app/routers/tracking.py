@@ -45,6 +45,23 @@ def customer_scope_guard(request: Request, customer_id: int | None = None, proje
     if pc is not None and pc not in sc["pcos"]:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Not permitted for this customer.")
 
+def document_scope(request: Request, db: Session, user: m.OfficeStaff, entity: str, entity_id: int) -> None:
+    """The same per-customer / per-company authorization for the stored office documents (timesheet copies, customer contract / W-9 / WC / GL files) so a document link cannot be
+    used to get around the guard of the routes above. PREPARED, OFF by default (REQUIRE_INDIVIDUAL_IDENTITY). A tracking document also needs the record's payroll company in the
+    caller's tblPayrollCoOnSitePermissions scope; refusals use the same answer as an unknown id for the company check (404) and 403 for the customer check."""
+    if not settings.require_individual_identity:
+        return
+    customer_id = entity_id if entity == "customer" else None
+    if entity == "tracking":
+        t = db.execute(select(m.Tracking.CustomerID, m.Tracking.PayrollCoOnSiteID).where(m.Tracking.TrackingID == entity_id)).first()
+        if t is None:
+            _404()
+        customer_id = t[0]
+        if t[1] is not None and t[1] not in payroll_scope(request, db, user):
+            _404()
+    customer_scope_guard(request, customer_id, None, db, user)
+
+
 _OPTS = (
     selectinload(m.Tracking.employee), selectinload(m.Tracking.customer), selectinload(m.Tracking.project),
     selectinload(m.Tracking.payroll_co_on_site),
@@ -3900,7 +3917,7 @@ def face_sheet_path(folder: str | None, first: str | None, last: str | None, mid
 
 
 @router.get("/employee-face-sheet/{employee_id}")
-def employee_face_sheet(employee_id: int, check: bool = False, db: Session = Depends(get_db),
+def employee_face_sheet(request: Request, employee_id: int, check: bool = False, db: Session = Depends(get_db),
                         user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """frmTrackingEditHolding.txtEmLastName_DblClick -> basMcLabor.OpenEmployeeFaceSheet:
       EmployeeFolder Null -> "The folder path has not been created.  Please use the Create Employee Folder button first."
@@ -3914,6 +3931,8 @@ def employee_face_sheet(employee_id: int, check: bool = False, db: Session = Dep
 
     title = "Open Employee Face Sheet Failed"
     e = db.get(m.Employee, employee_id) or _404()
+    if settings.require_individual_identity and not _quick_search_visible(db, employee_id, payroll_scope_both(request, db, user)):   # prepared: the Employee Quick Search visibility rule
+        _404()
     if e.EmployeeFolder is None:
         return {"ok": False, "title": title, "message": "The folder path has not been created.  Please use the Create Employee Folder button first."}
     if not settings.face_sheets_allowed:
@@ -4012,9 +4031,10 @@ def timesheet_file(body: TimesheetFileBody, db: Session = Depends(get_db), user:
 
 
 @router.get("/timesheet-file/{tracking_id}/{field}")
-def timesheet_file_open(tracking_id: int, field: str, user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+def timesheet_file_open(request: Request, tracking_id: int, field: str, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """The stored copy behind an HL / HL CV link (FollowHyperlink)."""
     from fastapi import Response as _Resp
+    document_scope(request, db, user, "tracking", tracking_id)
 
     if field not in ("HLinkTimesheet", "HLinkTimesheetCV"):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown field")
@@ -4963,6 +4983,59 @@ def assigned_search(request: Request, mode: str = Query(..., pattern="^(job_app|
                       for f in db.execute(select(m.PullDownStatusFlag).order_by(m.PullDownStatusFlag.PullDownStatusFlagSort)).scalars()]}
 
 
+@router.get("/duplicate-mobile-phone/{employee_id}")
+def duplicate_mobile_phone(request: Request, employee_id: int, db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmEmployeeDataEntry.cmdSearchDuplicates -> frmEmployeeSearch3 opened with "frmEmployeeDataEntry" (title "Duplicate Mobile Phone"): qryEmployeeSearch3Holding_AppendEmMobilePhone = the
+    employees whose EmMobilePhone equals this employee's (DISTINCT), sorted EmMobilePhone, EmFirstName, EmLastName, EmMiddle. Access appends the version WITHOUT admin-only employees
+    (tblEmployeeB.EmployeeAdminOnly = False) unless the staff member has FeaturePermission("Employee Screens", "Include Admin-Only Records"). EmployeeAdminOnly is not approved, so the
+    website cannot exclude admin-only employees: it answers (409 with the reason) unless the staff member holds that permission. Employees of payroll companies the caller may not see
+    are dropped (Employee Quick Search rule); EmNote1-3 and the no-communication user / timestamp are not approved (None); 403 without an individual identity."""
+    scope = payroll_scope_both(request, db, user)
+    if not _quick_search_visible(db, employee_id, scope):
+        _404()
+    e = db.get(m.Employee, employee_id) or _404()
+    if not e.EmMobilePhone:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "This employee does not have a Mobile Phone value to check against.  The duplicates may be in this employee's contacts or references.")
+    if not feature_permission(db, user, "Employee Screens", "Include Admin-Only Records"):
+        raise HTTPException(status.HTTP_409_CONFLICT, "The list of duplicates needs the 'Include Admin-Only Records' permission: tblEmployeeB.EmployeeAdminOnly, which Access uses to leave admin-only employees out for everybody else, is not approved for the website.")
+    comp = _employee_companies(db)
+    cities = {c.PullDownStateCityID: c for c in db.execute(select(m.PullDownStateCity)).scalars()}
+    out = []
+    for x in db.execute(select(m.Employee).where(m.Employee.EmMobilePhone == e.EmMobilePhone)).scalars():
+        if comp.get(x.EmployeeID) is not None and not (comp[x.EmployeeID] & scope):
+            continue
+        out.append({"key": str(x.EmployeeID), "EmployeeID": x.EmployeeID, "EmFirstName": x.EmFirstName, "EmMiddle": x.EmMiddle, "EmLastName": x.EmLastName, "EmMobilePhone": x.EmMobilePhone,
+                    "EmHomePhone": x.EmHomePhone, "EmCity": x.EmCity, "EmState": x.EmState, "EmLicensedIn": x.EmLicensedIn, "WeekEndingDate": x.MaxWeekEndingDate,
+                    "EmNote1": None, "EmNote2": None, "EmNote3": None})
+    out.sort(key=lambda r: ((r["EmMobilePhone"] or ""), (r["EmFirstName"] or "").lower(), (r["EmLastName"] or "").lower(), (r["EmMiddle"] or "").lower()))
+    return {"rows": out, "title": "Duplicate Mobile Phone", "unavailable_columns": ["EmNote1", "EmNote2", "EmNote3"]}
+
+
+@router.get("/employee-work-history/{employee_id}")
+def employee_work_history(request: Request, employee_id: int, start: date | None = None, end: date | None = None, adjustments: int = Query(1, ge=1, le=3), db: Session = Depends(get_db),
+                          user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
+    """frmAssignedEmployeeSearch "Employee Work History" (opened by frmEmployeeDataEntry.cmdEmployeeWorkHistory): the employee's tracking history for the Start .. End week ending dates (default: all
+    weeks, as Form_Load's "<ALL>" year does) in the shape of the option picked in fraAdjustments (1 with payroll adjustments, 2 without, 3 one row per week). The caller must have an individual identity
+    (403); only assignments of payroll companies the caller may see are returned and the employee must be visible (Employee Quick Search rule, else 404); pay / bill / payroll columns need financials.view.
+    tblPayrollCheckNotes and tblEmployeeAdvances are not approved: PayrollCheckNote / EmployeeAdvanceAmount are None."""
+    from .. import assigned_modes as am
+    from ..security import FINANCIALS_FEATURE, user_has_feature
+
+    scope = payroll_scope_both(request, db, user)
+    if not _quick_search_visible(db, employee_id, scope):
+        _404()
+    e = db.get(m.Employee, employee_id) or _404()
+    comp = user_has_feature(user, FINANCIALS_FEATURE)
+    start_d = week_ending(start) if start else None
+    end_d = week_ending(end) if end else None
+    rows = am.work_history(db, employee_id, start_d, end_d, adjustments, scope, comp)
+    years = sorted({int(str(r["WeekEndingDate"])[:4]) for r in am.work_history(db, employee_id, None, None, 2, scope, False) if r.get("WeekEndingDate")}, reverse=True)
+    cos = [{"id": p.PullDownPayrollCoOnSiteID, "initials": p.PullDownPayrollCoOnSiteInitials, "name": p.PullDownPayrollCoOnSiteName, "active": "Active" if p.PullDownPayrollCoOnSiteActive else "Inactive",
+            "sort": p.PullDownPayrollCoOnSiteSort or 0} for p in db.execute(select(m.PullDownPayrollCoOnSite)).scalars() if p.PullDownPayrollCoOnSiteID in scope]
+    return {"rows": rows, "full_name": f"{e.EmFirstName or ''} {e.EmMiddle or ''}".strip() + " " + (e.EmLastName or ""), "years": years, "payroll_cos": cos,
+            "unavailable_columns": am.WORK_HISTORY_UNAVAILABLE + ([] if comp else am.WORK_HISTORY_COMPENSATION)}
+
+
 @router.get("/assigned-search/mode")
 def assigned_search_mode(request: Request, mode: str = Query(...), week: date | None = None, work_date: date | None = None, start: date | None = None, end: date | None = None,
                          current_week_vs: str | None = None, db: Session = Depends(get_db),
@@ -5865,6 +5938,13 @@ def _scoped_keys(db: Session, form: str, args: dict, scope: set) -> set[str]:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Not permitted for this payroll company.")
         rows = (sf.sick_hours(db, yr, co, tuple(x for x in str(args.get("fill") or "").split(",") if x), permitted=scope)["rows"] if form == "Sick Hours Report"
                 else sf.vacation_hours(db, yr, co, permitted=scope)["rows"])
+    elif form == "Employee Work History":
+        from .. import assigned_modes as am
+
+        eid = int(args.get("employee_id") or 0)
+        if not _quick_search_visible(db, eid, scope):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "This export contains records outside the payroll companies you may see.")
+        rows = am.work_history(db, eid, week_ending(d("start")) if d("start") else None, week_ending(d("end")) if d("end") else None, int(args.get("adjustments") or 1), scope)
     elif form == "Assigned Employee Search":
         from .. import assigned_modes as am
 
@@ -5928,7 +6008,7 @@ def assigned_export(request: Request, body: ExportBody, db: Session = Depends(ge
 
     first_cell = (body.preamble[0][0] if body.preamble and body.preamble[0] else None) or body.title
     if body.scope is not None:
-        scope = payroll_scope_both(request, db, user) if body.scope.form in ("Employee Quick Search", "WCC Payroll Report", "Assigned Employee Search", "Sick Hours Report", "Vacation Hours Report") else payroll_scope(request, db, user)
+        scope = payroll_scope_both(request, db, user) if body.scope.form in ("Employee Quick Search", "WCC Payroll Report", "Assigned Employee Search", "Sick Hours Report", "Vacation Hours Report", "Employee Work History") else payroll_scope(request, db, user)
         allowed = _scoped_keys(db, body.scope.form, dict(body.scope.args), scope)
         if len(body.scope.keys) != len(body.rows) or any(k not in allowed for k in body.scope.keys):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "This export contains records outside the payroll companies you may see.")

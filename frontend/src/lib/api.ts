@@ -313,6 +313,12 @@ export const api = {
   fullTimeByMonth: (year: number) => request<{ rows: Record<string, unknown>[]; blocked?: string; years: number[]; payroll_cos: { id: number; initials: string | null }[] }>(`/api/tracking/full-time-employees-by-month?year=${year}`),
   /** frmProjectSearch ("Current Jobs") */
   currentJobs: (week: string) => request<{ rows: Record<string, unknown>[]; week_ending: string; unavailable: string[] }>(`/api/tracking/project-search/current-jobs?week=${week}`),
+  /** frmEmployeeSearch3 "Duplicate Mobile Phone" (cmdSearchDuplicates of frmEmployeeDataEntry) */
+  duplicateMobilePhone: (id: number) => request<{ rows: Record<string, unknown>[]; title: string; unavailable_columns: string[] }>(`/api/tracking/duplicate-mobile-phone/${id}`),
+  /** frmAssignedEmployeeSearch "Employee Work History" (opened by frmEmployeeDataEntry.cmdEmployeeWorkHistory) */
+  employeeWorkHistory: (id: number, o: { start?: string; end?: string; adjustments: number }) => request<{ rows: Record<string, unknown>[]; full_name: string; years: number[];
+    payroll_cos: { id: number; initials: string | null; name: string | null; active: string; sort: number }[]; unavailable_columns: string[] }>(
+    `/api/tracking/employee-work-history/${id}?adjustments=${o.adjustments}${o.start ? `&start=${o.start}` : ""}${o.end ? `&end=${o.end}` : ""}`),
   /** frmEmployeeDataEntry (read-only window): the approved header fields of one employee */
   employeeDataEntry: (id: number) => request<{ EmployeeID: number; EmFirstName: string; EmMiddle: string | null; EmLastName: string; EmEmployeeStatusID: number | null; EmGradeID: number | null; Placeholder: boolean;
     EmployeeDuplicate: boolean; Recruiter: boolean; EmUseTextA: boolean; EmMobilePhone: string | null; EmEntryTimestamp: string | null; EmEntryUserName: string | null; CopyForMobileApp: string;
