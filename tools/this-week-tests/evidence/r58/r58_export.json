@@ -1,0 +1,81 @@
+{
+ "sample records found (one of the allowed company, one of another)": {
+  "ok": true,
+  "detail": "MLS / IPG"
+ },
+ "quick search lists only employees of the allowed company (not the foreign sample)": {
+  "ok": true,
+  "detail": "79647 rows"
+ },
+ "by-id foreign employee: data entry 404": {
+  "ok": true,
+  "detail": ""
+ },
+ "by-id foreign employee: work history 404": {
+  "ok": true,
+  "detail": ""
+ },
+ "by-id foreign employee: duplicate mobile phone 404": {
+  "ok": true,
+  "detail": ""
+ },
+ "by-id foreign employee: quick-search folder 404": {
+  "ok": true,
+  "detail": ""
+ },
+ "by-id foreign employee: company list is empty (looks like an employee without company records - no existence oracle)": {
+  "ok": true,
+  "detail": 200
+ },
+ "by-id allowed-company employee opens (no unexpected 403)": {
+  "ok": true,
+  "detail": ""
+ },
+ "allowed-company data entry opens": {
+  "ok": true,
+  "detail": ""
+ },
+ "export 'Employee Quick Search' with a foreign record key never returns a file (423 = every POST is refused by the search-only rule; 403 = refused by the company check)": {
+  "ok": true,
+  "detail": 423
+ },
+ "export 'Employee Quick Search' without keys": 423,
+ "export 'Assigned Employee Search' with a foreign record key never returns a file (423 = every POST is refused by the search-only rule; 403 = refused by the company check)": {
+  "ok": true,
+  "detail": 423
+ },
+ "export 'Assigned Employee Search' without keys": 423,
+ "export 'Employee Work History' with a foreign record key never returns a file (423 = every POST is refused by the search-only rule; 403 = refused by the company check)": {
+  "ok": true,
+  "detail": 423
+ },
+ "export 'Employee Work History' without keys": 423,
+ "export 'Sick Hours Report' with a foreign record key never returns a file (423 = every POST is refused by the search-only rule; 403 = refused by the company check)": {
+  "ok": true,
+  "detail": 423
+ },
+ "export 'Sick Hours Report' without keys": 423,
+ "export 'Employees On Site' with a foreign record key never returns a file (423 = every POST is refused by the search-only rule; 403 = refused by the company check)": {
+  "ok": true,
+  "detail": 423
+ },
+ "export 'Employees On Site' without keys": 423,
+ "export 'Multiple Jobs' with a foreign record key never returns a file (423 = every POST is refused by the search-only rule; 403 = refused by the company check)": {
+  "ok": true,
+  "detail": 423
+ },
+ "export 'Multiple Jobs' without keys": 423,
+ "export 'Check Weekly Rates' with a foreign record key never returns a file (423 = every POST is refused by the search-only rule; 403 = refused by the company check)": {
+  "ok": true,
+  "detail": 423
+ },
+ "export 'Check Weekly Rates' without keys": 423,
+ "/api/tracking/assigned-search/mls-report": {
+  "status": 200,
+  "html_bytes": 21520
+ },
+ "/api/tracking/assigned-search/deleted-report?week=2026-12-18": {
+  "status": 200,
+  "html_bytes": 9859
+ }
+}

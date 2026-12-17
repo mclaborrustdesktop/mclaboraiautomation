@@ -230,7 +230,7 @@
   "button": "Toggle20",
   "case": "Toggle20",
   "ok": true,
-  "detail": "'Last Week' 2026-12-11: grid 3 rows, Access filter 'Nz(FilterID,0) Not In(7,15) AND WeekEndingDate=...' keeps 3 of 354",
+  "detail": "'Last Week' 2026-12-11: grid 3 rows, Access filter 'Nz(FilterID,0) Not In(7,15) AND WeekEndingDate=...' keeps 3 of 351",
   "limitation": false
  },
  {
@@ -239,7 +239,7 @@
   "button": "Toggle21",
   "case": "Toggle21",
   "ok": true,
-  "detail": "'This Week' 2026-12-18: grid 10 rows, Access filter 'Nz(FilterID,0) Not In(7,15) AND WeekEndingDate=...' keeps 10 of 354",
+  "detail": "'This Week' 2026-12-18: grid 10 rows, Access filter 'Nz(FilterID,0) Not In(7,15) AND WeekEndingDate=...' keeps 10 of 351",
   "limitation": false
  },
  {
@@ -248,7 +248,7 @@
   "button": "Toggle22",
   "case": "Toggle22",
   "ok": true,
-  "detail": "'Next Week' 2026-12-25: grid 3 rows, Access filter 'Nz(FilterID,0) Not In(7,15) AND WeekEndingDate=...' keeps 3 of 354",
+  "detail": "'Next Week' 2026-12-25: grid 2 rows, Access filter 'Nz(FilterID,0) Not In(7,15) AND WeekEndingDate=...' keeps 2 of 351",
   "limitation": false
  },
  {

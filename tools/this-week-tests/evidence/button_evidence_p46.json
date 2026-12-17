@@ -4,42 +4,42 @@
   "mode": "Employee Work History",
   "button": "lblFullName",
   "ok": true,
-  "detail": "Jennifer Smith"
+  "detail": "Stacy Brown"
  },
  {
   "form": "frmAssignedEmployeeSearch",
   "mode": "Employee Work History",
   "button": "Option128 (Just Work Hours)",
   "ok": true,
-  "detail": "10 rows"
+  "detail": "11 rows"
  },
  {
   "form": "frmAssignedEmployeeSearch",
   "mode": "Employee Work History",
   "button": "Option130 (By Week)",
   "ok": true,
-  "detail": "10 rows"
+  "detail": "11 rows"
  },
  {
   "form": "frmAssignedEmployeeSearch",
   "mode": "Employee Work History",
   "button": "Option126 (With Adjustments)",
   "ok": true,
-  "detail": "10 rows vs 10"
+  "detail": "11 rows vs 11"
  },
  {
   "form": "frmAssignedEmployeeSearch",
   "mode": "Employee Work History",
   "button": "cboPayrollCoOnSiteIDFilter",
   "ok": true,
-  "detail": "2 filtered, 10 back"
+  "detail": "4 filtered, 11 back"
  },
  {
   "form": "frmAssignedEmployeeSearch",
   "mode": "Employee Work History",
   "button": "cboStartYear + cmdWeekEndingDateRefresh",
   "ok": true,
-  "detail": "start 1/2/2026, 10 rows"
+  "detail": "start 1/2/2026, 11 rows"
  },
  {
   "form": "frmAssignedEmployeeSearch",
@@ -53,14 +53,14 @@
   "mode": "Employee Work History",
   "button": "cmdWeekEndingDateRefresh (all weeks)",
   "ok": true,
-  "detail": "10 rows"
+  "detail": "11 rows"
  },
  {
   "form": "frmAssignedEmployeeSearch",
   "mode": "Employee Work History",
   "button": "cmdExportView",
   "ok": true,
-  "detail": "17 rows, top ['Jennifer Smith', 'Employee Work History', 'From: 1/7/2000']"
+  "detail": "18 rows, top ['Stacy Brown', 'Employee Work History', 'From: 1/7/2000']"
  },
  {
   "form": "frmAssignedEmployeeSearch",

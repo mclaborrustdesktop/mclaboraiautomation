@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 BACKEND = Path(os.environ.get("R56_BACKEND") or Path(__file__).resolve().parents[2] / "backend")   # R56_BACKEND: a different backend folder (rollback test of the previous release)
+PORT = int(os.environ.get("R58_PORT", "8000"))   # a second stack next to the demo regression
 INDIVIDUAL = os.environ.get("R56_INDIVIDUAL", "true")   # "false" rehearses the rollback that switches individual authentication off
 PASSWORD = "Staging-Release-Candidate-2026"
 TEAM, AUD = "mclabor-staging.cloudflareaccess.com", "aud-tag-staging-0123456789"
@@ -25,8 +26,8 @@ def main() -> None:
     pgdir, keydir = Path(sys.argv[1]), Path(sys.argv[2])
     keydir.mkdir(parents=True, exist_ok=True)
     with socket.socket() as s:
-        if s.connect_ex(("127.0.0.1", 8000)) == 0:
-            sys.exit("Port 8000 is in use. Stop it first; nothing was started.")
+        if s.connect_ex(("127.0.0.1", PORT)) == 0:
+            sys.exit(f"Port {PORT} is in use. Stop it first; nothing was started.")
     import pgserver
 
     lg = logging.getLogger("pgserver")
@@ -67,11 +68,11 @@ def main() -> None:
         def get_signing_key_from_jwt(self, token):
             return type("Key", (), {"key": private.public_key()})()
     cloudflare_access._jwk_client = lambda issuer: Jwks()
-    print(f"shared-only={bool(os.environ.get('R57_SHARED_ONLY'))} shared_payroll_companies={settings.shared_payroll_companies!r} shared_financials={settings.shared_financials} gateway={settings.gateway_platform!r}", flush=True)
+    print(f"shared-only={bool(os.environ.get('R57_SHARED_ONLY'))} shared_payroll_companies={getattr(settings, 'shared_payroll_companies', 'n/a (previous release)')!r} shared_financials={getattr(settings, 'shared_financials', 'n/a')} gateway={settings.gateway_platform!r}", flush=True)
     print("Staging release candidate (real-data mirror + individual authentication) on :8000 (Ctrl+C to stop)", flush=True)
     import uvicorn
 
-    uvicorn.run("app.main:app", port=8000, host="127.0.0.1")
+    uvicorn.run("app.main:app", port=PORT, host="127.0.0.1")
 
 
 if __name__ == "__main__":
