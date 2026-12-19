@@ -7,6 +7,15 @@
 .axs-app { min-height: 100vh; display: flex; flex-direction: column; background: #e6e6e6; font: 12px Arial, Helvetica, sans-serif; color: #000; }
 .axs-app * { box-sizing: border-box; }
 
+/* This Week is ONE window the height of the browser, like the Access form: the page never scrolls, only the assignment sheet does, and the
+   Record navigator (totals) and the Form View / zoom strip stay pinned at the bottom. (Round 61: with rows loaded the page used to grow
+   past the window and push those bars out of view.) */
+.axs-app.axs-fit { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.axs-app.axs-fit > * { flex-shrink: 0; }
+.axs-app.axs-fit > .axs-window { flex: 1 1 0; min-height: 0; overflow: hidden; }
+.axs-app.axs-fit .wk-sheetwrap { flex: 1 1 0; min-height: 80px; }
+.axs-app.axs-fit .axs-recnav { flex: none; }
+
 /* ---- the Access application chrome (replica) ---- */
 .axs-titlebar { display: flex; align-items: center; gap: 8px; background: #fff; padding: 5px 10px; font-size: 12px; border-bottom: 1px solid #e3e3e3; }
 .axs-titleicon { background: #a4373a; color: #fff; font-weight: 700; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 2px; }

@@ -2019,7 +2019,7 @@ function WeekScreen() {
   const onPage = (p: string) => setTab(Object.keys(PAGE_BY_CAPTION).find((k) => PAGE_BY_CAPTION[k] === p) ?? "Job Info");
 
   return (
-    <div className="axs-app">
+    <div className="axs-app axs-fit">
       <div className="axs-titlebar" title="The Access window title bar - part of the replica, not a website control">
         <span className="axs-titleicon">A</span>
         <span>Mc Labor Sources</span>
