@@ -530,9 +530,11 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
     if project_id:
         q = q.where(m.Tracking.ProjectID == project_id)
     records = list(db.execute(q).scalars())
-    # The grid's row order, from FillTrackingEditHolding: project, grade, bill rate DESC, employee
-    # name (ProjectSort is not an approved mirror column, so projects order by site name).
-    records.sort(key=lambda t: ((t.project.SiteName if t.project else "") or "", t.Grade or "",
+    # The grid's row order, from FillTrackingEditHolding: project sort, site name, grade, bill rate DESC, employee name.
+    # tblProject.ProjectSort IS an approved mirror column: Access orders by it first (Null first), then the site name.
+    records.sort(key=lambda t: ((t.project.ProjectSort is not None) if t.project else False,
+                                (t.project.ProjectSort or 0) if t.project else 0,
+                                (t.project.SiteName if t.project else "") or "", t.Grade or "",
                                 -float(t.BillRate or 0),
                                 (t.employee.EmFirstName if t.employee else "") or "",
                                 (t.employee.EmLastName if t.employee else "") or "",
@@ -583,6 +585,7 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
             "TotalBenCostsPerWeek": t.TotalBenCostsPerWeek, "TotalReferralAndBenCostPerWeek": t.TotalReferralAndBenCostPerWeek,
             "TotalReferralCostPaidToAgent": t.TotalReferralCostPaidToAgent,
             "WccCodeProfit": t.WccCodeProfit, "WccTrackingProfit": t.WccTrackingProfit,
+            "S2NotesHistory": "History",   # FillTrackingEditHolding writes S2NotesHistory='History' on every row
             "S2ID": s2_names.get(t.S2ID), "S2IDUserName": t.S2IDUserName, "S2IDTimestamp": t.S2IDTimestamp,
             "VerifySentUserName": t.VerifySentUserName, "VerifySentTimestamp": t.VerifySentTimestamp,
             "AutoTextUserName1": t.AutoTextUserName1, "AutoTextTimestamp1": t.AutoTextTimestamp1,

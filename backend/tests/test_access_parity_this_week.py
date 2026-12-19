@@ -218,3 +218,44 @@ def test_onsite_per_week_report(client, admin_headers):
                     headers=admin_headers).json()
     assert all(x["payroll"] == co["initials"] for x in rf["rows"])
     assert all(x["fwa"] is not None and x["thw"] >= 0 for x in rf["rows"])
+
+
+# ---------------------------------------------------------------- round 64: S2 History label + ProjectSort order
+def test_sheet_rows_carry_s2_history_and_follow_project_sort(client, admin_headers, engine):
+    """FillTrackingEditHolding writes S2NotesHistory='History' on every row and orders by tblProject.ProjectSort first."""
+    week = _friday(41)
+    emps = client.get("/api/employees?page=1&page_size=10", headers=admin_headers).json()["items"]
+    with Session(engine) as s:
+        p1 = s.query(m.Project).first()
+        cust = p1.CustomerID
+        saved = [(p1.ProjectID, p1.ProjectSort, p1.SiteName)]
+        p2 = m.Project(CustomerID=cust, SiteName="ZZ sort test job")
+        p1.SiteName, p1.ProjectSort = "AA sort test job", 20      # later by name order is p2, but p2 gets the lower sort
+        s.add(p2)
+        s.flush()
+        p2.ProjectSort = 10
+        pid1, pid2 = p1.ProjectID, p2.ProjectID
+        s.commit()
+    made = []
+    try:
+        for emp, pid in zip(emps[:2], (pid1, pid2)):
+            r = client.post("/api/tracking", headers=admin_headers, json={
+                "EmployeeID": emp["EmployeeID"], "ProjectID": pid, "CustomerID": cust,
+                "WeekEndingDate": week.isoformat(), "PayRate": 20, "BillRate": 40})
+            assert r.status_code == 201
+            made.append(r.json()["TrackingID"])
+        scr = client.get(f"/api/tracking/edit-screen?week={week}&customer_id={cust}", headers=admin_headers).json()
+        rows = [r for r in scr["rows"] if r["tracking_id"] in made]
+        assert len(rows) == 2
+        assert all(r["extra"].get("S2NotesHistory") == "History" for r in scr["rows"])
+        assert [r["project_id"] for r in rows] == [pid2, pid1]          # ProjectSort 10 before 20, not name order
+    finally:
+        for t in made:
+            client.delete(f"/api/tracking/{t}", headers=admin_headers)
+        with Session(engine) as s:
+            q = s.get(m.Project, pid1)
+            q.SiteName = saved[0][2]; q.ProjectSort = saved[0][1]
+            x = s.get(m.Project, pid2)
+            if x is not None:
+                s.delete(x)
+            s.commit()
