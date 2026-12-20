@@ -230,8 +230,8 @@ export const api = {
       extra: Record<string, string | number | null>;
       row_color?: string | null;
     }[];
-    totals: { total_hours: number; total_invoice: number; total_payroll: number;
-      total_wcc_tracking_profit?: number; cpm?: number | null };
+    totals: { total_hours: number; total_invoice: number | null; total_payroll: number | null;
+      total_wcc_tracking_profit?: number | null; cpm?: number | null };   // the shared password gets null (withheld), never 0
     margin_history?: { week_ending: string; total: number; margin: number | null }[];
     bill_rates?: { grade: string | null; rate: number | null; note: string | null; user: string | null; timestamp: string | null }[];
     customer_week?: { cust_color_flag: string | null; all_hours_in: boolean; invoice_num: string | null;

@@ -11,6 +11,7 @@
  * dependency when clicked - they never pretend.
  */
 import { openHelp, openShortcuts } from "./axHelp";
+import { SyncBanner } from "@/components/SyncBanner";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -133,6 +134,9 @@ function WeekScreen() {
   const [customerId, setCustomerId] = useState<number | "">("");
   const [projectId, setProjectId] = useState<number | "">("");
   const [data, setData] = useState<Screen | null>(null);
+  // Round 65: the selection (week | customer | job) the data on screen was loaded FOR. While it differs from the current selection the answer of an earlier selection is on screen
+  // (or nothing yet): the rows, totals and side panels are not shown, only a loading line - the previous customer's rows must never sit under the new customer's name.
+  const [dataKey, setDataKey] = useState("");
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
   const [msgTitle, setMsgTitle] = useState("");   // the MsgBox title argument ("" = Microsoft Access)
@@ -491,7 +495,7 @@ function WeekScreen() {
   const load = useCallback((w: string, c: number | "", p: number | "") => {
     const n = ++loadSeq.current;
     api.trackingEditScreen({ week: w, customer_id: c === "" ? undefined : c, project_id: p === "" ? undefined : p })
-      .then((d) => { if (n !== loadSeq.current) return; setData(d); setErr(""); setSelected(new Set()); })
+      .then((d) => { if (n !== loadSeq.current) return; setData(d); setDataKey(`${w}|${c}|${p}`); setErr(""); setSelected(new Set()); })
       .catch((e) => { if (n === loadSeq.current) setErr(describeError(e)); });
   }, []);
 
@@ -645,7 +649,7 @@ function WeekScreen() {
     setDlg("");
     try {
       for (const id of selected) {
-        const row = (data?.rows ?? []).find((r) => r.tracking_id === id);
+        const row = (dview?.rows ?? []).find((r) => r.tracking_id === id);
         if (!row) continue;
         await api.updateTracking(id, { CustomerID: Number(xferCust), ProjectID: Number(xferProj), expected_version: row.version });
       }
@@ -678,9 +682,24 @@ function WeekScreen() {
 
   // cmdResetCustomerSelectDropDown: DELETE * FROM tblTrackingEditHolding - the sheet stays empty until a customer is chosen
   const [resetEmpty, setResetEmpty] = useState(false);
+  const fresh = dataKey === `${week}|${customerId}|${projectId}`;
+  const dview = fresh ? data : null;       // what may be shown for the CURRENT selection
+  const loadingSel = !fresh && !err;
   // With no Assigned Customer the Access holding table is empty: FillTrackingEditHolding runs only for a customer.
-  const sheetRows = useMemo(() => (resetEmpty || customerId === "" ? [] : (data?.rows ?? [])), [data, resetEmpty, customerId]);
+  const sheetRows = useMemo(() => (resetEmpty || customerId === "" || !fresh ? [] : (data?.rows ?? [])), [data, resetEmpty, customerId, fresh]);
   const shown = useMemo(() => sheetRows.filter(matches), [sheetRows, matches]);
+  // What the empty sheet says (round 65): loading; no customer chosen yet (not "no assignments" - they exist); a week after the last data update; or really none.
+  const emptyMessage = (() => {
+    if (loadingSel) return "Loading assignments…";
+    if (!data) return "";
+    if (customerId === "") {
+      const n = data.assigned_customers?.length ?? 0;
+      if (n > 0) return `Select an Assigned Customer to show its assignments (${n} customer${n === 1 ? " has" : "s have"} assignments for the week ending ${data.week_ending}).`;
+      if (data.latest_week_ending && data.week_ending > data.latest_week_ending) return `No assignments for the week ending ${data.week_ending}. The latest week in this copy of the data is ${data.latest_week_ending}; newer data may not be loaded yet.`;
+      return `No job assignments for week ending ${data.week_ending}.`;
+    }
+    return `No job assignments for week ending ${data.week_ending}${filter ? " match the search" : ""}.`;
+  })();
   // FillTrackingEditHolding starts the sheet with a blank row, so after a load the current record is that blank row
   // (txtEmLastName Null): row-based buttons exit silently until a row is clicked. A vanished row resets it.
   useEffect(() => {
@@ -751,13 +770,13 @@ function WeekScreen() {
   const glExpired = useMemo(() => assigned.filter((c) => c.glx_date && c.glx_date < today), [assigned, today]);
   const jappRows = useMemo(() => {
     const ids = new Set(data?.jobapp_problem_employee_ids ?? []);
-    return [...new Map((data?.rows ?? []).filter((r) => ids.has(r.employee_id)).map((r) => [r.employee_id, r])).values()];
-  }, [data]);
+    return [...new Map((dview?.rows ?? []).filter((r) => ids.has(r.employee_id)).map((r) => [r.employee_id, r])).values()];
+  }, [data, dview]);
   const [certDlg, setCertDlg] = useState<{ title: string; items: { name: string; date: string | null }[] } | null>(null);
 
   const cpm = useMemo(() => {
-    const tia = data?.totals.total_invoice ?? 0;
-    const pay = data?.totals.total_payroll ?? 0;
+    const tia = dview?.totals.total_invoice ?? 0;
+    const pay = dview?.totals.total_payroll ?? 0;
     return tia > 0 ? (tia - pay) / tia : null;
   }, [data]);
 
@@ -1047,7 +1066,7 @@ function WeekScreen() {
     return () => { window.removeEventListener("pagehide", leave); leave(); };
   }, []);
 
-  const rowById = (id?: number | null) => (data?.rows ?? []).find((r) => r.tracking_id === id);
+  const rowById = (id?: number | null) => (dview?.rows ?? []).find((r) => r.tracking_id === id);
   const BLOCKED = (what: string, needs: string) => () =>
     setMsg(`${what}: this office function needs ${needs}. It is not available on the website yet.`);
 
@@ -1347,7 +1366,7 @@ function WeekScreen() {
   const viewInvoice = () => {   // cmdViewInvoice_Click
     if (customerId === "") { setMsg("Please select an Assigned Customer and Date before trying to view the Invoice."); return; }
     const go = () => openReport("invoice", { total_by_job: invByJob });
-    if (!data?.customer_week?.ready_to_invoice) {
+    if (!dview?.customer_week?.ready_to_invoice) {
       setAsk({ title: "View Invoice?", text: "The invoice has not been flagged as Ready to Invoice.  Continue?", onYes: go });
       return;
     }
@@ -1487,7 +1506,7 @@ function WeekScreen() {
         onNo: () => setMsg("The employees' status was NOT updated.") });
     } catch (e) { setMsg(describeError(e)); }
   };
-  const cw = data?.customer_week ?? null;
+  const cw = dview?.customer_week ?? null;
   const NO_MIRROR = "office tables that are not in the approved website mirror";
 
   const binds: Binds = {
@@ -1614,7 +1633,7 @@ function WeekScreen() {
       node: (
         <div className="axh-subform">
           <table className="axh-mini"><thead><tr><th style={{ width: 80 }}>Total</th><th>Margin</th></tr></thead>
-            <tbody>{(data?.margin_history ?? []).map((m) => (
+            <tbody>{(dview?.margin_history ?? []).map((m) => (
               <tr key={m.week_ending} title={`Week ending ${m.week_ending}`}><td style={{ textAlign: "right" }}>{money(m.total)}</td>
                 <td style={{ textAlign: "right" }}>{m.margin == null ? "" : `${(m.margin * 100).toFixed(2)}%`}</td></tr>))}</tbody>
           </table>
@@ -1625,10 +1644,10 @@ function WeekScreen() {
       node: (
         <div className="axh-calc">
           <span style={{ left: 4, top: 4 }}>TIA</span>
-          <span style={{ left: 44, top: 4, width: 96, textAlign: "right" }}>{sheetRows.length ? money(data?.totals.total_invoice ?? 0) : ""}</span>
-          <span style={{ left: 44, top: 32, width: 96, textAlign: "right" }}>{sheetRows.length ? money(data?.totals.total_wcc_tracking_profit ?? 0) : ""}</span>
+          <span style={{ left: 44, top: 4, width: 96, textAlign: "right" }}>{sheetRows.length ? money(dview?.totals.total_invoice) : ""}</span>
+          <span style={{ left: 44, top: 32, width: 96, textAlign: "right" }}>{sheetRows.length ? money(dview?.totals.total_wcc_tracking_profit) : ""}</span>
           <span style={{ left: 4, top: 60 }}>CPM</span>
-          <span style={{ left: 44, top: 60, width: 96, textAlign: "right" }}>{!sheetRows.length || data?.totals.cpm == null ? "" : `${(data.totals.cpm * 100).toFixed(2)}%`}</span>
+          <span style={{ left: 44, top: 60, width: 96, textAlign: "right" }}>{!sheetRows.length || dview?.totals.cpm == null ? "" : `${(dview.totals.cpm * 100).toFixed(2)}%`}</span>
         </div>
       ),
     },
@@ -1721,7 +1740,7 @@ function WeekScreen() {
       node: (
         <div className="axh-subform">
           <table className="axh-mini"><thead><tr><th style={{ width: 70 }}>Grade</th><th>Rate</th></tr></thead>
-            <tbody>{(data?.bill_rates ?? []).map((b, i) => <tr key={i} title={b.note ?? ""}><td>{b.grade}</td><td style={{ textAlign: "right" }}>{money(b.rate)}</td></tr>)}</tbody>
+            <tbody>{(dview?.bill_rates ?? []).map((b, i) => <tr key={i} title={b.note ?? ""}><td>{b.grade}</td><td style={{ textAlign: "right" }}>{money(b.rate)}</td></tr>)}</tbody>
           </table>
         </div>
       ),
@@ -2023,6 +2042,7 @@ function WeekScreen() {
       <div className="axs-titlebar" title="The Access window title bar - part of the replica, not a website control">
         <span className="axs-titleicon">A</span>
         <span>Mc Labor Sources</span>
+        <SyncBanner compact />
         <span className="axs-titlebtns">— ❐ ✕</span>
       </div>
       <div className="axs-menubar" title="The Access ribbon menu - part of the replica; close the screen with the Tracking tab's X">
@@ -2050,7 +2070,7 @@ function WeekScreen() {
                 <th className="axs-selh" style={{ width: 18 }} />
                 {cols.map((c, i) => (
                   <th key={c.ctl || i} className={c.key === "" ? "wk-spacer" : (c.key.endsWith("StatusFlagID") || ["E", "T", "DV", "Semus"].includes(c.key)) ? "wk-center" : undefined}
-                      style={{ width: c.w, minWidth: c.w, maxWidth: c.w, position: "relative" }} data-col={c.ctl}
+                      style={{ width: c.w, minWidth: c.w, maxWidth: c.w }} data-col={c.ctl}   /* no inline position: the stylesheet makes the heading sticky (round 65); sticky also anchors the resize handle */
                       draggable={!!c.ctl} onDragStart={(e) => e.dataTransfer.setData("text/plain", c.ctl ?? "")}
                       onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (c.ctl) reorderColumn(e.dataTransfer.getData("text/plain"), c.ctl); }}
                       onContextMenu={(e) => { if (!c.ctl) return; e.preventDefault(); setHdrMenu({ x: e.clientX, y: e.clientY, ctl: c.ctl }); }}>
@@ -2093,8 +2113,8 @@ function WeekScreen() {
                   {cols.map((c, j) => renderCell(c, r, j))}
                 </tr>
               ))(d.r))}
-              {data && shown.length === 0 && (
-                <tr><td className="axs-sel" /><td colSpan={cols.length} style={{ padding: 8 }}>No job assignments for week ending {data.week_ending}{filter ? " match the search" : ""}.</td></tr>
+              {(loadingSel || (data && shown.length === 0)) && (
+                <tr><td className="axs-sel" /><td colSpan={cols.length} style={{ padding: 8 }} role="status" data-testid="sheet-empty">{emptyMessage}</td></tr>
               )}
               <tr className="axs-totalrow">
                 <td className="axs-sel" />
@@ -2117,8 +2137,8 @@ function WeekScreen() {
                  title="Filters the sheet like the Access search box (name, city, cell, job, WCC)" />
           <div className="wk-totals">
             <span>Assignments: {shown.length}</span>
-            <span>Total Hours: {sheetRows.length ? data?.totals.total_hours ?? 0 : 0}</span>
-            <span>Estimated Invoice: {money(sheetRows.length ? data?.totals.total_invoice : 0)}</span>
+            <span>Total Hours: {sheetRows.length ? dview?.totals.total_hours ?? 0 : 0}</span>
+            <span>Estimated Invoice: {money(sheetRows.length ? dview?.totals.total_invoice : 0)}</span>
           </div>
         </div>
       </div>

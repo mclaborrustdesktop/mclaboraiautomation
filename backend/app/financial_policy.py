@@ -33,6 +33,10 @@ EXACT = {
     "wcccoexpperdiemperhr", "coexptravelperhrxworkhourspaidtoemployeenotax", "costperhrwithohwcccode", "costperhrwithohwcctracking", "totalbenperhr", "totalbenandreferralperhr",
     "totalbencostsperweek", "totalreferralandbencostperweek", "totalpayrollwcccode", "totalpayrollwcctracking", "employeehealthinsurancecost", "employeehealthinsurancecostemployee",
     "costfamily", "costindividual", "costindividualandchild", "costindividualandspouse", "wccstaterate", "wccmlscost", "wccrate", "wccratecode", "wccratetracking", "wccratetype2",
+    # round 65: values the grid DERIVES from the pay rate (found by changing the money inputs of Tracking.recompute and listing every column that moved - tests/test_round65_financial_derived.py).
+    # SickTime = (PayRate x WccTracking + benefits + 1) / sick-rate hours, shown with a $ format; WccCode / WccTracking = the OH multipliers applied to the pay rate (the workers'-comp / overhead cost);
+    # WccCode_WccTracking = the profit difference between the two; cpm = WccTrackingProfit / InvoiceAmount, the "CPM" in the totals box.
+    "sicktime", "wcccode", "wcctracking", "wcccodewcctracking", "cpm",
 }
 # families: any key that CONTAINS one of these (after lower-casing and removing underscores)
 SUBSTRINGS = ("insurancepolicycost", "revenue", "weekinvoices", "weekmargin", "coexp", "wccrate20", "payrolladjustment", "emgrosspayroll", "perhrwith", "referralrate")
@@ -89,7 +93,7 @@ def strip_json_bytes(body: bytes) -> bytes:
 # bodies that cannot contain a financial value are returned untouched: a quoted key containing one of these fragments followed by a value that is not null
 _FRAGMENTS = ("payrate", "pay_rate", "bill_rate", "billrate", "margin", "invoice", "revenue", "salary", "gross", "profit", "referral", "coexp", "wccrate", "wccstaterate", "wccmlscost", "payroll",
               "cost", "dollars", "adjust", "advance", "labor", "ratejob", "rate_job", "qty", "credit", "openbalance", "ppeloan", "contractamount", "contractbalance", "contracttotal", "benper", "perhr",
-              "gradechange", "travelrate", "shiftdiff", "checknote")
+              "gradechange", "travelrate", "shiftdiff", "checknote", "sicktime", "sick_time", "wcccode", "wcctracking", "wcc_code", "wcc_tracking", "cpm")
 _MAYBE = re.compile(rb'"[A-Za-z0-9_.]*(?i:' + "|".join(re.escape(f) for f in _FRAGMENTS).encode() + rb')[A-Za-z0-9_.]*"\s*:\s*(?!null)')
 
 # export headers (display labels such as "Pay Rate", "Bill Rate OT", "Invoice Amount", "Margin %"): a column with one of these words is dropped from an Export View of the shared password

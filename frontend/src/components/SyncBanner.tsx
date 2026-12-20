@@ -16,7 +16,7 @@ export function refreshNote(s: SyncStatus): string {
 }
 
 /** "Information as of ..." for the search-only mirror, with a warning when the last refresh from the office is too old. */
-export function SyncBanner() {
+export function SyncBanner({ compact = false }: { compact?: boolean } = {}) {
   const { user, searchOnly } = useAuth();
   const [status, setStatus] = useState<SyncStatus | null>(null);
   useEffect(() => {
@@ -29,6 +29,17 @@ export function SyncBanner() {
   }, [user]);
   if (!status?.applies) return null;
   const last = status.last_success_at ? formatDateTime(status.last_success_at) : null;
+  if (compact) {   // one line for a screen that fills the window (This Week): same warning and wording, no extra row, the full text on hover
+    const sev = status.level === "stale" || status.level === "never";
+    const aging = status.level === "aging";
+    const text = status.level === "fresh" || status.level === undefined ? `Information as of ${last}`
+      : status.level === "never" ? `Information may be outdated. Nothing has been loaded from ${status.source} yet.`
+        : `${sev ? "Information may be outdated." : "Information is getting old."} Last update: ${last} (${Math.round(status.age_hours ?? 0)} hours ago)`;
+    const full = `${text}. ${refreshNote(status)}.${status.last_run?.status === "failed" ? " The latest refresh attempt failed; the office has been notified." : ""}`;
+    return (
+      <span className={`wk-syncnote ${sev ? "wk-sync-stale" : aging ? "wk-sync-aging" : ""}`} role={sev || aging ? "alert" : "status"} title={full} data-testid="sync-note">{text}</span>
+    );
+  }
   if (status.level === "fresh" || status.level === undefined) {
     return (
       <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-1.5 text-xs text-slate-600 md:px-8" role="status">
