@@ -61,6 +61,8 @@ export interface SyncStatus {
   applies: boolean;
   search_only?: boolean;
   source?: string;
+  /** Round 66: the newest assignment time stamp in the copy (the date of the data itself) */
+  data_as_of?: string | null;
   last_success_at?: string | null;
   age_hours?: number | null;
   stale_after_hours?: number;

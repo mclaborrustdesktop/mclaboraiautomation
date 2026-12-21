@@ -317,16 +317,47 @@ def test_an_exceptional_export_needs_a_complete_recorded_authorization(client, u
     assert uploadsync.process(eid2, engine=mirror_engine)["state"] == "rejected"
 
 
-def test_an_outdated_local_snapshot_exported_today_is_refused(client, upload_env, source_url, mirror_engine):
+def test_old_data_is_accepted_when_the_website_holds_nothing_newer(client, upload_env, source_url, mirror_engine):
+    """Round 66: the age of the data alone no longer blocks (a restored backup on the office PC is weeks old); only going backwards does."""
     old = (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%S")
     folder = write_export(upload_env / "snap", source_url, latest_activity=old)
     eid, _ = _upload(client, folder)
     final = uploadsync.process(eid, engine=mirror_engine)
-    assert final["state"] == "rejected" and any("outdated copy" in p for p in final["problems"]), final
-    assert sum(max(0, n) for n in _mirror_counts(mirror_engine).values()) == 0
-    folder = write_export(upload_env / "nots", source_url, latest_activity=None)         # no time stamp at all
+    assert final["state"] == "done", final
+    assert sum(max(0, n) for n in _mirror_counts(mirror_engine).values()) > 0
+    folder = write_export(upload_env / "nots", source_url, latest_activity=None)         # no time stamp at all: still refused (cannot be placed in time)
     eid, _ = _upload(client, folder)
     assert any("no 'latest activity'" in p for p in uploadsync.process(eid, engine=mirror_engine)["problems"])
+
+
+def test_no_going_backwards_older_rejected_same_and_newer_accepted(client, upload_env, source_url, mirror_engine, monkeypatch):
+    """Round 66 gate: an export whose newest record is OLDER than what the website holds is rejected (unless SYNC_ACCEPT_* authorizes exactly that export);
+    the same newest record, or a newer one, is accepted - however old the data is."""
+    base = datetime.now(timezone.utc) - timedelta(days=17)
+    stamp = lambda d: d.strftime("%Y-%m-%dT%H:%M:%S")          # noqa: E731
+    _load_good(client, upload_env, source_url, mirror_engine, latest_activity=stamp(base))
+    before = _mirror_counts(mirror_engine)
+    folder = write_export(upload_env / "older", source_url, latest_activity=stamp(base - timedelta(hours=1)))
+    eid, _ = _upload(client, folder)
+    final = uploadsync.process(eid, engine=mirror_engine)
+    assert final["state"] == "rejected" and any("older than the data already on the website" in p for p in final["problems"]), final
+    assert _mirror_counts(mirror_engine) == before
+    folder = write_export(upload_env / "same", source_url, latest_activity=stamp(base))
+    eid, _ = _upload(client, folder)
+    assert uploadsync.process(eid, engine=mirror_engine)["state"] in ("done", "nothing_new")
+    folder = write_export(upload_env / "newer", source_url, latest_activity=stamp(base + timedelta(hours=3)))
+    eid, _ = _upload(client, folder)
+    assert uploadsync.process(eid, engine=mirror_engine)["state"] in ("done", "nothing_new")
+    # going back again (older than the newest record now on the website) is refused; the manual override still works for exactly that export
+    folder = write_export(upload_env / "older2", source_url, latest_activity=stamp(base + timedelta(hours=1)))
+    eid, _ = _upload(client, folder)
+    assert uploadsync.process(eid, engine=mirror_engine)["state"] == "rejected"
+    monkeypatch.setattr(settings, "sync_accept_export_id", eid)
+    monkeypatch.setattr(settings, "sync_accept_by", "Ray")
+    monkeypatch.setattr(settings, "sync_accept_reason", "restored an older backup on purpose for the test of the override")
+    eid_again, r = _upload(client, folder)
+    assert eid_again == eid and r.status_code == 200, r.text
+    assert uploadsync.process(eid, engine=mirror_engine)["state"] in ("done", "nothing_new")
 
 
 def test_going_back_in_time_and_the_wrong_server_are_refused(client, upload_env, source_url, mirror_engine, monkeypatch):

@@ -149,3 +149,18 @@ def test_customer_contract_display_uses_date_or_link_not_only_the_unmaintained_f
     assert contract_on_file_display(SimpleNamespace(ContractOnFile=False, ContractDate=None, HLinkSalesContractIPG="https://x/y.pdf"))
     assert contract_on_file_display(SimpleNamespace(ContractOnFile=True, ContractDate=None))
     assert not contract_on_file_display(SimpleNamespace(ContractOnFile=False, ContractDate=None, HLinkSalesContract="  ", HLinkSalesContractIPG=None))
+
+
+def test_sync_status_carries_the_date_of_the_data(engine, monkeypatch):
+    """Round 66 banner: the status gives the newest assignment time stamp of the copy ("Data as of ..."), not only the upload time."""
+    from sqlalchemy import text
+    from sqlalchemy.orm import Session
+
+    from app import syncmirror
+    with Session(engine) as s:
+        newest = s.execute(text("SELECT MAX(AssignmentTimestamp) FROM tblTracking")).scalar()
+    syncmirror._DATA_AS_OF.update(at=0.0, value=None)
+    got = syncmirror.data_as_of()
+    assert newest is not None and got is not None and str(got)[:19].replace("T", " ") == str(newest)[:19].replace("T", " ")
+    monkeypatch.setattr(type(syncmirror.settings), "search_only", property(lambda self: True))
+    assert "data_as_of" in syncmirror.status()

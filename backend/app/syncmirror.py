@@ -12,7 +12,7 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
-from sqlalchemy import Boolean, Date, DateTime, Float, Integer, Numeric, String, Text, delete, select
+from sqlalchemy import Boolean, Date, DateTime, Float, Integer, Numeric, String, Text, delete, func, select
 
 
 class MassDeleteRefused(ValueError):
@@ -286,6 +286,29 @@ def refresh_pattern(finish_times: list[datetime], stale_after_hours: int, now: d
     return {"automatic_refresh": bool(auto), "refresh_interval_hours": round(median, 1) if auto else None}
 
 
+_DATA_AS_OF: dict[str, Any] = {"at": 0.0, "value": None}
+
+
+def data_as_of() -> datetime | None:
+    """Round 66: the date of the DATA itself - the newest assignment time stamp in the mirror (MAX tblTracking.AssignmentTimestamp), cached 5 minutes.
+    An upload can be recent while the data in it is days old (the office PC's local SQL Server holds a restored backup); the banner shows both."""
+    import time as _time
+
+    if _time.time() - _DATA_AS_OF["at"] < 300:
+        return _DATA_AS_OF["value"]
+    value = None
+    try:
+        from . import models as m
+        from .database import SessionLocal
+
+        with SessionLocal() as s:
+            value = s.execute(select(func.max(m.Tracking.AssignmentTimestamp))).scalar()
+    except Exception:  # noqa: BLE001 - the banner must never fail because of this extra line
+        value = None
+    _DATA_AS_OF.update(at=_time.time(), value=value)
+    return value
+
+
 def status() -> dict[str, Any]:
     """What the website shows: when the information was last refreshed and whether that is too long ago."""
     if not settings.search_only and not settings.sync_enabled:
@@ -305,7 +328,7 @@ def status() -> dict[str, Any]:
     level = "never" if last_ok_at is None else ("stale" if age_h > 2 * stale_after else "aging" if age_h > stale_after else "fresh")
     return {
         "applies": True, "search_only": settings.search_only, "source": settings.sync_source_name,
-        "last_success_at": last_ok_at, "age_hours": round(age_h, 1) if age_h is not None else None, "stale_after_hours": stale_after,
+        "data_as_of": data_as_of(), "last_success_at": last_ok_at, "age_hours": round(age_h, 1) if age_h is not None else None, "stale_after_hours": stale_after,
         "level": level, "stale": level in ("stale", "never"),
         "next_expected_at": (last_ok_at + timedelta(hours=stale_after)) if last_ok_at else None,
         "last_run": last_any,

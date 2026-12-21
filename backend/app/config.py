@@ -142,7 +142,7 @@ class Settings(BaseSettings):
     # Staging and validation of an uploaded export (app/syncstage.py): an export whose newest record is older than this (hours) before the export itself looks
     # like an outdated copy; the authorized server name; the tables that are known to carry duplicate keys; the largest allowed drop of a table against the mirror;
     # and the id of ONE export an administrator accepted despite a soft refusal.
-    sync_max_data_age_hours: int = 120
+    sync_max_data_age_hours: int = 120   # Round 66: no longer used by the upload gate ("no going backwards" replaced the data-age limit); kept so an existing variable does not break the start
     sync_expected_server: str | None = None
     sync_allowed_duplicate_tables: str = "tblEmployeeB"
     sync_max_shrink_pct: int = 10

@@ -125,19 +125,19 @@ def main():
             info = pg.evaluate("""()=>{const n=document.querySelector('[data-testid=sync-note]'); const nav=document.querySelector('.axs-recnav'); const app=document.querySelector('.axs-app');
               const r=nav?nav.getBoundingClientRect():null; return {note:n?n.innerText:'', noteVisible:n?n.getBoundingClientRect().width>0:false, navBottom:r?r.bottom:null, navTop:r?r.top:null,
               pageScroll:document.documentElement.scrollHeight-window.innerHeight, appH:app.getBoundingClientRect().height}}""")
-            check(n.count() == 1 and info["noteVisible"] and "Information" in info["note"], f"3: last-update note shown at {w}x{h}: '{info['note'][:70]}'")
+            check(n.count() == 1 and info["noteVisible"] and "Information" in info["note"] and "Data as of" in info["note"], f"3: note with the data date shown at {w}x{h}: '{info['note'][:70]}'")   # round 66: "Data as of <newest record>"
             check(info["navBottom"] is not None and info["navBottom"] <= h + 1 and info["navTop"] >= 0, f"3: record navigator inside the window at {w}x{h} (top {info['navTop']}, bottom {info['navBottom']}, window {h})")
             check(info["pageScroll"] <= 1 and info["appH"] <= h + 1, f"3: the page itself does not scroll at {w}x{h} (extra {info['pageScroll']}px)")
             pg.screenshot(path=str(KEYS.parent / f"r65_layout_{w}x{h}.png"))
         pg.set_viewport_size({"width": 1366, "height": 768}); settle(pg, 700)
         # the note's other levels (the endpoint is stubbed for this check only)
         for level, hours in (("aging", 20), ("fresh", 2)):
-            stub = {"applies": True, "search_only": True, "source": "the office McLabor system", "last_success_at": "2026-12-19T12:00:00", "age_hours": hours, "stale_after_hours": 14,
+            stub = {"applies": True, "search_only": True, "source": "the office McLabor system", "last_success_at": "2026-12-19T12:00:00", "data_as_of": "2026-12-04T16:43:10", "age_hours": hours, "stale_after_hours": 14,
                     "level": level, "automatic_refresh": False}
             pg.route("**/api/sync/status", make_stub(stub))   # (route, request) call: the default argument must not take the request
             pg.reload(wait_until="domcontentloaded"); settle(pg, 2500); dismiss(pg)
             t = pg.locator("[data-testid=sync-note]").first.inner_text() if pg.locator("[data-testid=sync-note]").count() else ""
-            check(bool(t) and (("getting old" in t) if level == "aging" else t.startswith("Information as of")), f"3: {level} variant of the note: '{t[:60]}'")
+            check(bool(t) and "Data as of Dec 4, 2026" in t and (("getting old" in t) if level == "aging" else t.startswith("Data as of Dec 4, 2026")), f"3: {level} variant of the note: '{t[:60]}'")
             pg.unroute("**/api/sync/status")
         pg.reload(wait_until="domcontentloaded"); settle(pg, 2500); dismiss(pg)
         open_week(pg, WEEK); settle(pg, 5000)

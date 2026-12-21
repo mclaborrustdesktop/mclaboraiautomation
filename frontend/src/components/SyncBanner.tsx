@@ -4,7 +4,7 @@ import { AlertTriangle, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import type { SyncStatus } from "@/lib/types";
 
 const REFRESH_MS = 10 * 60 * 1000;
@@ -13,6 +13,11 @@ const REFRESH_MS = 10 * 60 * 1000;
 export function refreshNote(s: SyncStatus): string {
   if (s.automatic_refresh) return `refreshed automatically about every ${Math.round(s.refresh_interval_hours ?? s.stale_after_hours ?? 12)} hours`;
   return "automatic refresh is not set up - the office loads a new copy by hand";
+}
+
+/** Round 66: the date of the DATA (the newest assignment in the copy), e.g. "Data as of Dec 4, 2026" - an upload can be recent while its data is days old. Same words on every page. */
+export function dataAsOfText(s: SyncStatus): string | null {
+  return s.data_as_of ? `Data as of ${formatDate(String(s.data_as_of).slice(0, 10))}` : null;
 }
 
 /** "Information as of ..." for the search-only mirror, with a warning when the last refresh from the office is too old. */
@@ -32,9 +37,10 @@ export function SyncBanner({ compact = false }: { compact?: boolean } = {}) {
   if (compact) {   // one line for a screen that fills the window (This Week): same warning and wording, no extra row, the full text on hover
     const sev = status.level === "stale" || status.level === "never";
     const aging = status.level === "aging";
-    const text = status.level === "fresh" || status.level === undefined ? `Information as of ${last}`
+    const asOf = dataAsOfText(status);
+    const text = status.level === "fresh" || status.level === undefined ? `${asOf ? `${asOf}. ` : ""}Last update: ${last}`
       : status.level === "never" ? `Information may be outdated. Nothing has been loaded from ${status.source} yet.`
-        : `${sev ? "Information may be outdated." : "Information is getting old."} Last update: ${last} (${Math.round(status.age_hours ?? 0)} hours ago)`;
+        : `${sev ? "Information may be outdated." : "Information is getting old."} ${asOf ? `${asOf}. ` : ""}Last update: ${last} (${Math.round(status.age_hours ?? 0)} hours ago)`;
     const full = `${text}. ${refreshNote(status)}.${status.last_run?.status === "failed" ? " The latest refresh attempt failed; the office has been notified." : ""}`;
     return (
       <span className={`wk-syncnote ${sev ? "wk-sync-stale" : aging ? "wk-sync-aging" : ""}`} role={sev || aging ? "alert" : "status"} title={full} data-testid="sync-note">{text}</span>
@@ -44,7 +50,7 @@ export function SyncBanner({ compact = false }: { compact?: boolean } = {}) {
     return (
       <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-1.5 text-xs text-slate-600 md:px-8" role="status">
         <RefreshCw className="h-3.5 w-3.5 text-slate-400" aria-hidden />
-        <span>{searchOnly ? "Search-only copy of " : "Copy of "}{status.source}. Information as of <strong className="font-medium text-slate-800">{last}</strong>; {refreshNote(status)}. Changes are made in the office system.</span>
+        <span>{searchOnly ? "Search-only copy of " : "Copy of "}{status.source}. {dataAsOfText(status) && <><strong className="font-medium text-slate-800">{dataAsOfText(status)}</strong>. </>}Last update: <strong className="font-medium text-slate-800">{last}</strong>; {refreshNote(status)}. Changes are made in the office system.</span>
       </div>
     );
   }
@@ -54,7 +60,7 @@ export function SyncBanner({ compact = false }: { compact?: boolean } = {}) {
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <span>
         <strong className="font-semibold">{severe ? "Information may be outdated." : "Information is getting old."}</strong>{" "}
-        {status.level === "never" ? `Nothing has been loaded from ${status.source} yet.` : `Last update from ${status.source}: ${last} (${Math.round(status.age_hours ?? 0)} hours ago; ${refreshNote(status)}).`}
+        {status.level === "never" ? `Nothing has been loaded from ${status.source} yet.` : `${dataAsOfText(status) ? `${dataAsOfText(status)}. ` : ""}Last update from ${status.source}: ${last} (${Math.round(status.age_hours ?? 0)} hours ago; ${refreshNote(status)}).`}
         {status.last_run?.status === "failed" && " The latest refresh attempt failed; the office has been notified."}
       </span>
     </div>

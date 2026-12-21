@@ -4,8 +4,8 @@ Two gates, both before the dataset becomes visible:
 
 1. PRE-FLIGHT (no write at all): the export is read as a staged dataset and judged against the manifest and against what the mirror holds now:
    completeness (every file holds exactly the rows the manifest announces, the row total adds up), duplicate keys, the authority of the source (the announced
-   server / label is the pinned one, the newest record in it is recent, not older than data already on the website: an outdated local snapshot exported today
-   is refused), and unexpected deletions (a table that is empty or drops by more than the allowed share). A problem rejects the upload; the mirror is untouched.
+   server / label is the pinned one, and the newest record in it is not older than the data already on the website - "no going backwards" since round 66;
+   the age of the data alone does not block), and unexpected deletions (a table that is empty or drops by more than the allowed share). A problem rejects the upload; the mirror is untouched.
 2. TRANSACTIONAL LOAD: the load runs inside ONE database transaction on the mirror (PostgreSQL readers keep seeing the old data until it commits). After the
    load the counts are reconciled (every approved table present, source rows = mirror rows) and a load that skipped or would perform mass deletions is a
    failure. Anything wrong = ROLLBACK: the active mirror is exactly as it was, and the agent's remembered state is thrown away with it.
@@ -144,11 +144,9 @@ def preflight(src, mirror_counts: dict[str, int], last_loaded_activity: str | No
     if la is None:
         problems.append(Problem("the export carries no 'latest activity' time stamp, so it cannot be shown to come from the current database", SOFT))
     else:
-        age = (src.exported_at - la)
-        limit = timedelta(hours=float(settings.sync_max_data_age_hours))
-        if age > limit:
-            problems.append(Problem(f"the newest record in the export is {age.total_seconds() / 86400:.1f} days older than the export itself (limit {limit.total_seconds() / 86400:g}): "
-                                    "this looks like an outdated copy of the database, not the current one", SOFT))
+        # Round 66: "no going backwards". The data may be days old (the office PC uploads what its local SQL Server holds - a restored backup); it is refused only when its
+        # newest record is OLDER than what the website already holds. The age of the data alone no longer blocks (the former SYNC_MAX_DATA_AGE_HOURS gate).
+        # SYNC_ACCEPT_EXPORT_ID / _BY / _REASON stays the manual override for exactly one export.
         prev = _parse_time(last_loaded_activity)
         if prev is not None and la < prev:
             problems.append(Problem(f"the newest record in the export ({la:%Y-%m-%d %H:%M}) is older than the data already on the website ({prev:%Y-%m-%d %H:%M}): refusing to go back in time", SOFT))
