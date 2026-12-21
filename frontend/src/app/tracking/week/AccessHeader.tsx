@@ -50,6 +50,17 @@ const PAGES: { name: string; cap: string }[] = [
   { name: "pagReferralAgencies", cap: "Referral Agencies" },
 ];
 
+/* Round 66: the Access TabIndex order of the form-level controls of frmTrackingEdit (read from the open form: Application.Screen / TabIndex, 42 positions). Controls that are drawn
+ * as a plain box (labels, read-only text) have no tab stop in the browser; sfr* / fra* / tabMain hold their own controls. The first control in the list gets tabIndex 1 ... */
+const ACCESS_TAB_ORDER: string[] = [
+  "txtAssignDate", "cboCustomerSelectDropDown", "cboProjectSelectDropDown", "cmdAssignedCustomer", "cmdResetCustomerSelectDropDown", "cmdAssignedJob", "fraViewName", "tabMain",
+  "cmdRefresh", "cmdRefreshJob", "cmdRefreshEmployee", "cmdDelete", "cmdCustomerMenu", "cmdNewAssignment", "cmdEndAssignment", "cmdTransferEmployee", "cmdOnSite",
+  "sfrTrackingEdit_Calculations", "sfrTrackingEditCustomerWeeksB", "cmdHLinkTimesheetBrowse", "cmdJobAppProblems", "cmdCustomerID", "cmdPrevCustomerID", "cmdNextCustomerID",
+  "cmdOfficeStaffNotes", "cmdNewJobApp", "cmdWCCPayrollSalesReportByCustomer", "cmdHistoryUpdate", "cmdContractReport", "cboSearch", "cboAdmin", "cboReports", "cboJobApplication",
+  "cmdTSheetsHL", "cmdViewInvoiceTracking", "cmdCellNumberSearch", "cmdHrsAutoText", "cmdPayrollChange", "cmdTSHistory", "sfrTrackingEditMargin", "cmdEmplQuickSearch", "cmdClearHL", "cboReports2",
+];
+const TAB_INDEX: Record<string, number> = Object.fromEntries(ACCESS_TAB_ORDER.map((n, i) => [n, i + 1]));
+
 const ALIGN: Record<string, CSSProperties["textAlign"]> = { "1": "left", "2": "center", "3": "right" };
 const JUSTIFY: Record<string, CSSProperties["justifyContent"]> = { "1": "flex-start", "2": "center", "3": "flex-end" };
 
@@ -69,7 +80,7 @@ function ColumnCombo({ c, b, st, title }: { c: AxCtl; b: Bind; st: CSSProperties
   const rowH = 17;
   return (
     <div ref={ref} style={{ position: st.position, left: st.left, top: st.top, width: st.width, height: st.height }}>
-      <select data-ax={c.n} title={title} aria-label={c.n} value={b.selected ?? ""} disabled={b.disabled}
+      <select data-ax={c.n} title={title} aria-label={c.n} value={b.selected ?? ""} disabled={b.disabled} tabIndex={TAB_INDEX[c.n]}
               onChange={(e) => b.onSelect?.(e.target.value)}
               onMouseDown={(e) => { if (b.disabled) return; e.preventDefault(); (e.target as HTMLSelectElement).focus(); setOpen((o) => !o); }}
               style={{ ...st, position: "absolute", left: 0, top: 0, background: c.bg ?? "#ffffff", border: "1px solid #c0c0c0", padding: "0 2px" }}>
@@ -119,7 +130,8 @@ export function AccessHeader({ binds, page, onPage, headerBg }: {
     const st = box(c);
     const title = b?.title;
     if (b?.node !== undefined && c.t !== "CommandButton") {
-      return <div key={c.n} data-ax={c.n} style={st} title={title}>{b.node}</div>;
+      // Round 66: a combo drawn by the page (cboViewName, cboAdditionalNotes, cboAdditionalNotesSchedule) is Calibri 11 pt on white like the Access combo, not the browser default (Arial 9 pt, transparent)
+      return <div key={c.n} data-ax={c.n} style={c.t === "ComboBox" ? { ...st, ...font(c, b), background: c.bg ?? "#ffffff" } : st} title={title}>{b.node}</div>;
     }
     switch (c.t) {
       case "Rectangle": {
@@ -156,8 +168,11 @@ export function AccessHeader({ binds, page, onPage, headerBg }: {
                   onClick={b?.onClick ?? (c.t === "ToggleButton" ? () => b?.onCheck?.(true) : undefined)}
                   onDoubleClick={b?.onDoubleClick}
                   className="axh-btn"
-                  style={{ ...st, ...font(c, b), background: pressed ? "#c8c8c8" : (b?.bg ?? c.bg ?? undefined),
-                           boxShadow: pressed ? "inset 1px 1px 2px #666" : undefined, whiteSpace: "pre-line", lineHeight: 1.05 }}>
+                  tabIndex={TAB_INDEX[c.n]}
+                  style={{ ...st, ...font(c, b), background: b?.bg ?? c.bg ?? undefined,
+                           // Round 66: Access keeps the toggle's own back color (white, measured on the open form) when it is pressed and shows the pressed state with a heavier black frame
+                           boxShadow: pressed ? "inset 0 0 0 1px #000000" : undefined, borderColor: pressed ? "#000000" : undefined,
+                           whiteSpace: "pre-line", lineHeight: 1.05 }}>
             {b?.node ?? b?.cap ?? c.cap}
           </button>
         );
@@ -168,7 +183,7 @@ export function AccessHeader({ binds, page, onPage, headerBg }: {
         if (b?.input) {
           const inp = b.input;
           if (inp.type !== "date" && isDateField(c.n, (c as { fmt?: string }).fmt))   // Access's date picker (txtAssignDate, ...)
-            return <AxDateInput key={c.n} name={c.n} title={title} value={inp.value} onChange={inp.onChange} onCommit={inp.onCommit}
+            return <AxDateInput key={c.n} name={c.n} title={title} value={inp.value} onChange={inp.onChange} onCommit={inp.onCommit} tabIndex={TAB_INDEX[c.n]}
                                 style={{ ...common, background: c.bs === 0 ? "#ffffff" : bg }} />;
           return (
             <input key={c.n} data-ax={c.n} title={title} type={inp.type ?? "text"} value={inp.value} aria-label={c.n}
@@ -177,6 +192,8 @@ export function AccessHeader({ binds, page, onPage, headerBg }: {
                    style={{ ...common, background: c.bs === 0 ? "#ffffff" : bg }} />
           );
         }
+        if (b?.disabled)       // Round 66: a text box that Access shows disabled (txtConcurrentOfficeStaff while the site is search-only) is a real disabled field here too
+          return <input key={c.n} data-ax={c.n} title={title} aria-label={c.n} disabled readOnly value={b.value ?? ""} style={{ ...common, opacity: 1 }} />;
         return (
           <div key={c.n} data-ax={c.n} title={title} onClick={b?.onClick} onDoubleClick={b?.onDoubleClick}
                style={{ ...common, display: "flex", alignItems: "center", justifyContent: JUSTIFY[c.ta ?? "1"], overflow: "hidden",
@@ -188,7 +205,7 @@ export function AccessHeader({ binds, page, onPage, headerBg }: {
       case "ComboBox":
         if (b?.listCols) return <ColumnCombo key={c.n} c={c} b={b} st={{ ...st, ...font(c, b) }} title={title} />;
         return (
-          <select key={c.n} data-ax={c.n} title={title} aria-label={c.n} value={b?.selected ?? ""} disabled={b?.disabled}
+          <select key={c.n} data-ax={c.n} title={title} aria-label={c.n} value={b?.selected ?? ""} disabled={b?.disabled} tabIndex={TAB_INDEX[c.n]}
                   onChange={(e) => b?.onSelect?.(e.target.value)}
                   style={{ ...st, ...font(c, b), background: c.bg ?? "#ffffff", border: "1px solid #c0c0c0", padding: "0 2px" }}>
             {(b?.options ?? [{ value: "", label: "" }]).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}

@@ -68,7 +68,7 @@ function CustomerList() {
     { key: "loc", header: "Location", render: (r) => (r.City ? `${r.City}, ${r.State}` : "—") },
     { key: "status", header: "Status", render: (r) => <div className="flex gap-1"><Badge tone={statusTone(r.status_name)}>{r.status_name ?? "—"}</Badge>{r.OnHold && <Badge tone="red">Hold</Badge>}</div> },
     { key: "sales", header: "Sales", render: (r) => <div><div>{r.salesman_name ?? "—"}</div><div className="text-xs text-slate-500">{r.sales_status_name ?? ""}</div></div> },
-    { key: "contract", header: "Contract", render: (r) => <Badge tone={r.ContractOnFile ? "green" : "amber"}>{r.ContractOnFile ? "On file" : "Missing"}</Badge> },
+    { key: "contract", header: "Contract", render: (r) => <Badge tone={(r.ContractDisplayOnFile ?? r.ContractOnFile) ? "green" : "amber"}>{(r.ContractDisplayOnFile ?? r.ContractOnFile) ? "On file" : "Missing"}</Badge> },
     { key: "jobs", header: "Jobs", align: "right", render: (r) => <span>{r.active_project_count} active <span className="text-slate-400">/ {r.project_count}</span></span> },
     { key: "rev", header: "Revenue/yr", align: "right", render: (r) => formatCompactMoney(r.RevenuePerYear) },
     { key: "phone", header: "Phone", render: (r) => r.Phone ?? "—" },

@@ -29,6 +29,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from . import models as m
 from .config import settings
+from .contract_display import contract_on_file_display
 from .sqlutil import ci_eq, ci_order, contains, digits_only, starts_with, text_length, word_start
 
 DEFAULT_PAGE_SIZE = 50
@@ -863,6 +864,7 @@ def customer_summary(c: m.Customer, score: float | None = None, project_count: i
         "sales_status_name": c.sales_status.PullDownSalesStatus if c.sales_status else None,
         "Industry": c.Industry,
         "ContractOnFile": c.ContractOnFile,
+        "ContractDisplayOnFile": contract_on_file_display(c),
         "OnHold": c.OnHold,
         "RevenuePerYear": float(c.RevenuePerYear) if c.RevenuePerYear is not None else None,
         "project_count": project_count,

@@ -228,6 +228,7 @@ export interface CustomerSummary {
   sales_status_name: string | null;
   Industry: string | null;
   ContractOnFile: boolean;
+  ContractDisplayOnFile?: boolean;   // Round 66: flag OR contract date OR contract file link (display only)
   OnHold: boolean;
   RevenuePerYear: number | null;
   project_count: number;

@@ -429,6 +429,13 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
         return getattr(src, f"WCxDate{sfx}", None) or src.WCxDate, getattr(src, f"GLxDate{sfx}", None) or src.GLxDate
 
     # WC / GL dates per assigned customer (the Missing/Expired WC/GL checks)
+    # Round 66: this loop used to run one single-row db.get() per customer and one per Contract-With row (about 3,300 statements per request - the 8-14 s load on Railway, where every
+    # statement is a network round trip). Load the customers and the (small) Contract-With table with a few set-based queries instead; db.get() then answers from the session. The
+    # objects are held in _preloaded because the session only keeps weak references. Same rows, same values: only the number of statements changes.
+    _preloaded: list = list(db.execute(select(m.PullDownContractWithPayrollCo)).scalars().all())
+    _cust_ids = sorted({cr["CustomerID"] for cr in assigned + customers if cr.get("CustomerID") is not None})
+    for _i in range(0, len(_cust_ids), 500):
+        _preloaded.extend(db.execute(select(m.Customer).where(m.Customer.CustomerID.in_(_cust_ids[_i:_i + 500]))).scalars().all())
     cert_dates = {}
     for cr in assigned + customers:
         cobj = db.get(m.Customer, cr["CustomerID"])
@@ -6675,6 +6682,9 @@ def screen_presence(customer_id: int | None = Query(None), week: date | None = Q
     tblConcurrentOfficeStaff rows for 'frmTrackingEdit' are deleted, then (customer and date given) the other users' Initials
     on that customer / week (ORDER BY Initials, no DISTINCT) -> "Users: AB, CD" / "No other users", and this user is added."""
     C = m.ConcurrentOfficeStaff
+    if settings.search_only:
+        # Round 66: the site is a search-only mirror - nothing is registered, deleted or committed (no insert, no delete). The box is shown disabled, empty, like a disabled Access box.
+        return {"visible": _presence_permitted(db, user), "others": [], "value": None}
     if not _presence_permitted(db, user):
         return {"visible": False, "others": [], "value": None}
     db.execute(C.__table__.delete().where(C.ConcurrentOfficeStaffFormName == CONCURRENT_FORM, C.OfficeStaffID == user.OfficeStaffID))
@@ -6693,6 +6703,8 @@ def screen_presence(customer_id: int | None = Query(None), week: date | None = Q
 def screen_presence_leave(db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
     """Form_Close: ConcurrentOfficeStaffDelete_Tracking when the box is visible - this user's 'frmTrackingEdit' rows."""
     C = m.ConcurrentOfficeStaff
+    if settings.search_only:
+        return {"ok": True}      # Round 66: search-only mirror - no delete, no commit
     if _presence_permitted(db, user):
         db.execute(C.__table__.delete().where(C.ConcurrentOfficeStaffFormName == CONCURRENT_FORM, C.OfficeStaffID == user.OfficeStaffID))
         db.commit()

@@ -266,12 +266,15 @@ export function AccessContinuous<R>({ form, binds, rows, rowBinds, rowKey, empty
 }
 
 /** An Access pop-up window around a form: the form's Caption in the title bar, the form body below. */
-export function AccessWindow({ form, binds, onClose, title, sections, children }: {
+export function AccessWindow({ form, binds, onClose, title, sections, children, fixedSize }: {
   form: FForm; binds: Record<string, Bind | undefined>; onClose: () => void; title?: string; sections?: string[]; children?: ReactNode;
+  /** Round 66: keep the form's own size (an Access pop-up is not shrunk by the Access window): when the browser window is smaller the overlay scrolls instead of squeezing the form */
+  fixedSize?: boolean;
 }) {
   return (
-    <div className="axs-overlay" onClick={onClose}>
-      <div className="axf-window" role="dialog" aria-label={title ?? form.caption ?? form.name} onClick={(e) => e.stopPropagation()}>
+    <div className="axs-overlay" onClick={onClose} style={fixedSize ? { overflow: "auto", alignItems: "flex-start" } : undefined}>
+      <div className="axf-window" role="dialog" aria-label={title ?? form.caption ?? form.name} onClick={(e) => e.stopPropagation()}
+           style={fixedSize ? { maxWidth: "none", maxHeight: "none", flex: "none", margin: "auto" } : undefined}>
         <div className="axf-titlebar"><span>{title ?? form.caption ?? form.name}</span>
           <button type="button" aria-label="Close" className="axf-x" onClick={onClose}>✕</button></div>
         <div className="axf-scroll"><AccessFormBody form={form} binds={binds} sections={sections} />{children}</div>

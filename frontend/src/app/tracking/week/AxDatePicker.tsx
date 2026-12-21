@@ -120,8 +120,8 @@ function Calendar({ anchor, value, onPick, onClose, takeFocus }: { anchor: HTMLE
 }
 
 /** The Access date text box: the field's own input (same props as the plain input it replaces) plus the calendar button and popup. */
-export function AxDateInput({ name, title, value, readOnly, onChange, onCommit, style }: {
-  name: string; title?: string; value: string; readOnly?: boolean; onChange: (v: string) => void; onCommit?: () => void; style: CSSProperties;
+export function AxDateInput({ name, title, value, readOnly, onChange, onCommit, style, tabIndex }: {
+  name: string; title?: string; value: string; readOnly?: boolean; tabIndex?: number; onChange: (v: string) => void; onCommit?: () => void; style: CSSProperties;
 }) {
   const [open, setOpen] = useState(false);
   const [viaKey, setViaKey] = useState(false);     // opened with F4 / Alt+Down: the calendar takes the focus for arrow-key navigation
@@ -138,7 +138,7 @@ export function AxDateInput({ name, title, value, readOnly, onChange, onCommit, 
   };
   return (
     <div ref={wrap} data-ax-date={name} style={{ position, left, top, width, height, boxSizing: "border-box" } as CSSProperties}>
-      <input ref={inp} data-ax={name} aria-label={name} title={title} type="text" value={value} readOnly={readOnly} autoComplete="off"
+      <input ref={inp} data-ax={name} aria-label={name} title={title} type="text" value={value} readOnly={readOnly} tabIndex={tabIndex} autoComplete="off"
              onChange={(e) => onChange(e.target.value)} onFocus={() => setFocused(true)}
              onClick={() => { if (!readOnly) { setViaKey(false); setOpen(true); } }}
              onBlur={() => { setFocused(false); if (!open) onCommit?.(); }}

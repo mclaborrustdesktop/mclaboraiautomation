@@ -69,7 +69,7 @@ export default function HomePage() {
 }
 
 function Home() {
-  const { logout, accessMode } = useAuth();
+  const { logout, accessMode, searchOnly } = useAuth();
   const hasSession = accessMode === "passcode" || accessMode === "login" || accessMode === "device";
   const [today, setToday] = useState("");
   const [content, setContent] = useState<ContentMap>({});
@@ -267,7 +267,7 @@ function Home() {
             <button
               className="access-button"
               type="button"
-              onClick={() => setConfirmBlank(true)}
+              onClick={() => (searchOnly ? setMsg({ title: "Delete Blank Employees", text: "This site is search-only: deleting records happens in the office." }) : setConfirmBlank(true))}   // Round 66: gated like Delete Week
               title="Deletes employee records with no first and no last name (the Access cleanup; administrators)"
             >
               Delete Blank Employees
@@ -282,7 +282,9 @@ function Home() {
                 className="access-button"
                 type="button"
                 onClick={() => {
-                  if (!weekToDelete) setMsg({ title: "Missing Information", text: "Please select a Week to Delete." });
+                  // Round 66: gated in the browser like the other write buttons - on the search-only site the request could only get the 423
+                  if (searchOnly) setMsg({ title: "Delete Week", text: "This site is search-only: deleting a week happens in the office." });
+                  else if (!weekToDelete) setMsg({ title: "Missing Information", text: "Please select a Week to Delete." });
                   else setConfirmWeek(weekToDelete);
                 }}
                 title="Deletes the selected week's tracking assignments (Access: cmdDeleteWeek; administrators with delete rights)"

@@ -174,5 +174,5 @@ export default function HelpTopics({ objectName, onClose, msg, ask, editable }: 
     chkHelpTopicAdmin: { hidden: !ed, checked: !!cur?.HelpTopicAdmin, onCheck: (v) => setCur((c) => c && { ...c, HelpTopicAdmin: v }) },
     txtSearchFor: { input: { value: search, onChange: setSearch } },
   };
-  return <AccessWindow form={FORM} binds={binds} onClose={onClose} title={FORM.caption ?? "Help Topics"} sections={["FormHeader", "Section", "FormFooter"]} />;
+  return <AccessWindow form={FORM} binds={binds} onClose={onClose} title={FORM.caption ?? "Help Topics"} sections={["FormHeader", "Section", "FormFooter"]} fixedSize />;
 }

@@ -1620,6 +1620,7 @@ function WeekScreen() {
     cmdEndAssignment: { hidden: locked, onClick: () => { if (needSelection("ending an assignment")) { setEndDay("Fri"); setDlg("end"); } } },
     cmdTransferEmployee: { hidden: locked, onClick: () => {   // cmdTransferEmployee_Click
       if (customerId === "") { setMsg("Please select an Assigned Customer and Date before trying to manage assignments."); return; }
+      if (!canEdit) { setMsg("This site is search-only: transferring an employee happens in the office."); return; }   // Round 66: gated like New / End / Delete (the request would only get the 423)
       setXfer(true);
     } },
     cmdTSheetsHL: { onClick: () => openAes("T Sheets HL Tracking") },   // OpenAForm "frmAssignedEmployeeSearch", Null, "T Sheets HL Tracking"
@@ -1628,7 +1629,7 @@ function WeekScreen() {
 
     // ---- right column
     // basConcurrentOfficeStaff_Tracking: "Users: " & initials, or "No other users"; visible only with the feature permission
-    txtConcurrentOfficeStaff: { shown: othersVisible, value: customerId === "" ? "" : othersValue ?? "" },
+    txtConcurrentOfficeStaff: { shown: othersVisible, disabled: true, value: customerId === "" ? "" : othersValue ?? "" },   // Access: Enabled = False (Round 66)
     sfrTrackingEditMargin: {
       node: (
         <div className="axh-subform">
@@ -1721,7 +1722,7 @@ function WeekScreen() {
     txtCustContractWith_PayrollCo: { value: info?.contract_with ?? "", bg: customerId !== "" && info?.band_color ? info.band_color : undefined, fg: customerId !== "" ? info?.band_fore ?? undefined : undefined },
     txtSalesman: { value: info?.salesman ?? "" },
     txtCustPaymentStatus: { value: info?.payment_status ?? "" },   // tblCustomer.CustPaymentStatusID -> tblPullDownCustPaymentStatusLocal (flagship rule)
-    txtContractDate: { value: info?.contract_date ?? "" },
+    txtContractDate: { value: generalDate(info?.contract_date) },   // Round 66: a date like txtWCxDate / txtGLxDate (Access shows 8/27/2025), not the raw ISO text
     txtHLinkSalesContract: { value: info?.hl_sales_contract ?? "", fg: "#2998e3" },
     cmdOpenContract: { onClick: () => openHdrDoc("contract", "Please select an Assigned Customer before trying to open a contract file.", "Open Contract Failed", info?.hl_sales_contract) },
     txtHLinkW9: { value: info?.hl_w9 ?? "", fg: "#2998e3" },

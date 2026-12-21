@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, selectinload
 from .. import audit
 from .. import models as m
 from ..config import settings
+from ..contract_display import contract_on_file_display
 from ..database import get_db
 from ..schemas import CustomerCreate, CustomerNoteIn, CustomerNoteOut, CustomerOut, CustomerSummary, CustomerUpdate, Page, ProjectSummary
 from ..duplicates import blocking, find_customer_duplicates
@@ -56,6 +57,7 @@ def customer_out(c: m.Customer, db: Session | None = None) -> CustomerOut:
     out.salesman_name = f"{c.salesman.PullDownSalesmanFName} {c.salesman.PullDownSalesmanLName}" if c.salesman else None
     out.sales_status_name = c.sales_status.PullDownSalesStatus if c.sales_status else None
     out.payroll_co_name = c.payroll_co.PullDownContractWith_PayrollCoName if c.payroll_co else None
+    out.ContractDisplayOnFile = contract_on_file_display(c)
     for co, contact in zip(out.contacts, c.contacts):
         co.title_name = contact.title.PullDownCustomerContactTitle if contact.title else None
     assigned = assigned_counts(db, [p.ProjectID for p in c.projects]) if db is not None else {}

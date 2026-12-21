@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -101,40 +102,55 @@ for r in (auth, users, lookups, employees, customers, projects, tracking_kickbac
     app.include_router(r.router)
 
 
-# These never write to the business database (sign-in and web passwords use the local web sign-in store).
-_READ_ONLY_ALLOWED_POSTS = ("/api/auth/login", "/api/auth/unlock", "/api/auth/change-password", "/password", "/api/search", "/check-duplicates", "/web-access",
-                            # Export View (round 59): builds an .xlsx from the rows the page sends and never touches the business database. It is a POST only because it carries the rows; the
-                            # handler re-validates scoped forms against the caller's company scope and withholds financial columns (assigned_export). Every other POST stays refused.
-                            "/api/tracking/assigned-search/export")
-# Menu writes that live in the website's OWN store (webstore.py, same database as the sign-in and audit
-# tables): week locks, the home sheets' texts (Edit Policies / Edit Notes) and the View Map list. Like
-# /web-access above they never touch the business database or the mirror, so administrators keep them on
-# the search-only site. The business deletions under /api/menu/ (delete-week, delete-blank-employees) are
-# NOT listed and stay blocked until production write-back is approved.
-_WEBSTORE_MENU_WRITES = ("/api/menu/locks/", "/api/menu/content/", "/api/menu/maps",
-                         "/api/menu/chromedriver/report",  # the office updater's status report (upload key)
-                         "/api/menu/send-tracking-report",  # e-mails a report; writes no business data
-                         "/api/menu/searches",              # saved searches live in the web store
-                         "/api/menu/send-schedule", "/api/menu/send-verify-hours",
-                         "/api/menu/send-hours-autotext",
-                         "/api/menu/send-employee-message",
-                         "/api/menu/call-log",            # the web call log lives in the web store
-                         "/api/tracking/presence",       # who-else-is-viewing (web store only)
-                         "/api/tracking/date-time",      # the last Verify/Invoice due date+time (web store only)
-                         "/api/tracking/views/")         # saved datasheet views (tblDatasheetColumnInfo, web store only)
+# Round 66: the search-only guard used SUFFIX / PREFIX matching ("/password", "/web-access", "/check-duplicates", startswith("/api/auth/") ...), so a NEW route that happened to end
+# (or start) like an allowed one was silently exempt from the 423. Now only these exact route shapes are exempt: nothing else is, whatever it is called. A {name} is one path segment.
+# They never write to the business database or the mirror: sign-in / web passwords / device approvals / saved views / locks / send-and-log helpers use the website's OWN store
+# (webstore.py), the office agent's feed has its own key, and Export View builds an .xlsx from rows the page sends.
+# The business deletions under /api/menu/ (delete-week, delete-blank-employees) are NOT listed and stay blocked until production write-back is approved.
+# Adding a route here is a deliberate, reviewed change (tests/test_round66_write_guard.py pins this list).
+EXEMPT_WRITE_ROUTES: tuple[str, ...] = (
+    # sign-in, the password screen and device approvals (web sign-in store)
+    "/api/auth/login", "/api/auth/unlock", "/api/auth/change-password",
+    "/api/auth/device/options", "/api/auth/device/register/options", "/api/auth/device/register/verify", "/api/auth/device/start", "/api/auth/device/verify",
+    "/api/auth/devices/{device_id}/approve", "/api/auth/devices/{device_id}/revoke",
+    "/api/users/{user_id}/password", "/api/users/{user_id}/web-access",
+    # read-only searches that are POST only because they carry a body
+    "/api/search", "/api/customers/check-duplicates", "/api/employees/check-duplicates",
+    # Export View (round 59): re-validates scoped forms against the caller's company scope and withholds financial columns (assigned_export)
+    "/api/tracking/assigned-search/export",
+    # the website's own store (webstore.py): week locks, home sheet texts, View Map list, saved searches, call log, last Verify/Invoice date-time, saved datasheet views
+    "/api/menu/locks/{week}", "/api/menu/content/{key}", "/api/menu/maps", "/api/menu/maps/{map_id}", "/api/menu/searches", "/api/menu/searches/{search_id}",
+    "/api/menu/call-log/last", "/api/menu/call-log/{employee_id}", "/api/tracking/date-time", "/api/tracking/views/{form}/{view:path}",
+    # the office updater's status report (upload key) and sends that write no business data
+    "/api/menu/chromedriver/report", "/api/menu/send-tracking-report", "/api/menu/send-schedule", "/api/menu/send-verify-hours", "/api/menu/send-hours-autotext", "/api/menu/send-employee-message",
+    # who-else-is-viewing: the handlers do nothing at all while the site is search-only (round 66)
+    "/api/tracking/presence", "/api/tracking/presence/leave",
+    # the office agent's one-way feed into the mirror (its own key; refused unless SYNC_API_KEY is set)
+    "/api/sync/bootstrap", "/api/sync/runs", "/api/sync/runs/{run_id}/delete", "/api/sync/runs/{run_id}/finish", "/api/sync/runs/{run_id}/upsert",
+    "/api/sync/documents/{entity}/{entity_id}/{kind}", "/api/sync/upload/{export_id}/manifest", "/api/sync/upload/{export_id}/tables/{table}", "/api/sync/writeback/{write_id}/mark",
+)
+
+
+def _exempt_pattern(template: str) -> "re.Pattern[str]":
+    out = []
+    for part in re.split(r"(\{[^}]+\})", template):
+        if part.startswith("{") and part.endswith("}"):
+            out.append(".+" if part.endswith(":path}") else "[^/]+")
+        else:
+            out.append(re.escape(part))
+    return re.compile("".join(out))
+
+
+_EXEMPT_WRITE_PATTERNS = tuple(_exempt_pattern(t) for t in EXEMPT_WRITE_ROUTES)
 
 
 def _is_business_write(request: Request) -> bool:
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
         return False
     path = request.url.path
-    if path.startswith("/api/sync/"):
-        return False  # the office agent's one-way feed into the mirror (its own key; refused unless SYNC_API_KEY is set)
-    if path.startswith("/api/auth/"):
-        return False  # sign-in, the password screen and device approvals use the web sign-in store, never the business database
-    if path.startswith(_WEBSTORE_MENU_WRITES):
-        return False  # website-store menu settings (admin-only via require_admin; audited in web_audit_log)
-    return not path.endswith(_READ_ONLY_ALLOWED_POSTS)
+    if len(path) > 1:
+        path = path.rstrip("/")
+    return not any(p.fullmatch(path) for p in _EXEMPT_WRITE_PATTERNS)
 
 
 async def _queue_writeback(request: Request):

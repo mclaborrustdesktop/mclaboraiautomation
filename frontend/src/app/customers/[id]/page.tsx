@@ -125,7 +125,7 @@ function CustomerDetail() {
               <Field label="Sales rep" value={cust.salesman_name} />
               <Field label="Sales status" value={c.sales_status_name} />
               <Field label="Company size" value={c.EmployeeSize} />
-              <Field label="Contract" value={<Badge tone={c.ContractOnFile ? "green" : "amber"}>{c.ContractOnFile ? `On file · ${formatDate(c.ContractDate as string | null)}` : "Not on file"}</Badge>} />
+              <Field label="Contract" value={<Badge tone={(c.ContractDisplayOnFile ?? c.ContractOnFile) ? "green" : "amber"}>{(c.ContractDisplayOnFile ?? c.ContractOnFile) ? (c.ContractDate ? `On file · ${formatDate(c.ContractDate as string | null)}` : "On file") : "Not on file"}</Badge>} />
               <Field label="Contract with" value={c.payroll_co_name} />
               <Field label="Contractor license" value={c.CustomerLicenseNumber} />
               <Field label="Credit limit" value={formatMoney(c.CreditLimit as number | null, 0)} />

@@ -584,6 +584,7 @@ class CustomerSummary(ORM):
     sales_status_name: str | None = None
     Industry: str | None
     ContractOnFile: bool
+    ContractDisplayOnFile: bool = False       # Round 66: flag OR contract date OR contract file link (display only)
     OnHold: bool
     RevenuePerYear: float | None
     project_count: int = 0
@@ -618,6 +619,7 @@ class CustomerOut(CustomerBase, ORM):
     salesman_name: str | None = None
     sales_status_name: str | None = None
     payroll_co_name: str | None = None
+    ContractDisplayOnFile: bool = False       # Round 66: flag OR contract date OR contract file link (display only)
     CustEntryUserName: str | None
     CustEntryTimestamp: datetime
     version: str | None = None
