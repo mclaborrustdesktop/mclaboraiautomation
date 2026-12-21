@@ -1,3 +1,4 @@
+import secrets
 import sys as _sys; _sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__))); import tw_guard; tw_guard.require_isolated()  # never the shared backend/web_auth.db
 """Pass 44 (2026-12-16): the complete individual-authentication flow in a REAL browser against the isolated backend started by start_isolated_backend_cf.py
 (ACCESS_MODE=passcode behind a Cloudflare-Access-style gateway, REQUIRE_GATEWAY_IDENTITY + REQUIRE_INDIVIDUAL_IDENTITY on; the gateway's keys are a local RSA pair, everything else is production code).
@@ -22,6 +23,7 @@ KEYDIR = Path(sys.argv[1])
 FE, BE = "http://localhost:3000", "http://127.0.0.1:8000"
 BACKEND = Path(__file__).resolve().parents[2] / "backend"
 PASSWORD, TEAM, AUD = (KEYDIR / "settings.txt").read_text(encoding="utf-8").split()
+WRONG_PASSWORD = "wrong-" + secrets.token_hex(8)   # Round 66: a random value that is not the password (negative test), not a hardcoded string
 PEM = (KEYDIR / "private.pem").read_bytes()
 DB = BACKEND / (KEYDIR / "db.txt").read_text(encoding="utf-8").strip()
 NB = " "
@@ -117,7 +119,7 @@ try:
             tok = pg.evaluate("() => window.localStorage.getItem('mclabor.token')")
             check(f"refused on the password screen: {label}", not tok and "/login" in pg.url, f"url {pg.url.replace(FE, '')}")
             ctx.close()
-        ctx, pg, _ = open_session("alice@mclabor.test", password="wrong-password")
+        ctx, pg, _ = open_session("alice@mclabor.test", password=WRONG_PASSWORD)
         check("the second factor is still checked: a wrong password is refused", not pg.evaluate("() => window.localStorage.getItem('mclabor.token')"))
         ctx.close()
 

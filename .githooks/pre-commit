@@ -1,0 +1,76 @@
+#!/bin/sh
+# Round 66 commit guard (this repository is public).  Install once per clone:   git config core.hooksPath .githooks
+#
+# Blocks a commit that adds
+#   1. a screenshot or image (.png .jpg .jpeg .gif .webp) or a .json file under docs/ or tools/this-week-tests/ - such files have held real employee names, addresses and amounts
+#      (a reviewed exception goes into .githooks/allowed-paths.txt, one path per line, in the same commit);
+#   2. a database / Access / backup / key file (.accdb .mdb .db .sqlite .bak .pem .key .pfx .p12 .ppk) or an .env file (templates ending in .example are fine);
+#   3. a password-like string: password / passwd / pwd / passcode / secret / api key / token assigned a literal of 8+ characters, PWD= in a connection string, user:password@host URLs,
+#      private keys, and well-known API token formats.  A line that reads its value from the environment, generates it, or is a placeholder passes; a reviewed test fixture can carry
+#      the marker  pragma: allowlist secret  on the same line.
+# Nothing is printed except the file name, line number and rule - never the matched value.
+
+fail=0
+allow=.githooks/allowed-paths.txt
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$files" ] && exit 0
+
+is_allowed() { [ -f "$allow" ] && grep -Fxq -- "$1" "$allow"; }
+
+for f in $files; do
+  case "$f" in
+    .githooks/*) continue ;;                                     # the guard itself lists the patterns it blocks
+  esac
+  lower=$(printf '%s' "$f" | tr 'A-Z' 'a-z')
+  case "$lower" in
+    docs/*.png|docs/*/*.png|docs/*.jpg|docs/*/*.jpg|docs/*.jpeg|docs/*/*.jpeg|docs/*.gif|docs/*/*.gif|docs/*.webp|docs/*/*.webp|docs/*.json|docs/*/*.json|\
+    tools/this-week-tests/*.png|tools/this-week-tests/*/*.png|tools/this-week-tests/*.jpg|tools/this-week-tests/*/*.jpg|tools/this-week-tests/*.jpeg|tools/this-week-tests/*/*.jpeg|\
+    tools/this-week-tests/*.gif|tools/this-week-tests/*/*.gif|tools/this-week-tests/*.webp|tools/this-week-tests/*/*.webp|tools/this-week-tests/*.json|tools/this-week-tests/*/*.json)
+      if ! is_allowed "$f"; then
+        echo "BLOCKED: $f - screenshots and JSON under docs/ or tools/this-week-tests/ may contain names, addresses or amounts (list it in .githooks/allowed-paths.txt after a review)"; fail=1
+      fi ;;
+  esac
+  case "$lower" in
+    *.accdb|*.accde|*.mdb|*.laccdb|*.db|*.sqlite|*.sqlite3|*.bak|*.pem|*.key|*.pfx|*.p12|*.ppk)
+      echo "BLOCKED: $f - database, backup or key file"; fail=1 ;;
+    .env|*/.env|.env.*|*/.env.*)
+      case "$lower" in *.example|*.sample|*.template) ;; *) echo "BLOCKED: $f - environment file"; fail=1 ;; esac ;;
+  esac
+done
+
+# password-like strings in the ADDED lines only
+tmp=$(mktemp 2>/dev/null || echo "/tmp/precommit.$$")
+git diff --cached -U0 --diff-filter=ACMR -- . ':(exclude).githooks' > "$tmp"
+file=""; lineno=0
+while IFS= read -r line; do
+  case "$line" in
+    '+++ b/'*) file=${line#+++ b/}; continue ;;
+    '+++'*|'---'*|'diff '*|'index '*) continue ;;
+    '@@'*) lineno=$(printf '%s' "$line" | sed -n 's/^@@ -[0-9,]* +\([0-9]*\).*/\1/p'); lineno=$((lineno - 1)); continue ;;
+    '+'*) lineno=$((lineno + 1)); text=${line#+} ;;
+    *) continue ;;
+  esac
+  case "$text" in *"pragma: allowlist secret"*) continue ;; esac
+  # token formats and key material
+  if printf '%s' "$text" | grep -Eq 'sk-ant-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|xox[abprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then
+    echo "BLOCKED: $file:$lineno - API token or private key"; fail=1; continue
+  fi
+  # credentials inside a URL or connection string
+  if printf '%s' "$text" | grep -Eiq '[a-z][a-z0-9+.-]*://[^[:space:]/:@"'"'"'<>$]{1,60}:[^[:space:]/@"'"'"'<>$]{4,}@[^[:space:]]+|(^|[;[:space:]"'"'"'])pwd=[^;[:space:]"'"'"'<$%{*]{3,}'; then
+    echo "BLOCKED: $file:$lineno - credentials in a URL / connection string"; fail=1; continue
+  fi
+  # password-like name assigned a literal
+  if printf '%s' "$text" | grep -Eiq '(password|passwd|passcode|secret|api[_-]?key|access[_-]?token|auth[_-]?token|jwt[_-]?secret)[A-Za-z_]*[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"'[:space:]]{8,}["'"'"']'; then
+    if ! printf '%s' "$text" | grep -Eiq 'environ|getenv|process\.env|secrets\.|token_(hex|urlsafe|bytes)|WRONG_PASSWORD|\$env:|\$\{|<[A-Za-z_ -]+>|example|placeholder|changeme|change-me|your[-_ ]|xxxx|\*\*\*|hash_password|redacted|os\.urandom|uuid'; then
+      echo "BLOCKED: $file:$lineno - password / secret assigned a literal value (read it from the environment or generate it; a reviewed fixture can carry: pragma: allowlist secret)"; fail=1
+    fi
+  fi
+done < "$tmp"
+rm -f "$tmp"
+
+if [ "$fail" -ne 0 ]; then
+  echo ""
+  echo "Commit refused by .githooks/pre-commit (nothing was committed). Fix the files above, or - for a reviewed exception - see the header of this hook."
+  exit 1
+fi
+exit 0

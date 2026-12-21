@@ -6,6 +6,7 @@ Railway gives the site) exactly like a visitor who reaches the Railway address d
 individual: the staging stack with REQUIRE_GATEWAY_IDENTITY / REQUIRE_INDIVIDUAL_IDENTITY on (what production becomes).
 rollback  : the same stack after the flags were switched off (or the previous release started): records what the shared password alone can reach.
 Statuses only; e-mail addresses are never printed."""
+import secrets
 import json
 import sys
 import time
@@ -21,6 +22,7 @@ PEOPLE = dict(x.split(":", 1) for x in sys.argv[3].split(",") if x)
 MODE = sys.argv[4] if len(sys.argv) > 4 else "individual"
 SITE, BACKEND = "http://localhost:3000", "http://127.0.0.1:8000"
 PASSWORD, TEAM, AUD = (KEYDIR / "settings.txt").read_text(encoding="utf-8").split()
+WRONG_PASSWORD = "wrong-" + secrets.token_hex(8)   # Round 66: a random value that is not the password (negative test), not a hardcoded string
 PEM = (KEYDIR / "private.pem").read_bytes()
 OTHER = rsa.generate_private_key(public_exponent=65537, key_size=2048).private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
 RES, LOG = [], {}
@@ -67,7 +69,7 @@ if MODE == "individual":
                         "a valid token for an e-mail that is not a staff record is refused": {"Cf-Access-Jwt-Assertion": tok("stranger@nowhere.example")}}.items():
         r = unlock(hdrs)
         check(label, r.status_code in (401, 403) and "access_token" not in r.text, r.status_code)
-    r = unlock({"Cf-Access-Jwt-Assertion": tok(E1)}, password="wrong-password")
+    r = unlock({"Cf-Access-Jwt-Assertion": tok(E1)}, password=WRONG_PASSWORD)
     check("second factor: right person, wrong shared password is refused", r.status_code == 401, r.status_code)
     r = unlock({"Cf-Access-Jwt-Assertion": tok(E1)})
     check(f"second factor: {first} with the right shared password signs in", r.status_code == 200 and "access_token" in r.text, r.status_code)

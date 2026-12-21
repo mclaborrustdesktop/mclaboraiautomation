@@ -9,6 +9,7 @@ authentication of the release plan switched ON. Nothing leaves this computer; no
   signature, issuer, audience and expiry are verified by the production code.
 * every active staff record is on the access list of this staging only (production's access list is the owner's to confirm).
 """
+import secrets
 import logging
 import os
 import socket
@@ -18,7 +19,7 @@ from pathlib import Path
 BACKEND = Path(os.environ.get("R56_BACKEND") or Path(__file__).resolve().parents[2] / "backend")   # R56_BACKEND: a different backend folder (rollback test of the previous release)
 PORT = int(os.environ.get("R58_PORT", "8000"))   # a second stack next to the demo regression
 INDIVIDUAL = os.environ.get("R56_INDIVIDUAL", "true")   # "false" rehearses the rollback that switches individual authentication off
-PASSWORD = "Staging-Release-Candidate-2026"
+PASSWORD = os.environ.get("R57_SITE_PASSWORD") or secrets.token_urlsafe(24)   # Round 66: never hardcoded - set R57_SITE_PASSWORD to pin one, otherwise a fresh value per start (it is written to <key dir>/settings.txt for the browser suites)
 TEAM, AUD = "mclabor-staging.cloudflareaccess.com", "aud-tag-staging-0123456789"
 
 
@@ -42,7 +43,7 @@ def main() -> None:
     private = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     (keydir / "private.pem").write_bytes(private.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
     (keydir / "settings.txt").write_text(f"{PASSWORD}\n{TEAM}\n{AUD}\n", encoding="utf-8")
-    os.environ.update(DATA_SOURCE="staging", STAGING_DATABASE_URL=pg, WEB_AUTH_DATABASE_URL=pg, JWT_SECRET="staging-release-candidate-secret-not-production", ACCESS_MODE="passcode",
+    os.environ.update(DATA_SOURCE="staging", STAGING_DATABASE_URL=pg, WEB_AUTH_DATABASE_URL=pg, JWT_SECRET=os.environ.get("R57_JWT_SECRET") or secrets.token_urlsafe(48), ACCESS_MODE="passcode",
                       ANTHROPIC_API_KEY="", MCLABOR_ENV_FILE="none", SEED_ON_STARTUP="false", SITE_MODE="search-only", SYNC_EXPECTED_SOURCE="COMP-27/McLabor via Access export",
                       SITE_DEFAULT_USER="RMV", GATEWAY_PLATFORM="cloudflare-access", CLOUDFLARE_ACCESS_TEAM_DOMAIN=TEAM, CLOUDFLARE_ACCESS_AUD=AUD,
                       REQUIRE_GATEWAY_IDENTITY=INDIVIDUAL, REQUIRE_INDIVIDUAL_IDENTITY=INDIVIDUAL, SITE_LOCK_FAILURES="100000", ACCESS_SEAT_LIMIT="1000",

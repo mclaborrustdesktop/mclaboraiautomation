@@ -2,6 +2,7 @@
 The visitor acts as the SITE_DEFAULT_USER record; records what opens, what is refused with a stated reason, row counts and load times on the real-data staging stack.
 
     python tw_pass48_shared_password.py <key dir> <out.json> <default user initials> [week date]"""
+import secrets
 import json
 import sys
 import time
@@ -16,6 +17,7 @@ TAG = sys.argv[5] if len(sys.argv) > 5 else ""
 PEOPLE = [[sys.argv[3], ""]]            # one shared visitor: acts as the SITE_DEFAULT_USER record
 FE, BE = "http://localhost:3000", "http://127.0.0.1:8000"
 PASSWORD, TEAM, AUD = (KEYDIR / "settings.txt").read_text(encoding="utf-8").split()
+WRONG_PASSWORD = "wrong-" + secrets.token_hex(8)   # Round 66: a random value that is not the password (negative test), not a hardcoded string
 PEM = (KEYDIR / "private.pem").read_bytes()
 NB = " "
 RES, REPORT = [], {}
@@ -51,7 +53,7 @@ with sync_playwright() as p:
         return ctx, pg, errors
 
     # ---- the shared password is the only thing checked
-    ctx, pg, _ = open_session(None, password="wrong-password", header=False)
+    ctx, pg, _ = open_session(None, password=WRONG_PASSWORD, header=False)
     check("a wrong shared password is refused on the real password screen", not pg.evaluate("() => window.localStorage.getItem('mclabor.token')"))
     ctx.close()
 

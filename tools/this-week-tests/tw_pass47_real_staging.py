@@ -6,6 +6,7 @@ screen, opens This Week and every window through the real menus, and records wha
 missing or shared must be refused on the password screen.
 
     python tw_pass47_real_staging.py <key dir given to start_staging_real_cf.py> <out.json> <initials:email,...>   (e-mails are read from the mirror by the caller; never printed)"""
+import secrets
 import json
 import sys
 import time
@@ -19,6 +20,7 @@ WEEK_DATE = sys.argv[4] if len(sys.argv) > 4 else "12/4/2026"
 PEOPLE = [x.split(":", 1) for x in sys.argv[3].split(",") if x]
 FE, BE = "http://localhost:3000", "http://127.0.0.1:8000"
 PASSWORD, TEAM, AUD = (KEYDIR / "settings.txt").read_text(encoding="utf-8").split()
+WRONG_PASSWORD = "wrong-" + secrets.token_hex(8)   # Round 66: a random value that is not the password (negative test), not a hardcoded string
 PEM = (KEYDIR / "private.pem").read_bytes()
 NB = " "
 RES, REPORT = [], {}
@@ -60,7 +62,7 @@ with sync_playwright() as p:
     ctx, pg, _ = open_session(PEOPLE[0][1], header=False)
     check("the right password without the company sign-in (gateway) is refused", not pg.evaluate("() => window.localStorage.getItem('mclabor.token')"))
     ctx.close()
-    ctx, pg, _ = open_session(PEOPLE[0][1], password="wrong-password")
+    ctx, pg, _ = open_session(PEOPLE[0][1], password=WRONG_PASSWORD)
     check("the second factor is still checked: a wrong password is refused", not pg.evaluate("() => window.localStorage.getItem('mclabor.token')"))
     ctx.close()
 

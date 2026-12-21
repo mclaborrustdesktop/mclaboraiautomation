@@ -75,3 +75,20 @@ tools/this-week-tests/docs_local_real.py
 backend/tests/test_zz_diag.py
 frontend/run_r*.sh
 rollback-source-pins-*.txt
+
+# --- Round 66: screenshots and test evidence output have held real names, addresses and amounts - never commit new ones (the pre-commit guard in .githooks enforces it too).
+# Files that are already tracked stay tracked; review before adding any (reviewed exceptions: .githooks/allowed-paths.txt).
+docs/**/*.png
+docs/**/*.jpg
+docs/**/*.jpeg
+docs/**/*.gif
+docs/**/*.webp
+docs/**/*.json
+tools/this-week-tests/**/*.png
+tools/this-week-tests/**/*.jpg
+tools/this-week-tests/**/*.jpeg
+tools/this-week-tests/**/*.gif
+tools/this-week-tests/**/*.webp
+tools/this-week-tests/evidence/
+tools/this-week-tests/**/*_out.json
+tools/this-week-tests/**/browser_*.json

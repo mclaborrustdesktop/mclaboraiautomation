@@ -3,18 +3,19 @@
     backend\\.venv\\Scripts\\python.exe tools\\this-week-tests\\start_isolated_backend_cf.py <key dir>
 
 * a FRESH demo database + web store (mclabor_testrun_N.db, web_auth_testrun_N.db; existing files are never reused)
-* ACCESS_MODE=passcode: the shared password stays as the second factor (the test password below)
+* ACCESS_MODE=passcode: the shared password stays as the second factor (generated per start, or pinned with R57_SITE_PASSWORD; written to <key dir>/settings.txt)
 * GATEWAY_PLATFORM=cloudflare-access with REQUIRE_GATEWAY_IDENTITY and REQUIRE_INDIVIDUAL_IDENTITY on
 * Cloudflare's published keys are replaced by a LOCAL RSA key pair generated here (written to <key dir>: private.pem for the test to sign "gateway" tokens); signature, issuer, audience and
   expiry are verified exactly as in production (app/cloudflare_access.verify) - only the key source differs.
 """
+import secrets
 import os
 import socket
 import sys
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[2] / "backend"
-PASSWORD = "Isolated-Test-Password-2026"
+PASSWORD = os.environ.get("R57_SITE_PASSWORD") or secrets.token_urlsafe(24)   # Round 66: never hardcoded - set R57_SITE_PASSWORD to pin one, otherwise a fresh value per start (written to <key dir>/settings.txt)
 TEAM, AUD = "mclabor-test.cloudflareaccess.com", "aud-tag-isolated-0123456789"
 
 
