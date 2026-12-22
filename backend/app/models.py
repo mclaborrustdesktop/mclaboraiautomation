@@ -1846,7 +1846,7 @@ class Tracking(Base):
     WedStatusFlagID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownStatusFlag.PullDownStatusFlagID"))
     ThuStatusFlagID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownStatusFlag.PullDownStatusFlagID"))
     FriStatusFlagID: Mapped[int | None] = mapped_column(ForeignKey("tblPullDownStatusFlag.PullDownStatusFlagID"))
-    TotalHours: Mapped[float] = mapped_column(Float, default=0)
+    TotalHours: Mapped[float | None] = mapped_column(Float, default=0)   # Null allowed: the office has assignments with no Total Hours (shown blank)
     RegularHours: Mapped[float] = mapped_column(Float, default=0)
     OvertimeHours: Mapped[float] = mapped_column(Float, default=0)
     InvoiceAmount: Mapped[float] = mapped_column(Numeric(19, 4), default=0)   # money
@@ -1859,6 +1859,20 @@ class Tracking(Base):
     DirectionsSentText: Mapped[bool] = mapped_column(Boolean, default=False)
     DirVerified: Mapped[bool] = mapped_column(Boolean, default=False)
     PayrollInfoSent: Mapped[bool | None] = mapped_column(Boolean, default=False)
+    # Round 67 (approved 2026-12-22): the values the office saved ON the assignment. Access's This Week shows and sorts by
+    # these (tblTracking.*), not by the current employee / job record. Nullable: a mirror row stays NULL until the next
+    # synchronization fills it, and the page then falls back to the current record.
+    EmFirstName: Mapped[str | None] = mapped_column(String(255))
+    EmLastName: Mapped[str | None] = mapped_column(String(255))
+    EmMiddle: Mapped[str | None] = mapped_column(String(255))
+    SiteName: Mapped[str | None] = mapped_column(String(255))
+    SiteState: Mapped[str | None] = mapped_column(String(255))
+    PayrollCoOnSiteInitials: Mapped[str | None] = mapped_column(String(255))
+    GradePrefix: Mapped[str | None] = mapped_column(String(255))
+    GradeSuffix: Mapped[str | None] = mapped_column(String(255))
+    OCIPJob: Mapped[bool | None] = mapped_column(Boolean)
+    RateJob: Mapped[bool | None] = mapped_column(Boolean)
+    ShiftDifferential: Mapped[bool | None] = mapped_column(Boolean)
     Placeholder: Mapped[bool] = mapped_column(Boolean, default=False)
     AssignmentUserName: Mapped[str | None] = mapped_column(String(50))
     AssignmentTimestamp: Mapped[datetime] = mapped_column(DateTime, default=now)

@@ -21,8 +21,9 @@ import { useAuth } from "@/lib/auth";
 import { richToText } from "@/lib/richtext";
 import { ColSpec, VIEWS } from "./columns";
 import { AccessHeader, Binds, PAGE_BY_CAPTION } from "./AccessHeader";
-import { AccessWindow, Datasheet, axFormat } from "./AccessForm";
+import { AccessWindow, Datasheet, applySavedView, axFormat } from "./AccessForm";
 import { HOLDING_COLS } from "./holding-columns";
+import { HOLDING_DESIGN } from "./holding-design";
 import { FORMS } from "./access-forms";
 import AssignedSearch, { type AesMode } from "./AssignedSearch";
 import HoursSearch, { type HoursKind } from "./HoursSearch";
@@ -163,7 +164,11 @@ function WeekScreen() {
   useEffect(() => { loadViewList(); }, [loadViewList]);
   useEffect(() => {   // cboViewName_AfterUpdate: UpdateColumn "ActionSelect", Null + RestoreDatasheetColumnInfo
     setSelected(new Set());
-    api.datasheetView("frmTrackingEditHolding", dsView).then((c) => { setLayout(c); setDsDraft(dsView); }).catch(() => setLayout(null));
+    // RestoreDatasheetColumnInfo sets each SAVED column on top of the datasheet's current state: a view that lists only some
+    // columns (04 Invoice) leaves the others as they were - the previous view's, or the form's design state before the first view.
+    api.datasheetView("frmTrackingEditHolding", dsView)
+      .then((c) => { setLayout((prev) => applySavedView(prev ?? HOLDING_DESIGN, c)); setDsDraft(dsView); })
+      .catch(() => setLayout(null));
   }, [dsView]);
   const chooseToggle = (v: "1" | "2" | "3" | "5") => { setView(v); setDsView(TOGGLE_VIEWS[v]); };   // fraViewName_AfterUpdate
   const [custDetail, setCustDetail] = useState<CustDetail | null>(null);
@@ -707,17 +712,26 @@ function WeekScreen() {
   }, [shown]);
   const displayRows = useMemo<Disp[]>(() => {
     if (!shown.length) return [];
+    // FillTrackingEditHolding (Option Compare Database: text compared without regard to case): a blank line, the first job's
+    // header; two blank lines + a header when the job name changes; one blank line when the GRADE changes within a job. The VBA
+    // does not reset the grade when a new job starts, so the first grade of a job is compared with the previous job's last grade.
+    // (Access also breaks on the bill rate; the bill rate is withheld from the shared password, so that blank line is not drawn.)
     const out: Disp[] = [{ kind: "blank" }];
+    const same = (a: string | null | undefined, b: string | null | undefined) => (a ?? "").toLowerCase() === (b ?? "").toLowerCase();
     let job: string | null = null;
-    let group = "";
+    let grade: string | null = null;
+    let first = true;
     for (const r of shown) {
-      const g = `${r.grade ?? ""}|${r.bill_rate}`;
-      if (r.job !== job) {
-        if (job !== null) out.push({ kind: "blank" }, { kind: "blank" });
+      if (first) {
         out.push({ kind: "header", job: r.job ?? "", pid: r.project_id });
+        job = r.job; grade = r.grade; first = false;
+      } else if (!same(r.job, job)) {
+        out.push({ kind: "blank" }, { kind: "blank" }, { kind: "header", job: r.job ?? "", pid: r.project_id });
         job = r.job;
-      } else if (g !== group) out.push({ kind: "blank" });
-      group = g;
+      } else if (!same(r.grade, grade)) {
+        out.push({ kind: "blank" });
+        grade = r.grade;
+      }
       out.push({ kind: "row", r });
     }
     out.push({ kind: "blank" }, { kind: "blank" });
@@ -849,6 +863,28 @@ function WeekScreen() {
 
   /** A datasheet cell value formatted by its Access control (frmTrackingEditHolding Format / DecimalPlaces). */
   const fx = (key: string, v: unknown) => axFormat(v, HOLDING_COLS[key]?.fmt, HOLDING_COLS[key]?.dp);
+
+  /* The datasheet's Totals row (frmTrackingEditHolding AggregateType): Sum of Overtime / Total / Regular Hours, Invoice Amount and
+     the two profit columns, Count of Semus - over the sheet's rows; a Sum of nothing (or of withheld values) is blank, like Access. */
+  const totalsRow = useMemo(() => {
+    const AGG: Record<string, "sum" | "count"> = { OvertimeHours: "sum", TotalHours: "sum", RegularHours: "sum", InvoiceAmount: "sum",
+      WccCodeProfit: "sum", WccTrackingProfit: "sum", Semus: "count" };
+    const val = (r: Row, k: string): unknown => (k === "TotalHours" ? r.total_hours : k === "InvoiceAmount" ? r.invoice_amount : r.extra?.[k]);
+    const out: Record<string, string> = {};
+    for (const [k, how] of Object.entries(AGG)) {
+      const vs = shown.map((r) => val(r, k)).filter((v) => v !== null && v !== undefined && v !== "");
+      // a Sum shows at most 15 significant digits (Access / VBA doubles), never the floating-point tail of the addition
+      out[k] = how === "count" ? String(vs.length) : vs.length ? fx(k, Number(vs.reduce((a: number, v) => a + Number(v), 0).toPrecision(15))) : "";
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown]);
+  // "Record: X of N" counts every line of the sheet (the blank and job-header lines too), as the Access subform does.
+  const recPos = useMemo(() => {
+    if (cur?.id !== undefined) { const i = displayRows.findIndex((d) => d.kind === "row" && d.r.tracking_id === cur.id); if (i >= 0) return i + 1; }
+    else if (cur?.pid !== undefined) { const i = displayRows.findIndex((d) => d.kind === "header" && d.pid === cur.pid); if (i >= 0) return i + 1; }
+    return 1;
+  }, [displayRows, cur]);
   const alignCls = (key: string, v: unknown) => {
     const ta = HOLDING_COLS[key]?.ta;
     if (ta === "1") return undefined;
@@ -966,7 +1002,7 @@ function WeekScreen() {
                 if (!r.extra?.[c.key]) return;
                 try { const { blob } = await downloadFile(`/api/tracking/timesheet-file/${r.tracking_id}/${c.key}`); window.open(URL.createObjectURL(blob), "_blank"); }
                 catch (e) { setMsg(describeError(e)); } }}>
-            {r.extra?.[c.key] ? "#" : ""}
+            {(r.extra?.[c.key] as string | undefined) ?? ""}
           </td>
         );
       }
@@ -2117,10 +2153,12 @@ function WeekScreen() {
               {(loadingSel || (data && shown.length === 0)) && (
                 <tr><td className="axs-sel" /><td colSpan={cols.length} style={{ padding: 8 }} role="status" data-testid="sheet-empty">{emptyMessage}</td></tr>
               )}
-              <tr className="axs-totalrow">
+              <tr className="axs-totalrow" data-testid="totals-row" title={`${shown.length} assignment${shown.length === 1 ? "" : "s"}`}>
                 <td className="axs-sel" />
-                <td colSpan={2}>Total</td>
-                <td colSpan={Math.max(1, cols.length - 2)}>{shown.length} assignment{shown.length === 1 ? "" : "s"}</td>
+                {cols.map((c, j) => {
+                  const v = totalsRow[c.key];
+                  return <td key={j} className={v !== undefined ? "wk-num" : undefined} data-total={c.key}>{v !== undefined ? v : j === 0 ? "Total" : ""}</td>;
+                })}
               </tr>
             </tbody>
           </table>
@@ -2130,7 +2168,7 @@ function WeekScreen() {
           <span>Record:</span>
           <button type="button" className="axs-navbtn" title="First record" onClick={() => document.querySelector(".wk-sheetwrap")?.scrollTo({ top: 0 })}>⏮</button>
           <button type="button" className="axs-navbtn" title="Previous customer" onClick={() => navCustomer(-1)}>◀</button>
-          <input style={{ width: 64 }} readOnly value={`1 of ${shown.length}`} aria-label="Record position" />
+          <input style={{ width: 64 }} readOnly value={`${displayRows.length ? recPos : 1} of ${displayRows.length}`} aria-label="Record position" />
           <button type="button" className="axs-navbtn" title="Next customer" onClick={() => navCustomer(1)}>▶</button>
           <button type="button" className="axs-navbtn" title="Last record" onClick={() => document.querySelector(".wk-sheetwrap")?.scrollTo({ top: 1e6 })}>⏭</button>
           <span>{filter ? "Filtered" : "Unfiltered"}</span>

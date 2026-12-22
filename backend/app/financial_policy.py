@@ -37,6 +37,8 @@ EXACT = {
     # SickTime = (PayRate x WccTracking + benefits + 1) / sick-rate hours, shown with a $ format; WccCode / WccTracking = the OH multipliers applied to the pay rate (the workers'-comp / overhead cost);
     # WccCode_WccTracking = the profit difference between the two; cpm = WccTrackingProfit / InvoiceAmount, the "CPM" in the totals box.
     "sicktime", "wcccode", "wcctracking", "wcccodewcctracking", "cpm",
+    # round 67: the grid's "Y" markers derived from the two billing columns above (RateJob, ShiftDifferential)
+    "ratejobtext", "shiftdifferentialtext",
 }
 # families: any key that CONTAINS one of these (after lower-casing and removing underscores)
 SUBSTRINGS = ("insurancepolicycost", "revenue", "weekinvoices", "weekmargin", "coexp", "wccrate20", "payrolladjustment", "emgrosspayroll", "perhrwith", "referralrate")

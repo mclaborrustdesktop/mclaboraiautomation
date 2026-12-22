@@ -225,7 +225,7 @@ export const api = {
       day_flags: { sat: number | null; sun: number | null; mon: number | null; tue: number | null; wed: number | null; thu: number | null; fri: number | null };
       notes_count: number;
       hours: { sat: number; sun: number; mon: number; tue: number; wed: number; thu: number; fri: number };
-      pay_rate: number | null; bill_rate: number | null; bill_rate_ot: number | null; total_hours: number; invoice_amount: number;
+      pay_rate: number | null; bill_rate: number | null; bill_rate_ot: number | null; total_hours: number | null; invoice_amount: number;
       assignment_user: string | null; assignment_ts: string | null; hours_note: string | null;
       extra: Record<string, string | number | null>;
       row_color?: string | null;

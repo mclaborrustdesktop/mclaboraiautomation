@@ -51,7 +51,7 @@ def test_system_status_reports_the_approved_schema(client, admin_headers):
     r = client.get("/api/system/status", headers=admin_headers)
     assert r.status_code == 200
     sc = r.json()["schema_check"]
-    assert sc["approved_tables"] == 85 and sc["approved_columns"] == 958
+    assert sc["approved_tables"] == 85 and sc["approved_columns"] == 969   # round 67: +11 tblTracking columns approved
     assert r.json()["site_mode"] in ("search-only", "full")
 
 

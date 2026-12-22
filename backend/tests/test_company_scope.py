@@ -216,7 +216,8 @@ def test_financial_policy_covers_every_money_column():
     looks = re.compile(r"(pay|bill|rate|margin|invoice|amount|gross|profit|revenue|salary|wage|cost|price|referral|advance|adjust|overtime|credit|loan|balance|total|insur)", re.I)
     ignore = re.compile(r"(ID|Id)$|(Timestamp|UserName|Date|Color|Active|Sort|Hide|Sent|Email|Phone|Hours|Note|Notes|Text|Desc|Flag|Status)")
     reviewed_operational = {"PullDownPayrollCoOnSiteName", "PullDownPayrollCoOnSiteInitials", "WccRateType", "BillRateGrade", "ReadyToInvoice", "InvoiceYear", "InvoiceNum", "CustomerInvoicePayment",
-                            "DoNotShowOnInvoice", "IgnoreAutoWCCPerDiemRate", "HealthInsuranceTurnOffAlarm", "SendTimesheetsWithInvoice", "ReferralAgencyInvoicePrintName", "ReferralAgencyInvoicePositionAtCompany", "WCCRatesFilePath", "EmployeePayrollCoOnSiteDefault"}
+                            "DoNotShowOnInvoice", "IgnoreAutoWCCPerDiemRate", "HealthInsuranceTurnOffAlarm", "SendTimesheetsWithInvoice", "ReferralAgencyInvoicePrintName", "ReferralAgencyInvoicePositionAtCompany", "WCCRatesFilePath", "EmployeePayrollCoOnSiteDefault",
+                            "PayrollCoOnSiteInitials"}   # round 67: the payroll company initials saved on the assignment
     miss = []
     for mp in Base.registry.mappers:
         for c in mp.column_attrs:

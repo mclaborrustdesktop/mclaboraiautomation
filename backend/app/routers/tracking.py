@@ -334,6 +334,48 @@ def semus_reset(body: SemusResetBody, db: Session = Depends(get_db), user: m.Off
     return {"cleared": len(rows)}
 
 
+def access_text_key(s: str | None) -> tuple:
+    """The order Access gives text in a datasheet sort (ACE "General" order, verified on all 64,406 office customer-weeks):
+    upper/lower case and accents compared alike, hyphens and apostrophes ignored at first (Windows word sort), and spaces,
+    then punctuation and symbols, then digits, then letters."""
+    import unicodedata
+
+    def rank(c: str) -> tuple[int, int]:
+        return (0, ord(c)) if c.isspace() else (2, ord(c)) if c.isdigit() else (3, ord(c)) if c.isalpha() else (1, ord(c))
+
+    s = s or ""
+    folded = s.replace("-", "").replace("'", "").casefold()
+    base = "".join(c for c in unicodedata.normalize("NFD", folded) if not unicodedata.combining(c))
+    return (tuple(rank(c) for c in base), tuple(rank(c) for c in folded), s.casefold())
+
+
+def _snap_names(t: m.Tracking) -> tuple[str | None, str | None, str | None]:
+    """First / middle / last name saved on the assignment (what Access shows). A row the office has not synchronized since the
+    columns were approved has no saved name yet: it shows the employee's current name until the next synchronization."""
+    if t.EmFirstName is None and t.EmLastName is None:
+        e = t.employee
+        return (e.EmFirstName, e.EmMiddle, e.EmLastName) if e else (None, None, None)
+    return t.EmFirstName, t.EmMiddle, t.EmLastName
+
+
+def _snap_job(t: m.Tracking) -> str | None:
+    if t.SiteName is None:
+        return t.project.SiteName if t.project else None
+    return t.SiteName
+
+
+def _snap_state(t: m.Tracking) -> str | None:
+    if t.SiteName is None:            # the saved job fields arrive together; until then the job's current state
+        return t.project.SiteState if t.project else None
+    return t.SiteState
+
+
+def _snap_initials(t: m.Tracking) -> str | None:
+    if t.PayrollCoOnSiteInitials is None:
+        return t.payroll_co_on_site.PullDownPayrollCoOnSiteInitials if t.payroll_co_on_site else None
+    return t.PayrollCoOnSiteInitials
+
+
 @router.get("/edit-screen")
 def edit_screen(request: Request, week: date | None = Query(None), customer_id: int | None = Query(None),
                 project_id: int | None = Query(None), db: Session = Depends(get_db),
@@ -341,7 +383,11 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
     require_individual_if_configured(request, _)          # prepared, OFF by default (REQUIRE_INDIVIDUAL_IDENTITY): the customer / salesman scope below depends on WHO is signed in
     we = week_ending(week or date.today())
     d = we.date() if isinstance(we, datetime) else we
-    bounds = (m.Tracking.WeekEndingDate >= d) & (m.Tracking.WeekEndingDate < d + timedelta(days=1))
+    # Access selects the sheet by the stored week number, not by the week-ending date: qryTrackingEdit_Append filters
+    # AssignWeek = txtAssignWeek AND AssignYear = txtAssignYear, both =DatePart("ww"/"yyyy", txtAssignDate, 7, 1). On most
+    # weeks the two agree; on 89 office weeks (1999-2000, 2010-2011) the stored week number belongs to the neighbouring date.
+    sel_week, sel_year = access_week_year(d)
+    bounds = (m.Tracking.AssignWeek == sel_week) & (m.Tracking.AssignYear == sel_year)
 
     # The customers with assignments this week (SetCustomerID, ShowContractProblems, the WC / GL checks).
     cust_rows = db.execute(
@@ -537,15 +583,15 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
     if project_id:
         q = q.where(m.Tracking.ProjectID == project_id)
     records = list(db.execute(q).scalars())
-    # The grid's row order, from FillTrackingEditHolding: project sort, site name, grade, bill rate DESC, employee name.
-    # tblProject.ProjectSort IS an approved mirror column: Access orders by it first (Null first), then the site name.
+    # The grid's row order, from FillTrackingEditHolding: ORDER BY tblProject.ProjectSort, tblTrackingEdit.SiteName, Grade,
+    # Nz(BillRate,0) DESC, EmFirstName, EmLastName, EmMiddle - the values SAVED ON THE ASSIGNMENT, compared the way Access
+    # orders text (access_text_key). Ties keep the append order (SiteName, GradePrefix, BillRate, GradeSuffix, names).
     records.sort(key=lambda t: ((t.project.ProjectSort is not None) if t.project else False,
                                 (t.project.ProjectSort or 0) if t.project else 0,
-                                (t.project.SiteName if t.project else "") or "", t.Grade or "",
+                                access_text_key(_snap_job(t)), access_text_key(t.Grade),
                                 -float(t.BillRate or 0),
-                                (t.employee.EmFirstName if t.employee else "") or "",
-                                (t.employee.EmLastName if t.employee else "") or "",
-                                (t.employee.EmMiddle if t.employee else "") or ""))
+                                *(access_text_key(_snap_names(t)[i]) for i in (0, 2, 1)),   # first, LAST, middle
+                                access_text_key(t.GradePrefix), float(t.BillRate or 0), access_text_key(t.GradeSuffix), t.TrackingID))
     # the Access "Emp Notes" column: 'Notes' with a per-employee count (tblEmployeeNotes is mirrored)
     emp_ids = {t.EmployeeID for t in records}
     notes_counts: dict[int, int] = {}
@@ -556,10 +602,17 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
     s2_names = {r.PullDownS2ID: r.PullDownS2 for r in db.execute(select(m.PullDownS2)).scalars()}
     agency_names = {r.PullDownReferralAgencyID: r.PullDownReferralAgency
                     for r in db.execute(select(m.PullDownReferralAgency)).scalars()}
-    # the referrer / accumulated-referral employee names: Trim(First & " " & Middle) & " " & Last
+    # the subform record source's two name expressions (a name of only spaces shows as blank, like the Access cell):
+    #   ReferrerEmployee                = [tblEmployee].[EmFirstName] & " " & [tblEmployee].[EmLastName]
+    #   AccumulatedReferralEmployeeName = Trim([EmFirstName] & " " & [EmMiddle]) & " " & [EmLastName]
     ref_ids = {x for t in records for x in (t.ReferrerEmployeeID, t.AccumulatedReferralEmployeeID) if x}
-    ref_names = {e.EmployeeID: f"{(e.EmFirstName or '') + ' ' + (e.EmMiddle or '')}".strip() + " " + (e.EmLastName or "")
-                 for e in db.execute(select(m.Employee).where(m.Employee.EmployeeID.in_(ref_ids))).scalars()} if ref_ids else {}
+    ref_emps = {e.EmployeeID: e for e in db.execute(select(m.Employee).where(m.Employee.EmployeeID.in_(ref_ids))).scalars()} if ref_ids else {}
+
+    def _blank_if_spaces(s: str) -> str | None:
+        return s if s.strip() else None
+
+    referrer_names = {i: _blank_if_spaces(f"{e.EmFirstName or ''} {e.EmLastName or ''}") for i, e in ref_emps.items()}
+    accumulated_names = {i: _blank_if_spaces(f"{e.EmFirstName or ''} {e.EmMiddle or ''}".strip() + " " + (e.EmLastName or "")) for i, e in ref_emps.items()}
     rows = []
     total_hours = total_invoice = total_payroll = total_wcc_tracking_profit = 0.0
     for t in records:
@@ -583,9 +636,9 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
             "CoExpParkingPerHr": t.CoExpParkingPerHr, "CoExpSpare1PerHr": t.CoExpSpare1PerHr,
             "CoExpSpare2PerHr": t.CoExpSpare2PerHr, "SickTime": t.SickTime,
             "AccumulatedReferral": t.AccumulatedReferral, "AccumulatedReferralStartDate": t.AccumulatedReferralStartDate,
-            "AccumulatedReferralEmployeeName": ref_names.get(t.AccumulatedReferralEmployeeID),
+            "AccumulatedReferralEmployeeName": accumulated_names.get(t.AccumulatedReferralEmployeeID),
             "AgencyReferralRatePerHr": t.AgencyReferralRatePerHr, "EmployeeReferralRatePerHr": t.EmployeeReferralRatePerHr,
-            "ReferrerEmployee": ref_names.get(t.ReferrerEmployeeID), "PullDownReferralAgency": agency_names.get(t.ReferralAgencyID),
+            "ReferrerEmployee": referrer_names.get(t.ReferrerEmployeeID), "PullDownReferralAgency": agency_names.get(t.ReferralAgencyID),
             "CostPerHrWithOhWccCode": t.CostPerHrWithOhWccCode, "CostPerHrWithOhWccTracking": t.CostPerHrWithOhWccTracking,
             "TotalPayrollWccCode": t.TotalPayrollWccCode, "TotalPayrollWccTracking": t.TotalPayrollWccTracking,
             "TotalBenPerHr": t.TotalBenPerHr, "TotalBenAndReferralPerHr": t.TotalBenAndReferralPerHr,
@@ -602,18 +655,26 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
             "HLinkTimesheetColorCV": t.HLinkTimesheetColorCV, "RegularHours": t.RegularHours,
             "OvertimeHours": t.OvertimeHours, "Placeholder": True if t.Placeholder else None,
             "S2IDNum": t.S2ID,
+            # round 67: the remaining columns of the Access datasheet (hidden in the office views, shown when a user unhides them)
+            "Grade": t.Grade, "ProjectID": t.ProjectID, "EmployeeNotesCount": notes_counts.get(t.EmployeeID, 0),
+            "PayrollCoOnSiteColorID": t.PayrollCoOnSiteColorID,
+            # the subform record source's "Y" markers: IIf([X]=True,"Y",Null)
+            "FaceMeetingText": "Y" if t.FaceMeeting else None, "PayrollInfoSentText": "Y" if t.PayrollInfoSent else None,
+            "OCIPJobText": "Y" if t.OCIPJob else None, "RateJobText": "Y" if t.RateJob else None,
+            "ShiftDifferentialText": "Y" if t.ShiftDifferential else None,
         }
+        first, middle, last = _snap_names(t)
         rows.append({
             "extra": {k: v for k, v in extra.items() if v is not None},
             "tracking_id": t.TrackingID, "version": audit.row_version(t),
             "customer_id": t.CustomerID, "project_id": t.ProjectID, "employee_id": t.EmployeeID,
-            "payroll_initials": t.payroll_co_on_site.PullDownPayrollCoOnSiteInitials if t.payroll_co_on_site else None,
+            "payroll_initials": _snap_initials(t),
             "row_color": color_hex.get(t.PayrollCoOnSiteColorID),
-            "job": p.SiteName if p else None,
-            "first": e.EmFirstName if e else None, "middle": e.EmMiddle if e else None,
-            "last": e.EmLastName if e else None, "city": e.EmCity if e else None,
+            # the values saved on the assignment (tblTracking), like Access; city and cell are not approved there yet
+            "job": _snap_job(t),
+            "first": first, "middle": middle, "last": last, "city": e.EmCity if e else None,
             "cell": e.EmMobilePhone if e else None,
-            "wcc_state": p.SiteState if p else None, "wcc": t.WCC, "grade": t.Grade,
+            "wcc_state": _snap_state(t), "wcc": t.WCC, "grade": t.Grade,
             "sent_email": bool(t.DirectionsSentEmail), "sent_text": bool(t.DirectionsSentText),
             "dir_verified": bool(t.DirVerified), "margin": t.CalcProfitMargin,
             "day_flags": {"sat": t.SatStatusFlagID, "sun": t.SunStatusFlagID, "mon": t.MonStatusFlagID,
@@ -625,7 +686,8 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
             # Null stays Null (Access shows a blank cell; the Refresh queries can leave rates Null)
             "pay_rate": None if t.PayRate is None else float(t.PayRate),
             "bill_rate": None if t.BillRate is None else float(t.BillRate),
-            "bill_rate_ot": None if t.BillRateOT is None else float(t.BillRateOT), "total_hours": float(t.TotalHours or 0),
+            "bill_rate_ot": None if t.BillRateOT is None else float(t.BillRateOT),
+            "total_hours": None if t.TotalHours is None else float(t.TotalHours),   # an empty Total Hours stays blank, as in Access
             "invoice_amount": float(t.InvoiceAmount or 0),
             "assignment_user": t.AssignmentUserName, "assignment_ts": t.AssignmentTimestamp,
             "hours_note": t.HoursNote,
