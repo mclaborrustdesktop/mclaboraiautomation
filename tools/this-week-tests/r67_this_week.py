@@ -51,6 +51,9 @@ def main():
         br = p.chromium.launch(args=["--disable-gpu", "--disable-dev-shm-usage"])
         pg = br.new_context(viewport={"width": 1366, "height": 768}).new_page()
         login(pg)
+        pg.goto(f"{FE}/tracking/week", wait_until="networkidle"); pg.wait_for_timeout(2500)       # no customer chosen yet
+        empty_bar = pg.locator(".wk-totals").inner_text()
+        check("$" not in empty_bar, f"with no customer the bottom bar shows no dollar value ({' '.join(empty_bar.split())[:60]})")
         open_sheet(pg)
         data_rows = pg.locator("tr.wk-datarow").count()
         lines = pg.locator("tbody tr.wk-datarow, tbody tr.wk-blankrow, tbody tr.wk-hdrrow").count()
@@ -58,7 +61,11 @@ def main():
         tot = pg.locator('[data-testid="totals-row"]')
         sheet = pg.locator("tr.axs-newrow").locator("xpath=ancestor::table[1]")
         cols = sheet.locator("thead tr").first.locator("th").count()
-        check(tot.locator("td").count() == cols, f"the Totals row has one cell per column ({tot.locator('td').count()} / {cols})")
+        spans = sum(int(td.get_attribute("colspan") or 1) for td in tot.locator("td").all())
+        check(spans == cols, f"the Totals row covers every column ({spans} / {cols})")
+        lbl = tot.locator("td[data-total-label]")
+        check(lbl.count() == 1 and lbl.first.inner_text().strip() == "Total" and lbl.first.evaluate("e => e.scrollWidth <= e.clientWidth"),
+              "the Totals row shows the whole word 'Total' (not cut off)")
         th = tot.locator('td[data-total="TotalHours"]')
         if th.count():
             check(th.first.inner_text().strip() != "", "Total Hours shows its Sum in the Totals row")
@@ -70,6 +77,8 @@ def main():
             check(inv.first.inner_text().strip() == "", "the Invoice Amount Sum is blank (withheld for the shared password)")
         box = pg.locator('input[aria-label="Record position"]').input_value()
         check(box == f"1 of {lines}", f'"Record" box counts every sheet line: "{box}" (lines {lines}, assignments {data_rows})')
+        bar = pg.locator(".wk-totals").inner_text()
+        check("$" not in bar, f"the bottom bar shows no dollar value for the shared password ({' '.join(bar.split())[:60]})")
         hl = [t.strip() for t in pg.locator("tr.wk-datarow td.wk-center").all_inner_texts()]
         check("#" not in hl, "no timesheet cell shows a lone '#'")
         # 04 Invoice after 01 Tracking keeps 01's visible columns that 04 does not list

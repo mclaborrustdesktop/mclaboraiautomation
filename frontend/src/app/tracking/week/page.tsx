@@ -2155,10 +2155,18 @@ function WeekScreen() {
               )}
               <tr className="axs-totalrow" data-testid="totals-row" title={`${shown.length} assignment${shown.length === 1 ? "" : "s"}`}>
                 <td className="axs-sel" />
-                {cols.map((c, j) => {
-                  const v = totalsRow[c.key];
-                  return <td key={j} className={v !== undefined ? "wk-num" : undefined} data-total={c.key}>{v !== undefined ? v : j === 0 ? "Total" : ""}</td>;
-                })}
+                {(() => {
+                  // the "Total" label spans the leading columns that have no total, so a narrow first column never cuts it off
+                  let lead = 0;
+                  while (lead < cols.length && totalsRow[cols[lead].key] === undefined) lead++;
+                  return [
+                    ...(lead ? [<td key="label" colSpan={lead} style={{ whiteSpace: "nowrap" }} data-total-label="">Total</td>] : []),
+                    ...cols.slice(lead).map((c, j) => {
+                      const v = totalsRow[c.key];
+                      return <td key={lead + j} className={v !== undefined ? "wk-num" : undefined} data-total={c.key}>{v ?? ""}</td>;
+                    }),
+                  ];
+                })()}
               </tr>
             </tbody>
           </table>
@@ -2177,7 +2185,7 @@ function WeekScreen() {
           <div className="wk-totals">
             <span>Assignments: {shown.length}</span>
             <span>Total Hours: {sheetRows.length ? dview?.totals.total_hours ?? 0 : 0}</span>
-            <span>Estimated Invoice: {money(sheetRows.length ? dview?.totals.total_invoice : 0)}</span>
+            <span>Estimated Invoice: {money(sheetRows.length ? dview?.totals.total_invoice : null)}</span>
           </div>
         </div>
       </div>
