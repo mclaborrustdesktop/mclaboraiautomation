@@ -14,8 +14,9 @@ Keeps the website's mirror equal to the local SQL Server on this PC (`COMP-27\SQ
    - **Identical:** it logs **NOTHING NEW** and uploads nothing.
    - **A table would lose more than 10% of its rows:** it holds the upload and shows a notification.
    - **`holdIfChangedRowsOver` is set and more rows would change:** it holds the upload.
+   - **Run with `-ExpectTables a,b` and any other table differs** (or there is no earlier export to compare with): it holds the upload.
 5. Otherwise it uploads and waits until the website has loaded the data.
-6. **If the website rejects the export** (for example, data more than 5 days older than the export): it notifies you once and waits until the local data changes. Run it with `-Resend` after the owner has authorized that exact export on the website.
+6. **If the website rejects the export** (for example, the newest record is older than the data the website already holds): it notifies you once and waits until the local data changes. Run it with `-Resend` after the owner has authorized that exact export on the website.
 7. **Any other failure:** it logs the error and shows a Windows notification. The next run tries again.
 
 ## Files
