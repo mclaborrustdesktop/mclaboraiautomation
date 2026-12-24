@@ -29,11 +29,13 @@ def upload_env(client, tmp_path, monkeypatch, source_url):
     with syncmirror._session() as s:
         s.query(syncmirror.SyncRun).delete()
         s.query(uploadsync.UploadLog).delete()
+        s.query(uploadsync.SyncStateSnapshot).delete()
         s.commit()
     yield tmp_path
     with syncmirror._session() as s:
         s.query(syncmirror.SyncRun).delete()
         s.query(uploadsync.UploadLog).delete()
+        s.query(uploadsync.SyncStateSnapshot).delete()
         s.commit()
 
 
@@ -193,6 +195,39 @@ def test_the_access_log_is_for_administrators_only(client, upload_env, admin_hea
 
 
 # ---- staging and validation: an invalid export can never replace the active mirror -----------------------------------------------------------------
+def test_the_remembered_state_survives_a_deploy(client, upload_env, source_url, mirror_engine):
+    """Round 68: a deploy starts a new container with an empty SYNC_UPLOAD_DIR. The copy of state.db kept in the database is put
+    back, so the next load is incremental (nothing rewritten) instead of a full run of the whole mirror."""
+    folder = write_export(upload_env / "exp", source_url)
+    eid, r = _upload(client, folder)
+    first = uploadsync.process(eid, engine=mirror_engine)
+    assert first["state"] == "done" and first["mode"] == "full"
+    with syncmirror._session() as s:
+        snap = s.get(uploadsync.SyncStateSnapshot, settings.environment)
+        assert snap is not None and snap.export_id == eid and snap.size > 0
+    state_file = Path(settings.sync_upload_dir) / "state.db"
+    state_file.unlink()                                              # the deploy: the container's /tmp is empty
+    folder2 = write_export(upload_env / "exp2", source_url)
+    eid2, r = _upload(client, folder2)
+    final = uploadsync.process(eid2, engine=mirror_engine)
+    assert state_file.exists()                                       # restored from the database
+    assert final["state"] == "done" and final["mode"] == "incremental" and final["upserted"] == 0 and final["unchanged"] == final["source_rows"]
+    assert any(e["action"] == "state" and e["outcome"] == "ok" for e in uploadsync.log_entries(20))
+
+
+def test_without_the_copy_a_lost_state_still_means_a_full_run(client, upload_env, source_url, mirror_engine):
+    folder = write_export(upload_env / "exp", source_url)
+    eid, r = _upload(client, folder)
+    assert uploadsync.process(eid, engine=mirror_engine)["state"] == "done"
+    (Path(settings.sync_upload_dir) / "state.db").unlink()
+    with syncmirror._session() as s:
+        s.query(uploadsync.SyncStateSnapshot).delete()
+        s.commit()
+    folder2 = write_export(upload_env / "exp2", source_url)
+    eid2, r = _upload(client, folder2)
+    assert uploadsync.process(eid2, engine=mirror_engine)["mode"] == "full"     # the old behaviour: what the copy prevents
+
+
 def _mirror_counts(engine) -> dict:
     return syncmirror.row_counts(engine)
 

@@ -22,11 +22,12 @@ import shutil
 import tempfile
 import threading
 import time
+import zlib
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, BinaryIO
 
-from sqlalchemy import DateTime, Integer, String, select
+from sqlalchemy import DateTime, Integer, LargeBinary, String, select
 from sqlalchemy.orm import Mapped, mapped_column
 
 from . import arupload
@@ -59,6 +60,21 @@ class UploadLog(AuthBase):
     detail: Mapped[str | None] = mapped_column(String(400))
 
 
+class SyncStateSnapshot(AuthBase):
+    """Round 68: a copy of the loader's remembered state (state.db: one hash per mirror row + the last load's meta) in the
+    website's own DATABASE, one row per environment. state.db itself lives in SYNC_UPLOAD_DIR, which on Railway is the container's
+    /tmp and is emptied by every deploy; without it the next upload had to rewrite the whole mirror (a full run, about an hour).
+    Saved after every committed load, restored when the file is missing. Holds hashes and ids only - never a row of data."""
+
+    __tablename__ = "sync_state_snapshot"
+    environment: Mapped[str] = mapped_column(String(12), primary_key=True)
+    export_id: Mapped[str | None] = mapped_column(String(64))
+    saved_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    sha256: Mapped[str] = mapped_column(String(64))
+    size: Mapped[int] = mapped_column(Integer)                 # bytes of the uncompressed state.db
+    data: Mapped[bytes] = mapped_column(LargeBinary)          # gzip of state.db
+
+
 _table_ready = False
 
 
@@ -69,7 +85,7 @@ def _ensure_table() -> None:
 
         with webauth._session():   # opens the store (and creates the tables known at that moment)
             pass
-        AuthBase.metadata.create_all(webauth._engine, tables=[UploadLog.__table__], checkfirst=True)
+        AuthBase.metadata.create_all(webauth._engine, tables=[UploadLog.__table__, SyncStateSnapshot.__table__], checkfirst=True)
         _table_ready = True
 
 
@@ -80,6 +96,66 @@ def record(ip: str | None, action: str, outcome: str, export_id: str | None = No
                         table=(table or "")[:64] or None, bytes=nbytes, outcome=outcome[:16], detail=(detail or "")[:400] or None))
         s.commit()
     (log.warning if outcome != "ok" else log.info)("upload %s %s %s %s %s %s", action, outcome, ip, export_id or "-", table or "-", detail or "")
+
+
+def save_state_snapshot(path: Path, export_id: str | None) -> bool:
+    """Keep a copy of the committed state.db in the database (survives deploys). Never fails a load: a problem is logged."""
+    try:
+        _ensure_table()
+        # streamed: the state file (about 220 MB for the full mirror) is never held in memory at once, only its gzip (about 65 MB)
+        sha, size = hashlib.sha256(), 0
+        z = zlib.compressobj(6, 8, 31)      # wbits 31 = a gzip stream, readable by gzip.decompress
+        parts = []
+        with path.open("rb") as fh:
+            for chunk in iter(lambda: fh.read(4 << 20), b""):
+                sha.update(chunk); size += len(chunk); parts.append(z.compress(chunk))
+        parts.append(z.flush())
+        comp = b"".join(parts); parts = []
+        with _session() as s:
+            row = s.get(SyncStateSnapshot, settings.environment) or SyncStateSnapshot(environment=settings.environment)
+            row.export_id, row.saved_at, row.sha256, row.size, row.data = export_id, datetime.utcnow(), sha.hexdigest(), size, comp
+            s.add(row)
+            s.commit()
+        log.info("upload state: saved a copy of the remembered state (%s bytes, %s compressed, export %s) in the database", size, len(comp), export_id)
+        return True
+    except Exception as exc:  # noqa: BLE001
+        log.warning("upload state: the copy in the database could not be saved: %s", exc)
+        record(None, "state", "failed", export_id, detail=f"state copy not saved: {type(exc).__name__}: {str(exc)[:200]}")
+        return False
+
+
+def restore_state_snapshot(path: Path) -> str | None:
+    """state.db is missing (a new container after a deploy): put back the copy from the database, if there is one and it is intact.
+    Returns the export id the restored state belongs to, or None."""
+    if path.exists():
+        return None
+    try:
+        _ensure_table()
+        with _session() as s:
+            row = s.get(SyncStateSnapshot, settings.environment)
+            if row is None:
+                return None
+            data, want_sha, want_size, export_id = row.data, row.sha256, row.size, row.export_id
+        tmp = path.with_suffix(".restoring")
+        sha, size = hashlib.sha256(), 0
+        z = zlib.decompressobj(31)
+        with tmp.open("wb") as out:                     # streamed back to disk; the uncompressed file is never held in memory
+            for i in range(0, len(data), 4 << 20):
+                piece = z.decompress(data[i:i + (4 << 20)])
+                sha.update(piece); size += len(piece); out.write(piece)
+            tail = z.flush(); sha.update(tail); size += len(tail); out.write(tail)
+        data = None
+        if sha.hexdigest() != want_sha or size != want_size:
+            tmp.unlink(missing_ok=True)
+            log.warning("upload state: the copy in the database is damaged and was NOT used (the next load runs in full)")
+            return None
+        os.replace(tmp, path)
+        log.info("upload state: restored the remembered state of export %s from the database (%s bytes)", export_id, size)
+        record(None, "state", "ok", export_id, detail=f"remembered state restored from the database ({size} bytes)")
+        return export_id
+    except Exception as exc:  # noqa: BLE001
+        log.warning("upload state: the copy in the database could not be restored: %s", exc)
+        return None
 
 
 def log_entries(limit: int = 100) -> list[dict[str, Any]]:
@@ -296,6 +372,7 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
 
     real_state = upload_dir() / "state.db"
     work_state = upload_dir() / f"state-{export_id}.work.db"      # the agent's remembered state of THIS load; it replaces the real one only after the commit
+    restore_state_snapshot(real_state)                           # a deploy empties SYNC_UPLOAD_DIR: take the copy kept in the database
     if real_state.exists():
         shutil.copyfile(real_state, work_state)
     state = syncagent.State(work_state)
@@ -304,6 +381,7 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
     source = None
     conn = None
     committed = False
+    state_kept = False
     try:
         source = syncagent.ExportSource(folder, max_age_hours=float(settings.upload_max_age_hours))
         target.bootstrap()
@@ -363,6 +441,15 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
             record(None, "process", "warning", export_id, detail=f"summaries not stored: {type(exc).__name__}: {exc}")
         search_service.clear_result_cache()
         search_service.clear_vocab_cache()
+        # the remembered state of this committed load replaces the old one, and a copy goes to the database BEFORE "done" is
+        # reported: a deploy right after the upload finished can never leave the website with an older copy
+        state.close()
+        try:
+            os.replace(work_state, real_state)
+            state_kept = True
+            save_state_snapshot(real_state, export_id)
+        except OSError as exc:
+            log.warning("upload state: the remembered state could not be kept: %s", exc)
         final = _write_status(folder, state="done", finished_at=datetime.utcnow().isoformat(timespec="seconds"), mode=rep["mode"], tables=rep["tables"],
                               upserted=rep["upserted"], deleted=rep["deleted"], unchanged=rep["unchanged"], source_rows=rep["source_rows"],
                               seconds=rep["seconds"], warnings=rep["warnings"], integrity_problems=rep["integrity_problems"])
@@ -390,9 +477,10 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
         except Exception:  # noqa: BLE001
             pass
         try:   # the remembered state follows the mirror: kept only when the load was committed (or nothing new was found)
-            if committed:
+            if committed and not state_kept:                   # (normally already done before "done" was reported)
                 os.replace(work_state, real_state)
-            else:
+                save_state_snapshot(real_state, export_id)       # ... and keep a copy in the database, so the next deploy does not force a full reload
+            elif not committed:
                 work_state.unlink(missing_ok=True)
         except OSError:
             pass
