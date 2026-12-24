@@ -217,7 +217,8 @@ def test_financial_policy_covers_every_money_column():
     ignore = re.compile(r"(ID|Id)$|(Timestamp|UserName|Date|Color|Active|Sort|Hide|Sent|Email|Phone|Hours|Note|Notes|Text|Desc|Flag|Status)")
     reviewed_operational = {"PullDownPayrollCoOnSiteName", "PullDownPayrollCoOnSiteInitials", "WccRateType", "BillRateGrade", "ReadyToInvoice", "InvoiceYear", "InvoiceNum", "CustomerInvoicePayment",
                             "DoNotShowOnInvoice", "IgnoreAutoWCCPerDiemRate", "HealthInsuranceTurnOffAlarm", "SendTimesheetsWithInvoice", "ReferralAgencyInvoicePrintName", "ReferralAgencyInvoicePositionAtCompany", "WCCRatesFilePath", "EmployeePayrollCoOnSiteDefault",
-                            "PayrollCoOnSiteInitials"}   # round 67: the payroll company initials saved on the assignment
+                            "PayrollCoOnSiteInitials",   # round 67: the payroll company initials saved on the assignment
+                            "TotalByJobInvoice"}         # round 71: the chkTotalByJobInvoice yes/no invoice layout setting (approved: not a dollar value)
     miss = []
     for mp in Base.registry.mappers:
         for c in mp.column_attrs:

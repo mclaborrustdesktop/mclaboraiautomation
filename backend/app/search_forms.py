@@ -205,19 +205,18 @@ def tracking_search(db: Session, week_end: date | None = None, customer_id: int 
 
 def customer_contacts(db: Session, customer_id: int) -> list[dict]:
     """qryIAndTSearchCustomerContacts_Append (the customer's contacts) / _Append_Seg (a customer billed under a flagship uses the flagship's contacts).
-    The office orders by CustomerContactSort first; that column is not approved, so real data is ordered by first and last name."""
+    ORDER BY CustomerContactSort, first, last (round 71: Sort approved; a blank Sort first and text in Access order, as Access sorts)."""
+    from .routers.customers import contact_order_key
+
     cu = db.get(m.Customer, customer_id)
     if cu is None:
         return []
     owner = cu.FlagshipCustomerID or customer_id
     C = m.CustomerContact
-    order = [C.CustomerContactFName, C.CustomerContactLName]
-    if getattr(C, "CustomerContactSort", None) is not None:
-        order.insert(0, C.CustomerContactSort)
     return [{"key": str(c.CustomerContactID), "CustomerContactFName": c.CustomerContactFName, "CustomerContactLName": c.CustomerContactLName,
              "CustomerContactFullName": f"{c.CustomerContactFName or ''} {c.CustomerContactLName or ''}", "CustomerContactEmail": c.CustomerContactEmail,
              "CustomerContactNotes": c.CustomerContactNotes}
-            for c in db.execute(select(C).where(C.CustomerID == owner).order_by(*order)).scalars()]
+            for c in sorted(db.execute(select(C).where(C.CustomerID == owner)).scalars(), key=contact_order_key)]
 
 
 def invoice_customers(db: Session) -> list[dict]:

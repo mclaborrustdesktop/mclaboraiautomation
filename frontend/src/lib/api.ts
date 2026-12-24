@@ -203,7 +203,7 @@ export const api = {
   semusReset: (body: { week: string; customer_id: number; project_id?: number }) =>
     request<{ cleared: number }>("/api/tracking/semus-reset", { method: "POST", body: json(body) }),
   trackingEditScreen: (params: { week?: string; customer_id?: number; project_id?: number }) => request<{
-    week_ending: string; locked: boolean; latest_week_ending?: string | null; contract_problems?: { missing_wc: boolean; expired_wc: boolean; missing_gl: boolean; expired_gl: boolean }; time_texts?: { id: number; display: string | null; sort: number | null }[];
+    week_ending: string; locked: boolean; latest_week_ending?: string | null; contract_problems?: { missing_wc: boolean; expired_wc: boolean; missing_gl: boolean; expired_gl: boolean; missing_contract?: boolean }; time_texts?: { id: number; display: string | null; sort: number | null }[];
     customers: { CustomerID: number; name: string; payroll_co?: string | null; status?: string | null; contract_on_file: boolean; contract_date: string | null; wcx_date?: string | null; glx_date?: string | null }[];
     assigned_customers?: { CustomerID: number; name: string; contract_on_file: boolean; contract_date: string | null; wcx_date?: string | null; glx_date?: string | null }[];
     see_customer?: boolean | null; customer_refusal?: { title: string; message: string } | null;

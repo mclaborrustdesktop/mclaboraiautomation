@@ -325,8 +325,10 @@ export function datasheetColumns(form: FForm): DsCol[] {
     .map((c) => ({ n: c.n, src: c.src, cap: labels.get(c.n) ?? c.src ?? c.n, w: c.cw && Number(c.cw) > 0 ? Math.round(Number(c.cw) / 15) : c.w, fmt: c.fmt, t: c.t }));
 }
 
-export function Datasheet({ form, rows, height, onRow, selectedKey, rowKey, cell, selectorClick, marked }: {
+export function Datasheet({ form, rows, height, onRow, selectedKey, rowKey, cell, selectorClick, marked, accessWidths }: {
   form: FForm; rows: Record<string, unknown>[]; height?: number; onRow?: (r: Record<string, unknown>) => void;
+  /** round 71: keep every column at its ColumnWidth (an Access datasheet never stretches its columns to the frame) */
+  accessWidths?: boolean;
   selectedKey?: unknown; rowKey?: string; cell?: (col: DsCol, r: Record<string, unknown>) => ReactNode | undefined;
   /** the gray record-selector bar: select records (SelTop / SelHeight) */
   selectorClick?: (r: Record<string, unknown>) => void; marked?: Set<number>;
@@ -334,8 +336,8 @@ export function Datasheet({ form, rows, height, onRow, selectedKey, rowKey, cell
   const cols = datasheetColumns(form);
   return (
     <div className="axf-ds" style={{ height: height ?? "100%" }}>
-      <table className="axf-dstable">
-        <thead><tr><th className="axf-sel" />{cols.map((c) => <th key={c.n} style={{ width: c.w, minWidth: c.w }}>{c.cap}</th>)}</tr></thead>
+      <table className="axf-dstable" style={accessWidths ? { width: 18 + cols.reduce((a, c) => a + c.w, 0), alignSelf: "flex-start" } : undefined}>
+        <thead><tr><th className="axf-sel" />{cols.map((c) => <th key={c.n} style={{ width: c.w, minWidth: c.w, ...(accessWidths ? { maxWidth: c.w, boxSizing: "border-box" } : {}) }}>{c.cap}</th>)}</tr></thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={rowKey ? String(r[rowKey]) : i} onClick={() => onRow?.(r)}

@@ -2133,6 +2133,7 @@
     "CustomerContactNotes",
     "CustomerContactOfficePhone",
     "CustomerContactPriority",
+    "CustomerContactSort",
     "CustomerContactTimestamp",
     "CustomerContactTitleID",
     "CustomerContactUserName",
@@ -2149,6 +2150,7 @@
     "CustomerContactNotes": "text",
     "CustomerContactOfficePhone": "text",
     "CustomerContactPriority": "int",
+    "CustomerContactSort": "int",
     "CustomerContactTimestamp": "datetime",
     "CustomerContactTitleID": "int",
     "CustomerContactUserName": "text",
@@ -2648,5 +2650,5 @@
    }
   }
  ],
- "spec_hash": "e6bf043565c5bca8"
+ "spec_hash": "fe621b13374bc053"
 }

@@ -50,7 +50,8 @@ OPERATIONAL = {"payrollcoonsiteid", "payrollcoinitials", "payrollcocolor", "payr
                "invoicesent", "invoicenum", "invoiceyear", "invoicesenttake", "readytoinvoice", "sendtimesheetswithinvoice", "contractdate", "contractonfile", "contractlocation", "contractwith",
                "contractproblems", "contractsalesman", "contractsalesmanid", "contractsalesmanfullname", "contractreportnote", "accumulatedreferralemployeeid", "accumulatedreferralemployeename",
                "accumulatedreferralstartdate", "overtimehours", "overtimehourstodate", "totalhours", "totalhourstodate", "sickhoursbalance", "sickhoursbalancepy", "wccrateactive", "wccratehide",
-               "wccrateidcode", "wccrateidtracking", "wccrateholdingid", "wcccontractwithpayrollco", "wcccontractwithpayrollcoid", "custinsurancenote", "total", "totals", "history"}
+               "wccrateidcode", "wccrateidtracking", "wccrateholdingid", "wcccontractwithpayrollco", "wcccontractwithpayrollcoid", "custinsurancenote", "total", "totals", "history",
+               "totalbyjobinvoice"}   # round 71: chkTotalByJobInvoice is a yes/no invoice layout setting, not an amount
 
 _TOKEN = re.compile(r"[^a-z0-9]")
 

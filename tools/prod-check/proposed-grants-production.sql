@@ -1,10 +1,10 @@
 -- PROPOSAL ONLY for the LIVE server. Nothing in this file has been run. Needs: the owner's approval for this exact step, the
 -- live database confirmed (docs/production/15), a restore-tested backup, and a sysadmin on the live server. No downtime: it creates one
--- login, one user, one role, 969 column permissions and the explicit refusals; it changes no data, no setting and no existing permission.
+-- login, one user, one role, 970 column permissions and the explicit refusals; it changes no data, no setting and no existing permission.
 -- For whoever administers the McLabor SQL Server (a sysadmin), in SQL Server Management Studio.
 --
 -- What it does: creates ONE login that can only read approved columns of the McLabor database.
---   85 tables, 969 columns, read access only. It cannot change, add or remove anything,
+--   85 tables, 970 columns, read access only. It cannot change, add or remove anything,
 --   cannot run stored procedures, and cannot see any other table or database.
 --   STEP 3b adds explicit DENYs so that no later GRANT or role membership can ever give it a write right.
 -- What it does not do: it creates no tables, changes no data, and changes no server setting.
@@ -60,7 +60,7 @@ GRANT SELECT ON dbo.[tblConcurrentOfficeStaff] ([ConcurrentOfficeStaffFormName],
 GRANT SELECT ON dbo.[tblCustomer] ([BillRateOTMultiplier], [City], [CollectionsNote], [ContractDate], [ContractLocation], [ContractOnFile], [ContractReportNote], [ContractSalesmanID], [CreditLimit], [CustBusName], [CustContractWith_PayrollCoID], [CustEmail], [CustEntryTimestamp], [CustEntryUserName], [CustFaxNum], [CustInsuranceNote], [CustPaymentStatusID], [CustStatusID], [CustWebSiteHLink], [CustomerDescription], [CustomerFolder], [CustomerID], [CustomerIsSetUp], [CustomerLicenseNumber], [CustomerNote], [CustomerProfileTypeID], [CustomerShowInTracking], [CustomerTypeID], [EmployeeSize], [FlagshipCustomerID], [FutureCall], [FutureSales], [GLxDate], [GLxDateAMP], [GLxDateHDE], [GLxDateHSG], [GLxDateIPG], [GLxDateISG], [GLxDateMLS], [GLxDateT_R], [HLinkGLxDate], [HLinkGLxDateAMP], [HLinkGLxDateHDE], [HLinkGLxDateHSG], [HLinkGLxDateIPG], [HLinkGLxDateISG], [HLinkGLxDateMLS], [HLinkGLxDateT_R], [HLinkSalesContract], [HLinkSalesContractAMP], [HLinkSalesContractHDE], [HLinkSalesContractHSG], [HLinkSalesContractIPG], [HLinkSalesContractISG], [HLinkSalesContractMLS], [HLinkSalesContractT_R], [HLinkW9], [HLinkW9AMP], [HLinkW9HDE], [HLinkW9HSG], [HLinkW9IPG], [HLinkW9ISG], [HLinkW9MLS], [HLinkW9T_R], [HLinkWCxDate], [HLinkWCxDateAMP], [HLinkWCxDateHDE], [HLinkWCxDateHSG], [HLinkWCxDateIPG], [HLinkWCxDateISG], [HLinkWCxDateMLS], [HLinkWCxDateT_R], [HunterID], [Industry], [InvoiceNote], [LaborRateAFrom], [LaborRateATo], [LaborRateBFrom], [LaborRateBTo], [MailAddress], [OnHold], [PayRateToBillRateMultiplierX1], [PayRateToBillRateMultiplierX2], [PayRateToBillRateMultiplierX3], [Phone], [RevenuePerYear], [SalesStatusID], [SalesmanID], [SegmentNumber], [SendTimesheetsWithInvoice], [SendTimesheetsWithVerify], [State], [StateCityID], [Street], [TotalByJobInvoice], [UseTextA], [WCxDate], [WCxDateAMP], [WCxDateHDE], [WCxDateHSG], [WCxDateIPG], [WCxDateISG], [WCxDateMLS], [WCxDateT_R], [Zip]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblCustomerBillRates] ([BillRate], [BillRateActive], [BillRateGrade], [BillRateNote], [BillRateSort], [BillRateTimestamp], [BillRateUserName], [CustomerBillRateID], [CustomerID]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblCustomerContactEmailAddressKickbacks] ([CustomerContactEmail], [CustomerContactEmailAddressKickbackID], [CustomerContactID], [CustomerID], [RemovalStatus]) TO [mclabor_web_readonly];
-GRANT SELECT ON dbo.[tblCustomerContacts] ([CustomerContactCell], [CustomerContactEmail], [CustomerContactFName], [CustomerContactID], [CustomerContactKickback], [CustomerContactKickbackTimes], [CustomerContactLName], [CustomerContactNotes], [CustomerContactOfficePhone], [CustomerContactPriority], [CustomerContactTimestamp], [CustomerContactTitleID], [CustomerContactUserName], [CustomerID]) TO [mclabor_web_readonly];
+GRANT SELECT ON dbo.[tblCustomerContacts] ([CustomerContactCell], [CustomerContactEmail], [CustomerContactFName], [CustomerContactID], [CustomerContactKickback], [CustomerContactKickbackTimes], [CustomerContactLName], [CustomerContactNotes], [CustomerContactOfficePhone], [CustomerContactPriority], [CustomerContactSort], [CustomerContactTimestamp], [CustomerContactTitleID], [CustomerContactUserName], [CustomerID]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblCustomerCustPaymentStatusNotes] ([CustomerCustPaymentStatusID], [CustomerCustPaymentStatusNote], [CustomerCustPaymentStatusNoteID], [CustomerCustPaymentStatusNoteTimestamp], [CustomerCustPaymentStatusNoteUserName], [CustomerID]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblCustomerForeman] ([CustomerForeman], [CustomerForemanEmail], [CustomerForemanID], [CustomerForemanPhone], [CustomerID]) TO [mclabor_web_readonly];
 GRANT SELECT ON dbo.[tblCustomerImportUpdateFields] ([ControlHidden], [ControlName], [ControlRequired], [CustomerImportUpdateFieldID], [DatabaseFieldDescription], [DatabaseFieldSort], [DefaultImportField], [FieldName], [ImportField], [MatchField], [TableName]) TO [mclabor_web_readonly];
@@ -155,7 +155,6 @@ GRANT SELECT ON dbo.[tblWccRatesAudit] ([AuditTimestamp], [AuditType], [AuditUse
 -- [I5] GRANT SELECT ON dbo.[tblCustomer] ([AllowContractWith_PayrollCoID], [CustomerUserFlag1], [WhereCustomerFoundID], [ImportNote], [LegalStatusID]) TO [mclabor_web_readonly];
 -- [I6] GRANT SELECT ON dbo.[tblCustomer] ([InternetSalesReadyID], [InternetSalesReadyUserName], [InternetSalesReadyTimestamp], [CustomerNoCommunication]) TO [mclabor_web_readonly];
 -- [I8] GRANT SELECT ON dbo.[tblCustomer] ([CustomerUserFlag8], [CustomerLinkedInProfile], [CustomerLicenseIssueDate], [CustomerLicenseExpDate]) TO [mclabor_web_readonly];
--- [I9] GRANT SELECT ON dbo.[tblCustomerContacts] ([CustomerContactSort]) TO [mclabor_web_readonly];
 -- [I11] GRANT SELECT ON dbo.[tblPullDownCustomerTypes] ([PullDownCustomerTypeContractWith_PayrollCoID]) TO [mclabor_web_readonly];
 -- [J1] GRANT SELECT ON dbo.[tblPullDownStateCities] ([PullDownStateCityValidated], [PullDownStateCityNotes]) TO [mclabor_web_readonly];
 -- [J2] GRANT SELECT ON dbo.[tblPullDownStates] ([PullDownStateValidated]) TO [mclabor_web_readonly];
@@ -171,7 +170,7 @@ DENY SELECT ON dbo.[tblOfficeStaff] ([OfficeStaffPassword]) TO [mclabor_web_read
 GO
 
 -- STEP 4 - check the result (read-only queries).
--- Expect 969 SELECT column permissions on 85 tables:
+-- Expect 970 SELECT column permissions on 85 tables:
 SELECT COUNT(*) AS select_column_permissions, COUNT(DISTINCT major_id) AS tables
 FROM sys.database_permissions WHERE grantee_principal_id = DATABASE_PRINCIPAL_ID(N'mclabor_web_readonly') AND class = 1 AND state = 'G' AND permission_name = 'SELECT';
 -- Expect 18 database-level DENYs and 19 column DENYs:

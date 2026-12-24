@@ -349,6 +349,12 @@ def access_text_key(s: str | None) -> tuple:
     return (tuple(rank(c) for c in base), tuple(rank(c) for c in folded), s.casefold())
 
 
+def salesman_order_key(s) -> tuple:
+    """ORDER BY PullDownSalesmanSort, FName, LName as Access (Jet) sorts it: a blank Sort first, then the text in Access order."""
+    return (s.PullDownSalesmanSort is not None, s.PullDownSalesmanSort or 0, access_text_key(s.PullDownSalesmanFName),
+            access_text_key(s.PullDownSalesmanLName), s.PullDownSalesmanID)
+
+
 def _snap_names(t: m.Tracking) -> tuple[str | None, str | None, str | None]:
     """First / middle / last name saved on the assignment (what Access shows). A row the office has not synchronized since the
     columns were approved has no saved name yet: it shows the employee's current name until the next synchronization."""
@@ -394,8 +400,10 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
         select(m.Customer.CustomerID, m.Customer.CustBusName, m.Customer.ContractOnFile, m.Customer.ContractDate)
         .join(m.Tracking, m.Tracking.CustomerID == m.Customer.CustomerID)
         .where(bounds).distinct().order_by(m.Customer.CustBusName)).all()
-    assigned = [{"CustomerID": c, "name": n, "contract_on_file": bool(cof), "contract_date": cd}
-                for c, n, cof, cd in cust_rows]
+    # SetCustomerID: ORDER BY CustomerBusName in Access text order (round 71: the database's own order put names with a hyphen
+    # or an apostrophe elsewhere than Access does)
+    assigned = sorted(({"CustomerID": c, "name": n, "contract_on_file": bool(cof), "contract_date": cd} for c, n, cof, cd in cust_rows),
+                      key=lambda a: (access_text_key(a["name"]), a["CustomerID"]))
     scope = user_scope(db, _)
     # Assigned Cust drop-down (FillCustomerSelectDropDown -> tblTrackingEditCustomerSelectDropDown):
     # qryTrackingEditCustomerSelectDropDown_Append = every tblCustomer with CustomerProfileTypeID = 1 AND
@@ -411,8 +419,8 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
                             m.Customer.CustContractWith_PayrollCoID)
                      .outerjoin(PC, PC.PullDownContractWith_PayrollCoID == m.Customer.CustContractWith_PayrollCoID)
                      .outerjoin(CS, CS.PulldownCustStatusID == m.Customer.CustStatusID)
-                     .where(m.Customer.CustomerProfileTypeID == 1, m.Customer.CustomerShowInTracking.is_(True))
-                     .order_by(m.Customer.CustBusName)).all()]
+                     .where(m.Customer.CustomerProfileTypeID == 1, m.Customer.CustomerShowInTracking.is_(True))).all()]
+    customers.sort(key=lambda cr: (access_text_key(cr["name"]), cr["CustomerID"]))   # the row source ORDER BY CustBusName, in Access text order (round 71)
     # SeePayrollCo (qryContractWithPermissions) and SeeCustomer (GetPullDownSalesmanSeeCustomersID 1 / 2 / 3, other = read-only)
     refusal = None
     if not scope["salesmen"]:
@@ -452,7 +460,8 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
     if customer_id:
         proj_rows = db.execute(
             select(m.Project.ProjectID, m.Project.SiteName).join(m.Tracking, m.Tracking.ProjectID == m.Project.ProjectID)
-            .where(bounds, m.Tracking.CustomerID == customer_id).distinct().order_by(m.Project.SiteName)).all()
+            .where(bounds, m.Tracking.CustomerID == customer_id).distinct().order_by(m.Project.ProjectID)).all()
+        # round 71: the row source is SELECT DISTINCT ProjectID, ... with no ORDER BY, so Access lists the jobs by ProjectID
         # cboProjectSelectDropDown: DoNotShowInTracking jobs only with FeaturePermission(me, "All Jobs in Tracking", "All Jobs in Tracking")
         hide = set()
         if not feature_permission(db, _, "All Jobs in Tracking", "All Jobs in Tracking"):
@@ -1577,8 +1586,8 @@ def _placeholder_text(pairs: list[tuple]) -> str | None:
 
 
 # cboSearch's design RowSource leaves these out unless the office staff member has the "Tracking <Search>" feature for the
-# item (the UNION over tblFeature / tblOfficeStaffPermission, GetOfficeStaffID). The website runs under one shared login,
-# so the per-person part of the UNION is not applied.
+# item (the UNION over tblFeature / tblOfficeStaffPermission, GetOfficeStaffID). Round 71: the UNION is applied for the
+# signed-in office staff record (for the shared password, the SITE_DEFAULT_USER record), as Access does.
 SEARCH_RESTRICTED = ("PPP Loans", "D&B", "Hold", "Research", "Deleted", "Health Care Employees", "[Sub Div 1] Recruit Employee Search",
                      "[Sub Div 3] Hold Employee Search", "[Sub Div 2] Research Employee Search", "Spare 1", "Spare 2", "Spare 3",
                      "Health Care Customers", "Permits Search")
@@ -2397,7 +2406,13 @@ def tracking_menus(db: Session = Depends(get_db), user: m.OfficeStaff = Depends(
     for combo, mid in MENU_IDS.items():
         q = select(T).where(T.PullDownTrackingReportActive.is_(True), T.PullDownTrackingReportMenuID == mid)
         if combo == "cboSearch":
-            q = q.where(T.PullDownTrackingReport.not_in(SEARCH_RESTRICTED))
+            # ... WHERE Not In (SEARCH_RESTRICTED) UNION SELECT ... FROM (tblFeature INNER JOIN tblPullDownTrackingReports ON
+            # ControlName = PullDownTrackingReport) INNER JOIN tblOfficeStaffPermission ... WHERE ObjectName = "Tracking <Search>"
+            # AND OfficeStaffID = GetOfficeStaffID() (no FeatureActive condition in the Access UNION)
+            permitted = {c for (c,) in db.execute(
+                select(m.Feature.ControlName).join(m.OfficeStaffPermission, m.OfficeStaffPermission.FeatureID == m.Feature.FeatureID)
+                .where(m.Feature.ObjectName == "Tracking <Search>", m.OfficeStaffPermission.OfficeStaffID == user.OfficeStaffID)).all()}
+            q = q.where(T.PullDownTrackingReport.not_in([x for x in SEARCH_RESTRICTED if x not in permitted]))
         rows = db.execute(q.order_by(T.PullDownTrackingReportSort, T.PullDownTrackingReport)).scalars().all()
         out[combo] = [{"item": r.PullDownTrackingReport or "", "function": r.PullDownTrackingReportFunction} for r in rows]
     return out
@@ -3676,10 +3691,9 @@ def ts_history_hours_note(tracking_id: int, body: HoursNoteBody, db: Session = D
 
 @router.get("/salesmen")
 def salesmen_list(db: Session = Depends(get_db), user: m.OfficeStaff = Depends(require_feature("tracking.view"))):
-    """qryTrackingEditSalesman_Append: the active salesmen, sorted by Sort, first, last name."""
-    rows = db.execute(select(m.PullDownSalesman).where(m.PullDownSalesman.PullDownSalesmanActive.is_(True))
-                      .order_by(m.PullDownSalesman.PullDownSalesmanSort, m.PullDownSalesman.PullDownSalesmanFName,
-                                m.PullDownSalesman.PullDownSalesmanLName)).scalars()
+    """qryTrackingEditSalesman_Append: the active salesmen, sorted by Sort, first, last name - as Access sorts: a blank Sort first
+    (Postgres would put it last), text in Access order (round 71)."""
+    rows = sorted(db.execute(select(m.PullDownSalesman).where(m.PullDownSalesman.PullDownSalesmanActive.is_(True))).scalars(), key=salesman_order_key)
     return [{"id": s.PullDownSalesmanID, "first": s.PullDownSalesmanFName, "name": f"{s.PullDownSalesmanFName} {s.PullDownSalesmanLName}",
              "email": s.PullDownSalesmanEmail} for s in rows]
 
@@ -6708,7 +6722,7 @@ def _contract_problems(db: Session, week: date) -> dict:
     the HLink column Is Null; Expired = the date < Date() (the office's local date)."""
     from zoneinfo import ZoneInfo
 
-    out = {"missing_wc": False, "expired_wc": False, "missing_gl": False, "expired_gl": False}
+    out = {"missing_wc": False, "expired_wc": False, "missing_gl": False, "expired_gl": False, "missing_contract": False}
     pc4 = db.get(m.PullDownContractWithPayrollCo, 4)
     if pc4 is None:
         return out
@@ -6721,6 +6735,7 @@ def _contract_problems(db: Session, week: date) -> dict:
         wd, gd = getattr(c, f"WCxDate{sx}", None), getattr(c, f"GLxDate{sx}", None)
         out["missing_wc"] |= getattr(c, f"HLinkWCxDate{sx}", None) is None
         out["missing_gl"] |= getattr(c, f"HLinkGLxDate{sx}", None) is None
+        out["missing_contract"] |= getattr(c, f"HLinkSalesContract{sx}", None) is None   # round 71: cmdContractReport red (FindFirst "HLSalesContract Is Null")
         out["expired_wc"] |= wd is not None and (wd.date() if isinstance(wd, datetime) else wd) < today
         out["expired_gl"] |= gd is not None and (gd.date() if isinstance(gd, datetime) else gd) < today
     return out

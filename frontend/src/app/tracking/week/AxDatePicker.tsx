@@ -120,8 +120,10 @@ function Calendar({ anchor, value, onPick, onClose, takeFocus }: { anchor: HTMLE
 }
 
 /** The Access date text box: the field's own input (same props as the plain input it replaces) plus the calendar button and popup. */
-export function AxDateInput({ name, title, value, readOnly, onChange, onCommit, style, tabIndex }: {
+export function AxDateInput({ name, title, value, readOnly, onChange, onCommit, onKey, style, tabIndex }: {
   name: string; title?: string; value: string; readOnly?: boolean; tabIndex?: number; onChange: (v: string) => void; onCommit?: () => void; style: CSSProperties;
+  /** the control's KeyDown event: return true to cancel the key (Access KeyCode = 0) */
+  onKey?: (key: string) => boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [viaKey, setViaKey] = useState(false);     // opened with F4 / Alt+Down: the calendar takes the focus for arrow-key navigation
@@ -143,6 +145,9 @@ export function AxDateInput({ name, title, value, readOnly, onChange, onCommit, 
              onClick={() => { if (!readOnly) { setViaKey(false); setOpen(true); } }}
              onBlur={() => { setFocused(false); if (!open) onCommit?.(); }}
              onKeyDown={(e) => {
+               // while the calendar is open the keys belong to it (Access: the date picker has the focus, the text box's KeyDown does not run)
+               const pickerKey = open && ["Escape", "Enter", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key);
+               if (!pickerKey && onKey?.(e.key)) { e.preventDefault(); e.stopPropagation(); return; }
                if (e.key === "Enter") { setOpen(false); onCommit?.(); }
                else if (e.key === "Escape") setOpen(false);
                else if (e.key === "F4" || (e.altKey && e.key === "ArrowDown")) { e.preventDefault(); if (!readOnly) { setViaKey(true); setOpen(true); } }
@@ -154,7 +159,7 @@ export function AxDateInput({ name, title, value, readOnly, onChange, onCommit, 
                 onMouseDown={(e) => e.preventDefault()} onClick={() => { setViaKey(false); setOpen((o) => !o); }}
                 style={{ position: "absolute", right: 1, top: 1, bottom: 1, width: 18, border: 0, background: "#f0f0f0", cursor: "pointer", fontSize: 11, lineHeight: 1, padding: 0 }}>▦</button>
       )}
-      {open && wrap.current && <Calendar takeFocus={viaKey} anchor={wrap.current} value={parseDateText(value)} onPick={pick} onClose={() => { setOpen(false); inp.current?.focus(); }} />}
+      {open && wrap.current && <Calendar takeFocus={viaKey || !!onKey} anchor={wrap.current} value={parseDateText(value)} onPick={pick} onClose={() => { setOpen(false); inp.current?.focus(); }} />}
     </div>
   );
 }

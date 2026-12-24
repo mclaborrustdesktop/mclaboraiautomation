@@ -1701,7 +1701,7 @@ class CustomerContact(Base):
         CustomerContactCellCarrierID: Mapped[int | None] = mapped_column(Integer)
         CustomerContactTextMsgAddress: Mapped[str | None] = mapped_column(String(255))
         CustomerContactLinkedInProfile: Mapped[str | None] = mapped_column(Text)
-    CustomerContactSort = None if _PRODUCTION else mapped_column(Integer)   # PENDING approval: not mapped on real data
+    CustomerContactSort: Mapped[int | None] = mapped_column(Integer)   # approved in round 71 (item I9): the Co Contacts Sort field and the Access contact order
     # the This Week Cust Contact Kickbacks process (Set to Kickback)
     CustomerContactKickback: Mapped[bool | None] = mapped_column(Boolean)
     CustomerContactKickbackTimes: Mapped[int | None] = mapped_column(Integer)

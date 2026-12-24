@@ -44,7 +44,6 @@ PENDING_FIELDS: dict[str, dict[str, str]] = {
                     **dict.fromkeys(("AllowContractWith_PayrollCoID", "CustomerUserFlag1", "WhereCustomerFoundID", "ImportNote", "LegalStatusID"), "I5"),
                     **dict.fromkeys(("InternetSalesReadyID", "InternetSalesReadyUserName", "InternetSalesReadyTimestamp", "CustomerNoCommunication"), "I6"),
                     **dict.fromkeys(("CustomerLinkedInProfile", "CustomerUserFlag8", "CustomerLicenseIssueDate", "CustomerLicenseExpDate"), "I8")},
-    "tblCustomerContacts": {"CustomerContactSort": "I9"},
     "tblPullDownCustomerTypes": {"PullDownCustomerTypeContractWith_PayrollCoID": "I11"},
     "tblPullDownStateCities": {"PullDownStateCityValidated": "J1", "PullDownStateCityNotes": "J1"},
     "tblPullDownStates": {"PullDownStateValidated": "J2"},

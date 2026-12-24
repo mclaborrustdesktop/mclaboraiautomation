@@ -167,7 +167,7 @@ def test_health_data_is_never_requested_from_the_office():
     assert "tblEmployeeHealthInsurance" in UNAUTHORIZED_TABLES and "HealthInsuranceTurnOffAlarm" in UNAUTHORIZED_FIELDS["tblEmployee"]
     assert "tblEmployeeHealthInsurance" not in req and "HealthInsuranceTurnOffAlarm" not in req["tblEmployee"]
     assert '"tblEmployeeHealthInsurance"' not in spec and '"HealthInsuranceTurnOffAlarm"' not in spec
-    assert len(req) == 85 and sum(len(v) for v in req.values()) == 969             # the approved set (round 67: +11 tblTracking columns approved)
+    assert len(req) == 85 and sum(len(v) for v in req.values()) == 970             # the approved set (round 71: +CustomerContactSort; round 67: +11 tblTracking columns approved)
     ps = (root / "tools" / "access-export" / "Export-ApprovedTables.ps1").read_text(encoding="utf-8-sig")
     assert "SELECT Count(*) AS n FROM [qryEmployeeHealthInsuranceAlarm]" in ps and "summaries = $summaries" in ps   # one count, nothing else
 

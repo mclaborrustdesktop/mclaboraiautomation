@@ -161,6 +161,7 @@
    "CustomerContactNotes": "text",
    "CustomerContactOfficePhone": "text",
    "CustomerContactPriority": "int",
+   "CustomerContactSort": "int",
    "CustomerContactTimestamp": "datetime",
    "CustomerContactTitleID": "int",
    "CustomerContactUserName": "text",
@@ -1222,9 +1223,6 @@
     "CustomerUserFlag8": "I8",
     "CustomerLicenseIssueDate": "I8",
     "CustomerLicenseExpDate": "I8"
-   },
-   "tblCustomerContacts": {
-    "CustomerContactSort": "I9"
    },
    "tblPullDownCustomerTypes": {
     "PullDownCustomerTypeContractWith_PayrollCoID": "I11"

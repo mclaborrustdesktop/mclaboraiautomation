@@ -21,8 +21,10 @@ export type Bind = {
   cap?: string;
   /** text box display value */
   value?: string | number | null;
-  /** editable text box */
-  input?: { value: string; onChange: (v: string) => void; type?: string; onCommit?: () => void };
+  /** editable text box (onKey: the control's KeyDown event - return true to cancel the key, like KeyCode = 0) */
+  input?: { value: string; onChange: (v: string) => void; type?: string; onCommit?: () => void; onKey?: (key: string) => boolean };
+  /** a Line's BorderWidth in px (Access 2 pt = 3 px) */
+  bw?: number;
   /** combo box */
   options?: { value: string; label: string }[];
   selected?: string;
@@ -144,8 +146,10 @@ export function AccessHeader({ binds, page, onPage, headerBg }: {
                         outline: b?.current ? "2px solid #000" : undefined, outlineOffset: b?.current ? -3 : undefined }} />
         );
       }
-      case "Line":
-        return <div key={c.n} data-ax={c.n} style={{ ...st, height: 0, borderTop: "1px solid #a6a6a6" }} />;
+      case "Line": {
+        const bw = b?.bw ?? 1;   // Access centres a thick line on its position
+        return <div key={c.n} data-ax={c.n} style={{ ...st, height: 0, marginTop: -Math.floor(bw / 2), borderTop: `${bw}px solid ${b?.fg ?? "#a6a6a6"}` }} />;
+      }
       case "Label": {
         const nav = c.y < 44;
         return (
@@ -183,7 +187,7 @@ export function AccessHeader({ binds, page, onPage, headerBg }: {
         if (b?.input) {
           const inp = b.input;
           if (inp.type !== "date" && isDateField(c.n, (c as { fmt?: string }).fmt))   // Access's date picker (txtAssignDate, ...)
-            return <AxDateInput key={c.n} name={c.n} title={title} value={inp.value} onChange={inp.onChange} onCommit={inp.onCommit} tabIndex={TAB_INDEX[c.n]}
+            return <AxDateInput key={c.n} name={c.n} title={title} value={inp.value} onChange={inp.onChange} onCommit={inp.onCommit} onKey={inp.onKey} tabIndex={TAB_INDEX[c.n]}
                                 style={{ ...common, background: c.bs === 0 ? "#ffffff" : bg }} />;
           return (
             <input key={c.n} data-ax={c.n} title={title} type={inp.type ?? "text"} value={inp.value} aria-label={c.n}

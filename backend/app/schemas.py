@@ -474,6 +474,10 @@ class CustomerContactIn(BaseModel):
 
 class CustomerContactOut(CustomerContactIn, ORM):
     CustomerContactID: int
+    # Round 71: Access allows a contact without a first / last name (Info / B2B contacts); reading one must not fail
+    CustomerContactFName: str | None = None
+    CustomerContactLName: str | None = None
+    CustomerContactSort: int | None = None      # approved in round 71 (frmTrackingEditCoContacts txtCustomerContactSort)
     title_name: str | None = None
 
 

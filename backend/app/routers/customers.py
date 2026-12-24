@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import date, datetime
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -60,11 +62,31 @@ def customer_out(c: m.Customer, db: Session | None = None) -> CustomerOut:
     out.ContractDisplayOnFile = contract_on_file_display(c)
     for co, contact in zip(out.contacts, c.contacts):
         co.title_name = contact.title.PullDownCustomerContactTitle if contact.title else None
+    # The Access contact lists (frmTrackingEditCoContacts, qryTrackingEditCustomerContacts_Append) are
+    # ORDER BY CustomerContactSort, CustomerContactFName, CustomerContactLName: a blank Sort first, text in Access order.
+    order = sorted(range(len(out.contacts)), key=lambda i: contact_order_key(c.contacts[i]))
+    out.contacts = [out.contacts[i] for i in order]
     assigned = assigned_counts(db, [p.ProjectID for p in c.projects]) if db is not None else {}
     out.projects = [ProjectSummary(**project_summary(p, None, assigned.get(p.ProjectID, 0)))
-                    for p in sorted(c.projects, key=lambda p: p.StartDate or p.ProjectEntryTimestamp.date(), reverse=True)]
+                    for p in sorted(c.projects, key=_project_date, reverse=True)]
     out.version = audit.row_version(c, _children(c))
     return out
+
+
+def _project_date(p: m.Project) -> date:
+    """Newest job first by StartDate, else the entry date. Round 71: on office data StartDate can be a date or a date-time and
+    ProjectEntryTimestamp can be empty; mixing them made GET /api/customers/{id} fail with HTTP 500 for some customers."""
+    v = p.StartDate or p.ProjectEntryTimestamp
+    if v is None:
+        return date.min
+    return v.date() if isinstance(v, datetime) else v
+
+
+def contact_order_key(ct: m.CustomerContact) -> tuple:
+    from .tracking import access_text_key
+
+    sort = getattr(ct, "CustomerContactSort", None)
+    return (sort is not None, sort or 0, access_text_key(ct.CustomerContactFName), access_text_key(ct.CustomerContactLName), ct.CustomerContactID)
 
 
 def _children(c: m.Customer) -> dict[str, list]:

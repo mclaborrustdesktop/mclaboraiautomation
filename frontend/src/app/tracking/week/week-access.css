@@ -218,3 +218,7 @@ table.wk-sheet td.wk-dirty { outline: 2px solid #e5b800; }
 /* round 69: the small record navigator of a subform (Bill Rates), Access style */
 .axh-subnav { flex: none; display: flex; align-items: center; gap: 3px; height: 16px; padding: 0 3px; border-top: 1px solid #c8c8c8; background: #f0f0f0; font: 8pt "Segoe UI", Arial, sans-serif; color: #444; white-space: nowrap; }
 .axh-subnav .axh-subnavbox { display: inline-block; min-width: 46px; height: 13px; line-height: 12px; border: 1px solid #a6a6a6; background: #fff; text-align: center; }
+
+/* Round 71: the Bill Rates datasheet keeps the tab's own record navigator (navBillRates); the Co Contacts datasheet fills its subform frame */
+.axh-billrates .axf-recnav { display: none; }
+.axh-cocontacts .axf-ds { height: 100%; }

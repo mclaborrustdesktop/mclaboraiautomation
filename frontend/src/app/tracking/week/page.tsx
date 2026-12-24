@@ -23,7 +23,9 @@ import { ColSpec, VIEWS } from "./columns";
 import { AccessHeader, Binds, PAGE_BY_CAPTION } from "./AccessHeader";
 import { AccessWindow, Datasheet, applySavedView, axFormat } from "./AccessForm";
 import { HOLDING_COLS } from "./holding-columns";
-import { HOLDING_DESIGN } from "./holding-design";
+import { HOLDING_CAPTIONS, HOLDING_DESIGN } from "./holding-design";
+import { SUBFORMS } from "./access-subforms";
+import RecordWindow, { type RecordKind } from "./RecordWindow";
 import { HEADER_W } from "./access-layout";
 import { FORMS } from "./access-forms";
 import AssignedSearch, { type AesMode } from "./AssignedSearch";
@@ -171,7 +173,7 @@ function WeekScreen() {
       .then((c) => { setLayout((prev) => applySavedView(prev ?? HOLDING_DESIGN, c)); setDsDraft(dsView); })
       .catch(() => setLayout(null));
   }, [dsView]);
-  const chooseToggle = (v: "1" | "2" | "3" | "5") => { setView(v); setDsView(TOGGLE_VIEWS[v]); };   // fraViewName_AfterUpdate
+  const chooseToggle = (v: "1" | "2" | "3" | "5") => { setView(v); setDsView(TOGGLE_VIEWS[v]); setShowSelectAll(false); };   // fraViewName_AfterUpdate (... Me.cmdSelectAll.Visible = False)
   const [custDetail, setCustDetail] = useState<CustDetail | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [dlg, setDlg] = useState<"" | "new" | "delete" | "end" | "transfer" | "onsite" | "cell" | "report" | "contracts" | "autotext" | "copyfwd"
@@ -233,6 +235,21 @@ function WeekScreen() {
   const [mjb, setMjb] = useState<{ date: string } | null>(null);   // frmMultipleJobsPerEmployeeSearch (MultipleJobs)
   const [vws, setVws] = useState<{ kind: ViewKind } | null>(null);   // frmFullTimeEmployeesByMonthSearch / frmYearlyRevenueSearch / frmEmployeeReviewSearch (ViewSearch)
   const [whOpen, setWhOpen] = useState<{ employeeId: number } | null>(null);   // frmAssignedEmployeeSearch "Employee Work History" (cmdEmployeeWorkHistory of frmEmployeeDataEntry: SetEmployeeID, OpenAForm ..., "Employee Work History", True)
+  const [recWin, setRecWin] = useState<{ kind: RecordKind; id?: number } | null>(null);   // round 71: a record opened OVER This Week (RecordWindow)
+  // round 71: frmTrackingEditCustomerWeeksB Form_Load = ShowControls Me: chkAllHoursIn is shown only with its feature (tblFeature 134)
+  const [weeksBShow, setWeeksBShow] = useState<Record<string, boolean>>({});
+  useEffect(() => { api.showControls("frmTrackingEditCustomerWeeksB").then(setWeeksBShow).catch(() => {}); }, []);
+  // round 71: the Access access keys of the two picture buttons - Caption "&Shortcuts" (Alt+S) and "&Help" (Alt+H)
+  const accessKeys = useRef<Record<string, (() => void) | undefined>>({});
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      const run = accessKeys.current[e.key.toLowerCase()];
+      if (run) { e.preventDefault(); run(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const [ede, setEde] = useState<{ id: number; ids: number[] } | null>(null);   // frmEmployeeDataEntry (read-only window), opened by /tracking/week?employeeDataEntry=<id>&ids=<id,id,...>
   useEffect(() => {
     const id = Number(params.get("employeeDataEntry"));
@@ -770,7 +787,8 @@ function WeekScreen() {
   }, [CTL_SRC]);
   const cols: (ColSpec & { ctl?: string })[] = useMemo(() => layout
     ? layout.filter((c) => !c.hidden).sort((a, b) => a.order - b.order)
-        .map((c) => ({ key: colKey(c.column), cap: c.label ?? "", w: c.width < 0 ? 96 : Math.round(c.width / 15), ctl: c.column }))
+        // round 71: the heading is the caption of the control's own label (RestoreDatasheetColumnInfo never sets a caption)
+        .map((c) => ({ key: colKey(c.column), cap: HOLDING_CAPTIONS[c.column] ?? c.label ?? "", w: c.width < 0 ? 96 : Math.round(c.width / 15), ctl: c.column }))
     : VIEWS[view].cols, [layout, view, colKey]);
   const reorderColumn = (from: string, to: string) => setLayout((l) => {
     if (!l || from === to) return l;
@@ -951,7 +969,7 @@ function WeekScreen() {
       // grade A + payroll change = red on green, B + change = blue on green, change = black on green, grade A red, grade B blue.
       case "EmFirstName": return <td key={i} className="wk-dbl" style={{ fontWeight: 700, cursor: "default", color: gradeFore(r) ?? (r.extra?.PayrollChangeColor ? "#000000" : undefined),
                                                 background: r.extra?.PayrollChangeColor ? "#00FF00" : undefined }}
-                                  title="Double-click: open the employee" onDoubleClick={() => { if (r.first) router.push(`/employees/${r.employee_id}`); }}>{r.first}</td>;
+                                  title="Double-click: open the employee" onDoubleClick={() => { if (r.first && r.employee_id != null) setEde({ id: r.employee_id, ids: sheetRows.map((x) => x.employee_id).filter((x): x is number => x != null) }); }}>{r.first}</td>;
       case "EmMiddle": return <td key={i}>{r.middle}</td>;
       // txtEmLastName (bold, locked): grade A red / B blue; DblClick = OpenEmployeeFaceSheet (the office employee folder file)
       case "EmLastName": return <td key={i} style={{ fontWeight: 700, cursor: "default", color: gradeFore(r) }}
@@ -1386,6 +1404,8 @@ function WeekScreen() {
   const goSelectView = () => { setActionSel(new Set()); setDsDraft("Select Employee"); setDsView("Select Employee"); };
   useEffect(() => {   // tabMain_Change
     setShowSelectAll(false);
+    // Case 7 / 8 / 9: cboViewName = mstrcDefaultView ("01 Tracking") + cboViewName_AfterUpdate
+    if (tab === "Schedule/Timesheet" || tab === "Verify Hours" || tab === "Invoice") { setDsDraft("01 Tracking"); setDsView("01 Tracking"); }
     if (tab === "Schedule/Timesheet") { setShowRates(false); setShowCell(false); setShowHoursTS(false); setWhoGroup("customers"); setPickContacts(new Set()); setPickSalesmen(new Set()); }
     if (tab === "Verify Hours" || tab === "Invoice") setPickContacts(new Set());
     if (tab === "Salesmen") setPickSalesmen(new Set());
@@ -1626,11 +1646,11 @@ function WeekScreen() {
     cmdJobAppProblems: { ...indicator(jappRows.length > 0), onClick: () => openAes("Job App Problems") },
     lblMissingWC: { ...indicator(!!data?.contract_problems?.missing_wc) },   // ShowContractProblems (payroll company 4)
     lblExpiredWC: { ...indicator(!!data?.contract_problems?.expired_wc) },
-    cmdContractReport: { ...indicator(contractProblems.length > 0), onClick: () => setCrs((c) => c ? { ...c, visible: true } : { week, visible: true }) },
+    cmdContractReport: { ...indicator(!!data?.contract_problems?.missing_contract), onClick: () => setCrs((c) => c ? { ...c, visible: true } : { week, visible: true }) },
     lblMissingGL: { ...indicator(!!data?.contract_problems?.missing_gl) },
     lblExpiredGL: { ...indicator(!!data?.contract_problems?.expired_gl) },
     cmdOfficeStaffNotes: { onClick: BLOCKED("Office Staff Notes", "frmOfficeStaffNotes / tblOfficeStaffNotes") },
-    cmdNewJobApp: { onClick: () => router.push("/employees/new") },
+    cmdNewJobApp: { onClick: () => setRecWin({ kind: "newjobapp" }) },   // OpenAForm "frmEmployeeDataEntry", Null, "New": over This Week
     // SetStateID Null, SetAddressStateType 2, SetPayrollCoOnSiteID Null, Start = End = txtAssignDate; OpenAForm "frmWCCPayrollReportByCustomerSearch"
     cmdWCCPayrollSalesReportByCustomer: { onClick: () => setWpr({ week }) },
     cmdShortcuts: { onClick: BLOCKED("Shortcuts", "the office shortcuts form") },
@@ -1647,8 +1667,13 @@ function WeekScreen() {
         const dt = new Date(y, Number(m[1]) - 1, Number(m[2]));
         if (dt.getMonth() !== Number(m[1]) - 1 || dt.getDate() !== Number(m[2])) { setMsg("The value you entered isn't valid for this field."); return; }
         onDate(`${y}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`);
-      } } },
+      },
+      // txtAssignDate_KeyDown: every key is refused - MsgBox "Please select a date from the date picker.", "Use Date Picker"; KeyCode = 0
+      onKey: () => { setMsgTitle("Use Date Picker"); setMsg("Please select a date from the date picker."); return true; } } },
     txtAssignWeek: { value: accessWeekNumber(week) },
+    // round 71: the three tab-page boxes are transparent in Access (BackStyle = 0); the header divider Line23 is BorderWidth 2 pt
+    Box212: { bg: "transparent" }, Box221: { bg: "transparent" }, Box473: { bg: "transparent" },
+    Line23: { fg: "#242732", bw: 3 },
     cmdEmplQuickSearch: { onClick: () => setQuickSearch(true) },   // =OpenAForm("frmEmployeeQuickSearch","","Employee Quick Search",False)
     cboCustomerSelectDropDown: {
       selected: customerId === "" ? "" : String(customerId),
@@ -1659,14 +1684,14 @@ function WeekScreen() {
                   rows: customers.map((c) => ({ value: String(c.CustomerID), cells: [c.name, c.payroll_co ?? "", c.status ?? ""] })) },
       onSelect: (v) => { setProjectId(""); setCustomerId(v ? Number(v) : ""); },
     },
-    cmdAssignedCustomer: { hidden: locked, onClick: () => customerId !== "" && router.push(`/customers/${customerId}`) },
+    cmdAssignedCustomer: { hidden: locked, onClick: () => { if (customerId !== "") setRecWin({ kind: "customer", id: Number(customerId) }); } },   // OpenAForm "frmCustomerDataEntry" over This Week
     cmdResetCustomerSelectDropDown: { onClick: () => { setHeldInfo(data?.customer_info ?? heldInfo); setResetEmpty(true); setCustomerId(""); setProjectId(""); } },
     cboProjectSelectDropDown: {
       selected: projectId === "" ? "" : String(projectId), disabled: customerId === "",
       options: [{ value: "", label: "" }, ...(data?.projects ?? []).map((p) => ({ value: String(p.ProjectID), label: p.SiteName }))],
       onSelect: (v) => setProjectId(v ? Number(v) : ""),
     },
-    cmdAssignedJob: { onClick: () => projectId !== "" && router.push(`/projects/${projectId}`) },
+    cmdAssignedJob: { onClick: () => { if (projectId !== "") setRecWin({ kind: "project", id: Number(projectId) }); } },   // frmProjectDataEntry over This Week
     cmdOnSite: { onClick: () => setEos({ week, visible: true }) },   // SetPayrollCoOnSiteID 1, Start = End = txtAssignDate, OpenAForm
     lblAssignment: { hidden: locked },
     cmdNewAssignment: { hidden: locked, onClick: openNew },
@@ -1707,8 +1732,8 @@ function WeekScreen() {
       ),
     },
     sfrTrackingEditCustomerWeeksB: {
-      node: (
-        <input type="checkbox" aria-label="All Hours In" title="All Hours In (tblCustomerWeeks.AllHoursIn)" disabled={!cw || !editable}
+      node: weeksBShow.chkAllHoursIn === false ? <span data-ax="chkAllHoursIn" data-hidden="ShowControls" style={{ display: "none" }} /> : (
+        <input type="checkbox" data-ax="chkAllHoursIn" aria-label="All Hours In" title="All Hours In (tblCustomerWeeks.AllHoursIn)" disabled={!cw || !editable}
                checked={!!cw?.all_hours_in} style={{ margin: 4 }}
                onChange={async (e) => { try { await api.setCustomerWeek({ customer_id: Number(customerId), week, all_hours_in: e.target.checked }); load(week, customerId, projectId); } catch (er) { setMsg(describeError(er)); } }} />
       ),
@@ -1794,10 +1819,10 @@ function WeekScreen() {
     sfrTrackingEditBillRates: {
       node: (
         <div className="axh-subform" style={{ display: "flex", flexDirection: "column", overflow: "hidden" }}>
-          <div style={{ flex: "1 1 auto", overflow: "auto", minHeight: 0 }}>
-            <table className="axh-mini"><thead><tr><th style={{ width: 70 }}>Grade</th><th>Rate</th></tr></thead>
-              <tbody>{(dview?.bill_rates ?? []).map((b, i) => <tr key={i} title={b.note ?? ""}><td>{b.grade}</td><td style={{ textAlign: "right" }}>{money(b.rate)}</td></tr>)}</tbody>
-            </table>
+          {/* round 71: frmTrackingEditBillRates is a datasheet - Grade, Rate, Note; User Name and Timestamp are ColumnHidden in Access */}
+          <div className="axh-billrates" style={{ flex: "1 1 auto", overflow: "auto", minHeight: 0 }}>
+            <Datasheet form={SUBFORMS.frmTrackingEditBillRates} accessWidths
+                       rows={(dview?.bill_rates ?? []).map((b) => ({ BillRateGrade: b.grade, BillRate: b.rate, BillRateNote: b.note, BillRateUserName: b.user, BillRateTimestamp: b.timestamp }))} />
           </div>
           {/* the subform's own record navigator (Access "Record: |< < 1 of N > >|"); the counter stays empty while the rates are withheld */}
           <div className="axh-subnav" data-ax="navBillRates" aria-label="Bill Rates record navigator">
@@ -1810,7 +1835,13 @@ function WeekScreen() {
     },
 
     // ---- Co Contacts
-    sfrfrmTrackingEditCoContacts: { node: contactsGrid(false) },
+    // round 71: frmTrackingEditCoContacts is a datasheet (FName:, LName:, Title:, Email:, Cell:, Office Phone:, Notes:, Sort: in TabIndex
+    // order, the Access widths), the contacts of the customer or its flagship, ORDER BY CustomerContactSort, first, last
+    sfrfrmTrackingEditCoContacts: { node: (
+      <div className="axh-subform axh-cocontacts">
+        <Datasheet form={SUBFORMS.frmTrackingEditCoContacts} accessWidths
+                   rows={customerId === "" ? [] : (custDetail?.contacts ?? []).map((c) => ({ ...c, PullDownCustomerContactTitle: (c as { title_name?: string | null }).title_name ?? null }))} />
+      </div>) },
 
     // ---- Employees
     cmdAllY: { onClick: () => setSemusAll("Y") },
@@ -1844,7 +1875,7 @@ function WeekScreen() {
       } catch (e) { setMsg(describeError(e)); }
     } },
     // cboTimeText: tblPullDownTimeTexts (ID, Display, Sort) ORDER BY Sort; cmdTimeText_Click sends the chosen text
-    cboTimeText: { selected: timeTextId, onSelect: (v: string) => setTimeTextId(v),
+    cboTimeText: { selected: timeTextId, onSelect: (v: string) => { setTimeTextId(v); setTimeout(() => (document.querySelector('[data-ax="cmdTimeText"]') as HTMLElement | null)?.focus(), 0); },   // cboTimeText_AfterUpdate: Me.cmdTimeText.SetFocus
       options: [{ value: "", label: "" }, ...(data?.time_texts ?? []).map((t) => ({ value: String(t.id), label: t.display ?? "" }))] },
     cmdTimeText: { onClick: () => sendTimeText(false) },
 
@@ -2088,6 +2119,7 @@ function WeekScreen() {
   // Access draws these two 28 px buttons as PICTURE buttons; their captions ("Shortcuts", "Help") do not fit, so a symbol stands in
   binds.cmdHelp = { ...(binds.cmdHelp ?? {}), cap: "?", title: "Help" };
   binds.cmdHelp = { ...(binds.cmdHelp ?? {}), onClick: () => setHelpOpen("Tracking") };   // =OpenHelpTopics("Tracking")
+  accessKeys.current = { s: binds.cmdShortcuts?.onClick as (() => void) | undefined, h: binds.cmdHelp?.onClick as (() => void) | undefined };
   binds.cmdReferralAgenciesInvoiceReport = { ...(binds.cmdReferralAgenciesInvoiceReport ?? {}), onClick: () => setRefInv(true) };   // OpenAForm
   // OpenAForm "frm...KickbacksProcess" (SaveData first)
   binds.cmdCustContactKickbacks = { onClick: () => setKick("customer-email") };
@@ -2163,9 +2195,9 @@ function WeekScreen() {
                     onClickCapture={() => setCur({ pid: d.pid })}>
                   <td className="axs-sel" />
                   {cols[0]?.key === "Job"
-                    ? <td className="wk-jobhdr" colSpan={cols.length} onDoubleClick={() => router.push(`/projects/${d.pid}`)}
+                    ? <td className="wk-jobhdr" colSpan={cols.length} onDoubleClick={() => setRecWin({ kind: "project", id: d.pid })}
                           title="Double-click: open the job (frmProjectDataEntry)">{d.job}</td>
-                    : (<><td /><td className="wk-jobhdr" colSpan={cols.length - 1} onDoubleClick={() => router.push(`/projects/${d.pid}`)}
+                    : (<><td /><td className="wk-jobhdr" colSpan={cols.length - 1} onDoubleClick={() => setRecWin({ kind: "project", id: d.pid })}
                           title="Double-click: open the job (frmProjectDataEntry)">{d.job}</td></>)}
                 </tr>
               ) : ((r) => (
@@ -2552,6 +2584,7 @@ function WeekScreen() {
           }} />
       )}
       {mjb && <MultipleJobs key={mjb.date} week={mjb.date} onClose={() => setMjb(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} ask={setAsk} />}
+      {recWin && <RecordWindow key={`${recWin.kind}|${recWin.id ?? ""}`} kind={recWin.kind} id={recWin.id} onClose={() => setRecWin(null)} />}
       {ede && <EmployeeDataEntry key={ede.id} employeeId={ede.id} ids={ede.ids} onClose={() => setEde(null)} msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} onWorkHistory={(id) => setWhOpen({ employeeId: id })} />}
       {whOpen && <AssignedSearch key={`wh|${whOpen.employeeId}`} mode="Employee Work History" employeeId={whOpen.employeeId} assignDate={week} onClose={() => setWhOpen(null)}
         msg={(t, title) => { setMsgTitle(title ?? ""); setMsg(t); }} ask={setAsk} onGoTo={(w, cid) => { setWhOpen(null); setWeek(w); setCustomerId(cid); setProjectId(""); }} />}
