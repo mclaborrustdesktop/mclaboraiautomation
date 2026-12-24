@@ -66,6 +66,11 @@ def main():
         lbl = tot.locator("td[data-total-label]")
         check(lbl.count() == 1 and lbl.first.inner_text().strip() == "Total" and lbl.first.evaluate("e => e.scrollWidth <= e.clientWidth"),
               "the Totals row shows the whole word 'Total' (not cut off)")
+        # the Totals row stays at the bottom of the datasheet while the rows scroll (Access datasheet Totals row)
+        sheet_box = pg.locator(".wk-sheetwrap").bounding_box(); pg.evaluate("document.querySelector('.wk-sheetwrap').scrollTop = 0"); pg.wait_for_timeout(300)
+        tb = tot.bounding_box()
+        check(tb is not None and sheet_box is not None and sheet_box["y"] < tb["y"] and tb["y"] + tb["height"] <= sheet_box["y"] + sheet_box["height"] + 1,
+              "the Totals row is visible at the bottom of the datasheet without scrolling to the end")
         th = tot.locator('td[data-total="TotalHours"]')
         if th.count():
             check(th.first.inner_text().strip() != "", "Total Hours shows its Sum in the Totals row")

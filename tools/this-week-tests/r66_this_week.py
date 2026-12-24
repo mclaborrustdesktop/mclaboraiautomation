@@ -4,7 +4,7 @@
   2 transfer:   Transfer shows the search-only message and sends no transfer request; the home-page Delete Week and Delete Blank Employees buttons do the same (when the user sees them)
   3 contract:   Contract Date is a date (m/d/yyyy), not the raw ISO text
   4 design:     the three combos drawn by the page (View, Additional Notes, Additional Notes Schedule) are Calibri 11 pt on white; the pressed Tracking toggle keeps the white back color
-  5 help:       the Help Topics pop-up keeps its Access size (1096 x 691 inside) at 1366x768 and at 980x569 (the overlay scrolls instead of squeezing the form)
+  5 help:       the Help Topics pop-up keeps its Access size (1096 x 691 inside) x the form's fit scale at 1366x768 and at 980x569, and fits inside the window
   6 tab order:  Tab walks the form-level controls in the Access TabIndex order (ACCESS_TAB_ORDER of AccessHeader.tsx, the controls present on the screen)
 
 usage: backend/.venv/Scripts/python.exe tools/this-week-tests/r66_this_week.py <key dir> [customer] [mm/dd/yyyy]
@@ -126,9 +126,10 @@ with sync_playwright() as p:
         dlg = pg.locator('[role=dialog][aria-label="Help Topics"]').first
         box = dlg.bounding_box() if dlg.count() else None
         scroll = pg.evaluate("""()=>{const o=document.querySelector('.axs-overlay'); return o? {sw:o.scrollWidth, cw:o.clientWidth, sh:o.scrollHeight, ch:o.clientHeight, ov:getComputedStyle(o).overflow}:null}""")
-        check(box is not None and abs(box["width"] - 1098) <= 4 and abs(box["height"] - 722) <= 6, f"Help Topics keeps its Access size at {w}x{h} (window {None if box is None else (round(box['width']), round(box['height']))}, Access 1096x691 inside)")
+        sc = min(1.0, w / 1876)   # round 69: the whole form (pop-ups included) scales down to fit a window narrower than the form
+        check(box is not None and abs(box["width"] - 1098 * sc) <= 4 and abs(box["height"] - 722 * sc) <= 6, f"Help Topics keeps its Access size x scale {sc:.3f} at {w}x{h} (window {None if box is None else (round(box['width']), round(box['height']))}, Access 1096x691 inside)")
         if (w, h) == (980, 569):
-            check(bool(scroll) and (scroll["sw"] > scroll["cw"] or scroll["sh"] > scroll["ch"]) and scroll["ov"].startswith("auto"), f"the overlay scrolls inside the smaller window ({scroll})")
+            check(box is not None and box["x"] >= 0 and box["y"] >= 0 and box["x"] + box["width"] <= w + 1 and box["y"] + box["height"] <= h + 1, f"the scaled Help Topics window fits inside the smaller window ({None if box is None else (round(box['x']), round(box['y']), round(box['width']), round(box['height']))})")
         pg.locator('[role=dialog][aria-label="Help Topics"] button[aria-label="Close"]').first.click()
         pg.wait_for_timeout(400)
 

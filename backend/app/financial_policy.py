@@ -39,6 +39,8 @@ EXACT = {
     "sicktime", "wcccode", "wcctracking", "wcccodewcctracking", "cpm",
     # round 67: the grid's "Y" markers derived from the two billing columns above (RateJob, ShiftDifferential)
     "ratejobtext", "shiftdifferentialtext",
+    # round 69: the QuickBooks open balance shown as "Total Owed" in the This Week header (blank today only because the QB table is not loaded)
+    "totalowed",
 }
 # families: any key that CONTAINS one of these (after lower-casing and removing underscores)
 SUBSTRINGS = ("insurancepolicycost", "revenue", "weekinvoices", "weekmargin", "coexp", "wccrate20", "payrolladjustment", "emgrosspayroll", "perhrwith", "referralrate")

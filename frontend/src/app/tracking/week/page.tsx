@@ -24,6 +24,7 @@ import { AccessHeader, Binds, PAGE_BY_CAPTION } from "./AccessHeader";
 import { AccessWindow, Datasheet, applySavedView, axFormat } from "./AccessForm";
 import { HOLDING_COLS } from "./holding-columns";
 import { HOLDING_DESIGN } from "./holding-design";
+import { HEADER_W } from "./access-layout";
 import { FORMS } from "./access-forms";
 import AssignedSearch, { type AesMode } from "./AssignedSearch";
 import HoursSearch, { type HoursKind } from "./HoursSearch";
@@ -740,6 +741,22 @@ function WeekScreen() {
 
   const info = data?.customer_info ?? heldInfo ?? null;
   useEffect(() => { if (customerId !== "") { setNavCustId(customerId); setHeldInfo(null); setResetEmpty(false); } }, [customerId]);
+
+  /* ---- the whole form fits the window, like Access maximized on Ray's laptop: the header is drawn at its Access design size
+     (HEADER_W px); in a narrower window (a laptop at 125% / 150% Windows scaling) the WHOLE replica is scaled down so nothing is cut
+     off, and only the datasheet keeps its own scrollbars. Sized in unscaled px so that, zoomed, it still fills the window exactly. ---- */
+  const [fit, setFit] = useState<{ s: number; w: number; h: number } | null>(null);
+  useEffect(() => {
+    const DESIGN_W = HEADER_W + 4;                 // the form + the window border
+    const apply = () => {
+      const W = document.documentElement.clientWidth, H = window.innerHeight;
+      const s = Math.min(1, W / DESIGN_W);
+      setFit(s < 0.999 ? { s, w: W / s, h: H / s } : null);
+    };
+    apply();
+    window.addEventListener("resize", apply);
+    return () => window.removeEventListener("resize", apply);
+  }, []);
 
   /* ---- the datasheet's saved views (tblDatasheetColumnInfo): RestoreDatasheetColumnInfo / SaveDatasheetColumnInfo ---- */
   const CTL_SRC = useMemo(() => Object.fromEntries(Object.entries(HOLDING_COLS).map(([src, h]) => [h.ctl, src])), []);
@@ -1681,10 +1698,11 @@ function WeekScreen() {
       node: (
         <div className="axh-calc">
           <span style={{ left: 4, top: 4 }}>TIA</span>
-          <span style={{ left: 44, top: 4, width: 96, textAlign: "right" }}>{sheetRows.length ? money(dview?.totals.total_invoice) : ""}</span>
-          <span style={{ left: 44, top: 32, width: 96, textAlign: "right" }}>{sheetRows.length ? money(dview?.totals.total_wcc_tracking_profit) : ""}</span>
+          {/* three Access text boxes (txtTotalInvoiceAmount, txtTotalWccTrackingProfit, txtCompanyProfitMargin): drawn even when empty / withheld */}
+          <span className="axh-calcbox" data-ax="txtTIA" style={{ left: 44, top: 4, width: 96, textAlign: "right" }}>{sheetRows.length ? money(dview?.totals.total_invoice) : ""}</span>
+          <span className="axh-calcbox" data-ax="txtTotalWccTrackingProfit" style={{ left: 44, top: 32, width: 96, textAlign: "right" }}>{sheetRows.length ? money(dview?.totals.total_wcc_tracking_profit) : ""}</span>
           <span style={{ left: 4, top: 60 }}>CPM</span>
-          <span style={{ left: 44, top: 60, width: 96, textAlign: "right" }}>{!sheetRows.length || dview?.totals.cpm == null ? "" : `${(dview.totals.cpm * 100).toFixed(2)}%`}</span>
+          <span className="axh-calcbox" data-ax="txtCPM" style={{ left: 44, top: 60, width: 96, textAlign: "right" }}>{!sheetRows.length || dview?.totals.cpm == null ? "" : `${(dview.totals.cpm * 100).toFixed(2)}%`}</span>
         </div>
       ),
     },
@@ -1731,10 +1749,10 @@ function WeekScreen() {
         onYes: () => runRefresh({ scope: "employee", tracking_id: r.tracking_id }, "Refresh Employee Assignment") });
     } },
     cmdDelete: { hidden: locked, onClick: () => { if (needSelection("deleting assignments")) setDlg("delete"); } },
-    cmdPrevCustomerID: { cap: "◄", fg: "#0000ff", onClick: () => moveNavCustomer(-1) },
+    cmdPrevCustomerID: { cap: "◀", fg: "#000000", onClick: () => moveNavCustomer(-1) },   // black arrows, as in the Access form
     cmdCustomerID: { cap: assigned.find((c) => c.CustomerID === navCustId)?.name ?? "",
       onClick: () => { if (navCustId === "") return; if (navCustId === customerId) load(week, customerId, projectId); else { setProjectId(""); setCustomerId(navCustId); } } },
-    cmdNextCustomerID: { cap: "►", fg: "#0000ff", onClick: () => moveNavCustomer(1) },
+    cmdNextCustomerID: { cap: "▶", fg: "#000000", onClick: () => moveNavCustomer(1) },
     cmdCustomerMenu: { onClick: () => {   // cmdCustomerMenu_Click
       if (!week) { setMsgTitle("Customer Menu"); setMsg("Please select a Date."); return; }
       setCustMenu((c) => c ? { ...c, visible: true } : { week, visible: true });
@@ -1775,10 +1793,18 @@ function WeekScreen() {
     sfrTrackingEditCustomerNote: { node: <div className="axh-subform" style={{ padding: 3, font: "11pt Calibri, Carlito, sans-serif", overflowY: "auto", whiteSpace: "pre-wrap" }}>{richToText(info?.customer_note)}</div> },
     sfrTrackingEditBillRates: {
       node: (
-        <div className="axh-subform">
-          <table className="axh-mini"><thead><tr><th style={{ width: 70 }}>Grade</th><th>Rate</th></tr></thead>
-            <tbody>{(dview?.bill_rates ?? []).map((b, i) => <tr key={i} title={b.note ?? ""}><td>{b.grade}</td><td style={{ textAlign: "right" }}>{money(b.rate)}</td></tr>)}</tbody>
-          </table>
+        <div className="axh-subform" style={{ display: "flex", flexDirection: "column", overflow: "hidden" }}>
+          <div style={{ flex: "1 1 auto", overflow: "auto", minHeight: 0 }}>
+            <table className="axh-mini"><thead><tr><th style={{ width: 70 }}>Grade</th><th>Rate</th></tr></thead>
+              <tbody>{(dview?.bill_rates ?? []).map((b, i) => <tr key={i} title={b.note ?? ""}><td>{b.grade}</td><td style={{ textAlign: "right" }}>{money(b.rate)}</td></tr>)}</tbody>
+            </table>
+          </div>
+          {/* the subform's own record navigator (Access "Record: |< < 1 of N > >|"); the counter stays empty while the rates are withheld */}
+          <div className="axh-subnav" data-ax="navBillRates" aria-label="Bill Rates record navigator">
+            <span>Record:</span><span>|◄</span><span>◄</span>
+            <span className="axh-subnavbox">{dview?.bill_rates?.length ? `1 of ${dview.bill_rates.length}` : ""}</span>
+            <span>►</span><span>►|</span>
+          </div>
         </div>
       ),
     },
@@ -2058,7 +2084,9 @@ function WeekScreen() {
   binds.cmdImportCustomers3C = { onClick: () => setImportKind("customers-3c") };
   binds.cmdImportCustomers3CNew = { onClick: () => setImportKind("customers-3cnew") };
   // =OpenShortcutsForm([Form].[Name],True,False): no rows -> "There are no shortcuts for this screen." (No Shortcuts), else frmShortcuts
-  binds.cmdShortcuts = { ...(binds.cmdShortcuts ?? {}), onClick: () => { void openShortcutList("frmTrackingEdit"); } };
+  binds.cmdShortcuts = { ...(binds.cmdShortcuts ?? {}), cap: "☰", title: "Shortcuts", onClick: () => { void openShortcutList("frmTrackingEdit"); } };
+  // Access draws these two 28 px buttons as PICTURE buttons; their captions ("Shortcuts", "Help") do not fit, so a symbol stands in
+  binds.cmdHelp = { ...(binds.cmdHelp ?? {}), cap: "?", title: "Help" };
   binds.cmdHelp = { ...(binds.cmdHelp ?? {}), onClick: () => setHelpOpen("Tracking") };   // =OpenHelpTopics("Tracking")
   binds.cmdReferralAgenciesInvoiceReport = { ...(binds.cmdReferralAgenciesInvoiceReport ?? {}), onClick: () => setRefInv(true) };   // OpenAForm
   // OpenAForm "frm...KickbacksProcess" (SaveData first)
@@ -2075,7 +2103,7 @@ function WeekScreen() {
   const onPage = (p: string) => setTab(Object.keys(PAGE_BY_CAPTION).find((k) => PAGE_BY_CAPTION[k] === p) ?? "Job Info");
 
   return (
-    <div className="axs-app axs-fit">
+    <div className="axs-app axs-fit" style={fit ? { zoom: fit.s, width: fit.w, height: fit.h } : undefined} data-fit-scale={fit ? fit.s.toFixed(3) : "1"}>
       <div className="axs-titlebar" title="The Access window title bar - part of the replica, not a website control">
         <span className="axs-titleicon">A</span>
         <span>Mc Labor Sources</span>

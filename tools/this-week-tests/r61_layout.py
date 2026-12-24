@@ -34,7 +34,8 @@ with sync_playwright() as p:
             chk(f"{tag}: Record navigator fully visible", m["recnav"] and m["recnav"]["bottom"] <= h + 0.5 and m["recnav"]["top"] >= 0, f"{m['recnav']['top']:.0f}-{m['recnav']['bottom']:.0f}")
             chk(f"{tag}: Form View / zoom strip fully visible at the bottom", m["status"] and m["status"]["bottom"] <= h + 0.5 and "Form View" in m["statusText"] and "100%" in m["statusText"], f"{m['status']['top']:.0f}-{m['status']['bottom']:.0f} '{m['statusText']}'")
             chk(f"{tag}: totals shown in the navigator", "Assignments:" in m["recText"] and "Total Hours:" in m["recText"] and "Estimated Invoice:" in m["recText"], m["recText"][-80:])
-            chk(f"{tag}: header keeps its 302 px height and its controls", m["header"] and abs(m["header"]["h"] - 302) < 2 and m["headerButtons"] >= 50, f"{m['header']['h']:.0f}px, {m['headerButtons']} controls")
+            sc = min(1.0, w / 1876)   # round 69: a window narrower than the form (1872 px + border) scales the whole form to fit, like Access on a smaller screen
+            chk(f"{tag}: header keeps its 302 px design height x scale {sc:.3f} and its controls", m["header"] and abs(m["header"]["h"] - 302 * sc) < 2 and m["headerButtons"] >= 50, f"{m['header']['h']:.0f}px, {m['headerButtons']} controls")
             chk(f"{tag}: the sheet has usable height", m["sheet"]["h"] >= 80, f"{m['sheet']['h']:.0f}px")
             if state == "populated":
                 chk(f"{tag}: the sheet scrolls by itself (rows exceed its height)", m["sheetScrolls"] is True)
