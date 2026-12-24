@@ -1,7 +1,8 @@
 import sys as _sys; _sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__))); import tw_guard; tw_guard.require_isolated()  # never the shared backend/web_auth.db
 """Pass 25 (2026-12-10): the Health Ins label follows qryEmployeeHealthInsuranceAlarm (black / normal, red / bold), and a
 double-click on an employee's last name follows OpenEmployeeFaceSheet: the two Access messages, then the uploaded file opens.
-Isolated test data and test bytes only.   python tw_pass25_browser.py <isolated db>     (backend started with the test keys)"""
+Isolated test data and test bytes only.   python tw_pass25_browser.py <isolated db>     (backend started with the test keys:
+SYNC_API_KEY=<48 x 's'> UPLOAD_API_KEY=<48 x 'u'> start_isolated_backend.py - without them the office-upload endpoint does not exist and the face-sheet upload gets 404)"""
 import json
 import re
 import sqlite3

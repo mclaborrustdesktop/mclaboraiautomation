@@ -23,9 +23,9 @@ with sync_playwright() as p:
     for (w, h) in [(1920, 1080), (1600, 900), (1366, 768), (1280, 720)]:
         ctx = br.new_context(viewport={"width": w, "height": h}); pg = ctx.new_page()
         pg.goto(f"{FE}/login", wait_until="networkidle"); pg.locator("#site-password").fill(PW); pg.get_by_role("button", name="Enter").click(); pg.wait_for_timeout(3000)
-        pg.goto(f"{FE}/tracking/week", wait_until="networkidle"); pg.wait_for_timeout(2500)
+        # round 71: the week box refuses typing as Access does (txtAssignDate_KeyDown), so the week is opened by its address
+        pg.goto(f"{FE}/tracking/week?week=" + "%s-%02d-%02d" % (WEEK.split("/")[2], int(WEEK.split("/")[0]), int(WEEK.split("/")[1])), wait_until="networkidle"); pg.wait_for_timeout(5000)
         if pg.locator("[role=alertdialog]").count(): pg.locator("[role=alertdialog] button").first.click()
-        d = pg.locator('input[data-ax="txtAssignDate"]'); d.first.click(); d.first.press("Control+A"); pg.keyboard.type(WEEK); pg.keyboard.press("Tab"); pg.wait_for_timeout(5000)
         for state in ("empty", "populated"):
             if state == "populated":
                 cs = pg.locator('select[data-ax="cboCustomerSelectDropDown"]').first; cs.select_option(label="The Ryan Company"); pg.wait_for_timeout(6000)

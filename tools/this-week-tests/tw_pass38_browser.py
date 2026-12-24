@@ -161,7 +161,9 @@ with sync_playwright() as p:
             check(f"{item}: opens with no data, red 'run filter 1' square, Year = this year", rows_of(w).count() == 0 and w.locator('select[data-ax="cboYearNumFilter"]').first.input_value() == str(date.today().year)
                   and w.locator('[data-ax="shpRunFilter1"]').count() == 1)
             years = api(f"/api/tracking/employee-hours?kind={kind}&year={date.today().year}")["years"]
-            yr = years[0]
+            # round 70: the year list can start with a year that has assignments but no hours yet (late December: next year's weeks
+            # exist); pick the newest year that has rows, as a user would
+            yr = next((y for y in years if api(f"/api/tracking/employee-hours?kind={kind}&year={y}")["rows"]), years[0])
             w.locator('select[data-ax="cboYearNumFilter"]').first.select_option(value="0")
             w.locator('[data-ax="cmdRunFilter1"]').first.click()
             check(f"{item}: Run Filter 1 with <Select Year> says 'Please select a Year filter.'", msgbox() == "Please select a Year filter.")
@@ -219,6 +221,7 @@ with sync_playwright() as p:
         w.locator('[data-ax="cmdRunFilter1"]').first.click()
         check("Run Filter with <Select Year> says to select a year", msgbox() == "Please select a value for <Select Year> and refresh the screen.")
         yrs = api(f"/api/tracking/full-time-employees-by-month?year={date.today().year}")["years"]
+        yrs = [y for y in yrs if api(f"/api/tracking/full-time-employees-by-month?year={y}")["rows"]] or yrs   # round 70: skip a year with no rows yet
         w.locator('select[data-ax="cboYearNumFilter"]').first.select_option(value=str(yrs[0]))
         w.locator('[data-ax="cmdRunFilter1"]').first.click()
         pg.wait_for_timeout(2500)

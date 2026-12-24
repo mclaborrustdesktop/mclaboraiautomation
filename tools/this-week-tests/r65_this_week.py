@@ -44,8 +44,11 @@ COLVALS = """(cap)=>{const ths=[...document.querySelectorAll('table.wk-sheet the
 
 
 def open_week(pg, week):
-    d = pg.locator('input[data-ax="txtAssignDate"]')
-    d.first.click(); d.first.press("Control+A"); pg.keyboard.type(week); pg.keyboard.press("Tab")
+    # round 71: the week box refuses typing as Access does (txtAssignDate_KeyDown), so the week is opened by its address
+    mo, dd, yy = week.split("/")
+    pg.goto(f"{FE}/tracking/week?week={yy}-{int(mo):02d}-{int(dd):02d}", wait_until="networkidle")
+    if pg.locator("[role=alertdialog]").count():
+        pg.locator("[role=alertdialog] button").first.click()
 
 
 def login(pg):
@@ -125,7 +128,7 @@ def main():
             info = pg.evaluate("""()=>{const n=document.querySelector('[data-testid=sync-note]'); const nav=document.querySelector('.axs-recnav'); const app=document.querySelector('.axs-app');
               const r=nav?nav.getBoundingClientRect():null; return {note:n?n.innerText:'', noteVisible:n?n.getBoundingClientRect().width>0:false, navBottom:r?r.bottom:null, navTop:r?r.top:null,
               pageScroll:document.documentElement.scrollHeight-window.innerHeight, appH:app.getBoundingClientRect().height}}""")
-            check(n.count() == 1 and info["noteVisible"] and "Information" in info["note"] and "Data as of" in info["note"], f"3: note with the data date shown at {w}x{h}: '{info['note'][:70]}'")   # round 66: "Data as of <newest record>"
+            check(n.count() == 1 and info["noteVisible"] and "Data as of" in info["note"] and ("Information" in info["note"] or "Last update:" in info["note"]), f"3: note with the data date shown at {w}x{h}: '{info['note'][:70]}'")   # round 66: "Data as of <newest record>"; round 70: a fresh load shows it without the "Information ..." warning prefix
             check(info["navBottom"] is not None and info["navBottom"] <= h + 1 and info["navTop"] >= 0, f"3: record navigator inside the window at {w}x{h} (top {info['navTop']}, bottom {info['navBottom']}, window {h})")
             check(info["pageScroll"] <= 1 and info["appH"] <= h + 1, f"3: the page itself does not scroll at {w}x{h} (extra {info['pageScroll']}px)")
             pg.screenshot(path=str(KEYS.parent / f"r65_layout_{w}x{h}.png"))

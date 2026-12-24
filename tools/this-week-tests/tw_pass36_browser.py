@@ -91,31 +91,36 @@ with sync_playwright() as p:
         t = date.today()
         tf = t + timedelta(days=(4 - t.weekday()) % 7)
         check("the Today link picks today (-> this week's Friday)", cal.count() == 0 and field.input_value() == f"{tf.month}/{tf.day}/{tf.year}", field.input_value())
-        # ---- keyboard entry still works
+        # ---- round 71: txtAssignDate_KeyDown refuses EVERY key in the week box - MsgBox "Please select a date from the date picker."
+        # ("Use Date Picker"), KeyCode = 0 - so the week is chosen with the picker only, as in Access
+        def use_date_picker_message():
+            dlg = pg.locator("[role=alertdialog]")
+            if not dlg.count():
+                return ""
+            t = " ".join(dlg.first.inner_text().split())
+            dlg.locator("button").first.click(); pg.wait_for_timeout(300)
+            return t
+        before = field.input_value()
+        field.focus(); pg.keyboard.press("5"); pg.wait_for_timeout(400)
+        m = use_date_picker_message()
+        check("a key in the week box shows 'Use Date Picker' and the box keeps its date (txtAssignDate_KeyDown, KeyCode = 0)",
+              "Please select a date from the date picker." in m and "Use Date Picker" in m and field.input_value() == before, (m[:60], field.input_value()))
+        field.focus(); pg.keyboard.press("Enter"); pg.wait_for_timeout(400)
+        m = use_date_picker_message()
+        check("Enter in the week box is refused the same way", "Please select a date from the date picker." in m and field.input_value() == before, m[:60])
+        field.focus(); pg.keyboard.press("Alt+ArrowDown"); pg.wait_for_timeout(400)
+        m = use_date_picker_message()
+        check("Alt+Down in the week box is refused the same way (the picker is opened with the mouse)", "Please select a date from the date picker." in m and cal.count() == 0, m[:60])
+        # keyboard inside the calendar: opened with the mouse it has the focus (as the Access date picker); arrows move, Enter picks
         field.click(); cal.wait_for(timeout=5000)
-        field.fill("12/18/2026")
-        field.press("Enter")
-        pg.wait_for_timeout(1500)
-        check("typing a date and pressing Enter still sets the week (Friday 12/18/2026)", field.input_value() == "12/18/2026" and cal.count() == 0, field.input_value())
-        field.click(); cal.wait_for(timeout=5000)
-        pg.keyboard.press("Tab")
-        pg.wait_for_timeout(200)
-        check("Tab leaves the field and closes the calendar", cal.count() == 0)
-        # real key presses after a mouse click: the focus stays in the field (the calendar must not take it), so typing the date works
-        field.click(); cal.wait_for(timeout=5000)
-        pg.keyboard.press("Control+A")
-        pg.keyboard.type("12/09/2026", delay=40)
-        check("after clicking the field, the typed characters land in the field (focus stays there)", field.input_value() == "12/09/2026" and cal.count() == 1, field.input_value())
-        pg.keyboard.press("Enter")
-        pg.wait_for_timeout(1500)
-        check("Enter confirms the typed date, snaps it to Friday 12/11/2026 and closes the calendar", field.input_value() == "12/11/2026" and cal.count() == 0, field.input_value())
-        # keyboard inside the calendar: Alt+Down opens, arrows move, Enter picks
-        field.focus(); field.press("Alt+ArrowDown")
-        cal.wait_for(timeout=5000)
         pg.keyboard.press("ArrowRight"); pg.keyboard.press("ArrowDown")
         pg.keyboard.press("Enter")
         pg.wait_for_timeout(1500)
-        check("Alt+Down opens; arrow keys move the day; Enter picks it", cal.count() == 0 and field.input_value() != "12/18/2026", field.input_value())
+        check("in the open calendar the arrow keys move the day and Enter picks it", cal.count() == 0 and field.input_value() != before and not pg.locator("[role=alertdialog]").count(), field.input_value())
+        field.click(); cal.wait_for(timeout=5000)
+        pg.keyboard.press("Tab")
+        pg.wait_for_timeout(200)
+        check("Tab in the open calendar closes it", cal.count() == 0)
 
         # ---- a secondary form's date field (Tracking Search: txtWeekEndingDate)
         sel = pg.locator('select[data-ax="cboAdmin"]').first

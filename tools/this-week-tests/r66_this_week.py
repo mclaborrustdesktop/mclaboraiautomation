@@ -46,12 +46,10 @@ def dismiss(pg):
 
 
 def open_sheet(pg):
-    pg.goto(f"{FE}/tracking/week", wait_until="networkidle")
-    pg.wait_for_timeout(2500)
-    dismiss(pg)
-    d = pg.locator('input[data-ax="txtAssignDate"]')
-    d.first.click(); d.first.press("Control+A"); pg.keyboard.type(WEEK); pg.keyboard.press("Tab")
+    # round 71: the week box refuses typing as Access does (txtAssignDate_KeyDown), so the week is opened by its address
+    pg.goto(f"{FE}/tracking/week?week=" + "%s-%02d-%02d" % (WEEK.split("/")[2], int(WEEK.split("/")[0]), int(WEEK.split("/")[1])), wait_until="networkidle")
     pg.wait_for_timeout(4000)
+    dismiss(pg)
     pg.locator('select[data-ax="cboCustomerSelectDropDown"]').first.select_option(label=CUSTOMER)
     pg.wait_for_timeout(5000)
 
@@ -97,8 +95,10 @@ with sync_playwright() as p:
 
     # 6 tab order (the real Tab key from the first control)
     present = pg.evaluate("""(names)=>names.filter(n=>{const e=document.querySelector('[data-ax="'+n+'"]'); return e && /^(BUTTON|SELECT|INPUT)$/.test(e.tagName) && !e.disabled && e.offsetParent!==null})""", ACCESS_ORDER)
-    pg.locator('input[data-ax="txtAssignDate"]').first.focus()
-    seen = ["txtAssignDate"]
+    # round 71: a Tab in the week box is refused like every key (txtAssignDate_KeyDown: KeyCode = 0), so the walk starts on the next control
+    start = next((n for n in ACCESS_ORDER[ACCESS_ORDER.index("txtAssignDate") + 1:] if n in present), present[0]) if "txtAssignDate" in ACCESS_ORDER else present[0]
+    pg.locator(f'[data-ax="{start}"]').first.focus()
+    seen = ["txtAssignDate", start]
     for _ in range(len(ACCESS_ORDER) + 8):
         pg.keyboard.press("Tab")
         seen.append(pg.evaluate("document.activeElement && document.activeElement.getAttribute('data-ax') || ''"))
@@ -107,7 +107,7 @@ with sync_playwright() as p:
         if n in present and n not in walked:
             walked.append(n)
     check(walked == present, f"Tab walks the form-level controls in the Access TabIndex order ({len(present)} controls present; first difference: {next(((a, c) for a, c in zip(walked, present) if a != c), None)})")
-    pg.locator("body").click(position={"x": 5, "y": 400}) if False else None
+    dismiss(pg)   # round 71: a Tab that wraps back into the week box gets Access's "Use Date Picker" message
 
     # 2 transfer
     pg.locator('[data-ax="cmdTransferEmployee"]').first.click()

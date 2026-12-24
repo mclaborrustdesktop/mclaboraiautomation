@@ -35,13 +35,11 @@ def login(pg):
 
 
 def open_sheet(pg):
-    pg.goto(f"{FE}/tracking/week", wait_until="networkidle")
-    pg.wait_for_timeout(2500)
+    # round 71: the week box refuses typing as Access does (txtAssignDate_KeyDown), so the week is opened by its address
+    pg.goto(f"{FE}/tracking/week?week=" + "%s-%02d-%02d" % (WEEK.split("/")[2], int(WEEK.split("/")[0]), int(WEEK.split("/")[1])), wait_until="networkidle")
+    pg.wait_for_timeout(4000)
     if pg.locator("[role=alertdialog]").count():
         pg.locator("[role=alertdialog] button").first.click(); pg.wait_for_timeout(300)
-    d = pg.locator('input[data-ax="txtAssignDate"]')
-    d.first.click(); d.first.press("Control+A"); pg.keyboard.type(WEEK); pg.keyboard.press("Tab")
-    pg.wait_for_timeout(4000)
     pg.locator('select[data-ax="cboCustomerSelectDropDown"]').first.select_option(label=CUSTOMER)
     pg.wait_for_timeout(5000)
 

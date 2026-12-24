@@ -94,6 +94,8 @@ with sync_playwright() as p:
     pg.goto(f"{FE}/tracking/week", wait_until="networkidle")
     pg.wait_for_timeout(1500)
     years = api("/api/tracking/employee-hours?kind=month&year=2026")["years"]
+    # round 70: late in December the newest year in the list has assignments but no hours yet; start with the newest year that has rows
+    years = [y for y in years if api(f"/api/tracking/employee-hours?kind=month&year={y}")["rows"]] or years
     for C in CASES:
         item, form = C["item"], C["form"]
         if C.get("url"):   # a frmProjectSearch OpenArgs no exported menu entry opens: /tracking/week?projectSearch=<mode>

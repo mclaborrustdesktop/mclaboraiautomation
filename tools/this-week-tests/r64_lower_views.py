@@ -31,6 +31,10 @@ VIEWS = (("Tracking", "tglTracking", "01 Tracking"), ("Hours", "tglHours", "02 H
 
 saved_all = json.loads((REPO / "backend/app/_data/datasheet_views.json").read_text(encoding="utf-8"))
 holding = (REPO / "frontend/src/app/tracking/week/holding-columns.ts").read_text(encoding="utf-8")
+# round 71: a column's heading is the caption of its control's own label (RestoreDatasheetColumnInfo never applies ColumnLabel),
+# read from the generated design file (tools/access-export/build_holding_design.py)
+_design = (REPO / "frontend/src/app/tracking/week/holding-design.ts").read_text(encoding="utf-8")
+CAPTIONS = json.loads(_design.split("export const HOLDING_CAPTIONS: Record<string, string> = ", 1)[1].rsplit(";", 1)[0])
 CTL_SRC = {m.group(2): m.group(1) for m in re.finditer(r'"(\w+)": \{\s*"ctl": "(\w+)"', holding)}
 
 
@@ -46,7 +50,7 @@ def key_of(ctl):
 def expected(view_name):
     rows = [r for r in saved_all if r["FormName"] == "frmTrackingEditHolding" and r["ViewName"] == view_name and not r["CHidden"]]
     rows.sort(key=lambda r: r["COrder"])
-    return [(key_of(r["ColumnName"]), (r["ColumnLabel"] or "").strip(), round((r["CWidth"] if r["CWidth"] > 0 else 1440) / 15)) for r in rows]
+    return [(key_of(r["ColumnName"]), (CAPTIONS.get(r["ColumnName"]) or r["ColumnLabel"] or "").strip(), round((r["CWidth"] if r["CWidth"] > 0 else 1440) / 15)) for r in rows]
 
 
 JS = """() => { const ths=[...document.querySelectorAll('table.wk-sheet thead th')].slice(1);
@@ -73,13 +77,11 @@ with sync_playwright() as p:
     pg.locator("#site-password").fill(PW)
     pg.get_by_role("button", name="Enter").click()
     pg.wait_for_timeout(3000)
-    pg.goto(f"{FE}/tracking/week", wait_until="networkidle")
-    pg.wait_for_timeout(2500)
+    # round 71: the week box refuses typing as Access does (txtAssignDate_KeyDown), so the week is opened by its address
+    pg.goto(f"{FE}/tracking/week?week=" + "%s-%02d-%02d" % (WEEK.split("/")[2], int(WEEK.split("/")[0]), int(WEEK.split("/")[1])), wait_until="networkidle")
+    pg.wait_for_timeout(5000)
     if pg.locator("[role=alertdialog]").count():
         pg.locator("[role=alertdialog] button").first.click()
-    d = pg.locator('input[data-ax="txtAssignDate"]')
-    d.first.click(); d.first.press("Control+A"); pg.keyboard.type(WEEK); pg.keyboard.press("Tab")
-    pg.wait_for_timeout(5000)
     pg.locator('select[data-ax="cboCustomerSelectDropDown"]').first.select_option(label=CUSTOMER)
     pg.wait_for_timeout(6000)
     for label, ax, saved in VIEWS:
