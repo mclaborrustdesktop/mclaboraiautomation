@@ -158,7 +158,7 @@ def preflight(src, mirror_counts: dict[str, int], last_loaded_activity: str | No
     for table, info in m["tables"].items():
         cur = int(mirror_counts.get(table, -1))
         new = int(info.get("rows", 0)) - int(info.get("duplicate_keys") or 0)
-        if cur <= 0:
+        if cur <= 0 or table in syncagent.PRESENCE_TABLES:      # a presence list is empty whenever nobody is signed in: no size rule
             continue
         if new == 0:
             problems.append(Problem(f"{table}: the export is EMPTY but the website holds {cur:,} rows (would delete them all)", SOFT))

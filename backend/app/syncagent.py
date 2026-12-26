@@ -54,6 +54,10 @@ MAX_SHRINK_ROWS = 100
 # rebuild, so the shrink guard above would refuse every load. For these tables - and only these - a full replacement is allowed, with their own guard instead:
 # the new list must not be empty and must hold at least half as many rows as the mirror holds now. Every other table keeps the guard above unchanged.
 REBUILD_TABLES = frozenset({"tblAlerts"})
+# Presence tables: who is signed in to the office application right now (tblConcurrentOfficeStaff). Empty whenever nobody is signed in, and its few rows come and go
+# with every sign-in. For these tables - and only these - an empty list and a full replacement are both normal: no shrink guard applies (a limited/partial read
+# still never deletes). Every other table keeps its guard unchanged.
+PRESENCE_TABLES = frozenset({"tblConcurrentOfficeStaff"})
 
 
 def rebuild_too_small(table: str, new_rows: int, current_rows: int) -> bool:
@@ -443,6 +447,8 @@ def run(source: Source, target, state: State, full: bool = False, dry_run: bool 
                     report["warnings"].append(f"{table}: {len(gone)} row(s) missing from a limited/partial read: deletions skipped")
                     report["skipped_deletions"] += len(gone)
                     gone = []
+                elif table in PRESENCE_TABLES:
+                    deletions.append((table, gone))      # a presence list may empty out or be replaced completely
                 elif n_source == 0 or (
                     (rebuild_too_small(table, n_source, len(known)) if table in REBUILD_TABLES else (shrink > MAX_SHRINK and len(gone) > MAX_SHRINK_ROWS)) and not allow_mass_delete
                 ):
