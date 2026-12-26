@@ -1,0 +1,7 @@
+{
+  "note": "Columns that are NEVER read from the SQL Server by the website sync: the export selects NULL in their place, so the values do not leave the server, are not written to the export files and are not uploaded. Employee contact data, pending the owner's decision. Switch: settings.json \"withholdEmployeeContact\" (true = withheld, the default; false = exported).",
+  "tables": {
+    "tblEmployee": ["EmMailAddress", "EmStreet", "EmCity", "EmState", "EmStateCityID", "EmZip", "EmHomePhone", "EmMobilePhone", "EmCellCarrierID", "TextMsgAddress", "EmEmail"],
+    "tblEmployeeB": ["EmMobilePhone2", "TextMsgAddress2", "EmMobilePhone3", "TextMsgAddress3", "EmMobilePhone4", "TextMsgAddress4"]
+  }
+}

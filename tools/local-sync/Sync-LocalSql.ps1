@@ -1,6 +1,7 @@
-# Sync-LocalSql.ps1 - keeps the website's mirror equal to the LOCAL SQL Server on this PC (COMP-27\SQLEXPRESS, database McLabor).
+# Sync-LocalSql.ps1 - keeps the website's mirror equal to the McLabor SQL database that settings.json names: the LOCAL SQL Server on this PC (Windows login),
+# or SERVER-1 with a login kept in Windows Credential Manager (Set-SyncSource.ps1 switches; SqlSource.ps1 refuses every other server and every statement that is not one SELECT).
 #
-# What one run does (all read-only on the SQL side; never SERVER-1, never the Access file):
+# What one run does (all read-only on the SQL side: SELECT only, each statement's type logged; never the Access file):
 #   1. PAUSED flag file? -> log it and stop.            2. Only one run at a time (a named mutex; the scheduled task also ignores a second start).
 #   3. Fingerprint of the approved tables (row count + checksum of the approved columns, read-only SELECTs). Same as after the last successful upload -> "NOTHING NEW", exit.
 #   4. Otherwise: export the approved 85 tables (Export-FromLocalSql.ps1: manifest, checksums), fingerprint again (data must not have changed while exporting),
@@ -24,6 +25,7 @@ param(
     [switch]$CheckOnly,                 # only fingerprint and compare with the state; export and upload nothing
     [switch]$ExportOnly,                # export + compare, do not upload
     [string]$ExpectTables = '',         # comma list: hold the upload if any OTHER table differs from what the website holds (a controlled first run)
+    [string]$UseExport = '',            # upload THIS complete export folder (made by an -ExportOnly run that was reviewed) instead of exporting again; the next run re-checks the data
     [switch]$Resend,                    # send the export the website REJECTED once more, unchanged (same export id) - after the owner authorized it on the website
     [switch]$NoNotify
 )
@@ -32,7 +34,10 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $sw = [Diagnostics.Stopwatch]::StartNew()
 
 # ---------------------------------------------------------------- settings, folders, log
-$settings = @{ url = 'https://frontend-production-f142ea42.up.railway.app'; keyFile = (Join-Path $env:LOCALAPPDATA 'MCLabor\upload-key.bin'); sqlServer = 'localhost,1433'; keepExports = 3; holdIfChangedRowsOver = -1; maxDeletePercent = 10; uploadWaitMinutes = 180 }
+$settings = @{ url = 'https://frontend-production-f142ea42.up.railway.app'; keyFile = (Join-Path $env:LOCALAPPDATA 'MCLabor\upload-key.bin'); sqlServer = 'localhost,1433'; keepExports = 2; holdIfChangedRowsOver = -1; maxDeletePercent = 10; uploadWaitMinutes = 180
+               withholdEmployeeContact = $true                                             # false (only after the owner approved it): the employee contact columns of withheld-columns.json are exported too
+               volatileTables = @('tblConcurrentOfficeStaff', 'tblOfficeStaffActivity')    # presence / activity: may change while an export runs
+               exportTries = 3 }
 $sf = Join-Path $AppDir 'settings.json'
 if (Test-Path $sf) { $j = Get-Content $sf -Raw | ConvertFrom-Json; foreach ($p in $j.PSObject.Properties) { $settings[$p.Name] = $p.Value } }
 if ($Url) { $settings.url = $Url }
@@ -40,11 +45,12 @@ if ($KeyFile) { $settings.keyFile = $KeyFile }
 if ($SqlServer) { $settings.sqlServer = $SqlServer }
 if ($HoldIfChangedRowsOver -ne -2) { $settings.holdIfChangedRowsOver = $HoldIfChangedRowsOver }
 $settings.url = ([string]$settings.url).TrimEnd('/')
+foreach ($k in 'sqlCredential', 'expectMachine', 'sqlLoginTemporary') { if (-not $settings.ContainsKey($k)) { $settings[$k] = '' } }
 $logDir = Join-Path $AppDir 'logs'; $expDir = Join-Path $AppDir 'exports'
 New-Item -ItemType Directory -Force $logDir, $expDir | Out-Null
 $logFile = Join-Path $logDir ("sync-{0}.log" -f (Get-Date -Format 'yyyyMMdd'))
 function Log([string]$m) { $line = "{0} {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $m; Write-Output $line; Add-Content -Path $logFile -Value $line -Encoding UTF8 }
-Get-ChildItem $logDir -Filter 'sync-*.log' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-60) } | Remove-Item -Force -ErrorAction SilentlyContinue
+Get-ChildItem $logDir -Filter 's*-*.log' -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^(sync|statements)-\d{8}\.log$' } | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-60) } | Remove-Item -Force -ErrorAction SilentlyContinue
 $resultFile = Join-Path $AppDir 'last-result.json'
 $stateFile = Join-Path $AppDir 'state.json'
 function Save-Result([string]$status, [string]$detail, $extra = @{}) {
@@ -88,36 +94,46 @@ try {
 
     # ------------------------------------------------------------ 3. fingerprint (read-only SELECTs on the local instance only)
     Add-Type -AssemblyName System.Data
+    . (Join-Path $here 'SqlSource.ps1')
+    $stmtLog = Join-Path $logDir ("statements-{0}.log" -f (Get-Date -Format 'yyyyMMdd'))
+    $script:McLaborStatementLog = $stmtLog
+    $isLocal = Test-McLaborLocalHost ([string]$settings.sqlServer)
+    $expectMachine = if ($settings.expectMachine) { [string]$settings.expectMachine } elseif ($isLocal) { $env:COMPUTERNAME } else { '' }
+    $srcName = if ($isLocal) { 'the local McLabor data' } else { "the McLabor data on $expectMachine" }
+    Log ("Source: {0}{1}. SELECT only; statement types are logged in {2}." -f $settings.sqlServer, $(if ($isLocal) { ' (this PC, Windows login)' } elseif ($settings.sqlLoginTemporary) { ' (TEMPORARY: login of the Access links, from Windows Credential Manager - switch with Set-SyncSource.ps1 -Login mclabor_web_sync)' } else { ' (read-only login from Windows Credential Manager)' }), (Split-Path -Leaf $stmtLog))
+    $withholdOn = -not ($settings.withholdEmployeeContact -is [bool] -and $settings.withholdEmployeeContact -eq $false)
+    $withheld = Get-McLaborWithheld (Join-Path $here 'withheld-columns.json') $withholdOn
+    Log $(if ($withholdOn) { "Employee contact columns are WITHHELD (read as NULL, never exported): $(($withheld.Values | ForEach-Object { $_.Count } | Measure-Object -Sum).Sum) column(s)." } else { 'Employee contact columns are EXPORTED (settings.json withholdEmployeeContact = false).' })
     function Get-Fingerprint {
-        $hostPart = ([string]$settings.sqlServer -split '[,\\]')[0].Trim().ToLower()
-        if ($hostPart -notin @('localhost', '127.0.0.1', '.', '(local)', $env:COMPUTERNAME.ToLower())) { throw "Refusing to read '$($settings.sqlServer)': only the local SQL Server on this PC may be read." }
-        $cn = New-Object System.Data.SqlClient.SqlConnection("Server=$($settings.sqlServer);Database=McLabor;Integrated Security=SSPI;Application Name=MCLaborSync-check;ApplicationIntent=ReadOnly;Connect Timeout=15;Encrypt=False")
-        $cn.Open()
+        # SqlSource.ps1 opens the connection (local instance, or an approved server with the login from Windows Credential Manager) and lets only one plain SELECT through
+        $cn = Open-McLaborSql -SqlServer ([string]$settings.sqlServer) -CredentialTarget ([string]$settings.sqlCredential) -AppName 'MCLaborSync-check'
         try {
-            function Q([string]$sql) { if ($sql -notmatch '^\s*SELECT\s') { throw 'only SELECT is allowed' }; $c = $cn.CreateCommand(); $c.CommandText = $sql; $c.CommandTimeout = 0; return $c }
-            $c = Q "SELECT CAST(SERVERPROPERTY('MachineName') AS nvarchar(128)), CAST(SERVERPROPERTY('InstanceName') AS nvarchar(128)), DB_NAME()"
-            $r = $c.ExecuteReader(); [void]$r.Read(); $m = $r.GetString(0); $i = $r.GetString(1); $d = $r.GetString(2); $r.Close()
-            if ($m.ToLower() -ne $env:COMPUTERNAME.ToLower() -or $i.ToUpper() -ne 'SQLEXPRESS' -or $d.ToLower() -ne 'mclabor') { throw "The SQL Server reached is $m\$i / $d, not this PC's SQLEXPRESS / McLabor. Nothing read." }
+            function Q([string]$sql) { return (New-McLaborSelect $cn $sql) }
+            [void](Assert-McLaborServer $cn $expectMachine)
             $types = @{}
             $c = Q "SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='dbo'"
             $r = $c.ExecuteReader(); while ($r.Read()) { $types[$r.GetString(0) + '|' + $r.GetString(1)] = $r.GetString(2) }; $r.Close()
-            $parts = New-Object System.Collections.Generic.List[string]; $rows = 0L
+            $parts = New-Object System.Collections.Generic.List[string]; $rows = 0L; $map = @{}
             foreach ($t in $spec.tables) {
-                $cols = @($t.columns | Where-Object { $types[$t.name + '|' + $_] -and $types[$t.name + '|' + $_] -notin @('text', 'ntext', 'image', 'xml') })
+                $wh = @($withheld[$t.name])
+                $cols = @($t.columns | Where-Object { $_ -notin $wh -and $types[$t.name + '|' + $_] -and $types[$t.name + '|' + $_] -notin @('text', 'ntext', 'image', 'xml') })
                 if (-not $cols) { $expr = '0' } else { $expr = 'CHECKSUM_AGG(BINARY_CHECKSUM(' + (($cols | ForEach-Object { "[$_]" }) -join ',') + '))' }
                 $c = Q "SELECT COUNT_BIG(*), $expr FROM [dbo].[$($t.name)] WITH (NOLOCK)"
                 $r = $c.ExecuteReader(); [void]$r.Read(); $n = $r.GetInt64(0); $ck = if ($r.IsDBNull(1)) { 0 } else { [long]$r.GetValue(1) }; $r.Close()
-                $parts.Add("$($t.name):$n`:$ck"); $rows += $n
+                $parts.Add("$($t.name):$n`:$ck"); $rows += $n; $map[$t.name] = "$n`:$ck"
             }
-            $c = Q "SELECT MAX(restore_date) FROM msdb.dbo.restorehistory WHERE destination_database_name='McLabor'"
-            $restore = ''; try { $v = $c.ExecuteScalar(); if ($v -isnot [DBNull] -and $v) { $restore = ([DateTime]$v).ToString('s') } } catch { }
+            $restore = ''
+            if ($isLocal) {      # the restore date only matters for the local copy; nothing outside McLabor is read on another server
+                $c = Q "SELECT MAX(restore_date) FROM msdb.dbo.restorehistory WHERE destination_database_name='McLabor'"
+                try { $v = $c.ExecuteScalar(); if ($v -isnot [DBNull] -and $v) { $restore = ([DateTime]$v).ToString('s') } } catch { }
+            }
             $hash = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes(($parts -join "`n")))).Replace('-', '').ToLower()
-            return [pscustomobject]@{ hash = $hash; rows = $rows; tables = $parts.Count; restore = $restore }
+            return [pscustomobject]@{ hash = $hash; rows = $rows; tables = $parts.Count; restore = $restore; map = $map }
         } finally { $cn.Close() }
     }
     $t0 = $sw.Elapsed
     $fp = Get-Fingerprint
-    Log ("Fingerprint of the local McLabor data: {0:n0} rows in {1} approved tables ({2:n1} s); the database was last restored {3}." -f $fp.rows, $fp.tables, ($sw.Elapsed - $t0).TotalSeconds, $(if ($fp.restore) { $fp.restore } else { '(unknown)' }))
+    Log ("Fingerprint of {4}: {0:n0} rows in {1} approved tables ({2:n1} s){3}." -f $fp.rows, $fp.tables, ($sw.Elapsed - $t0).TotalSeconds, $(if ($isLocal) { '; the database was last restored ' + $(if ($fp.restore) { $fp.restore } else { '(unknown)' }) } else { '' }), $srcName)
     if ($Resend) {
         if (-not $state.rejectedExport -or -not (Test-Path (Join-Path $state.rejectedExport 'manifest.json'))) { throw "-Resend: there is no rejected export kept on this PC." }
         $newFolder = [string]$state.rejectedExport; $newManifest = Get-Content (Join-Path $newFolder 'manifest.json') -Raw | ConvertFrom-Json
@@ -129,13 +145,18 @@ try {
         exit 0
     }
     if (-not $Resend -and -not $Force -and $state.fingerprint -and $state.fingerprint -eq $fp.hash) {
-        Log "NOTHING NEW: the local McLabor data is unchanged since the last successful upload ($($state.lastUploadAt))."
+        Log "NOTHING NEW: $srcName is unchanged since the last successful upload ($($state.lastUploadAt))."
         Save-Result 'nothing-new' "unchanged since $($state.lastUploadAt)" @{ rows = $fp.rows }
         exit 0
     }
     if ($CheckOnly) { Log "CHECK ONLY: the data $(if ($state.fingerprint) { 'CHANGED since the last upload' } else { 'has never been uploaded by this job' }); nothing exported or uploaded."; Save-Result 'check-only' 'changed or never uploaded' @{ rows = $fp.rows }; exit 0 }
 
     # ------------------------------------------------------------ 4. export
+    # keep the newest exports (settings.json keepExports) plus the one the website holds and a rejected one that may be re-sent
+    function Remove-OldExports {
+        Get-ChildItem $expDir -Directory | Where-Object { $_.Name -match '^export-\d{8}-\d{6}$' } | Sort-Object Name -Descending | Select-Object -Skip ([int]$settings.keepExports) |
+            Where-Object { $_.FullName -ne $state.lastExport -and $_.FullName -ne $state.rejectedExport } | ForEach-Object { Remove-Item $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
+    }
     function Run-Child([string]$script, [string[]]$arguments) {
         $ErrorActionPreference = 'Continue'     # stderr lines of a child must not become terminating errors
         $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $script @arguments 2>&1 | ForEach-Object { "$_" }
@@ -143,15 +164,46 @@ try {
         foreach ($l in $out) { if ($l.Trim()) { Log ("    " + $l) } }
         return [pscustomobject]@{ code = $code; lines = @($out) }
     }
-    if (-not $Resend) {
-    Log "The data changed (or was never uploaded): exporting the approved tables."
-    $ex = Run-Child $exporter @('-OutDir', $expDir, '-SqlServer', [string]$settings.sqlServer)
-    $folderLine = $ex.lines | Where-Object { $_ -like 'EXPORT COMPLETE:*' } | Select-Object -Last 1
-    if ($ex.code -ne 0 -or -not $folderLine) { throw "the export did not complete (see the lines above)" }
-    $newFolder = $folderLine.Substring('EXPORT COMPLETE:'.Length).Trim()
-    $newManifest = Get-Content (Join-Path $newFolder 'manifest.json') -Raw | ConvertFrom-Json
-    $fp2 = Get-Fingerprint
-    if ($fp2.hash -ne $fp.hash) { throw "the local data changed while it was being exported; nothing uploaded (the next run will try again)" }
+    if ($UseExport) {
+        if (-not (Test-Path (Join-Path $UseExport 'manifest.json'))) { throw "-UseExport: no manifest.json in $UseExport" }
+        $newFolder = (Resolve-Path $UseExport).Path; $newManifest = Get-Content (Join-Path $newFolder 'manifest.json') -Raw | ConvertFrom-Json
+        if ($newManifest.partial) { throw '-UseExport: that export is partial; it is never uploaded.' }
+        Log "USING the reviewed export $($newManifest.export_id) ($('{0:n0}' -f $newManifest.row_total) rows, newest assignment $($newManifest.latest_activity)); not exporting again."
+    }
+    elseif (-not $Resend) {
+    # A server in use changes while it is read. An export is only kept when NO business table changed between the fingerprint before and the one after it; changes in the
+    # presence / activity tables (settings.json volatileTables) are accepted. Up to exportTries tries; then nothing is uploaded and the next scheduled run tries again.
+    # The fingerprint remembered after an upload is the one taken BEFORE the export, so whatever changed since then makes the next run export again.
+    $volatile = @($settings.volatileTables | ForEach-Object { [string]$_ }); $maxTries = [Math]::Max(1, [int]$settings.exportTries)
+    $exArgs = @('-OutDir', $expDir, '-SqlServer', [string]$settings.sqlServer, '-StatementLog', $stmtLog)
+    if (-not $isLocal) { $exArgs += @('-SqlCredential', [string]$settings.sqlCredential, '-ExpectMachine', $expectMachine) }
+    if (-not $withholdOn) { $exArgs += '-IncludeWithheld' }
+    $fpA = $fp; $attempt = 0
+    while ($true) {
+        $attempt++
+        if ($attempt -gt 1) { Start-Sleep -Seconds 20; $fpA = Get-Fingerprint }
+        Log "The data changed (or was never uploaded): exporting the approved tables (try $attempt of $maxTries)."
+        $ex = Run-Child $exporter $exArgs
+        $folderLine = $ex.lines | Where-Object { $_ -like 'EXPORT COMPLETE:*' } | Select-Object -Last 1
+        if ($ex.code -ne 0 -or -not $folderLine) { throw "the export did not complete (see the lines above)" }
+        $newFolder = $folderLine.Substring('EXPORT COMPLETE:'.Length).Trim()
+        $newManifest = Get-Content (Join-Path $newFolder 'manifest.json') -Raw | ConvertFrom-Json
+        $fpB = Get-Fingerprint
+        $moved = @($fpA.map.Keys | Where-Object { $fpA.map[$_] -ne $fpB.map[$_] } | Sort-Object)
+        $business = @($moved | Where-Object { $_ -notin $volatile })
+        if (-not $business) {
+            if ($moved) { Log "NOTE: only presence / activity tables changed while the export ran ($($moved -join ', ')); the business tables were stable. Export kept." }
+            break
+        }
+        Log "The business data changed while it was being exported ($($business -join ', ')); this export is discarded."
+        if ($newFolder -like (Join-Path $expDir 'export-*')) { Remove-Item $newFolder -Recurse -Force -ErrorAction SilentlyContinue }
+        if ($attempt -ge $maxTries) {
+            Log "DEFERRED: the business tables kept changing during $maxTries exports. Nothing uploaded; the next scheduled run tries again."
+            Save-Result 'deferred' "business tables changed during $maxTries exports ($($business -join ', '))"
+            exit 0
+        }
+    }
+    $fp = $fpA
     Log ("Export {0} complete: {1:n0} rows, newest assignment {2}." -f $newManifest.export_id, $newManifest.row_total, $newManifest.latest_activity)
     }
 
@@ -207,9 +259,10 @@ public static class McLaborCompare {
         Notify 'MC Labor sync HELD' $msg; exit 3
     }
     if (-not $Resend -and $ref -and $changedRows -eq 0) {
-        $state.fingerprint = $fp.hash; $state.lastUploadAt = (Get-Date).ToString('s'); $state.lastExport = $newFolder; $state.url = $settings.url; $state.note = 'identical to the export the website holds'
+        $state.fingerprint = $(if ($UseExport) { '' } else { $fp.hash }); $state.lastUploadAt = (Get-Date).ToString('s'); $state.lastExport = $newFolder; $state.url = $settings.url; $state.note = 'identical to the export the website holds'
         ($state | ConvertTo-Json -Depth 4) | Out-File -FilePath $stateFile -Encoding utf8
         Log "NOTHING NEW: the export is identical to what the website already holds ($(Split-Path -Leaf $ref)); nothing uploaded."
+        Remove-OldExports
         Save-Result 'nothing-new' 'export identical to the last uploaded export' @{ rows = $newManifest.row_total; export = $newManifest.export_id }
         exit 0
     }
@@ -239,13 +292,11 @@ public static class McLaborCompare {
         exit 4
     }
     if ($up.code -ne 0 -or -not $okLine) { $why = ($up.lines | Where-Object { $_ -match 'STOPPED|refused|failed' } | Select-Object -Last 1); throw "the upload did not complete: $why" }
-    $state.fingerprint = $fp.hash; $state.rejectedFingerprint = $null; $state.rejectedExport = $null; $state.lastUploadAt = (Get-Date).ToString('s'); $state.lastExport = $newFolder; $state.url = $settings.url; $state.note = $okLine
+    $state.fingerprint = $(if ($UseExport) { '' } else { $fp.hash }); $state.rejectedFingerprint = $null; $state.rejectedExport = $null; $state.lastUploadAt = (Get-Date).ToString('s'); $state.lastExport = $newFolder; $state.url = $settings.url; $state.note = $okLine
     ($state | ConvertTo-Json -Depth 4) | Out-File -FilePath $stateFile -Encoding utf8
     Log "UPLOAD DONE: $okLine"
     Save-Result 'uploaded' $okLine @{ rows = $newManifest.row_total; export = $newManifest.export_id; changedRows = $changedRows }
-    # keep the newest exports and the one the website holds
-    Get-ChildItem $expDir -Directory | Where-Object { $_.Name -match '^export-\d{8}-\d{6}$' } | Sort-Object Name -Descending | Select-Object -Skip ([int]$settings.keepExports) |
-        Where-Object { $_.FullName -ne $state.lastExport -and $_.FullName -ne $state.rejectedExport } | ForEach-Object { Remove-Item $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
+    Remove-OldExports
     exit 0
 }
 catch {

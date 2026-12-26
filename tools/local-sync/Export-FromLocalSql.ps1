@@ -10,7 +10,12 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$OutDir,
-    [string]$SqlServer = 'localhost,1433',                   # the local instance; any other host is refused
+    [string]$SqlServer = 'localhost,1433',                   # the local instance, or an approved server (SqlSource.ps1); any other host is refused
+    [string]$SqlCredential = '',                              # name of the login in Windows Credential Manager (an approved remote server only); empty = Windows login, local instance
+    [string]$ExpectMachine = '',                              # what the server must call itself; default for the local instance: this PC
+    [string]$WithholdFile = '',                               # default: withheld-columns.json next to this script (employee contact columns are read as NULL)
+    [switch]$IncludeWithheld,                                 # export those columns too (only after the owner approved it; settings.json withholdEmployeeContact = false)
+    [string]$StatementLog = '',                               # file that receives one line per statement: its type and object, never data
     [string]$ExpectInstance = 'SQLEXPRESS',
     [string]$ExpectDatabase = 'McLabor',
     [string]$SourceLabel = '',                                # default: "<this PC>/McLabor via Access export" - the label the website's SYNC_EXPECTED_SOURCE accepts (unchanged from the Dec 10 load)
@@ -24,24 +29,19 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $specFile = Join-Path $here 'approved-columns.json'
 if (-not (Test-Path $specFile)) { throw "approved-columns.json is missing next to this script." }
 
-# ---- only the local instance on this PC may be read ----
+# ---- which server may be read: the local instance on this PC, or an approved server with a login from Windows Credential Manager (SqlSource.ps1 decides and refuses the rest) ----
+. (Join-Path $here 'SqlSource.ps1')
 $pc = $env:COMPUTERNAME
-$hostPart = ($SqlServer -split '[,\\]')[0].Trim().ToLower()
-if ($hostPart -notin @('localhost', '127.0.0.1', '.', '(local)', $pc.ToLower())) { throw "Refusing to read '$SqlServer': only the local SQL Server on this PC may be read (never SERVER-1 or any other host)." }
-$connString = "Server=$SqlServer;Database=$ExpectDatabase;Integrated Security=SSPI;Application Name=MCLaborSync;ApplicationIntent=ReadOnly;Connect Timeout=15;Encrypt=False"
-$cn = New-Object System.Data.SqlClient.SqlConnection($connString)
-$cn.Open()
+if ($StatementLog) { $script:McLaborStatementLog = $StatementLog }
+$isLocal = Test-McLaborLocalHost $SqlServer
+if ($isLocal -and -not $ExpectMachine) { $ExpectMachine = $pc }
+$cn = Open-McLaborSql -SqlServer $SqlServer -CredentialTarget $SqlCredential -AppName 'MCLaborSync' -Database $ExpectDatabase
 
-function New-SelectCommand([string]$sql) {
-    if ($sql -notmatch '^\s*(SET NOCOUNT ON;\s*)?SELECT\s') { throw "Only SELECT statements are allowed (refused: $($sql.Substring(0, [Math]::Min(40, $sql.Length))))" }
-    $cmd = $cn.CreateCommand(); $cmd.CommandText = $sql; $cmd.CommandTimeout = 0; return $cmd
-}
-$cmd = New-SelectCommand "SELECT CAST(SERVERPROPERTY('MachineName') AS nvarchar(128)), CAST(SERVERPROPERTY('InstanceName') AS nvarchar(128)), DB_NAME(), CAST(SERVERPROPERTY('ServerName') AS nvarchar(128))"
-$rd = $cmd.ExecuteReader(); [void]$rd.Read(); $machine = $rd.GetString(0); $instance = $rd.GetString(1); $dbname = $rd.GetString(2); $srvName = $rd.GetString(3); $rd.Close()
-if ($machine.ToLower() -ne $pc.ToLower()) { throw "The server behind '$SqlServer' is '$machine', not this PC ($pc). Nothing exported." }
-if ($instance.ToUpper() -ne $ExpectInstance.ToUpper()) { throw "The instance is '$instance', not $ExpectInstance. Nothing exported." }
-if ($dbname.ToLower() -ne $ExpectDatabase.ToLower()) { throw "The database is '$dbname', not $ExpectDatabase. Nothing exported." }
+function New-SelectCommand([string]$sql) { return (New-McLaborSelect $cn $sql) }      # one plain SELECT only; everything else is refused before it is sent; the type is logged
+$srv = Assert-McLaborServer $cn $ExpectMachine $ExpectInstance $ExpectDatabase
+$machine = $srv.machine; $instance = $srv.instance; $dbname = $srv.database; $srvName = $srv.serverName
 if (-not $SourceLabel) { $SourceLabel = "$pc/$ExpectDatabase via Access export" }
+$hostPart = ($SqlServer -split '[,\\]')[0].Trim()
 
 # ---- fast row writer: the JSON rules of Export-ApprovedTables.ps1 (identical to the agent's _canon()), fed by a SqlDataReader ----
 if (-not ('McLaborSqlRowWriter' -as [type])) {
@@ -98,6 +98,9 @@ public static class McLaborSqlRowWriter {
 }
 
 $spec = Get-Content $specFile -Raw | ConvertFrom-Json
+if (-not $WithholdFile) { $WithholdFile = Join-Path $here 'withheld-columns.json' }
+$withheld = Get-McLaborWithheld $WithholdFile (-not $IncludeWithheld)
+$withheldUsed = [ordered]@{}
 $wanted = @($spec.tables)
 if ($Tables) { $set = $Tables.Split(',') | ForEach-Object { $_.Trim() }; $wanted = @($wanted | Where-Object { $_.name -in $set }); if (-not $wanted) { throw "No approved table matches -Tables $Tables" } }
 
@@ -107,7 +110,7 @@ $work = Join-Path $OutDir "$exportName.partial"
 New-Item -ItemType Directory -Force (Join-Path $work 'tables') | Out-Null
 $logFile = Join-Path $work 'export.log'
 function Say($m) { $line = "$(Get-Date -Format 'HH:mm:ss') $m"; Write-Output $line; Add-Content -Path $logFile -Value $line -Encoding UTF8 }
-Say "Export from the local SQL Server $srvName database $dbname (read-only, Windows login); $($wanted.Count) table(s); spec $($spec.spec_hash)"
+Say "Export from the $(if ($isLocal) { 'local SQL Server' } else { 'SQL Server' }) $srvName database $dbname (read-only, $(if ($isLocal) { 'Windows login' } else { 'stored SQL login' }), SELECT only); $($wanted.Count) table(s); spec $($spec.spec_hash)"
 
 $manifestTables = [ordered]@{}
 $totalRows = 0; $totalDup = 0
@@ -126,7 +129,9 @@ try {
         if ($missing) { throw "'$name': approved column(s) not present in the table: $($missing -join ', '). Nothing exported." }
         $keyIndex = [array]::IndexOf($cols, [string]$t.key)
         if ($keyIndex -lt 0) { throw "'$name': key column $($t.key) is not among the approved columns." }
-        $sql = 'SELECT ' + $(if ($Limit -gt 0) { "TOP $Limit " } else { '' }) + (($cols | ForEach-Object { "[$_]" }) -join ', ') + " FROM [dbo].[$name]"
+        $wh = @($withheld[$name] | Where-Object { $_ -in $cols })
+        if ($wh) { $withheldUsed[$name] = $wh }
+        $sql = 'SELECT ' + $(if ($Limit -gt 0) { "TOP $Limit " } else { '' }) + (Get-McLaborSelectList ([string[]]$cols) ([string[]]$wh) ([string]$t.key)) + " FROM [dbo].[$name]"
         if ($Limit -le 0) { $sql += " ORDER BY [$($t.key)]" }       # a stable order: the same data always gives the same file
         $file = Join-Path $work ("tables\$name.jsonl.gz")
         $fs = [IO.File]::Create($file)
@@ -144,7 +149,7 @@ try {
         $sha = (Get-FileHash -Algorithm SHA256 -Path $file).Hash.ToLower()
         $manifestTables[$name] = [ordered]@{ file = "tables/$name.jsonl.gz"; rows = $rows; duplicate_keys = $dup; key = $t.key; columns = $cols; sha256 = $sha; bytes = (Get-Item $file).Length }
         $totalRows += $rows; $totalDup += $dup
-        Say ("{0,-36} {1,9:n0} rows  {2,6:n1} s{3}" -f $name, $rows, ($sw.Elapsed - $t0).TotalSeconds, $(if ($dup) { "  ($dup duplicate key(s))" } else { '' }))
+        Say ("{0,-36} {1,9:n0} rows  {2,6:n1} s{3}{4}" -f $name, $rows, ($sw.Elapsed - $t0).TotalSeconds, $(if ($dup) { "  ($dup duplicate key(s))" } else { '' }), $(if ($wh) { "  ($($wh.Count) contact column(s) withheld: not read)" } else { '' }))
     }
     $latest = $null
     try {
@@ -156,10 +161,10 @@ try {
 
 $manifest = [ordered]@{
     format = 'mclabor-access-export/1'; export_id = "$stamp-$pc"; exported_at = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
-    pc = $pc; access_file = ''; server = '10.1.10.27'; server_name = $pc; database = $dbname; driver = 'System.Data.SqlClient (direct, read-only)'
+    pc = $pc; access_file = ''; server = $(if ($isLocal) { '10.1.10.27' } else { $hostPart }); server_name = $machine; server_reported = $srvName; database = $dbname; driver = 'System.Data.SqlClient (direct, read-only)'
     source_label = $SourceLabel; latest_activity = $latest; spec_hash = $spec.spec_hash; partial = [bool]($Tables -or $Limit -gt 0); row_total = $totalRows; duplicate_keys_total = $totalDup
-    export_method = 'direct read of the local SQL Server (Export-FromLocalSql.ps1), Windows login, read-only'
-    seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1); tables = $manifestTables
+    export_method = $(if ($isLocal) { 'direct read of the local SQL Server (Export-FromLocalSql.ps1), Windows login, read-only' } else { "direct read of $machine (Export-FromLocalSql.ps1), stored SQL login, SELECT only" })
+    withheld_columns = $withheldUsed; seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1); tables = $manifestTables
 }
 ($manifest | ConvertTo-Json -Depth 6) | Out-File -FilePath (Join-Path $work 'manifest.json') -Encoding utf8
 Say "Done: $($wanted.Count) table(s), $('{0:n0}' -f $totalRows) rows in $([math]::Round($sw.Elapsed.TotalSeconds,1)) s -> $SourceLabel"
