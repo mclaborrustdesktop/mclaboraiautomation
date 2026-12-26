@@ -50,6 +50,15 @@ RETRIES = (2, 4, 8, 16, 32)  # seconds between retries of one batch
 # the run keeps the upserts, skips those deletions, and reports a warning; --allow-mass-delete overrides after a human check.
 MAX_SHRINK = 0.10
 MAX_SHRINK_ROWS = 100
+# Rebuild tables: lists the office application deletes and writes again with NEW keys (tblAlerts: the alerts of the day). Every remembered key is gone on each
+# rebuild, so the shrink guard above would refuse every load. For these tables - and only these - a full replacement is allowed, with their own guard instead:
+# the new list must not be empty and must hold at least half as many rows as the mirror holds now. Every other table keeps the guard above unchanged.
+REBUILD_TABLES = frozenset({"tblAlerts"})
+
+
+def rebuild_too_small(table: str, new_rows: int, current_rows: int) -> bool:
+    """True when a rebuild table's new list is implausibly small: empty, or less than half of what the mirror holds."""
+    return table in REBUILD_TABLES and current_rows > 0 and (new_rows == 0 or new_rows * 2 < current_rows)
 
 
 # ---------------------------------------------------------------- values and hashes
@@ -434,7 +443,9 @@ def run(source: Source, target, state: State, full: bool = False, dry_run: bool 
                     report["warnings"].append(f"{table}: {len(gone)} row(s) missing from a limited/partial read: deletions skipped")
                     report["skipped_deletions"] += len(gone)
                     gone = []
-                elif n_source == 0 or (shrink > MAX_SHRINK and len(gone) > MAX_SHRINK_ROWS and not allow_mass_delete):
+                elif n_source == 0 or (
+                    (rebuild_too_small(table, n_source, len(known)) if table in REBUILD_TABLES else (shrink > MAX_SHRINK and len(gone) > MAX_SHRINK_ROWS)) and not allow_mass_delete
+                ):
                     report["warnings"].append(f"{table}: the source has {n_source} rows where {len(known)} were remembered ({len(gone)} gone, {shrink:.0%}): "
                                               "deletions skipped as implausible. Check the source; rerun with --allow-mass-delete if it is right.")
                     report["skipped_deletions"] += len(gone)

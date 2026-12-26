@@ -21,6 +21,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from . import syncagent
 from .config import settings
 
 HARD = "hard"     # never overridable
@@ -161,6 +162,10 @@ def preflight(src, mirror_counts: dict[str, int], last_loaded_activity: str | No
             continue
         if new == 0:
             problems.append(Problem(f"{table}: the export is EMPTY but the website holds {cur:,} rows (would delete them all)", SOFT))
+        elif table in syncagent.REBUILD_TABLES:
+            # a list the office rebuilds with new keys: its size moves freely, but a list of less than half the current size is not believed
+            if syncagent.rebuild_too_small(table, new, cur):
+                problems.append(Problem(f"{table}: the export holds {new:,} rows, the website {cur:,} (a rebuilt list of less than half the current size): unexpected deletions", SOFT))
         elif cur - new > floor and (cur - new) / cur > pct:
             problems.append(Problem(f"{table}: the export holds {new:,} rows, the website {cur:,} (a drop of {(cur - new) / cur:.0%}, limit {pct:.0%}): unexpected deletions", SOFT))
     return problems
