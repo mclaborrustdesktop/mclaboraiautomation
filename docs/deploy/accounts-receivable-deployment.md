@@ -68,7 +68,7 @@ twice: via the API against the extract, and via the production views over the ra
    administrators can open AR. Add initials/OfficeStaffIDs (comma separated) later; no redeploy of data needed.
 3. **Verified LIVE production export source.** Confirm the machine that runs the twice-daily export (a) has the
    updated 37-table `approved-columns.json` installed, and (b) has **working, current** read access to the office
-   `McLabor` database for all 37 tables — through the Access links (`UID=mclabor`) **or** a hardened read-only SQL
+   `McLabor` database for all 37 tables — through the Access links (the SQL login stored in them) **or** a hardened read-only SQL
    login (then extend its `SELECT` grants to `tblQBOpenInvoices`, `tblPullDownLegalStatus`,
    `tblPullDownCustPaymentStatus`, `tblPullDownCreditTermLimits`, and the 3 new `tblCustomer` columns — see
    `tools/prod-check/on-server/Setup-ReadOnlyLogin-OnServer.ps1`). **Proof of life:** a fresh run of
