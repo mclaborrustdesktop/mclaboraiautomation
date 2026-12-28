@@ -65,7 +65,7 @@ def test_connection_string_is_read_only_and_masks_password():
 
 def test_required_schema_excludes_sensitive_columns():
     req = json.loads((TOOL / "required_schema.json").read_text(encoding="utf-8"))
-    assert len(req["tables"]) == 85  # round 21: pending items out of the schema; round 18: tblCustomerPermits out; round 16: +9 PENDING; round 15: +1 table PENDING approval; round 14: +5 tables PENDING approval; round 13: +12 tables PENDING approval; round 12: +tblPullDownTrackingReports, tblConcurrentOfficeStaff, tblShortcuts (approved by Ray 2026-12-09); round 11: +tblPullDownCellCarriers
+    assert len(req["tables"]) == 86  # round 72: +tblQBOpenInvoices; round 21: pending items out of the schema; round 18: tblCustomerPermits out; round 16: +9 PENDING; round 15: +1 table PENDING approval; round 14: +5 tables PENDING approval; round 13: +12 tables PENDING approval; round 12: +tblPullDownTrackingReports, tblConcurrentOfficeStaff, tblShortcuts (approved by Ray 2026-12-09); round 11: +tblPullDownCellCarriers
     emp = req["tables"]["tblEmployee"]
     for col in ("SSNum", "EmDOB", "BankAccountNumber", "BankRoutingNumber", "USCitizen", "I9Complete"):
         assert col not in emp
@@ -82,7 +82,7 @@ def test_required_schema_excludes_sensitive_columns():
                 statements.append(code)
         grant_lines = [s for s in statements if s.upper().startswith("GRANT")]
         deny_lines = [s for s in statements if s.upper().startswith("DENY")]
-        assert len(grant_lines) == 85 and all(s.upper().startswith("GRANT SELECT ON DBO.") for s in grant_lines)   # the 8 pending tables are comments only
+        assert len(grant_lines) == 86 and all(s.upper().startswith("GRANT SELECT ON DBO.") for s in grant_lines)   # the 8 pending tables are comments only
         pend = req["pending_approval"]                                    # nothing pending may be an executable statement
         assert not any(f"dbo.[{t}]" in s for s in grant_lines for t in pend["tables"])
         assert not any(f"[{c}]" in s for s in grant_lines for t, cols in pend["columns"].items() for c in cols if f"dbo.[{t}]" in s)

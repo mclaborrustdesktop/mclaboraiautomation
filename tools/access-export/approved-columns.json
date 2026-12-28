@@ -1396,6 +1396,24 @@
    }
   },
   {
+   "name": "tblQBOpenInvoices",
+   "key": "QBOpenInvoicesID",
+   "columns": [
+    "Aging",
+    "CustomerID",
+    "OpenBalance",
+    "QBOpenInvoicesID",
+    "TotalDesc"
+   ],
+   "types": {
+    "Aging": "int",
+    "CustomerID": "int",
+    "OpenBalance": "number",
+    "QBOpenInvoicesID": "int",
+    "TotalDesc": "text"
+   }
+  },
+  {
    "name": "tblReferralAgencyWeeks",
    "key": "ReferralAgencyWeekID",
    "columns": [
@@ -2436,10 +2454,12 @@
     "DirVerified",
     "DirectionsSentEmail",
     "DirectionsSentText",
+    "EmCity",
     "EmFirstName",
     "EmGrossPayroll",
     "EmLastName",
     "EmMiddle",
+    "EmMobilePhone",
     "EmReferralRatePerHrXWorkHoursPaidToReferrerEmployeeNoTax",
     "EmployeeID",
     "EmployeeReferralRatePerHr",
@@ -2559,10 +2579,12 @@
     "DirVerified": "bool",
     "DirectionsSentEmail": "bool",
     "DirectionsSentText": "bool",
+    "EmCity": "text",
     "EmFirstName": "text",
     "EmGrossPayroll": "number",
     "EmLastName": "text",
     "EmMiddle": "text",
+    "EmMobilePhone": "text",
     "EmReferralRatePerHrXWorkHoursPaidToReferrerEmployeeNoTax": "number",
     "EmployeeID": "int",
     "EmployeeReferralRatePerHr": "number",
@@ -2650,5 +2672,5 @@
    }
   }
  ],
- "spec_hash": "fe621b13374bc053"
+ "spec_hash": "7fd5f1463f70c6cc"
 }

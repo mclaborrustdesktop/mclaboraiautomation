@@ -98,7 +98,8 @@ export function axFormat(v: unknown, fmt?: string, dp?: string): string {
     if (f === "standard") return Number(halfUp(n, p)).toLocaleString("en-US", { minimumFractionDigits: p, maximumFractionDigits: p });
     if (f === "percent") return `${halfUp(n * 100, p)}%`;
     if (f === "yes/no") return n !== 0 ? "Yes" : "No";
-    if (f === "general number" || f === "") return places !== undefined ? halfUp(n, places) : String(n);
+    // Access shows a Double with at most 15 significant digits (39.49, never 39.489999999999995) - round 72
+    if (f === "general number" || f === "") return places !== undefined ? halfUp(n, places) : String(Number(n.toPrecision(15)));
   }
   return String(v);
 }

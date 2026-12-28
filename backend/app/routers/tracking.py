@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from decimal import Decimal
 from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -553,16 +554,19 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
             oldest_aging = total_owed = None
             qb = False
             try:
-                from sqlalchemy import inspect as _sa_inspect, text as _sql
+                from sqlalchemy import inspect as _sa_inspect
 
                 if _sa_inspect(db.get_bind()).has_table("tblQBOpenInvoices"):
                     qb = True
-                    oldest_aging = db.execute(_sql('SELECT MAX("Aging") FROM "tblQBOpenInvoices" WHERE "CustomerID" = :c'),
-                                              {"c": customer_id}).scalar()
-                    total_owed = db.execute(_sql('SELECT "OpenBalance" FROM "tblQBOpenInvoices" '
-                                                 'WHERE "CustomerID" = :c AND "TotalDesc" IS NOT NULL '
-                                                 "AND \"TotalDesc\" <> 'TOTAL'"), {"c": customer_id}).scalar()
-            except Exception:  # noqa: BLE001 - the AR table is optional
+                    QB = m.QBOpenInvoice
+                    # Me.txtMaxOfAging = DMax("Aging", "tblQBOpenInvoices", "CustomerID=" & lngCustomerID)
+                    oldest_aging = db.execute(select(func.max(QB.Aging)).where(QB.CustomerID == customer_id)).scalar()
+                    # DLookup("OpenBalance", "tblQBOpenInvoices", "CustomerID=.. AND TotalDesc Is Not Null AND TotalDesc <>'TOTAL'"):
+                    # the first such row (the customer's summary line), in the table's key order
+                    total_owed = db.execute(select(QB.OpenBalance).where(QB.CustomerID == customer_id, QB.TotalDesc.is_not(None),
+                                                                         func.upper(QB.TotalDesc) != "TOTAL")
+                                            .order_by(QB.QBOpenInvoicesID).limit(1)).scalar()
+            except Exception:  # noqa: BLE001 - the table is absent until the first synchronization after the approval
                 qb = False
             customer_info = {"name": c.CustBusName, "salesman": salesman, "salesman_email": salesman_email,
                              "contract_with": contract_with,
@@ -623,13 +627,17 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
     referrer_names = {i: _blank_if_spaces(f"{e.EmFirstName or ''} {e.EmLastName or ''}") for i, e in ref_emps.items()}
     accumulated_names = {i: _blank_if_spaces(f"{e.EmFirstName or ''} {e.EmMiddle or ''}".strip() + " " + (e.EmLastName or "")) for i, e in ref_emps.items()}
     rows = []
-    total_hours = total_invoice = total_payroll = total_wcc_tracking_profit = 0.0
+    total_hours = total_payroll = 0.0
+    # qryTrackingEditHolding_Calculations adds the stored amounts exactly (Access Sum over Currency / Decimal columns); a Sum over
+    # nothing but Null is Null, and the box then stays empty
+    inv_vals = [Decimal(str(t.InvoiceAmount)) for t in records if t.InvoiceAmount is not None]
+    prof_vals = [Decimal(str(t.WccTrackingProfit)) for t in records if t.WccTrackingProfit is not None]
+    sum_invoice = sum(inv_vals, Decimal(0)) if inv_vals else None
+    sum_profit = sum(prof_vals, Decimal(0)) if prof_vals else None
     for t in records:
         e, p = t.employee, t.project
         total_hours += float(t.TotalHours or 0)
-        total_invoice += float(t.InvoiceAmount or 0)
         total_payroll += float(t.EmGrossPayroll or 0)
-        total_wcc_tracking_profit += float(t.WccTrackingProfit or 0)
         # every remaining grid column, keyed by its Access column name (the page maps them 1:1)
         extra = {
             "JobApplicationStatusDesc": t.JobApplicationStatusDesc, "OSHA10StatusDesc": t.OSHA10StatusDesc,
@@ -654,6 +662,11 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
             "TotalBenCostsPerWeek": t.TotalBenCostsPerWeek, "TotalReferralAndBenCostPerWeek": t.TotalReferralAndBenCostPerWeek,
             "TotalReferralCostPaidToAgent": t.TotalReferralCostPaidToAgent,
             "WccCodeProfit": t.WccCodeProfit, "WccTrackingProfit": t.WccTrackingProfit,
+            # round 72: the five remaining money columns of the Access datasheet (stored on the assignment; withheld like the
+            # others unless SHARED_FINANCIALS is on)
+            "OTPayRate": t.OTPayRate, "EmGrossPayroll": t.EmGrossPayroll, "WccCode_WccTracking": t.WccCode_WccTracking,
+            "CoExpTravelPerHrXworkHoursPaidToEmployeeNoTax": t.CoExpTravelPerHrXworkHoursPaidToEmployeeNoTax,
+            "EmReferralRatePerHrXWorkHoursPaidToReferrerEmployeeNoTax": t.EmReferralRatePerHrXWorkHoursPaidToReferrerEmployeeNoTax,
             "S2NotesHistory": "History",   # FillTrackingEditHolding writes S2NotesHistory='History' on every row
             "S2ID": s2_names.get(t.S2ID), "S2IDUserName": t.S2IDUserName, "S2IDTimestamp": t.S2IDTimestamp,
             "VerifySentUserName": t.VerifySentUserName, "VerifySentTimestamp": t.VerifySentTimestamp,
@@ -679,10 +692,9 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
             "customer_id": t.CustomerID, "project_id": t.ProjectID, "employee_id": t.EmployeeID,
             "payroll_initials": _snap_initials(t),
             "row_color": color_hex.get(t.PayrollCoOnSiteColorID),
-            # the values saved on the assignment (tblTracking), like Access; city and cell are not approved there yet
+            # the values saved on the assignment (tblTracking), like Access (city and cell: approved in round 72)
             "job": _snap_job(t),
-            "first": first, "middle": middle, "last": last, "city": e.EmCity if e else None,
-            "cell": e.EmMobilePhone if e else None,
+            "first": first, "middle": middle, "last": last, "city": t.EmCity, "cell": t.EmMobilePhone,
             "wcc_state": _snap_state(t), "wcc": t.WCC, "grade": t.Grade,
             "sent_email": bool(t.DirectionsSentEmail), "sent_text": bool(t.DirectionsSentText),
             "dir_verified": bool(t.DirVerified), "margin": t.CalcProfitMargin,
@@ -697,7 +709,7 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
             "bill_rate": None if t.BillRate is None else float(t.BillRate),
             "bill_rate_ot": None if t.BillRateOT is None else float(t.BillRateOT),
             "total_hours": None if t.TotalHours is None else float(t.TotalHours),   # an empty Total Hours stays blank, as in Access
-            "invoice_amount": float(t.InvoiceAmount or 0),
+            "invoice_amount": None if t.InvoiceAmount is None else float(t.InvoiceAmount),   # round 72: an empty Invoice Amount stays blank, as in Access
             "assignment_user": t.AssignmentUserName, "assignment_ts": t.AssignmentTimestamp,
             "hours_note": t.HoursNote,
         })
@@ -710,13 +722,18 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
                 select(m.Tracking.WeekEndingDate, func.sum(m.Tracking.InvoiceAmount), func.sum(m.Tracking.WccTrackingProfit))
                 .where(m.Tracking.CustomerID == customer_id).group_by(m.Tracking.WeekEndingDate)
                 .order_by(m.Tracking.WeekEndingDate)).all():
-            tot_f = float(tot or 0)
-            margin_history.append({"week_ending": wk, "total": round(tot_f, 2),
-                                   "margin": None if tot_f == 0 else _round_larger(float(prof or 0) / tot_f, 4)})
+            # Total = Sum(InvoiceAmount) (Null when the week has no amount); Margin = IIf(Sum=0, Null, RoundToLarger(profit/total, 4))
+            margin = None
+            if tot is not None and prof is not None and Decimal(str(tot)) != 0:
+                margin = _round_larger(Decimal(str(prof)) / Decimal(str(tot)), 4)
+            margin_history.append({"week_ending": wk, "total": None if tot is None else float(tot), "margin": margin})
         bill_rates = [{"grade": b.BillRateGrade, "rate": float(b.BillRate) if b.BillRate is not None else None,
                        "note": b.BillRateNote, "user": b.BillRateUserName, "timestamp": b.BillRateTimestamp}
-                      for b in db.execute(select(m.CustomerBillRate).where(m.CustomerBillRate.CustomerID == customer_id)
-                                          .order_by(m.CustomerBillRate.BillRateSort, m.CustomerBillRate.BillRateGrade)).scalars()]
+                      # frmTrackingEditBillRates: SELECT tblCustomerBillRates.* WHERE BillRateActive = True ORDER BY BillRateSort
+                      # (rows with the same Sort keep the table's key order, as the Access query returns them)
+                      for b in db.execute(select(m.CustomerBillRate).where(m.CustomerBillRate.CustomerID == customer_id,
+                                                                           m.CustomerBillRate.BillRateActive.is_(True))
+                                          .order_by(m.CustomerBillRate.BillRateSort, m.CustomerBillRate.CustomerBillRateID)).scalars()]
         aw, ay = access_week_year(d)
         cw = db.execute(select(m.CustomerWeek).where(m.CustomerWeek.CustomerID == customer_id, m.CustomerWeek.AssignWeek == aw,
                                                      m.CustomerWeek.AssignYear == ay)).scalars().first()
@@ -742,10 +759,13 @@ def edit_screen(request: Request, week: date | None = Query(None), customer_id: 
             "payroll_cos": payroll_cos, "jobapp_problem_employee_ids": problem_emp_ids,
             "rows": rows, "margin_history": margin_history, "bill_rates": bill_rates, "customer_week": cust_week,
             # qryTrackingEditHolding_Calculations: TIA, the WCC tracking profit, CPM = profit / TIA
-            "totals": {"total_hours": round(total_hours, 2), "total_invoice": round(total_invoice, 2),
+            #   CompanyProfitMargin = IIf(Sum([InvoiceAmount])=0, Null, Sum([WccTrackingProfit])/Sum([InvoiceAmount]))
+            #   (a Null sum makes the division Null: the box stays empty)
+            "totals": {"total_hours": round(total_hours, 2),
+                       "total_invoice": None if sum_invoice is None else float(sum_invoice),
                        "total_payroll": round(total_payroll, 2),
-                       "total_wcc_tracking_profit": round(total_wcc_tracking_profit, 2),
-                       "cpm": None if total_invoice == 0 else total_wcc_tracking_profit / total_invoice}}
+                       "total_wcc_tracking_profit": None if sum_profit is None else float(sum_profit),
+                       "cpm": None if (sum_invoice is None or sum_profit is None or sum_invoice == 0) else float(sum_profit / sum_invoice)}}
 
 
 

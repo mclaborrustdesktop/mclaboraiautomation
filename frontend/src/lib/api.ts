@@ -225,14 +225,14 @@ export const api = {
       day_flags: { sat: number | null; sun: number | null; mon: number | null; tue: number | null; wed: number | null; thu: number | null; fri: number | null };
       notes_count: number;
       hours: { sat: number; sun: number; mon: number; tue: number; wed: number; thu: number; fri: number };
-      pay_rate: number | null; bill_rate: number | null; bill_rate_ot: number | null; total_hours: number | null; invoice_amount: number;
+      pay_rate: number | null; bill_rate: number | null; bill_rate_ot: number | null; total_hours: number | null; invoice_amount: number | null;
       assignment_user: string | null; assignment_ts: string | null; hours_note: string | null;
       extra: Record<string, string | number | null>;
       row_color?: string | null;
     }[];
     totals: { total_hours: number; total_invoice: number | null; total_payroll: number | null;
       total_wcc_tracking_profit?: number | null; cpm?: number | null };   // the shared password gets null (withheld), never 0
-    margin_history?: { week_ending: string; total: number; margin: number | null }[];
+    margin_history?: { week_ending: string; total: number | null; margin: number | null }[];
     bill_rates?: { grade: string | null; rate: number | null; note: string | null; user: string | null; timestamp: string | null }[];
     customer_week?: { cust_color_flag: string | null; all_hours_in: boolean; invoice_num: string | null;
       invoice_sent: boolean; invoice_note: string | null; schedule_sent: string | null; ready_to_invoice?: boolean;

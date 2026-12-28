@@ -36,7 +36,7 @@ def _keys(engine, table):
 
 
 def test_only_tblalerts_is_a_rebuild_table():
-    assert syncagent.REBUILD_TABLES == frozenset({"tblAlerts"})
+    assert syncagent.REBUILD_TABLES == frozenset({"tblAlerts", "tblQBOpenInvoices"})   # round 72: + the QuickBooks list
     assert not syncagent.rebuild_too_small("tblAlerts", 243, 286) and not syncagent.rebuild_too_small("tblAlerts", 150, 300)
     assert syncagent.rebuild_too_small("tblAlerts", 0, 286) and syncagent.rebuild_too_small("tblAlerts", 149, 300)
     assert not syncagent.rebuild_too_small("tblTracking", 0, 286)      # the rule never speaks for another table

@@ -929,6 +929,13 @@
    "PullDownYearsInTrade": "text",
    "PullDownYearsInTradeID": "int"
   },
+  "tblQBOpenInvoices": {
+   "Aging": "int",
+   "CustomerID": "int",
+   "OpenBalance": "number",
+   "QBOpenInvoicesID": "int",
+   "TotalDesc": "text"
+  },
   "tblReferralAgencyWeeks": {
    "ReferralAgencyID": "int",
    "ReferralAgencyInvoiceEmail": "text",
@@ -983,10 +990,12 @@
    "DirVerified": "bool",
    "DirectionsSentEmail": "bool",
    "DirectionsSentText": "bool",
+   "EmCity": "text",
    "EmFirstName": "text",
    "EmGrossPayroll": "number",
    "EmLastName": "text",
    "EmMiddle": "text",
+   "EmMobilePhone": "text",
    "EmReferralRatePerHrXWorkHoursPaidToReferrerEmployeeNoTax": "number",
    "EmployeeID": "int",
    "EmployeeReferralRatePerHr": "number",

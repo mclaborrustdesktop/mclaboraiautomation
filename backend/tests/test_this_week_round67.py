@@ -46,7 +46,7 @@ def test_the_eleven_saved_columns_are_approved_and_city_and_cell_are_not():
     cols = set(syncspec.approved_tables()["tblTracking"])
     assert {"EmFirstName", "EmLastName", "EmMiddle", "SiteName", "SiteState", "RateJob", "ShiftDifferential", "OCIPJob",
             "PayrollCoOnSiteInitials", "GradePrefix", "GradeSuffix"} <= cols
-    assert "EmCity" not in cols and "EmMobilePhone" not in cols
+    assert "EmCity" in cols and "EmMobilePhone" in cols      # approved later, in round 72 (2026-12-28)
 
 
 def test_access_text_order():

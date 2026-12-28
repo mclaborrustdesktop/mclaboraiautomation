@@ -53,7 +53,8 @@ MAX_SHRINK_ROWS = 100
 # Rebuild tables: lists the office application deletes and writes again with NEW keys (tblAlerts: the alerts of the day). Every remembered key is gone on each
 # rebuild, so the shrink guard above would refuse every load. For these tables - and only these - a full replacement is allowed, with their own guard instead:
 # the new list must not be empty and must hold at least half as many rows as the mirror holds now. Every other table keeps the guard above unchanged.
-REBUILD_TABLES = frozenset({"tblAlerts"})
+# Round 72: tblQBOpenInvoices (the QuickBooks open-invoice list) is rebuilt the same way: the office deletes the whole list and imports it again (new ids).
+REBUILD_TABLES = frozenset({"tblAlerts", "tblQBOpenInvoices"})
 # Presence tables: who is signed in to the office application right now (tblConcurrentOfficeStaff). Empty whenever nobody is signed in, and its few rows come and go
 # with every sign-in. For these tables - and only these - an empty list and a full replacement are both normal: no shrink guard applies (a limited/partial read
 # still never deletes). Every other table keeps its guard unchanged.

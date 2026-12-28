@@ -1470,6 +1470,20 @@ class CustomerBillRate(Base):
     BillRateActive: Mapped[bool | None] = mapped_column(Boolean)
 
 
+class QBOpenInvoice(Base):
+    """tblQBOpenInvoices - the QuickBooks open-invoice list the office imports (approved in round 72, five columns only): the
+    This Week header reads it exactly as cboCustomerSelectDropDown_AfterUpdate does - Oldest Invoice = DMax("Aging") of the
+    customer, Total Owed = the OpenBalance of the customer's summary row (TotalDesc not Null and not 'TOTAL'). Access deletes
+    and re-imports the whole list (new ids each time): a rebuild table for the synchronization (syncagent.REBUILD_TABLES)."""
+
+    __tablename__ = "tblQBOpenInvoices"
+    QBOpenInvoicesID: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    CustomerID: Mapped[int | None] = mapped_column(Integer, index=True)
+    TotalDesc: Mapped[str | None] = mapped_column(String(255))
+    Aging: Mapped[int | None] = mapped_column(Integer)
+    OpenBalance: Mapped[float | None] = mapped_column(Numeric(19, 4))
+
+
 class ProjectWeek(Base):
     """tblProjectWeeks - DeleteProjectWeek removes a project's week when its last assignment goes."""
 
@@ -1849,7 +1863,7 @@ class Tracking(Base):
     TotalHours: Mapped[float | None] = mapped_column(Float, default=0)   # Null allowed: the office has assignments with no Total Hours (shown blank)
     RegularHours: Mapped[float] = mapped_column(Float, default=0)
     OvertimeHours: Mapped[float] = mapped_column(Float, default=0)
-    InvoiceAmount: Mapped[float] = mapped_column(Numeric(19, 4), default=0)   # money
+    InvoiceAmount: Mapped[float | None] = mapped_column(Numeric(19, 4), default=0)   # money; nullable as on the office server (round 72: an empty amount is a blank cell)
     EmGrossPayroll: Mapped[float] = mapped_column(Numeric(19, 4), default=0)  # money
     CalcProfitMargin: Mapped[float | None] = mapped_column(Float)
     WCC: Mapped[str | None] = mapped_column(String(20))
@@ -1873,6 +1887,9 @@ class Tracking(Base):
     OCIPJob: Mapped[bool | None] = mapped_column(Boolean)
     RateJob: Mapped[bool | None] = mapped_column(Boolean)
     ShiftDifferential: Mapped[bool | None] = mapped_column(Boolean)
+    # Round 72 (approved 2026-12-28): the city and mobile number saved ON the assignment - the City and Cell # columns of This Week
+    EmCity: Mapped[str | None] = mapped_column(String(255))
+    EmMobilePhone: Mapped[str | None] = mapped_column(String(255))
     Placeholder: Mapped[bool] = mapped_column(Boolean, default=False)
     AssignmentUserName: Mapped[str | None] = mapped_column(String(50))
     AssignmentTimestamp: Mapped[datetime] = mapped_column(DateTime, default=now)

@@ -5,8 +5,8 @@ Keeps the website's mirror equal to the McLabor SQL database named in `settings.
 - **Reads:** one plain `SELECT` at a time. `SqlSource.ps1` refuses every other statement before it is sent, and refuses every server except the local instance and SERVER-1 (`10.1.10.32`). It never uses the Access file.
 - **Statement log:** every statement's type and table is logged in `logs\statements-yyyyMMdd.log`. Values and results are never logged.
 - **Login:** the local instance uses the Windows login. SERVER-1 uses a SQL login kept only in Windows Credential Manager (`MCLaborSync:SERVER-1`). It is never printed or written to a file.
-- **Employee contact data is withheld.** The 17 columns in `withheld-columns.json` (address, city, state, zip, phones, text addresses, email) are selected as `NULL`, so the values never leave the server.
-- **Uploads:** the 85 approved tables, approved columns only, with a manifest and SHA-256 checksums.
+- **Employee contact data follows one switch.** With `"withholdEmployeeContact": true` in `settings.json` the 17 columns in `withheld-columns.json` (address, city, state, zip, phones, text addresses, email) are selected as `NULL`, so the values never leave the server. The owner approved exporting them on 2026-12-28, so this PC runs with `false`; a fresh install starts with `true`.
+- **Uploads:** the 86 approved tables, approved columns only, with a manifest and SHA-256 checksums.
 - **Website safeguards:** the website validates the files, refuses data older than what it holds, loads in one transaction and caps deletions at 10%.
 
 ## Switches
@@ -16,7 +16,8 @@ Keeps the website's mirror equal to the McLabor SQL database named in `settings.
 | Use the read-only login (replaces the temporary Access-link login) | `Set-SyncSource.ps1 -Login mclabor_web_sync` (asks for the password once, hidden) |
 | Temporary: use the login of the Access links | `Set-SyncSource.ps1 -FromAccessLink "C:\path\copy.accdb"` |
 | Back to the local SQL Server on this PC | `Set-SyncSource.ps1 -Local` |
-| Export the employee contact columns too (only after the owner approved it) | set `"withholdEmployeeContact": false` in `settings.json` |
+| Export the employee contact columns (approved 2026-12-28) | `"withholdEmployeeContact": false` in `settings.json` |
+| Withhold them again | `"withholdEmployeeContact": true` in `settings.json`; the next upload blanks them on the website |
 
 `Set-SyncSource.ps1` tests the login with one `SELECT` before it saves anything.
 

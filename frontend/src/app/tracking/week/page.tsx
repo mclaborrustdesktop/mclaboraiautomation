@@ -733,22 +733,26 @@ function WeekScreen() {
     // FillTrackingEditHolding (Option Compare Database: text compared without regard to case): a blank line, the first job's
     // header; two blank lines + a header when the job name changes; one blank line when the GRADE changes within a job. The VBA
     // does not reset the grade when a new job starts, so the first grade of a job is compared with the previous job's last grade.
-    // (Access also breaks on the bill rate; the bill rate is withheld from the shared password, so that blank line is not drawn.)
+    // Round 72: Access breaks on the bill rate as well - If (Grade <> strGrade) Or (Nz(BillRate,0) <> curBillRate) Then one blank
+    // line, and BOTH remembered values move to the current row. While the rates are withheld every rate is null (0), so no
+    // extra line is drawn and nothing about the rates can be read from the sheet.
     const out: Disp[] = [{ kind: "blank" }];
     const same = (a: string | null | undefined, b: string | null | undefined) => (a ?? "").toLowerCase() === (b ?? "").toLowerCase();
     let job: string | null = null;
     let grade: string | null = null;
+    let bill = 0;
     let first = true;
     for (const r of shown) {
+      const rate = r.bill_rate ?? 0;
       if (first) {
         out.push({ kind: "header", job: r.job ?? "", pid: r.project_id });
-        job = r.job; grade = r.grade; first = false;
+        job = r.job; grade = r.grade; bill = rate; first = false;
       } else if (!same(r.job, job)) {
         out.push({ kind: "blank" }, { kind: "blank" }, { kind: "header", job: r.job ?? "", pid: r.project_id });
         job = r.job;
-      } else if (!same(r.grade, grade)) {
+      } else if (!same(r.grade, grade) || rate !== bill) {
         out.push({ kind: "blank" });
-        grade = r.grade;
+        grade = r.grade; bill = rate;
       }
       out.push({ kind: "row", r });
     }
@@ -908,8 +912,12 @@ function WeekScreen() {
     const out: Record<string, string> = {};
     for (const [k, how] of Object.entries(AGG)) {
       const vs = shown.map((r) => val(r, k)).filter((v) => v !== null && v !== undefined && v !== "");
-      // a Sum shows at most 15 significant digits (Access / VBA doubles), never the floating-point tail of the addition
-      out[k] = how === "count" ? String(vs.length) : vs.length ? fx(k, Number(vs.reduce((a: number, v) => a + Number(v), 0).toPrecision(15))) : "";
+      // a Sum shows at most 15 significant digits (Access / VBA doubles), never the floating-point tail of the addition; the three
+      // money columns are Currency in Access (4 decimals, added exactly), so they are added in ten-thousandths (round 72)
+      const exact = k === "InvoiceAmount" || k === "WccCodeProfit" || k === "WccTrackingProfit";
+      out[k] = how === "count" ? String(vs.length) : !vs.length ? ""
+        : exact ? fx(k, vs.reduce((a: number, v) => a + Math.round(Number(v) * 10000), 0) / 10000)
+        : fx(k, Number(vs.reduce((a: number, v) => a + Number(v), 0).toPrecision(15)));
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1713,8 +1721,8 @@ function WeekScreen() {
         <div className="axh-subform">
           <table className="axh-mini"><thead><tr><th style={{ width: 80 }}>Total</th><th>Margin</th></tr></thead>
             <tbody>{(dview?.margin_history ?? []).map((m) => (
-              <tr key={m.week_ending} title={`Week ending ${m.week_ending}`}><td style={{ textAlign: "right" }}>{money(m.total)}</td>
-                <td style={{ textAlign: "right" }}>{m.margin == null ? "" : `${(m.margin * 100).toFixed(2)}%`}</td></tr>))}</tbody>
+              <tr key={m.week_ending} title={`Week ending ${m.week_ending}`}><td style={{ textAlign: "right" }} data-ax="txtTotal">{axFormat(m.total, "$#,##0.00;($#,##0.00)")}</td>
+                <td style={{ textAlign: "right" }} data-ax="txtMargin">{axFormat(m.margin, "Percent", "2")}</td></tr>))}</tbody>
           </table>
         </div>
       ),
@@ -1724,10 +1732,10 @@ function WeekScreen() {
         <div className="axh-calc">
           <span style={{ left: 4, top: 4 }}>TIA</span>
           {/* three Access text boxes (txtTotalInvoiceAmount, txtTotalWccTrackingProfit, txtCompanyProfitMargin): drawn even when empty / withheld */}
-          <span className="axh-calcbox" data-ax="txtTIA" style={{ left: 44, top: 4, width: 96, textAlign: "right" }}>{sheetRows.length ? money(dview?.totals.total_invoice) : ""}</span>
-          <span className="axh-calcbox" data-ax="txtTotalWccTrackingProfit" style={{ left: 44, top: 32, width: 96, textAlign: "right" }}>{sheetRows.length ? money(dview?.totals.total_wcc_tracking_profit) : ""}</span>
+          <span className="axh-calcbox" data-ax="txtTIA" style={{ left: 44, top: 4, width: 96, textAlign: "right" }}>{sheetRows.length ? axFormat(dview?.totals.total_invoice, "$#,##0.00;($#,##0.00)") : ""}</span>
+          <span className="axh-calcbox" data-ax="txtTotalWccTrackingProfit" style={{ left: 44, top: 32, width: 96, textAlign: "right" }}>{sheetRows.length ? axFormat(dview?.totals.total_wcc_tracking_profit, "$#,##0.00;($#,##0.00)") : ""}</span>
           <span style={{ left: 4, top: 60 }}>CPM</span>
-          <span className="axh-calcbox" data-ax="txtCPM" style={{ left: 44, top: 60, width: 96, textAlign: "right" }}>{!sheetRows.length || dview?.totals.cpm == null ? "" : `${(dview.totals.cpm * 100).toFixed(2)}%`}</span>
+          <span className="axh-calcbox" data-ax="txtCPM" style={{ left: 44, top: 60, width: 96, textAlign: "right" }}>{!sheetRows.length ? "" : axFormat(dview?.totals.cpm, "Percent", "2")}</span>
         </div>
       ),
     },
@@ -1812,8 +1820,9 @@ function WeekScreen() {
     txtGLxDate: { value: generalDate(info?.glx_date) },
     txtHLinkGLxDate: { value: info?.hl_glx ?? "", fg: "#2998e3" },
     cmdOpenGL: { onClick: () => openHdrDoc("gl", "Please select an Assigned Customer before trying to open a GLxDate file.", "Open GL Failed", info?.hl_glx) },
-    txtMaxOfAging: { value: info?.qb_available && info?.oldest_invoice_aging != null ? info.oldest_invoice_aging : "" },
-    txtTotalOpenBalance: { value: info?.qb_available ? money(info?.total_owed ?? null) : "" },
+    // txtMaxOfAging: Format "Standard", 0 decimals; txtTotalOpenBalance: "$#,##0.00;($#,##0.00)" (round 72)
+    txtMaxOfAging: { value: info?.qb_available ? axFormat(info?.oldest_invoice_aging, "Standard", "0") : "" },
+    txtTotalOpenBalance: { value: info?.qb_available ? axFormat(info?.total_owed, "$#,##0.00;($#,##0.00)") : "" },
     cmdRefreshHL: { onClick: refreshHyperlinks },
     sfrTrackingEditCustomerNote: { node: <div className="axh-subform" style={{ padding: 3, font: "11pt Calibri, Carlito, sans-serif", overflowY: "auto", whiteSpace: "pre-wrap" }}>{richToText(info?.customer_note)}</div> },
     sfrTrackingEditBillRates: {
