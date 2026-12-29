@@ -8,6 +8,7 @@
 # signed in, and is useless on another PC. The key is never written in clear and never printed.
 [CmdletBinding()]
 param([string]$Url = '', [string]$ExportDir = '', [string]$ExportFolder = '', [switch]$SaveKey, [switch]$Ping, [switch]$Wait, [int]$WaitMinutes = 60,
+      [int]$Retries = 3, [string]$RetryWaits = '5,15,30',        # a dropped connection (no answer, 408, 502, 503, 504) is tried again up to $Retries times, waiting these seconds
       [string]$KeyFile = (Join-Path $env:LOCALAPPDATA 'MCLabor\upload-key.bin'))
 $ErrorActionPreference = 'Stop'
 trap { Write-Output "STOPPED: $($_.Exception.Message)"; exit 2 }
@@ -35,7 +36,23 @@ if (-not (Test-Path $KeyFile)) { throw "No upload key saved yet on this PC: run 
 $key = [Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($KeyFile), $entropy, 'LocalMachine'))
 $H = @{ 'X-Upload-Key' = $key }
 
+$waits = @($RetryWaits.Split(',') | ForEach-Object { [int]$_.Trim() }); if (-not $waits) { $waits = @(5) }
+$script:retried = 0
 function Call($method, $path, $body = $null, $inFile = $null, $contentType = 'application/json') {
+    # one request; a dropped connection is tried again (the website's PUT of a table file and its GETs can be repeated safely)
+    $try = 0
+    while ($true) {
+        try { return (CallOnce $method $path $body $inFile $contentType) }
+        catch {
+            if (-not $script:lastTransient -or $try -ge $Retries) { throw }
+            $w = $waits[[Math]::Min($try, $waits.Count - 1)]; $try++; $script:retried++
+            Write-Host "  connection problem ($method $($path -replace '^.*/tables/', 'table ') -> HTTP $($script:lastCode)); retry $try of $Retries in $w s"
+            if ($w -gt 0) { Start-Sleep -Seconds $w }
+        }
+    }
+}
+function CallOnce($method, $path, $body = $null, $inFile = $null, $contentType = 'application/json') {
+    $script:lastTransient = $false; $script:lastCode = 0
     $p = @{ Method = $method; Uri = "$Url$path"; Headers = $H; TimeoutSec = 600; UseBasicParsing = $true }
     if ($inFile) { $p.InFile = $inFile; $p.ContentType = $contentType } elseif ($body -ne $null) { $p.Body = $body; $p.ContentType = $contentType }
     try { return Invoke-RestMethod @p }
@@ -44,6 +61,7 @@ function Call($method, $path, $body = $null, $inFile = $null, $contentType = 'ap
         $detail = ''
         if ($resp) { try { $sr = New-Object IO.StreamReader($resp.GetResponseStream()); $detail = $sr.ReadToEnd(); $sr.Close() } catch { } }
         $code = if ($resp) { [int]$resp.StatusCode } else { 0 }
+        $script:lastCode = $code; $script:lastTransient = ($code -in 0, 408, 502, 503, 504)
         if ($code -eq 401) { throw "the website refused the upload key (401). Ask the owner for the current key and run 0-Save-upload-key.cmd again." }
         if ($code -eq 429) { throw "too many wrong keys from this PC recently; the website locked this address for a while (429)." }
         if ($code -eq 404) { throw "the website has no upload endpoint at $Url (404): wrong address, or uploads are not enabled there." }
@@ -78,8 +96,20 @@ foreach ($t in $manifest.tables.PSObject.Properties) {
     if ($r.sha256 -ne $t.Value.sha256) { throw "$($t.Name): the website received a file with a different checksum; upload stopped." }
     $total += [long]$r.bytes
 }
-Write-Output ("  {0} files, {1:n1} MB sent in {2:n0} s" -f @($manifest.tables.PSObject.Properties).Count, ($total / 1MB), $sw.Elapsed.TotalSeconds)
-$r = Call 'POST' "/api/sync/upload/$eid/manifest" -body (Get-Content $manifestPath -Raw)
+Write-Output ("  {0} files, {1:n1} MB sent in {2:n0} s{3}" -f @($manifest.tables.PSObject.Properties).Count, ($total / 1MB), $sw.Elapsed.TotalSeconds, $(if ($script:retried) { " ($($script:retried) retry/retries after a connection problem)" } else { '' }))
+# The manifest starts the load, so it is not simply sent twice: after a dropped connection the job first asks the website whether it already has it.
+$mBody = Get-Content $manifestPath -Raw; $mTry = 0
+while ($true) {
+    try { $r = CallOnce 'POST' "/api/sync/upload/$eid/manifest" $mBody; break }
+    catch {
+        if (-not $script:lastTransient -or $mTry -ge $Retries) { throw }
+        $w = $waits[[Math]::Min($mTry, $waits.Count - 1)]; $mTry++; $script:retried++
+        Write-Host "  connection problem (POST manifest -> HTTP $($script:lastCode)); retry $mTry of $Retries in $w s"
+        if ($w -gt 0) { Start-Sleep -Seconds $w }
+        $seen = $null; try { $seen = Call 'GET' "/api/sync/upload/$eid" } catch { }
+        if ($seen -and $seen.state -and $seen.state -ne 'receiving') { Write-Host "  the website already has the manifest (state: $($seen.state)); not sent again"; break }
+    }
+}
 Write-Output "  manifest accepted; the website is validating and loading the export."
 if (-not $Wait) { exit 0 }
 $deadline = (Get-Date).AddMinutes($WaitMinutes)

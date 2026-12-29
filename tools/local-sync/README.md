@@ -27,13 +27,14 @@ Keeps the website's mirror equal to the McLabor SQL database named in `settings.
 3. It takes a fingerprint of the approved tables (row count and checksum per table, about 5 s). If it matches the last successful upload, it logs **NOTHING NEW** and exits.
 4. If something changed, it exports the tables (about 40 s) and takes the fingerprint again:
    - **No business table changed during the export:** the export is kept. Changes in the presence and activity tables (`volatileTables` in `settings.json`) are accepted.
-   - **A business table changed:** the export is discarded and tried again, up to `exportTries` (3) times. After that the run logs **DEFERRED**, uploads nothing, and the next run tries again.
+   - **A business table changed:** only the tables that changed are read again (a few seconds), up to `rereadTries` (3) times, and their files replace the first ones in the export. The log says **SETTLED** when every business table ended up exactly as the server holds it.
+   - **A table is still changing after that:** the log says **STILL MOVING**, the export is uploaded as last read, and the next run picks up the rest. A busy office no longer defers a run.
 5. It compares the export with the last uploaded one:
    - **Identical:** it logs **NOTHING NEW** and uploads nothing.
    - **A table would lose more than 10% of its rows:** it holds the upload and shows a notification.
    - **`holdIfChangedRowsOver` is set and more rows would change:** it holds the upload.
    - **Run with `-ExpectTables a,b` and any other table differs:** it holds the upload.
-6. Otherwise it uploads and waits until the website has loaded the data.
+6. Otherwise it uploads and waits until the website has loaded the data. A dropped connection is tried again up to `uploadRetries` (3) times per request, after 5, 15 and 30 s. A refusal by the website (wrong key, bad file) is never retried, and the manifest is never sent twice.
 7. **If the website rejects the export:** it notifies you once and waits until the data changes. Run it with `-Resend` after the owner has authorized that exact export on the website.
 8. **Any other failure:** it logs the error and shows a Windows notification. The next run tries again.
 
@@ -63,5 +64,10 @@ The upload key is in `%LOCALAPPDATA%\MCLabor\upload-key.bin`. It is DPAPI-encryp
 | Status | `...\app\Show-SyncStatus.ps1` |
 | Turn off for good | `...\app\Uninstall-SyncTask.ps1` |
 | Test the safeguards (local SQL only) | `powershell -ExecutionPolicy Bypass -File dev\Test-SyncGuards.ps1` |
+| Test the busy-office re-read, the upload retries and the task (local SQL and a stand-in website only) | `powershell -ExecutionPolicy Bypass -File dev\Test-SyncReliability.ps1` |
+| Run while nobody is signed in (asks for this account's Windows password) | `powershell -ExecutionPolicy Bypass -File Install-SyncTask.ps1 -RunWhenSignedOut` |
 
-The task runs at logon, then on its interval while this account is signed in. It does not run while nobody is signed in.
+## When it runs
+- The task starts at logon, then every 30 minutes. It wakes the PC from sleep to run, and a start that was missed runs as soon as it can.
+- **By default it only runs while this Windows account is signed in.** A locked screen is fine; a signed-out account or a PC that is off is not. After a restart nothing is uploaded until someone signs in.
+- `Install-SyncTask.ps1 -RunWhenSignedOut` removes that limit: the task then also starts 2 minutes after the PC starts, signed in or not. You run it yourself because Windows asks for the account's password; the account needs the right "Log on as a batch job".

@@ -4,10 +4,11 @@
 # What one run does (all read-only on the SQL side: SELECT only, each statement's type logged; never the Access file):
 #   1. PAUSED flag file? -> log it and stop.            2. Only one run at a time (a named mutex; the scheduled task also ignores a second start).
 #   3. Fingerprint of the approved tables (row count + checksum of the approved columns, read-only SELECTs). Same as after the last successful upload -> "NOTHING NEW", exit.
-#   4. Otherwise: export the approved 85 tables (Export-FromLocalSql.ps1: manifest, checksums), fingerprint again (data must not have changed while exporting),
+#   4. Otherwise: export the approved tables (Export-FromLocalSql.ps1: manifest, checksums), fingerprint again; the tables that changed while the export ran are read again,
+#      alone, up to rereadTries times (SyncLogic.ps1); what is still moving is uploaded as last read and the next run picks up the rest (a busy office no longer defers a run),
 #      compare with the export of the last successful upload (rows added / changed / removed per table). Identical -> "NOTHING NEW" (no upload).
 #      Holds the upload (and notifies) when a table would lose more than 10 % of its rows, or when -HoldIfChangedRowsOver is given and more rows would change.
-#   5. Upload with the saved upload key (Upload-Export.ps1: per-file checksum check, manifest, the website validates, loads in one transaction, caps deletions, says "nothing new" itself).
+#   5. Upload with the saved upload key (Upload-Export.ps1: a dropped connection is retried up to uploadRetries times per request; per-file checksum check, manifest, the website validates, loads in one transaction, caps deletions, says "nothing new" itself).
 #   6. Success -> remember the fingerprint. A failure (network, key, ...) -> log + Windows notification; the next scheduled run tries again.
 #      The website's own gates may REJECT an export (for example: the newest record in the data is more than 5 days older than the export, 'an outdated copy'). That is not retried every
 #      2 hours: the job remembers the rejection, notifies once, and waits until the local data changes (or -Resend after the owner has authorized that exact export on the website).
@@ -37,7 +38,8 @@ $sw = [Diagnostics.Stopwatch]::StartNew()
 $settings = @{ url = 'https://frontend-production-f142ea42.up.railway.app'; keyFile = (Join-Path $env:LOCALAPPDATA 'MCLabor\upload-key.bin'); sqlServer = 'localhost,1433'; keepExports = 2; holdIfChangedRowsOver = -1; maxDeletePercent = 10; uploadWaitMinutes = 180
                withholdEmployeeContact = $true                                             # false (only after the owner approved it): the employee contact columns of withheld-columns.json are exported too
                volatileTables = @('tblConcurrentOfficeStaff', 'tblOfficeStaffActivity')    # presence / activity: may change while an export runs
-               exportTries = 3 }
+               rereadTries = 3                                                            # how often the tables that changed during an export are read again before uploading anyway
+               uploadRetries = 3 }                                                        # how often a dropped connection is retried during the upload
 $sf = Join-Path $AppDir 'settings.json'
 if (Test-Path $sf) { $j = Get-Content $sf -Raw | ConvertFrom-Json; foreach ($p in $j.PSObject.Properties) { $settings[$p.Name] = $p.Value } }
 if ($Url) { $settings.url = $Url }
@@ -86,7 +88,7 @@ if (-not $have) { Log "SKIPPED: another sync run is already in progress."; Save-
 try {
     Log "---- sync run starts (user $env:USERNAME, PC $env:COMPUTERNAME, website $($settings.url))"
     $exporter = Join-Path $here 'Export-FromLocalSql.ps1'; $uploader = Join-Path $here 'Upload-Export.ps1'; $specFile = Join-Path $here 'approved-columns.json'
-    foreach ($f in $exporter, $uploader, $specFile) { if (-not (Test-Path $f)) { throw "missing file: $f" } }
+    foreach ($f in $exporter, $uploader, $specFile, (Join-Path $here 'SyncLogic.ps1')) { if (-not (Test-Path $f)) { throw "missing file: $f" } }
     $state = @{}
     if (Test-Path $stateFile) { $sj = Get-Content $stateFile -Raw | ConvertFrom-Json; foreach ($p in $sj.PSObject.Properties) { $state[$p.Name] = $p.Value } }
     if ($state.url -and $state.url -ne $settings.url) { Log "NOTE: the saved state belongs to $($state.url), not $($settings.url); it is ignored."; $state = @{} }
@@ -95,6 +97,7 @@ try {
     # ------------------------------------------------------------ 3. fingerprint (read-only SELECTs on the local instance only)
     Add-Type -AssemblyName System.Data
     . (Join-Path $here 'SqlSource.ps1')
+    . (Join-Path $here 'SyncLogic.ps1')
     $stmtLog = Join-Path $logDir ("statements-{0}.log" -f (Get-Date -Format 'yyyyMMdd'))
     $script:McLaborStatementLog = $stmtLog
     $isLocal = Test-McLaborLocalHost ([string]$settings.sqlServer)
@@ -149,6 +152,8 @@ try {
         Save-Result 'nothing-new' "unchanged since $($state.lastUploadAt)" @{ rows = $fp.rows }
         exit 0
     }
+    $settle = $null; $stillMoving = @()
+    $seenHash = $fp.hash      # what a rejection by the website is remembered under (the data as last seen on the server)
     if ($CheckOnly) { Log "CHECK ONLY: the data $(if ($state.fingerprint) { 'CHANGED since the last upload' } else { 'has never been uploaded by this job' }); nothing exported or uploaded."; Save-Result 'check-only' 'changed or never uploaded' @{ rows = $fp.rows }; exit 0 }
 
     # ------------------------------------------------------------ 4. export
@@ -171,39 +176,41 @@ try {
         Log "USING the reviewed export $($newManifest.export_id) ($('{0:n0}' -f $newManifest.row_total) rows, newest assignment $($newManifest.latest_activity)); not exporting again."
     }
     elseif (-not $Resend) {
-    # A server in use changes while it is read. An export is only kept when NO business table changed between the fingerprint before and the one after it; changes in the
-    # presence / activity tables (settings.json volatileTables) are accepted. Up to exportTries tries; then nothing is uploaded and the next scheduled run tries again.
-    # The fingerprint remembered after an upload is the one taken BEFORE the export, so whatever changed since then makes the next run export again.
-    $volatile = @($settings.volatileTables | ForEach-Object { [string]$_ }); $maxTries = [Math]::Max(1, [int]$settings.exportTries)
-    $exArgs = @('-OutDir', $expDir, '-SqlServer', [string]$settings.sqlServer, '-StatementLog', $stmtLog)
+    # A server in use changes while it is read. The export is read once in full; the tables whose fingerprint moved between the check before and the check after are then read
+    # again, alone, up to rereadTries times (SyncLogic.ps1). What is still moving after that is uploaded as last read: the next scheduled run picks up the rest. Nothing is deferred
+    # for a busy office any more. The website's safeguards (no going backwards, deletion cap, rebuild list, presence table) judge the upload exactly as before.
+    $volatile = @($settings.volatileTables | ForEach-Object { [string]$_ }); $maxRereads = [Math]::Max(0, [int]$settings.rereadTries)
+    $exArgs = @('-SqlServer', [string]$settings.sqlServer, '-StatementLog', $stmtLog)
     if (-not $isLocal) { $exArgs += @('-SqlCredential', [string]$settings.sqlCredential, '-ExpectMachine', $expectMachine) }
     if (-not $withholdOn) { $exArgs += '-IncludeWithheld' }
-    $fpA = $fp; $attempt = 0
-    while ($true) {
-        $attempt++
-        if ($attempt -gt 1) { Start-Sleep -Seconds 20; $fpA = Get-Fingerprint }
-        Log "The data changed (or was never uploaded): exporting the approved tables (try $attempt of $maxTries)."
-        $ex = Run-Child $exporter $exArgs
-        $folderLine = $ex.lines | Where-Object { $_ -like 'EXPORT COMPLETE:*' } | Select-Object -Last 1
-        if ($ex.code -ne 0 -or -not $folderLine) { throw "the export did not complete (see the lines above)" }
-        $newFolder = $folderLine.Substring('EXPORT COMPLETE:'.Length).Trim()
-        $newManifest = Get-Content (Join-Path $newFolder 'manifest.json') -Raw | ConvertFrom-Json
-        $fpB = Get-Fingerprint
-        $moved = @($fpA.map.Keys | Where-Object { $fpA.map[$_] -ne $fpB.map[$_] } | Sort-Object)
-        $business = @($moved | Where-Object { $_ -notin $volatile })
-        if (-not $business) {
-            if ($moved) { Log "NOTE: only presence / activity tables changed while the export ran ($($moved -join ', ')); the business tables were stable. Export kept." }
-            break
-        }
-        Log "The business data changed while it was being exported ($($business -join ', ')); this export is discarded."
-        if ($newFolder -like (Join-Path $expDir 'export-*')) { Remove-Item $newFolder -Recurse -Force -ErrorAction SilentlyContinue }
-        if ($attempt -ge $maxTries) {
-            Log "DEFERRED: the business tables kept changing during $maxTries exports. Nothing uploaded; the next scheduled run tries again."
-            Save-Result 'deferred' "business tables changed during $maxTries exports ($($business -join ', '))"
-            exit 0
-        }
+    $rereadDir = Join-Path $expDir 'reread'
+    if (Test-Path $rereadDir) { Remove-Item $rereadDir -Recurse -Force -ErrorAction SilentlyContinue }
+    Get-ChildItem $expDir -Directory -Filter 'export-*.partial' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue    # left by a run that was cut off (restart)
+    Log "The data changed (or was never uploaded): exporting the approved tables."
+    $ex = Run-Child $exporter (@('-OutDir', $expDir) + $exArgs)
+    $folderLine = $ex.lines | Where-Object { $_ -like 'EXPORT COMPLETE:*' } | Select-Object -Last 1
+    if ($ex.code -ne 0 -or -not $folderLine) { throw "the export did not complete (see the lines above)" }
+    $newFolder = $folderLine.Substring('EXPORT COMPLETE:'.Length).Trim()
+    $fpB = Get-Fingerprint
+    $settle = Invoke-McLaborSettle -Before $fp.map -After $fpB.map -Volatile $volatile -MaxRereads $maxRereads -Log { param($m) Log $m } -Fingerprint { $script:fpLast = Get-Fingerprint; $script:fpLast.map } -Reread {
+        param($tables)
+        $rx = Run-Child $exporter (@('-OutDir', $rereadDir, '-Tables', ($tables -join ',')) + $exArgs)
+        $line = $rx.lines | Where-Object { $_ -like 'EXPORT COMPLETE:*' } | Select-Object -Last 1
+        if ($rx.code -ne 0 -or -not $line) { throw "the re-read of $($tables -join ', ') did not complete (see the lines above)" }
+        $part = $line.Substring('EXPORT COMPLETE:'.Length).Trim()
+        [void](Merge-McLaborReread $newFolder $part ([string[]]$tables))
+        Remove-Item $part -Recurse -Force -ErrorAction SilentlyContinue
     }
-    $fp = $fpA
+    if (Test-Path $rereadDir) { Remove-Item $rereadDir -Recurse -Force -ErrorAction SilentlyContinue }
+    $newManifest = Get-Content (Join-Path $newFolder 'manifest.json') -Raw | ConvertFrom-Json
+    if ($settle.rounds -gt 0) { $fpB = $script:fpLast }
+    $stillMoving = @($settle.moving)
+    if ($settle.rounds -eq 0 -and $settle.settled) { if (-not $settle.exact) { Log 'NOTE: only presence / activity tables changed while the export ran; the business tables were stable.' } }
+    elseif ($settle.settled) { Log "SETTLED after $($settle.rounds) re-read(s) of $($settle.reread -join ', '): every business table is exported exactly as the server holds it." }
+    else { Log "STILL MOVING after $($settle.rounds) re-read(s): $($stillMoving -join ', '). Uploading what was read; the next scheduled run picks up the rest." }
+    # Remembered after the upload: the fingerprint of exactly what was exported. When a table could not be pinned down the job remembers none, so the next run exports again.
+    $seenHash = $fpB.hash
+    $fp = [pscustomobject]@{ hash = $(if ($settle.exact) { $fpB.hash } else { '' }); rows = $fpB.rows; tables = $fpB.tables; restore = $fpB.restore; map = $fpB.map }
     Log ("Export {0} complete: {1:n0} rows, newest assignment {2}." -f $newManifest.export_id, $newManifest.row_total, $newManifest.latest_activity)
     }
 
@@ -279,12 +286,12 @@ public static class McLaborCompare {
 
     # ------------------------------------------------------------ 5. upload (the website validates, loads in one transaction, caps deletions)
     Log "Uploading $($newManifest.export_id) to $($settings.url) ..."
-    $up = Run-Child $uploader @('-Url', [string]$settings.url, '-ExportFolder', $newFolder, '-KeyFile', [string]$settings.keyFile, '-Wait', '-WaitMinutes', [string]$settings.uploadWaitMinutes)
+    $up = Run-Child $uploader @('-Url', [string]$settings.url, '-ExportFolder', $newFolder, '-KeyFile', [string]$settings.keyFile, '-Wait', '-WaitMinutes', [string]$settings.uploadWaitMinutes, '-Retries', [string]$settings.uploadRetries)
     $okLine = $up.lines | Where-Object { $_ -like 'WEBSITE LOADED*' -or $_ -like 'WEBSITE UNCHANGED*' } | Select-Object -Last 1
     $rejLine = $up.lines | Where-Object { $_ -like 'WEBSITE REJECTED*' } | Select-Object -Last 1
     if ($rejLine) {
         $reason = ([string]$rejLine -replace '^WEBSITE REJECTED THE EXPORT \(([^)]*)\):\s*', '$1: ')
-        $state.rejectedFingerprint = $fp.hash; $state.rejectedAt = (Get-Date).ToString('s'); $state.rejectedExport = $newFolder; $state.rejectedReason = $reason.Substring(0, [Math]::Min(300, $reason.Length)); $state.url = $settings.url
+        $state.rejectedFingerprint = $seenHash; $state.rejectedAt = (Get-Date).ToString('s'); $state.rejectedExport = $newFolder; $state.rejectedReason = $reason.Substring(0, [Math]::Min(300, $reason.Length)); $state.url = $settings.url
         ($state | ConvertTo-Json -Depth 4) | Out-File -FilePath $stateFile -Encoding utf8
         Log "REJECTED BY THE WEBSITE (its own safeguards; its data was NOT changed): $reason"
         Save-Result 'rejected' $reason @{ export = $newManifest.export_id; exportFolder = $newFolder }
@@ -295,7 +302,7 @@ public static class McLaborCompare {
     $state.fingerprint = $(if ($UseExport) { '' } else { $fp.hash }); $state.rejectedFingerprint = $null; $state.rejectedExport = $null; $state.lastUploadAt = (Get-Date).ToString('s'); $state.lastExport = $newFolder; $state.url = $settings.url; $state.note = $okLine
     ($state | ConvertTo-Json -Depth 4) | Out-File -FilePath $stateFile -Encoding utf8
     Log "UPLOAD DONE: $okLine"
-    Save-Result 'uploaded' $okLine @{ rows = $newManifest.row_total; export = $newManifest.export_id; changedRows = $changedRows }
+    Save-Result 'uploaded' $okLine @{ rows = $newManifest.row_total; export = $newManifest.export_id; changedRows = $changedRows; rereads = $(if ($settle) { $settle.rounds } else { 0 }); stillMoving = @($stillMoving) }
     Remove-OldExports
     exit 0
 }
