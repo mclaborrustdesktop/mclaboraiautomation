@@ -537,8 +537,8 @@ print(json.dumps({
         for t, cols in src.items():
             assert not set(cols) & set(req.get(t, {})), (t, set(cols) & set(req.get(t, {})))
     for t in PENDING_TABLES:
-        assert f'"{t}"' not in spec_text, t                                 # the office sync never asks for them
-    assert "EmployeeBCreate" not in spec_text and "MailStateCityID" not in spec_text
+        assert f'"{t}"' in spec_text, t        # full mirror (owner's decision of 2026-12-29): the sync copies every table; still unmapped, so no screen reads them; before:                                 # the office sync never asks for them
+    assert "EmployeeBCreate" in spec_text and "MailStateCityID" in spec_text        # full mirror: every column travels; the required schema above still excludes them
     assert "CustomerContactSort" in req["tblCustomerContacts"] and "CustomerContactSort" in spec_text   # round 71: item I9 approved (Co Contacts Sort)
     assert "tblEmployeeImportCarriersFields" in req and "CustomerIsSetUp" in req["tblCustomer"] and "EmployeeContactCellCarrierID" in req["tblEmployeeContacts"]
 
