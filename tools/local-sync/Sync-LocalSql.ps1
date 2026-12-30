@@ -37,6 +37,7 @@ $sw = [Diagnostics.Stopwatch]::StartNew()
 # ---------------------------------------------------------------- settings, folders, log
 $settings = @{ url = 'https://frontend-production-f142ea42.up.railway.app'; keyFile = (Join-Path $env:LOCALAPPDATA 'MCLabor\upload-key.bin'); sqlServer = 'localhost,1433'; keepExports = 2; holdIfChangedRowsOver = -1; maxDeletePercent = 10; uploadWaitMinutes = 180
                withholdEmployeeContact = $true                                             # false (only after the owner approved it): the employee contact columns of withheld-columns.json are exported too
+               withholdSecrets = $true                                                     # false (only when the owner says so): SSN, bank account / routing number and passwords (held-columns.json) are exported too
                volatileTables = @('tblConcurrentOfficeStaff', 'tblOfficeStaffActivity')    # presence / activity: may change while an export runs
                rereadTries = 3                                                            # how often the tables that changed during an export are read again before uploading anyway
                uploadRetries = 3 }                                                        # how often a dropped connection is retried during the upload
@@ -105,8 +106,11 @@ try {
     $srcName = if ($isLocal) { 'the local McLabor data' } else { "the McLabor data on $expectMachine" }
     Log ("Source: {0}{1}. SELECT only; statement types are logged in {2}." -f $settings.sqlServer, $(if ($isLocal) { ' (this PC, Windows login)' } elseif ($settings.sqlLoginTemporary) { ' (TEMPORARY: login of the Access links, from Windows Credential Manager - switch with Set-SyncSource.ps1 -Login mclabor_web_sync)' } else { ' (read-only login from Windows Credential Manager)' }), (Split-Path -Leaf $stmtLog))
     $withholdOn = -not ($settings.withholdEmployeeContact -is [bool] -and $settings.withholdEmployeeContact -eq $false)
-    $withheld = Get-McLaborWithheld (Join-Path $here 'withheld-columns.json') $withholdOn
-    Log $(if ($withholdOn) { "Employee contact columns are WITHHELD (read as NULL, never exported): $(($withheld.Values | ForEach-Object { $_.Count } | Measure-Object -Sum).Sum) column(s)." } else { 'Employee contact columns are EXPORTED (settings.json withholdEmployeeContact = false).' })
+    $secretsHeld = -not ($settings.withholdSecrets -is [bool] -and $settings.withholdSecrets -eq $false)
+    $heldMap = Get-McLaborWithheld (Join-Path $here 'held-columns.json') $secretsHeld
+    $withheld = Join-McLaborWithheld (Get-McLaborWithheld (Join-Path $here 'withheld-columns.json') $withholdOn) $heldMap
+    Log $(if ($secretsHeld) { "SSN, bank account / routing number and passwords are HELD (read as NULL, never exported): $(($heldMap.Values | ForEach-Object { $_.Count } | Measure-Object -Sum).Sum) column(s)." } else { 'SSN, bank account / routing number and passwords are EXPORTED (settings.json withholdSecrets = false).' })
+    Log $(if ($withholdOn) { "Employee contact columns are WITHHELD (read as NULL, never exported)." } else { 'Employee contact columns are EXPORTED (settings.json withholdEmployeeContact = false).' })
     function Get-Fingerprint {
         # SqlSource.ps1 opens the connection (local instance, or an approved server with the login from Windows Credential Manager) and lets only one plain SELECT through
         $cn = Open-McLaborSql -SqlServer ([string]$settings.sqlServer) -CredentialTarget ([string]$settings.sqlCredential) -AppName 'MCLaborSync-check'
@@ -183,6 +187,7 @@ try {
     $exArgs = @('-SqlServer', [string]$settings.sqlServer, '-StatementLog', $stmtLog)
     if (-not $isLocal) { $exArgs += @('-SqlCredential', [string]$settings.sqlCredential, '-ExpectMachine', $expectMachine) }
     if (-not $withholdOn) { $exArgs += '-IncludeWithheld' }
+    if (-not $secretsHeld) { $exArgs += '-IncludeHeld' }
     $rereadDir = Join-Path $expDir 'reread'
     if (Test-Path $rereadDir) { Remove-Item $rereadDir -Recurse -Force -ErrorAction SilentlyContinue }
     Get-ChildItem $expDir -Directory -Filter 'export-*.partial' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue    # left by a run that was cut off (restart)

@@ -158,12 +158,13 @@ def upsert_rows(engine, table: str, rows: list[dict[str, Any]]) -> int:
     insert = {"postgresql": pg_insert, "sqlite": sqlite_insert}.get(engine.dialect.name)
     if insert is None:  # pragma: no cover - the mirror is PostgreSQL (SQLite for tests)
         raise RuntimeError(f"unsupported mirror database: {engine.dialect.name}")
-    per_stmt = max(1, 30000 // max(1, len(cols)))  # bound-parameter limits (SQLite 32,766; PostgreSQL 65,535)
+    # ONE single-row statement, executed for every row of the batch (the driver's executemany): it is compiled once and cached per table. The former
+    # multi-row VALUES statement was built and compiled again for every few rows, which made a table of 250 columns (the full mirror) take most of the load's time.
+    stmt = insert(t)
+    others = [c for c in cols if c != pk]
+    stmt = stmt.on_conflict_do_update(index_elements=[pk], set_={c: stmt.excluded[c] for c in others}) if others else stmt.on_conflict_do_nothing(index_elements=[pk])
     with engine.begin() as conn:
-        for i in range(0, len(full), per_stmt):
-            stmt = insert(t).values(full[i:i + per_stmt])
-            stmt = stmt.on_conflict_do_update(index_elements=[pk], set_={c: stmt.excluded[c] for c in cols if c != pk})
-            conn.execute(stmt)
+        conn.execute(stmt, full)
     return len(full)
 
 

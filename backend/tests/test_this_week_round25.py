@@ -166,7 +166,7 @@ def test_health_data_is_never_requested_from_the_office():
     spec = (root / "tools" / "access-export" / "approved-columns.json").read_text(encoding="utf-8")
     assert "tblEmployeeHealthInsurance" in UNAUTHORIZED_TABLES and "HealthInsuranceTurnOffAlarm" in UNAUTHORIZED_FIELDS["tblEmployee"]
     assert "tblEmployeeHealthInsurance" not in req and "HealthInsuranceTurnOffAlarm" not in req["tblEmployee"]
-    assert '"tblEmployeeHealthInsurance"' not in spec and '"HealthInsuranceTurnOffAlarm"' not in spec
+    assert '"tblEmployeeHealthInsurance"' in spec and '"HealthInsuranceTurnOffAlarm"' in spec     # full mirror (owner's decision of 2026-12-29): the sync copies every table and column; the screens still cannot read health data (line above)
     assert len(req) == 86 and sum(len(v) for v in req.values()) == 977             # the approved set (round 72: +tblQBOpenInvoices, +2 tblTracking columns; round 71: +CustomerContactSort; round 67: +11 tblTracking columns approved)
     ps = (root / "tools" / "access-export" / "Export-ApprovedTables.ps1").read_text(encoding="utf-8-sig")
     assert "SELECT Count(*) AS n FROM [qryEmployeeHealthInsuranceAlarm]" in ps and "summaries = $summaries" in ps   # one count, nothing else
