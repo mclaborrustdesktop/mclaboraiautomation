@@ -41,12 +41,12 @@ def test_readers_see_the_old_data_until_the_commit_and_the_old_data_after_a_roll
     seen_during_load: dict = {}
     real_reconcile = uploadsync.reconcile_counts
 
-    def spy(rep, eng):
+    def spy(rep, eng, tables=None):
         # the whole new export has been applied inside the transaction here; an independent reader must still see only the old dataset
         seen_during_load["row"] = _first_employee_value(reader)
         seen_during_load["counts"] = _mirror_counts(reader)
         seen_during_load["applied_in_txn"] = _first_employee_value_in(eng)
-        return real_reconcile(rep, eng)
+        return real_reconcile(rep, eng, tables)
 
     def _first_employee_value_in(eng):          # the loader's own transaction does see the new value (proves the new data really was applied)
         pk = syncspec.primary_key("tblEmployee")
@@ -69,7 +69,7 @@ def test_readers_see_the_old_data_until_the_commit_and_the_old_data_after_a_roll
     eid2, _ = _upload(client, folder2)
     seen2: dict = {}
 
-    def failing(rep, eng):
+    def failing(rep, eng, tables=None):
         seen2["during"] = _first_employee_value(reader)
         return ["tblEmployee: forced post-load failure for the test"]
 

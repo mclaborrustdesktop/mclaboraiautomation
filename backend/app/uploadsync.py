@@ -42,6 +42,9 @@ TABLE_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,60}$")
 LOCK_FAILURES = 10          # wrong keys from one address ...
 LOCK_WINDOW_MIN = 15        # ... within this many minutes lock that address for the same time
 PROCESSING_STALE_MIN = 480  # a processing lock older than this is considered dead (8 h: the first load of the full mirror rewrites every row and may run for hours)
+# A load is one long transaction of many small requests. The website's searches are limited to 20 seconds per statement (database.py); a load gets its own,
+# longer limit for its own transaction only (SET LOCAL), so one slow request can no longer undo a whole load. Searches keep their 20 seconds.
+LOAD_STATEMENT_TIMEOUT_S = 900
 
 
 class UploadLog(AuthBase):
@@ -98,7 +101,24 @@ def record(ip: str | None, action: str, outcome: str, export_id: str | None = No
     (log.warning if outcome != "ok" else log.info)("upload %s %s %s %s %s %s", action, outcome, ip, export_id or "-", table or "-", detail or "")
 
 
-def save_state_snapshot(path: Path, export_id: str | None) -> bool:
+def _snapshot_key(lane: str) -> str:
+    """One remembered state per lane: the core lane keeps the row it always had (the environment's name); the extra lane has its own."""
+    return settings.environment if lane == syncspec.CORE else ("x:" + settings.environment)[:12]
+
+
+def lane_state(lane: str) -> dict[str, Any] | None:
+    """Which export a lane's remembered state belongs to and when it was saved (never the state itself)."""
+    try:
+        _ensure_table()
+        with _session() as s:
+            row = s.execute(select(SyncStateSnapshot.export_id, SyncStateSnapshot.saved_at, SyncStateSnapshot.size)
+                            .where(SyncStateSnapshot.environment == _snapshot_key(lane))).first()
+        return {"export_id": row[0], "saved_at": row[1], "state_bytes": row[2]} if row else None
+    except Exception:  # noqa: BLE001 - an extra line of a status answer must never fail it
+        return None
+
+
+def save_state_snapshot(path: Path, export_id: str | None, lane: str = syncspec.CORE) -> bool:
     """Keep a copy of the committed state.db in the database (survives deploys). Never fails a load: a problem is logged."""
     try:
         _ensure_table()
@@ -112,7 +132,7 @@ def save_state_snapshot(path: Path, export_id: str | None) -> bool:
         parts.append(z.flush())
         comp = b"".join(parts); parts = []
         with _session() as s:
-            row = s.get(SyncStateSnapshot, settings.environment) or SyncStateSnapshot(environment=settings.environment)
+            row = s.get(SyncStateSnapshot, _snapshot_key(lane)) or SyncStateSnapshot(environment=_snapshot_key(lane))
             row.export_id, row.saved_at, row.sha256, row.size, row.data = export_id, datetime.utcnow(), sha.hexdigest(), size, comp
             s.add(row)
             s.commit()
@@ -124,7 +144,7 @@ def save_state_snapshot(path: Path, export_id: str | None) -> bool:
         return False
 
 
-def restore_state_snapshot(path: Path) -> str | None:
+def restore_state_snapshot(path: Path, lane: str = syncspec.CORE) -> str | None:
     """state.db is missing (a new container after a deploy): put back the copy from the database, if there is one and it is intact.
     Returns the export id the restored state belongs to, or None."""
     if path.exists():
@@ -132,7 +152,7 @@ def restore_state_snapshot(path: Path) -> str | None:
     try:
         _ensure_table()
         with _session() as s:
-            row = s.get(SyncStateSnapshot, settings.environment)
+            row = s.get(SyncStateSnapshot, _snapshot_key(lane))
             if row is None:
                 return None
             data, want_sha, want_size, export_id = row.data, row.sha256, row.size, row.export_id
@@ -312,12 +332,13 @@ def accept_manifest(export_id: str, manifest: dict[str, Any]) -> dict[str, Any]:
 _lock = threading.Lock()
 
 
-def _lock_file() -> Path:
-    return upload_dir() / "processing.lock"
+def _lock_file(lane: str = syncspec.CORE) -> Path:
+    return upload_dir() / ("processing.lock" if lane == syncspec.CORE else f"processing-{lane}.lock")
 
 
-def _take_processing_lock(export_id: str) -> bool:
-    lf = _lock_file()
+def _take_processing_lock(export_id: str, lane: str = syncspec.CORE) -> bool:
+    """One load at a time PER LANE: a long load of the extra tables never makes a core upload wait."""
+    lf = _lock_file(lane)
     with _lock:
         if lf.exists():
             try:
@@ -331,8 +352,8 @@ def _take_processing_lock(export_id: str) -> bool:
         return True
 
 
-def _release_processing_lock() -> None:
-    _lock_file().unlink(missing_ok=True)
+def _release_processing_lock(lane: str = syncspec.CORE) -> None:
+    _lock_file(lane).unlink(missing_ok=True)
 
 
 def process(export_id: str, engine=None) -> dict[str, Any]:
@@ -345,14 +366,19 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
     st = read_status(export_id) or {}
     if st.get("state") != "validated":
         raise ValueError(f"upload {export_id} is {st.get('state') or 'unknown'}, not validated")
-    if not _take_processing_lock(export_id):
-        raise ValueError("another upload is being processed; try again in a few minutes")
-    _write_status(folder, state="processing", started_at=datetime.utcnow().isoformat(timespec="seconds"))
-    # AR-only snapshot: isolated upsert into the AR tables; never reads, writes or deletes the core 33-table mirror.
     try:
         _manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001
         _manifest = {}
+    try:
+        lane = syncspec.CORE if arupload.is_aux_manifest(_manifest) else syncspec.manifest_lane(_manifest)
+    except ValueError:
+        lane = syncspec.CORE
+    extra = lane == syncspec.EXTRA
+    if not _take_processing_lock(export_id, lane):
+        raise ValueError("another upload is being processed; try again in a few minutes")
+    _write_status(folder, state="processing", lane=lane, started_at=datetime.utcnow().isoformat(timespec="seconds"))
+    # AR-only snapshot: isolated upsert into the AR tables; never reads, writes or deletes the core 33-table mirror.
     if arupload.is_aux_manifest(_manifest):
         try:
             rep = arupload.load(engine or app_engine, folder, _manifest)
@@ -370,14 +396,15 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
             _prune(keep=10)
     from . import syncstage
 
-    real_state = upload_dir() / "state.db"
+    real_state = upload_dir() / ("state-extra.db" if extra else "state.db")      # each lane remembers its own tables
     work_state = upload_dir() / f"state-{export_id}.work.db"      # the agent's remembered state of THIS load; it replaces the real one only after the commit
-    restore_state_snapshot(real_state)                           # a deploy empties SYNC_UPLOAD_DIR: take the copy kept in the database
+    restore_state_snapshot(real_state, lane)                     # a deploy empties SYNC_UPLOAD_DIR: take the copy kept in the database
     if real_state.exists():
         shutil.copyfile(real_state, work_state)
     state = syncagent.State(work_state)
     mirror_engine = engine or app_engine
-    target = syncagent.DirectTarget(engine=mirror_engine)
+    target_cls = syncagent.QuietTarget if extra else syncagent.DirectTarget      # the extra lane writes no entry in the run history (the banner's "last updated")
+    target = target_cls(engine=mirror_engine)
     source = None
     conn = None
     committed = False
@@ -388,7 +415,8 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
         # ---- gate 1: pre-flight on the staged export. Nothing has been written to the mirror yet.
         from . import syncmirror as _sm
 
-        problems = syncstage.preflight(source, _sm.row_counts(mirror_engine), state.get_meta("last_latest_activity"))
+        carried = set(source.spec)                                # the tables this export carries: the only ones this load reads, writes, counts or deletes from
+        problems = syncstage.preflight(source, _sm.row_counts(mirror_engine, carried), state.get_meta("last_latest_activity"))
         stop = syncstage.blocking(problems, export_id)
         if stop:
             record(None, "process", "rejected", export_id, detail="; ".join(stop[:10]))
@@ -402,22 +430,28 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
             record(None, "override", "ok", export_id, detail=f"accepted by {auth['authorized_by']}: {auth['reason']} | problems accepted: " + "; ".join(soft_accepted)[:600])
         # ---- gate 2: the load runs in ONE transaction; the mirror changes only if the post-load checks pass
         load_started = datetime.utcnow() - timedelta(seconds=2)
+        first_time = [t for t in source.spec if not state.knows(t)]   # tables this lane's state has never loaded (a batch of the extra lane's first load)
         conn = mirror_engine.connect()
         tx = conn.begin()
-        txt = syncagent.DirectTarget(engine=syncstage.TxEngine(conn))
+        if conn.dialect.name == "postgresql":
+            conn.exec_driver_sql(f"SET LOCAL statement_timeout = {int(LOAD_STATEMENT_TIMEOUT_S) * 1000}")     # this transaction only
+        txt = target_cls(engine=syncstage.TxEngine(conn))
         rep = syncagent.run(source, txt, state, allow_mass_delete=bool(soft_accepted))
-        if rep["mode"] == "full":
-            # A fresh state cannot know what disappeared since the mirror was last loaded; the export is complete by
-            # construction, so anything in the mirror that is not in the export is removed now.
-            removed = _delete_rows_missing_from_export(source, txt, rep)
+        # A fresh state cannot know what disappeared since the mirror was last loaded; every table in an export is complete by
+        # construction, so anything in the mirror that is not in the export is removed now: all tables of a full run, and in the
+        # extra lane every table that is loaded for the first time.
+        complete = list(source.spec) if rep["mode"] == "full" else (first_time if extra else [])
+        if complete:
+            removed = _delete_rows_missing_from_export(source, txt, rep, complete, record_run=not extra)
             rep["deleted"] += removed
-        post = reconcile_counts(rep, syncstage.TxEngine(conn))
+        post = reconcile_counts(rep, syncstage.TxEngine(conn), carried)
         if rep.get("skipped_deletions") and not soft_accepted:
             post.append(f"{rep['skipped_deletions']} deletion(s) were held back as implausible (unexpected deletions)")
         if post:
             tx.rollback()
             tx = None
-            _fail_runs_since(load_started, "rolled back after validation: " + "; ".join(post[:3]))
+            if not extra:
+                _fail_runs_since(load_started, "rolled back after validation: " + "; ".join(post[:3]))
             record(None, "process", "rejected", export_id, detail="post-load validation: " + "; ".join(post[:10]))
             return _write_status(folder, state="rejected", finished_at=datetime.utcnow().isoformat(timespec="seconds"), phase="post-load",
                                  error="The export failed validation after a trial load and was rolled back; the website keeps its current data: " + " | ".join(post[:6])[:600],
@@ -436,7 +470,8 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
         try:   # single numbers the office computed instead of sending the records (e.g. the Health Ins alarm count)
             from . import webstore
 
-            webstore.set_summaries(source.manifest.get("summaries"), f"{source.label} / {source.export_id}")
+            if not extra:
+                webstore.set_summaries(source.manifest.get("summaries"), f"{source.label} / {source.export_id}")
         except Exception as exc:  # noqa: BLE001 - a summary must never fail a data load
             record(None, "process", "warning", export_id, detail=f"summaries not stored: {type(exc).__name__}: {exc}")
         search_service.clear_result_cache()
@@ -447,13 +482,13 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
         try:
             os.replace(work_state, real_state)
             state_kept = True
-            save_state_snapshot(real_state, export_id)
+            save_state_snapshot(real_state, export_id, lane)
         except OSError as exc:
             log.warning("upload state: the remembered state could not be kept: %s", exc)
-        final = _write_status(folder, state="done", finished_at=datetime.utcnow().isoformat(timespec="seconds"), mode=rep["mode"], tables=rep["tables"],
+        final = _write_status(folder, state="done", lane=lane, finished_at=datetime.utcnow().isoformat(timespec="seconds"), mode=rep["mode"], tables=rep["tables"],
                               upserted=rep["upserted"], deleted=rep["deleted"], unchanged=rep["unchanged"], source_rows=rep["source_rows"],
                               seconds=rep["seconds"], warnings=rep["warnings"], integrity_problems=rep["integrity_problems"])
-        record(None, "process", "ok", export_id, detail=f"{rep['mode']}: {rep['upserted']} upserted, {rep['deleted']} deleted, {rep['unchanged']} unchanged, {rep['seconds']:.0f} s")
+        record(None, "process", "ok", export_id, detail=f"{lane} lane, {rep['tables']} table(s), {rep['mode']}: {rep['upserted']} upserted, {rep['deleted']} deleted, {rep['unchanged']} unchanged, {rep['seconds']:.0f} s")
         return final
     except syncagent.NothingNew as exc:
         record(None, "process", "ok", export_id, detail=f"nothing new: {exc}")
@@ -479,14 +514,14 @@ def process(export_id: str, engine=None) -> dict[str, Any]:
         try:   # the remembered state follows the mirror: kept only when the load was committed (or nothing new was found)
             if committed and not state_kept:                   # (normally already done before "done" was reported)
                 os.replace(work_state, real_state)
-                save_state_snapshot(real_state, export_id)       # ... and keep a copy in the database, so the next deploy does not force a full reload
+                save_state_snapshot(real_state, export_id, lane)  # ... and keep a copy in the database, so the next deploy does not force a full reload
             elif not committed:
                 work_state.unlink(missing_ok=True)
         except OSError:
             pass
         if source is not None:
             source.close()
-        _release_processing_lock()
+        _release_processing_lock(lane)
         _prune(keep=10)
 
 
@@ -499,27 +534,33 @@ def _fail_runs_since(since: datetime, why: str) -> None:
             syncmirror.finish_run(r["id"], "failed", error=why[:480])
 
 
-def reconcile_counts(rep: dict, engine) -> list[str]:
-    """Row counts of what the export said (per table) against the mirror after the load; [] = every table matches."""
+def reconcile_counts(rep: dict, engine, tables=None) -> list[str]:
+    """Row counts of what the export said (per table) against the mirror after the load; [] = every table matches.
+    ``tables``: the tables the export carried (the other lane's tables are not this load's business)."""
     from . import syncagent, syncmirror
 
     try:
-        return syncagent.compare_counts(rep, {"counts": syncmirror.row_counts(engine)})
+        return syncagent.compare_counts(rep, {"counts": syncmirror.row_counts(engine, tables)})
     except Exception as exc:  # noqa: BLE001 - the check must never fail a data load
         return [f"the count check itself failed: {type(exc).__name__}: {str(exc)[:120]}"]
 
 
-def _delete_rows_missing_from_export(source, target, rep: dict[str, Any]) -> int:
+def _delete_rows_missing_from_export(source, target, rep: dict[str, Any], tables: list[str] | None = None, record_run: bool = True) -> int:
     from sqlalchemy import select, text
 
     from . import syncmirror
 
     removed = 0
     md = syncspec.mirror_metadata()
-    run_id = syncmirror.start_run("incremental", source.label, "website-upload", allow_mass_delete=False,
-                                  mirror_rows=sum(max(0, n) for n in syncmirror.row_counts(target.engine).values()))
+    spec = getattr(source, "spec", None) or syncspec.approved_tables()
+    names = [t for t in spec if tables is None or t in tables]
+    run_id = None
+    if record_run:
+        run_id = syncmirror.start_run("incremental", source.label, "website-upload", allow_mass_delete=False,
+                                      mirror_rows=sum(max(0, n) for n in syncmirror.row_counts(target.engine, set(spec)).values()))
     try:
-        for table, cols in syncspec.approved_tables().items():
+        for table in names:
+            cols = spec[table]
             pk = syncspec.primary_key(table)
             keep: set[int] = set()
             for page in source.read(table, cols):
@@ -529,9 +570,11 @@ def _delete_rows_missing_from_export(source, target, rep: dict[str, Any]) -> int
             gone = sorted(have - keep)
             for i in range(0, len(gone), syncmirror.BATCH_MAX):
                 removed += target.delete(run_id, table, gone[i:i + syncmirror.BATCH_MAX])
-        syncmirror.finish_run(run_id, "success", tables=rep["tables"], upserted=0, deleted=removed, source_rows=rep["source_rows"])
+        if run_id is not None:
+            syncmirror.finish_run(run_id, "success", tables=rep["tables"], upserted=0, deleted=removed, source_rows=rep["source_rows"])
     except Exception as exc:  # noqa: BLE001
-        syncmirror.finish_run(run_id, "failed", error=f"completeness deletion: {exc}")
+        if run_id is not None:
+            syncmirror.finish_run(run_id, "failed", error=f"completeness deletion: {exc}")
         raise
     return removed
 

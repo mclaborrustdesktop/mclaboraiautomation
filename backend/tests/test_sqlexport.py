@@ -16,7 +16,7 @@ def test_the_sql_export_has_the_manifest_the_gates_need(source_url, tmp_path, mo
     m = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     assert m["format"] == "mclabor-access-export/1" and m["server_name"] == "LIVE-HOST" and m["server_reported"] == "sqlite (given)" and m["partial"] is False
     assert (tmp_path / "out" / "latest.txt").read_text() == folder.name
-    assert m["row_total"] == sum(t["rows"] for t in m["tables"].values()) and set(m["tables"]) == set(__import__("app.syncspec", fromlist=["x"]).approved_tables())
+    assert m["row_total"] == sum(t["rows"] for t in m["tables"].values()) and set(m["tables"]) == set(__import__("app.syncspec", fromlist=["x"]).lane_tables("core"))
     src = syncagent.ExportSource(folder, max_age_hours=36)                         # the loader accepts it
     problems = syncstage.preflight(src, {}, None)
     assert [p for p in problems if p.kind == syncstage.HARD] == [], problems

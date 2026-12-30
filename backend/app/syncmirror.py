@@ -27,6 +27,10 @@ from .webauth import AuthBase, _session
 
 log = logging.getLogger("mclabor.sync")
 BATCH_MAX = 5000
+# Rows sent to the database in ONE request. 2026-12-29: a request of 1,000 wide rows ran into the 20-second statement limit in production and the whole load was
+# rolled back. A request of 100 rows is a tenth of that work; a slow one is logged so it is seen before it becomes a failure.
+UPSERT_CHUNK = 100
+SLOW_CHUNK_SECONDS = 5.0
 
 
 class SyncRun(AuthBase):
@@ -163,8 +167,15 @@ def upsert_rows(engine, table: str, rows: list[dict[str, Any]]) -> int:
     stmt = insert(t)
     others = [c for c in cols if c != pk]
     stmt = stmt.on_conflict_do_update(index_elements=[pk], set_={c: stmt.excluded[c] for c in others}) if others else stmt.on_conflict_do_nothing(index_elements=[pk])
+    import time as _time
+
     with engine.begin() as conn:
-        conn.execute(stmt, full)
+        for i in range(0, len(full), UPSERT_CHUNK):
+            t0 = _time.perf_counter()
+            conn.execute(stmt, full[i:i + UPSERT_CHUNK])
+            took = _time.perf_counter() - t0
+            if took > SLOW_CHUNK_SECONDS:
+                log.warning("mirror: a request of %d rows into %s (%d columns) took %.1f s", len(full[i:i + UPSERT_CHUNK]), table, len(cols), took)
     return len(full)
 
 
@@ -205,13 +216,16 @@ def _check_delete_budget(run_id: int, requested: int) -> None:
                                     "The mirror was left as it is. Check the office database; rerun the agent with --allow-mass-delete if this is right.")
 
 
-def row_counts(engine) -> dict[str, int]:
+def row_counts(engine, tables=None) -> dict[str, int]:
+    """Rows per mirror table; ``tables`` limits the count to those tables (a load only needs the ones it carries)."""
     from sqlalchemy import func
 
     md = syncspec.mirror_metadata()
     out = {}
     with engine.connect() as conn:
         for t in md.sorted_tables:
+            if tables is not None and t.name not in tables:
+                continue
             try:
                 out[t.name] = int(conn.execute(select(func.count()).select_from(t)).scalar_one())
             except Exception:  # noqa: BLE001 - table not created yet

@@ -40,7 +40,8 @@ $settings = @{ url = 'https://frontend-production-f142ea42.up.railway.app'; keyF
                withholdSecrets = $true                                                     # false (only when the owner says so): SSN, bank account / routing number and passwords (held-columns.json) are exported too
                volatileTables = @('tblConcurrentOfficeStaff', 'tblOfficeStaffActivity')    # presence / activity: may change while an export runs
                rereadTries = 3                                                            # how often the tables that changed during an export are read again before uploading anyway
-               uploadRetries = 3 }                                                        # how often a dropped connection is retried during the upload
+               uploadRetries = 3                                                          # how often a dropped connection is retried during the upload
+               extraLane = 'off' }                                                        # 'on': after each run, the tables the screens do not read yet are kept current too (Sync-ExtraTables.ps1, on its own)
 $sf = Join-Path $AppDir 'settings.json'
 if (Test-Path $sf) { $j = Get-Content $sf -Raw | ConvertFrom-Json; foreach ($p in $j.PSObject.Properties) { $settings[$p.Name] = $p.Value } }
 if ($Url) { $settings.url = $Url }
@@ -322,4 +323,12 @@ finally {
     try { Log ("---- sync run ends after {0:n0} s" -f $sw.Elapsed.TotalSeconds) } catch { }
     try { $mutex.ReleaseMutex() } catch { }
     $mutex.Dispose()
+    # The extra lane (the tables the screens do not read yet) runs AFTER this run, as its own process with its own lock, log and result file: whatever happens there,
+    # this run's result stands and the next run of this job starts on time.
+    try {
+        $extraJob = Join-Path $here 'Sync-ExtraTables.ps1'
+        if ([string]$settings.extraLane -eq 'on' -and (Test-Path $extraJob) -and -not (Test-Path (Join-Path $AppDir 'PAUSED'))) {
+            Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', "`"$extraJob`"", '-AppDir', "`"$AppDir`"") | Out-Null
+        }
+    } catch { }
 }

@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from .. import models as m
 from .. import search as search_service
 from .. import syncmirror
+from .. import syncspec
 from ..config import settings
 from ..database import engine
 from ..security import get_current_user, require_admin
@@ -130,7 +131,7 @@ def counts():
     """Row count per mirror table and the source of the last successful run: what the office agent compares its own
     source counts with after a run (reconciliation). Counts only, never a row."""
     last = syncmirror.recent_runs(1)
-    return {"environment": settings.environment, "counts": syncmirror.row_counts(engine),
+    return {"environment": settings.environment, "counts": syncmirror.row_counts(engine), "extra_lane": uploadsync.lane_state(syncspec.EXTRA),
             "last_run": {"status": last[0]["status"], "source": last[0]["source"], "finished_at": last[0]["finished_at"]} if last else None}
 
 

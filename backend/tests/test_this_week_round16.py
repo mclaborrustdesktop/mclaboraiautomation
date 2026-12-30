@@ -531,14 +531,18 @@ print(json.dumps({
     assert out["approved_still_mapped"]                                   # everything approved earlier keeps working
     from app.config import PENDING_FIELDS, PENDING_TABLES, UNAUTHORIZED_FIELDS
     req = json.loads((backend / "app" / "_data" / "required_schema.json").read_text(encoding="utf-8"))["tables"]
-    spec_text = (backend.parent / "tools" / "access-export" / "approved-columns.json").read_text(encoding="utf-8")
+    spec_text = (backend.parent / "tools" / "local-sync" / "extra-columns.json").read_text(encoding="utf-8")       # two lanes (2026-12-30): the tables the screens do not read travel on the extra lane
+    core_text = (backend.parent / "tools" / "access-export" / "approved-columns.json").read_text(encoding="utf-8")
+    mirror_text = (backend.parent / "tools" / "prod-check" / "mirror_schema.json").read_text(encoding="utf-8")
+    spec_text = core_text + spec_text                                     # what the office sends, on either lane
     assert "tblCustomerPermits" not in req and not set(PENDING_TABLES) & set(req)
     for src in (PENDING_FIELDS, UNAUTHORIZED_FIELDS):
         for t, cols in src.items():
             assert not set(cols) & set(req.get(t, {})), (t, set(cols) & set(req.get(t, {})))
     for t in PENDING_TABLES:
         assert f'"{t}"' in spec_text, t        # full mirror (owner's decision of 2026-12-29): the sync copies every table; still unmapped, so no screen reads them; before:                                 # the office sync never asks for them
-    assert "EmployeeBCreate" in spec_text and "MailStateCityID" in spec_text        # full mirror: every column travels; the required schema above still excludes them
+    for col in ("EmployeeBCreate", "MailStateCityID"):                              # columns of core tables beyond the approved ones: part of the mirror, not sent until that table is widened
+        assert col in mirror_text and col not in core_text
     assert "CustomerContactSort" in req["tblCustomerContacts"] and "CustomerContactSort" in spec_text   # round 71: item I9 approved (Co Contacts Sort)
     assert "tblEmployeeImportCarriersFields" in req and "CustomerIsSetUp" in req["tblCustomer"] and "EmployeeContactCellCarrierID" in req["tblEmployeeContacts"]
 
