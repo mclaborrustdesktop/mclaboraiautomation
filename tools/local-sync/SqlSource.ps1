@@ -43,10 +43,43 @@ public static class McLaborCred {
 "@
 }
 
+# Runs while NOBODY is signed in (task registered without a Windows password) cannot open Windows Credential Manager. For those runs a second copy of the
+# login may be kept in <AppDir>\sql-login.bin: encrypted by Windows for THIS PC (the same way as the upload key) and readable only by this Windows account,
+# SYSTEM and the administrators of this PC. Enable-SignedOutSync.ps1 writes it; it is never printed or logged.
+$script:McLaborLoginFile = Join-Path (Split-Path -Parent $PSScriptRoot) 'sql-login.bin'
+$script:McLaborLoginEntropy = [Text.Encoding]::UTF8.GetBytes('MCLaborSync sql login file v1')
+Add-Type -AssemblyName System.Security
+
+function Save-McLaborSqlLoginFile([string]$Target, [string]$File = $script:McLaborLoginFile) {
+    $u = $null; $p = $null
+    if (-not [McLaborCred]::Read($Target, [ref]$u, [ref]$p)) { throw "No login named '$Target' is stored in Windows Credential Manager for this Windows account; nothing written." }
+    $b = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($p)
+    try { $plain = [Text.Encoding]::UTF8.GetBytes(($Target, $u, [Runtime.InteropServices.Marshal]::PtrToStringBSTR($b)) -join [char]0) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b) }
+    try { $enc = [Security.Cryptography.ProtectedData]::Protect($plain, $script:McLaborLoginEntropy, 'LocalMachine') } finally { [Array]::Clear($plain, 0, $plain.Length) }
+    [IO.File]::WriteAllBytes($File, $enc)
+    $me = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    & icacls.exe $File /inheritance:r /grant:r "*${me}:(M)" '*S-1-5-18:(F)' '*S-1-5-32-544:(F)' | Out-Null
+    if ($LASTEXITCODE -ne 0) { Remove-Item -LiteralPath $File -Force; throw "Could not restrict who may read $File; the file was removed again." }
+}
+
+function Read-McLaborSqlLoginFile([string]$Target, [string]$File = $script:McLaborLoginFile) {
+    if (-not (Test-Path -LiteralPath $File)) { return $null }
+    $plain = [Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($File), $script:McLaborLoginEntropy, 'LocalMachine')
+    try { $parts = [Text.Encoding]::UTF8.GetString($plain) -split [char]0, 3 } finally { [Array]::Clear($plain, 0, $plain.Length) }
+    if ($parts.Count -ne 3 -or $parts[0] -ne $Target) { return $null }
+    $s = New-Object Security.SecureString; foreach ($ch in $parts[2].ToCharArray()) { $s.AppendChar($ch) }; $s.MakeReadOnly(); $parts[2] = $null
+    return (New-Object System.Data.SqlClient.SqlCredential($parts[1], $s))
+}
+
 function Get-McLaborSqlCredential([string]$Target) {
     $u = $null; $p = $null
-    if (-not [McLaborCred]::Read($Target, [ref]$u, [ref]$p)) { throw "No login named '$Target' is stored in Windows Credential Manager for this Windows account (Set-SyncSource.ps1 stores it)." }
-    return (New-Object System.Data.SqlClient.SqlCredential($u, $p))
+    if ([McLaborCred]::Read($Target, [ref]$u, [ref]$p)) { return (New-Object System.Data.SqlClient.SqlCredential($u, $p)) }
+    $c = Read-McLaborSqlLoginFile $Target
+    if ($c) {
+        if ($script:McLaborStatementLog) { try { Add-Content -Path $script:McLaborStatementLog -Encoding UTF8 -Value ("{0} login: Windows Credential Manager is not available in this session (nobody signed in); the protected login file was used" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')) } catch { } }
+        return $c
+    }
+    throw "No login named '$Target' is stored in Windows Credential Manager for this Windows account (Set-SyncSource.ps1 stores it), and there is no protected login file for runs without a sign-in (Enable-SignedOutSync.ps1 writes it)."
 }
 
 function Test-McLaborLocalHost([string]$SqlServer) {

@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $bin = Join-Path $AppDir 'app'
 New-Item -ItemType Directory -Force $bin, (Join-Path $AppDir 'logs'), (Join-Path $AppDir 'exports') | Out-Null
-foreach ($f in 'Sync-LocalSql.ps1', 'Export-FromLocalSql.ps1', 'SqlSource.ps1', 'SyncLogic.ps1', 'Set-SyncSource.ps1', 'withheld-columns.json', 'Upload-Export.ps1', 'approved-columns.json', 'Pause-Sync.ps1', 'Resume-Sync.ps1', 'Show-SyncStatus.ps1', 'Run-SyncNow.cmd', 'Uninstall-SyncTask.ps1', 'README.md') {
+foreach ($f in 'Sync-LocalSql.ps1', 'Export-FromLocalSql.ps1', 'SqlSource.ps1', 'SyncLogic.ps1', 'Set-SyncSource.ps1', 'withheld-columns.json', 'Upload-Export.ps1', 'approved-columns.json', 'Pause-Sync.ps1', 'Resume-Sync.ps1', 'Show-SyncStatus.ps1', 'Run-SyncNow.cmd', 'Uninstall-SyncTask.ps1', 'Enable-SignedOutSync.ps1', 'README.md') {
     Copy-Item (Join-Path $here $f) (Join-Path $bin $f) -Force
 }
 $sf = Join-Path $AppDir 'settings.json'
