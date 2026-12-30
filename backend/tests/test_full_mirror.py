@@ -86,8 +86,9 @@ def _only(table: str, first_key: int, count: int, extra: dict | None = None):
     return tweak
 
 
-def _load(client, upload_env, source_url, mirror_engine, name, tweak):
-    folder = write_export(upload_env / name, source_url, tweak=tweak)
+def _load(client, upload_env, source_url, mirror_engine, name, tweak, table=None):
+    # the tables added by the full mirror travel on the extra lane, one or a few per export (tests/test_sync_lanes.py); without a table: a core export
+    folder = write_export(upload_env / name, source_url, tweak=tweak, **({"lane": "extra", "only": [table]} if table else {}))
     eid, r = _upload(client, folder)
     assert r.status_code == 200, r.text
     return uploadsync.process(eid, engine=mirror_engine)
@@ -96,9 +97,9 @@ def _load(client, upload_env, source_url, mirror_engine, name, tweak):
 def test_a_new_table_loads_and_a_rebuilt_list_among_them_may_be_replaced(client, upload_env, source_url, mirror_engine):
     t = "tblWeeklyProfitAndLossReport"
     assert t in syncagent.REBUILD_TABLES
-    assert _load(client, upload_env, source_url, mirror_engine, "f1", _only(t, 1, N))["state"] == "done"
+    assert _load(client, upload_env, source_url, mirror_engine, "f1", _only(t, 1, N), t)["state"] == "done"
     assert _mirror_counts(mirror_engine)[t] == N
-    final = _load(client, upload_env, source_url, mirror_engine, "f2", _only(t, 10_001, 250))      # every key is new, 17 % fewer rows
+    final = _load(client, upload_env, source_url, mirror_engine, "f2", _only(t, 10_001, 250), t)   # every key is new, 17 % fewer rows
     assert final["state"] == "done" and final["mode"] == "incremental", final
     assert _mirror_counts(mirror_engine)[t] == 250
 
@@ -106,12 +107,12 @@ def test_a_new_table_loads_and_a_rebuilt_list_among_them_may_be_replaced(client,
 def test_every_other_new_table_keeps_the_deletion_guard(client, upload_env, source_url, mirror_engine):
     t = "tblCustomerSalesHistory"
     assert t not in syncagent.REBUILD_TABLES and t not in syncagent.PRESENCE_TABLES
-    assert _load(client, upload_env, source_url, mirror_engine, "g1", _only(t, 1, N))["state"] == "done"
+    assert _load(client, upload_env, source_url, mirror_engine, "g1", _only(t, 1, N), t)["state"] == "done"
     before = _mirror_counts(mirror_engine)
-    final = _load(client, upload_env, source_url, mirror_engine, "g2", _only(t, 10_001, N))        # same size, but every remembered row is gone
+    final = _load(client, upload_env, source_url, mirror_engine, "g2", _only(t, 10_001, N), t)     # same size, but every remembered row is gone
     assert final["state"] == "rejected", final
     assert _mirror_counts(mirror_engine) == before                                                   # the website keeps what it had
-    final = _load(client, upload_env, source_url, mirror_engine, "g3", _only(t, 1, 0))             # emptied
+    final = _load(client, upload_env, source_url, mirror_engine, "g3", _only(t, 1, 0), t)          # emptied
     assert final["state"] == "rejected" and _mirror_counts(mirror_engine) == before
 
 
@@ -123,7 +124,7 @@ def test_held_columns_arrive_empty_and_a_switched_on_export_is_noted(client, upl
     with mirror_engine.connect() as conn:
         assert conn.execute(text('SELECT COUNT(*) FROM "tblEmployee" WHERE "SSNum" IS NOT NULL OR "BankAccountNumber" IS NOT NULL OR "BankRoutingNumber" IS NOT NULL')).scalar() == 0
     # the office switches the held columns on (settings.json withholdSecrets = false): the next export carries values and the load says so
-    final = _load(client, upload_env, source_url, mirror_engine, "h2", _only("tblWebsiteAccess", 1, 3, {"WebsiteAccessPassword": "test-value"}))
+    final = _load(client, upload_env, source_url, mirror_engine, "h2", _only("tblWebsiteAccess", 1, 3, {"WebsiteAccessPassword": "test-value"}), "tblWebsiteAccess")
     assert final["state"] == "done", final
     assert [w for w in final["warnings"] if "held columns ON" in w and "tblWebsiteAccess (3 cells)" in w], final["warnings"]
 

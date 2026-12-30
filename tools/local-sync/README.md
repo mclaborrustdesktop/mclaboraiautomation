@@ -75,3 +75,12 @@ The upload key is in `%LOCALAPPDATA%\MCLabor\upload-key.bin`. It is DPAPI-encryp
 - The task starts at logon, then every 30 minutes. It wakes the PC from sleep to run, and a start that was missed runs as soon as it can.
 - **By default it only runs while this Windows account is signed in.** A locked screen is fine; a signed-out account or a PC that is off is not. After a restart nothing is uploaded until someone signs in.
 - `Install-SyncTask.ps1 -RunWhenSignedOut` removes that limit: the task then also starts 2 minutes after the PC starts, signed in or not. You run it yourself because Windows asks for the account's password; the account needs the right "Log on as a batch job".
+
+## Two lanes (2026-12-30)
+
+- **Core lane** - `Sync-LocalSql.ps1`, `approved-columns.json`: the 86 tables the website's screens read. Every table in every export, every 30 minutes. Unchanged.
+- **Extra lane** - `Sync-ExtraTables.ps1`, `extra-columns.json`: the other 212 tables of the office database. Own lock, log (`logs\extra-yyyyMMdd.log`), state (`state-extra.json`), exports folder (`exports-extra`) and result file (`last-result-extra.json`); on the website its own lock, state and transaction. Nothing in this lane can hold up the core lane.
+  - First load, by hand after office hours: `Sync-ExtraTables.ps1 -FirstLoad [-StopAt 18:40]` - batches, smallest tables first; the first failure stops the run and the next run continues.
+  - Afterwards set `"extraLane": "on"` in `settings.json`: each core run then starts the extra lane as a separate process, which sends only the tables that changed.
+  - `Sync-ExtraTables.ps1 -CheckOnly` (add `-FirstLoad` to see the batches) reads the fingerprints and sends nothing.
+- The same `PAUSED` file pauses both lanes. SSN, bank account / routing number and passwords stay held by `"withholdSecrets": true` in both.

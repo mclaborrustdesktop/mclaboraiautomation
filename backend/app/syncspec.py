@@ -101,6 +101,37 @@ def screen_tables() -> dict[str, list[str]]:
     return {t: sorted(c) for t, c in _spec()["tables"].items()}
 
 
+# ---------------------------------------------------------------- lanes (2026-12-30)
+# The office sends TWO kinds of export, and the website loads each on its own (own lock, own remembered state, own transaction), so a problem with one can never
+# hold up the other:
+#   core  - the tables the website's screens read, with the columns approved for them (required_schema.json). Always complete: every core table in every export.
+#   extra - every other table of the office database, all columns. An export may carry any number of them (a batch of the first load, or only the tables that
+#           changed); each table in it is complete.
+# The columns the office database has in the core tables beyond the approved ones exist in the mirror but stay empty until a table is moved to WIDENED_CORE_TABLES
+# (one table at a time; that table is then rewritten once).
+CORE, EXTRA = "core", "extra"
+WIDENED_CORE_TABLES: frozenset[str] = frozenset()
+
+
+def lane_tables(lane: str) -> dict[str, list[str]]:
+    """{table: [columns]} of one lane."""
+    core = screen_tables()
+    everything = approved_tables()
+    if lane == CORE:
+        return {t: (everything[t] if t in WIDENED_CORE_TABLES else c) for t, c in core.items()}
+    if lane == EXTRA:
+        return {t: c for t, c in everything.items() if t not in core}
+    raise ValueError(f"unknown lane {lane!r}")
+
+
+def manifest_lane(manifest: dict) -> str:
+    """Which lane an export belongs to: its manifest says "lane": "extra"; anything else is the core lane (every export before 2026-12-30)."""
+    lane = str((manifest or {}).get("lane") or CORE).strip().lower()
+    if lane not in (CORE, EXTRA):
+        raise ValueError(f"unknown lane {lane!r} in the manifest")
+    return lane
+
+
 def held_columns() -> dict[str, list[str]]:
     """Columns that exist in the mirror but arrive EMPTY until the owner switches them on in the office (SSN, bank account /
     routing number, passwords)."""

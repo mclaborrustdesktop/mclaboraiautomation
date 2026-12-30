@@ -23,13 +23,16 @@ param(
     [string]$SourceLabel = '',                                # default: "<this PC>/McLabor via Access export" - the label the website's SYNC_EXPECTED_SOURCE accepts (unchanged from the Dec 10 load)
     [string]$Tables = '',
     [int]$Limit = 0,
+    [string]$SpecFile = '',                                   # default: approved-columns.json next to this script (the core lane: the tables the screens read)
+    [string]$Lane = 'core',                                   # 'extra': the other tables (extra-columns.json); a table subset is then a normal export (each table in it is complete)
     [int]$Keep = 0                                            # 0 = the caller removes old exports
 )
 $ErrorActionPreference = 'Stop'
 trap { Write-Output "STOPPED: $($_.Exception.Message)"; exit 2 }
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-$specFile = Join-Path $here 'approved-columns.json'
-if (-not (Test-Path $specFile)) { throw "approved-columns.json is missing next to this script." }
+if ($Lane -notin @('core', 'extra')) { throw "Unknown lane '$Lane'." }
+$specFile = if ($SpecFile) { $SpecFile } else { Join-Path $here 'approved-columns.json' }
+if (-not (Test-Path $specFile)) { throw "The column list is missing: $specFile" }
 
 # ---- which server may be read: the local instance on this PC, or an approved server with a login from Windows Credential Manager (SqlSource.ps1 decides and refuses the rest) ----
 . (Join-Path $here 'SqlSource.ps1')
@@ -100,6 +103,8 @@ public static class McLaborSqlRowWriter {
 }
 
 $spec = Get-Content $specFile -Raw | ConvertFrom-Json
+$specLane = if ($spec.lane) { [string]$spec.lane } else { 'core' }
+if ($specLane -ne $Lane) { throw "The column list $specFile belongs to the '$specLane' lane, not '$Lane'. Nothing exported." }
 if (-not $WithholdFile) { $WithholdFile = Join-Path $here 'withheld-columns.json' }
 if (-not $HeldFile) { $HeldFile = Join-Path $here 'held-columns.json' }
 $held = Get-McLaborWithheld $HeldFile (-not $IncludeHeld)
@@ -166,17 +171,18 @@ try {
 } finally { $cn.Close() }
 
 $manifest = [ordered]@{
-    format = 'mclabor-access-export/1'; export_id = "$stamp-$pc"; exported_at = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
+    format = 'mclabor-access-export/1'; export_id = "$stamp-$pc$(if ($Lane -eq 'extra') { '-x' })"; exported_at = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
     pc = $pc; access_file = ''; server = $(if ($isLocal) { '10.1.10.27' } else { $hostPart }); server_name = $machine; server_reported = $srvName; database = $dbname; driver = 'System.Data.SqlClient (direct, read-only)'
-    source_label = $SourceLabel; latest_activity = $latest; spec_hash = $spec.spec_hash; partial = [bool]($Tables -or $Limit -gt 0); row_total = $totalRows; duplicate_keys_total = $totalDup
+    source_label = $SourceLabel; latest_activity = $latest; spec_hash = $spec.spec_hash; partial = [bool](($Tables -and $Lane -ne 'extra') -or $Limit -gt 0); row_total = $totalRows; duplicate_keys_total = $totalDup
     export_method = $(if ($isLocal) { 'direct read of the local SQL Server (Export-FromLocalSql.ps1), Windows login, read-only' } else { "direct read of $machine (Export-FromLocalSql.ps1), stored SQL login, SELECT only" })
     withheld_columns = $withheldUsed; held_columns_exported = [bool]$IncludeHeld; seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1); tables = $manifestTables
 }
+if ($Lane -eq 'extra') { $manifest['lane'] = 'extra' }        # the website loads this export on its own lane (own lock, own state, own transaction); a core manifest is unchanged
 ($manifest | ConvertTo-Json -Depth 6) | Out-File -FilePath (Join-Path $work 'manifest.json') -Encoding utf8
 Say "Done: $($wanted.Count) table(s), $('{0:n0}' -f $totalRows) rows in $([math]::Round($sw.Elapsed.TotalSeconds,1)) s -> $SourceLabel"
 $final = Join-Path $OutDir $exportName
 Rename-Item -Path $work -NewName $exportName
-if (-not $manifest.partial) {
+if (-not $manifest.partial -and $Lane -eq 'core') {
     Set-Content -Path (Join-Path $OutDir 'latest.txt') -Value $exportName -Encoding ascii
     if ($Keep -gt 0) { Get-ChildItem $OutDir -Directory | Where-Object { $_.Name -match '^export-\d{8}-\d{6}$' } | Sort-Object Name -Descending | Select-Object -Skip $Keep | ForEach-Object { Remove-Item $_.FullName -Recurse -Force } }
 }

@@ -152,6 +152,10 @@ class State:
     def row_count(self) -> int:
         return int(self.db.execute("SELECT COUNT(*) FROM rows").fetchone()[0])
 
+    def knows(self, table: str) -> bool:
+        """Has this state ever loaded a row of that table?"""
+        return self.db.execute("SELECT 1 FROM rows WHERE table_name = ? LIMIT 1", (table,)).fetchone() is not None
+
     def close(self) -> None:
         self.db.close()
 
@@ -241,18 +245,23 @@ class ExportSource:
         age_h = ((now or datetime.now(timezone.utc)) - self.exported_at).total_seconds() / 3600
         if age_h > max_age_hours:
             raise ValueError(f"{folder}: the export is {age_h:.0f} hours old (limit {max_age_hours:g}); refusing to pass stale data off as current")
-        approved = syncspec.approved_tables()
-        missing = [t for t in approved if t not in m["tables"]]
+        # Two lanes (syncspec): a core export carries every core table; an extra export carries one or more of the other tables, each complete.
+        self.lane = syncspec.manifest_lane(m)
+        approved = syncspec.lane_tables(self.lane)
+        if not m.get("tables"):
+            raise ValueError(f"{folder}: the export holds no table")
+        missing = [t for t in approved if t not in m["tables"]] if self.lane == syncspec.CORE else []
         if missing:
             raise ValueError(f"{folder}: approved table(s) missing from the export: {', '.join(missing[:8])}")
         for table, info in m["tables"].items():
             if table not in approved:
-                raise ValueError(f"{folder}: {table} is not an approved table")
+                raise ValueError(f"{folder}: {table} is not an approved table" + ("" if self.lane == syncspec.CORE else " of the extra lane (the screens' tables travel in the core export)"))
             if sorted(info["columns"]) != approved[table]:
                 extra = sorted(set(info["columns"]) - set(approved[table]))
                 lacking = sorted(set(approved[table]) - set(info["columns"]))
                 raise ValueError(f"{folder}: {table} columns differ from the approved list (extra: {extra[:5]}, missing: {lacking[:5]})")
         self.label = str(m.get("source_label") or f"{m.get('server_name') or m.get('server')}/{m.get('database')} via Access export")
+        self.spec = {t: approved[t] for t in approved if t in m["tables"]}      # exactly what this export carries (run() reads these tables and no others)
         self.limit = limit
         self.age_hours = age_h
 
@@ -305,7 +314,8 @@ class DirectTarget:
         return self.mirror.bootstrap(self.engine)
 
     def begin_run(self, mode: str, source: str, allow_mass_delete: bool = False) -> int:
-        return self.mirror.start_run(mode, source, AGENT_VERSION, allow_mass_delete=allow_mass_delete, mirror_rows=sum(max(0, n) for n in self.mirror.row_counts(self.engine).values()))
+        core = set(syncspec.lane_tables(syncspec.CORE))      # the deletion budget of a run is measured against the tables that run can touch
+        return self.mirror.start_run(mode, source, AGENT_VERSION, allow_mass_delete=allow_mass_delete, mirror_rows=sum(max(0, n) for n in self.mirror.row_counts(self.engine, core).values()))
 
     def upsert(self, run_id: int, table: str, rows: list[dict[str, Any]]) -> int:
         return self.mirror.upsert_rows(self.engine, table, rows)
@@ -319,6 +329,20 @@ class DirectTarget:
     def close(self) -> None:
         if self._own_engine:
             self.engine.dispose()
+
+
+class QuietTarget(DirectTarget):
+    """The extra lane's target: the same writes, but no entry in the website's run history. That history is what the banner reads as "information last
+    updated" and what the core lane's checks read; a load of the extra tables must neither refresh it nor mark it failed."""
+
+    def begin_run(self, mode: str, source: str, allow_mass_delete: bool = False) -> int:
+        return 0
+
+    def delete(self, run_id: int, table: str, ids: list[int]) -> int:
+        return self.mirror.delete_rows(self.engine, table, ids, run_id=None)
+
+    def finish_run(self, run_id: int, status: str, **stats) -> None:
+        return None
 
 
 class ApiTarget:
@@ -389,8 +413,8 @@ class SyncReport(dict):
 def run(source: Source, target, state: State, full: bool = False, dry_run: bool = False, tables: list[str] | None = None, max_batches: int | None = None,
         allow_mass_delete: bool = False) -> SyncReport:
     """One synchronization. Returns counts; raises after recording a failed run when something goes wrong."""
-    approved = syncspec.approved_tables()
-    order = [t for t in syncspec.table_order() if not tables or t in tables]
+    approved = getattr(source, "spec", None) or syncspec.approved_tables()      # an export says which tables it carries (its lane); a database source carries them all
+    order = [t for t in syncspec.table_order() if t in approved and (not tables or t in tables)]
     if state.running():
         raise RuntimeError(f"Another run appears to be in progress since {state.running()['started_at']} (state {state.path}). Use --force if it crashed.")
     export_id = getattr(source, "export_id", None)

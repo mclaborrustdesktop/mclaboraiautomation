@@ -101,7 +101,7 @@ def test_a_full_upload_is_validated_processed_and_cleaned_up(client, upload_env,
     assert r.status_code == 200 and r.json()["state"] == "processing"
     final = uploadsync.process(eid, engine=mirror_engine)   # what the background thread does (run inline here)
     assert final["state"] == "done", final
-    assert final["tables"] == len(syncspec.approved_tables()) and final["mode"] == "full" and final["warnings"] == []
+    assert final["tables"] == len(syncspec.lane_tables("core")) and final["mode"] == "full" and final["warnings"] == []
     assert final["integrity_problems"] == []                      # the post-load count reconciliation found every table equal
     for table in ("tblEmployee", "tblCustomer", "tblProject", "tblTracking"):
         with mirror_engine.connect() as conn:
@@ -423,7 +423,7 @@ def test_going_back_in_time_and_the_wrong_server_are_refused(client, upload_env,
 def test_a_failed_post_load_check_rolls_the_whole_load_back(client, upload_env, source_url, mirror_engine, monkeypatch):
     folder = write_export(upload_env / "rb", source_url)
     eid, _ = _upload(client, folder)
-    monkeypatch.setattr(uploadsync, "reconcile_counts", lambda rep, eng: ["tblEmployee: source 1, website 2 (forced for the test)"])
+    monkeypatch.setattr(uploadsync, "reconcile_counts", lambda rep, eng, tables=None: ["tblEmployee: source 1, website 2 (forced for the test)"])
     final = uploadsync.process(eid, engine=mirror_engine)
     assert final["state"] == "rejected" and final["phase"] == "post-load"
     assert sum(max(0, n) for n in _mirror_counts(mirror_engine).values()) == 0            # nothing of the trial load stayed in the mirror

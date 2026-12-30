@@ -38,7 +38,8 @@ def source_url(tmp_path_factory):
     return url
 
 
-def write_export(folder: Path, source_url: str, *, when: datetime | None = None, tweak=None, partial: bool = False, latest_activity: str | None = "auto") -> Path:
+def write_export(folder: Path, source_url: str, *, when: datetime | None = None, tweak=None, partial: bool = False, latest_activity: str | None = "auto",
+                 lane: str = "core", only: list[str] | None = None) -> Path:
     """Write <folder>/export-<stamp>/ like the PowerShell utility does, and point latest.txt at it. ``tweak(table, rows,
     columns)`` may alter one table's rows/columns before writing (to build the refused cases)."""
     when = when or datetime.now(timezone.utc)
@@ -53,7 +54,9 @@ def write_export(folder: Path, source_url: str, *, when: datetime | None = None,
     tables = {}
     total = 0
     with eng.connect() as conn:
-        for table, cols in syncspec.approved_tables().items():
+        for table, cols in syncspec.lane_tables(lane).items():      # a core export carries every core table; an extra export the tables asked for
+            if only is not None and table not in only:
+                continue
             rows = [dict(r._mapping) for r in conn.execute(text(f'SELECT {", ".join(f"[{c}]" for c in cols)} FROM [{table}]'))]
             columns = list(cols)
             if tweak:
@@ -65,10 +68,12 @@ def write_export(folder: Path, source_url: str, *, when: datetime | None = None,
             tables[table] = {"file": f"tables/{table}.jsonl.gz", "rows": len(rows), "duplicate_keys": 0, "key": syncspec.primary_key(table),
                              "columns": columns, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "bytes": path.stat().st_size}
             total += len(rows)
-    manifest = {"format": "mclabor-access-export/1", "export_id": f"{stamp}-STAFF-PC", "exported_at": when.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    manifest = {"format": "mclabor-access-export/1", "export_id": f"{stamp}-STAFF-PC" + ("-x" if lane == "extra" else ""), "exported_at": when.strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "pc": "STAFF-PC", "access_file": "MLS.accdb", "server": "<live-host-ip>", "server_name": "LIVE-HOST", "server_reported": "LIVE-HOST\\SQLEXPRESS", "database_reported": "McLabor", "database": "McLabor",
                 "driver": "SQL Server Native Client 11.0", "source_label": "LIVE-HOST/McLabor via Access export", "spec_hash": "test",
                 "partial": partial, "row_total": total, "duplicate_keys_total": 0, "seconds": 0.1, "tables": tables}
+    if lane != "core":
+        manifest["lane"] = lane
     if latest_activity == "auto":      # the newest assignment time stamp the real utility reads from the database behind the links
         manifest["latest_activity"] = (when - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%S")
     elif latest_activity:
@@ -99,17 +104,24 @@ def _sync(folder: Path, mirror_url: str, state_path: Path, **kw) -> syncagent.Sy
 
 def test_the_approved_columns_file_matches_the_agents_spec():
     spec = json.loads((Path(__file__).resolve().parents[2] / "tools" / "access-export" / "approved-columns.json").read_text(encoding="utf-8"))
-    by_name = {t["name"]: t for t in spec["tables"]}
-    assert set(by_name) == set(syncspec.approved_tables())
-    for table, cols in syncspec.approved_tables().items():
-        assert by_name[table]["columns"] == cols
-        assert by_name[table]["key"] == syncspec.primary_key(table)
-    assert len(spec["tables"]) == 298 and sum(len(t["columns"]) for t in spec["tables"]) == 3399  # full mirror 2026-12-29 (3,396 columns of the server + 3 row-number keys); before: 977  # round 72: +tblTracking.EmCity, EmMobilePhone and the 5 tblQBOpenInvoices columns; round 71: +1 tblCustomerContacts.CustomerContactSort approved; round 67: +11 tblTracking columns approved (saved names, job, flags); round 21: the pending round-16 items are out of the schema again; round 18: the items needing separate authorization left out (-1 table, -22 columns); round 17: +3 city validation columns PENDING; round 16: +9 tables, +35 columns PENDING; round 15: +tblEmployeeImportCarriersFields (11); round 14: +tblCustomerImportUpdateFields, tblPullDownSalesmanSeeOtherSalesmen, tblPullDownHealthInsurancePolicies, tblEmailTemplates, tblEmailTemplateReports + SettingsBE.BCCEmail, PullDownSalesmanSeeCustomersID, CustomerIsSetUp, DoNotShowInTracking - PENDING approval; round 13: +tblWccRatesAudit, tblPullDownResearch, SettingsBE (2 Wcc Rates texts only), 23 tblWccRates columns, tblHelpTopics, tblReferralAgencyWeeks, 3 kickback tables, tblCustomerInvoicePayments, tblPayrollCoOnSitePermissions, tblPullDownEmployeeProfileTypes, tblOfficeStaffNotes + 26 columns on existing tables - PENDING approval; round 12: +tblPullDownTrackingReports (7), tblConcurrentOfficeStaff (6), tblShortcuts (7), CustomerProfileTypeID, CustomerShowInTracking, EmployeeContactTitleID - approved by Ray 2026-12-09; round 11: +tblPullDownCellCarriers (7), EmCellCarrierID, PullDownReferralAgencyEmail / TextMsgAddress - approved by Ray 2026-12-09; the This Week parity set (round 10: tblCustomer.MailAddress + tblCustomerForeman.CustomerForemanEmail for the TrackingExport, approved by Ray 2026-12-09; HLink*HDE header links + health columns withheld 2026-12-08; acceptance audit: tblPullDownCustPaymentStatus, tblCustomerCustPaymentStatusNotes, CustPaymentStatusID, SegmentNumber; pass 5: tblPayrollAdjustments, tblPullDownTimeTexts, tblPullDownEmailUsers, SendLiveCheckColor, CustPhone, UseTextA, contract report, sent-form, per diem, employee search and notes columns) approved 2026-12
-    assert spec["held_until_switched_on"] == syncspec.held_columns()
     local = Path(__file__).resolve().parents[2] / "tools" / "local-sync"
+    extra = json.loads((local / "extra-columns.json").read_text(encoding="utf-8"))       # two lanes (2026-12-30): the core list and the extra list together are the whole database
+    assert spec.get("lane") == "core" and extra["lane"] == "extra"
+    for lane, listed in (("core", spec), ("extra", extra)):
+        names = {t["name"]: t for t in listed["tables"]}
+        assert set(names) == set(syncspec.lane_tables(lane))
+        for table, cols in syncspec.lane_tables(lane).items():
+            assert names[table]["columns"] == cols
+            assert names[table]["key"] == syncspec.primary_key(table)
+    by_name = {t["name"]: t for t in spec["tables"] + extra["tables"]}
+    assert set(by_name) == set(syncspec.approved_tables())
+    assert len(spec["tables"]) == 86 and sum(len(t["columns"]) for t in spec["tables"]) == 977 and spec["spec_hash"] == "7fd5f1463f70c6cc"      # the core lane is exactly the list of round 72
+    assert len(extra["tables"]) == 212 and sum(len(t["columns"]) for t in extra["tables"]) == 1662  # the 212 other tables (1,659 columns of the server + 3 row-number keys); the 760 extra columns of the core tables wait for the widening  # full mirror 2026-12-29 (3,396 columns of the server + 3 row-number keys); before: 977  # round 72: +tblTracking.EmCity, EmMobilePhone and the 5 tblQBOpenInvoices columns; round 71: +1 tblCustomerContacts.CustomerContactSort approved; round 67: +11 tblTracking columns approved (saved names, job, flags); round 21: the pending round-16 items are out of the schema again; round 18: the items needing separate authorization left out (-1 table, -22 columns); round 17: +3 city validation columns PENDING; round 16: +9 tables, +35 columns PENDING; round 15: +tblEmployeeImportCarriersFields (11); round 14: +tblCustomerImportUpdateFields, tblPullDownSalesmanSeeOtherSalesmen, tblPullDownHealthInsurancePolicies, tblEmailTemplates, tblEmailTemplateReports + SettingsBE.BCCEmail, PullDownSalesmanSeeCustomersID, CustomerIsSetUp, DoNotShowInTracking - PENDING approval; round 13: +tblWccRatesAudit, tblPullDownResearch, SettingsBE (2 Wcc Rates texts only), 23 tblWccRates columns, tblHelpTopics, tblReferralAgencyWeeks, 3 kickback tables, tblCustomerInvoicePayments, tblPayrollCoOnSitePermissions, tblPullDownEmployeeProfileTypes, tblOfficeStaffNotes + 26 columns on existing tables - PENDING approval; round 12: +tblPullDownTrackingReports (7), tblConcurrentOfficeStaff (6), tblShortcuts (7), CustomerProfileTypeID, CustomerShowInTracking, EmployeeContactTitleID - approved by Ray 2026-12-09; round 11: +tblPullDownCellCarriers (7), EmCellCarrierID, PullDownReferralAgencyEmail / TextMsgAddress - approved by Ray 2026-12-09; the This Week parity set (round 10: tblCustomer.MailAddress + tblCustomerForeman.CustomerForemanEmail for the TrackingExport, approved by Ray 2026-12-09; HLink*HDE header links + health columns withheld 2026-12-08; acceptance audit: tblPullDownCustPaymentStatus, tblCustomerCustPaymentStatusNotes, CustPaymentStatusID, SegmentNumber; pass 5: tblPayrollAdjustments, tblPullDownTimeTexts, tblPullDownEmailUsers, SendLiveCheckColor, CustPhone, UseTextA, contract report, sent-form, per diem, employee search and notes columns) approved 2026-12
+    held = syncspec.held_columns()
+    assert spec["held_until_switched_on"] == {} and extra["held_until_switched_on"] == {t: c for t, c in held.items() if t in syncspec.lane_tables("extra")}
     assert json.loads((local / "approved-columns.json").read_text(encoding="utf-8")) == spec                      # the office job reads the same list
     assert json.loads((local / "held-columns.json").read_text(encoding="utf-8"))["tables"] == syncspec.held_columns()
-    assert {t["name"]: t["rowKey"] for t in spec["tables"] if t.get("rowKey")} == {t: syncspec.row_key(t) for t in by_name if syncspec.row_key(t)}
+    assert {t["name"]: t["rowKey"] for t in extra["tables"] if t.get("rowKey")} == {t: syncspec.row_key(t) for t in by_name if syncspec.row_key(t)}
 
 
 def test_a_full_export_lands_completely_and_the_label_names_the_server(tmp_path, source_url):
@@ -118,7 +130,7 @@ def test_a_full_export_lands_completely_and_the_label_names_the_server(tmp_path,
     mirror = f"sqlite:///{tmp_path / 'mirror.db'}"
     rep = _sync(folder, mirror, tmp_path / "state.db")
     assert rep["mode"] == "full" and not rep["warnings"]
-    assert rep["tables"] == len(syncspec.approved_tables())
+    assert rep["tables"] == len(syncspec.lane_tables("core"))
     for table in ("tblEmployee", "tblCustomer", "tblProject", "tblTracking"):
         assert _count(mirror, table) == _count(source_url, table) == rep["per_table"][table]["source_rows"]
     assert syncagent.ExportSource(folder).label == "LIVE-HOST/McLabor via Access export"

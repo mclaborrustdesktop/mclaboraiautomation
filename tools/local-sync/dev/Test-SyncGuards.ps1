@@ -60,7 +60,8 @@ Check 'contact columns and held columns are withheld together (tblEmployee: 11 +
 Check 'with the contact switch off the held columns are still withheld' (@((Join-McLaborWithheld @{} $heldDef)['tblEmployee']).Count -eq 3)
 Check 'a table without an integer key is keyed by a row number in a fixed order' ((Get-McLaborSelectList @('MirrorRowID', 'UserKey', 'Slot') @() 'MirrorRowID' @('UserKey', 'Slot')) -eq 'CAST(ROW_NUMBER() OVER (ORDER BY [UserKey], [Slot]) AS int) AS [MirrorRowID], [UserKey], [Slot]')
 $spec = Get-Content (Join-Path $root 'approved-columns.json') -Raw | ConvertFrom-Json
-Check 'the column list is the whole office database: 298 tables, 3 of them with a row-number key' (@($spec.tables).Count -eq 298 -and @($spec.tables | Where-Object { $_.rowKey }).Count -eq 3)
+$extraSpec = Get-Content (Join-Path $root 'extra-columns.json') -Raw | ConvertFrom-Json
+Check 'two lists: the core lane (86 tables the screens read) and the extra lane (212 other tables, 3 of them with a row-number key) - together the whole office database' (@($spec.tables).Count -eq 86 -and @($spec.tables | Where-Object { $_.rowKey }).Count -eq 0 -and [string]$extraSpec.lane -eq 'extra' -and @($extraSpec.tables).Count -eq 212 -and @($extraSpec.tables | Where-Object { $_.rowKey }).Count -eq 3 -and @($extraSpec.tables | Where-Object { $_.name -in @($spec.tables | ForEach-Object { $_.name }) }).Count -eq 0)
 
 # integration: partial exports of tblEmployee from the LOCAL SQL Server. A column that is filled locally is withheld through a test list; every exported row must carry null for it.
 $tmp = Join-Path $env:TEMP ("mclabor-withhold-test-{0}" -f [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Force $tmp | Out-Null
@@ -91,12 +92,21 @@ try {
     Check 'the manifest records what was withheld' (@($held.manifest.withheld_columns.tblEmployee) -contains $probe)
     Start-Sleep -Milliseconds 1100
     $dflt = Export-Sample @()
-    Check "default export: the 11 contact columns are null in all $($dflt.rows.Count) rows and recorded in the manifest" ((@($dflt.rows.Values | Where-Object { $r = $_; @($want | Where-Object { $null -ne $r.$_ }).Count -gt 0 }).Count -eq 0) -and @($dflt.manifest.withheld_columns.tblEmployee).Count -eq 14)
+    Check "default export: the 11 contact columns are null in all $($dflt.rows.Count) rows and recorded in the manifest" ((@($dflt.rows.Values | Where-Object { $r = $_; @($want | Where-Object { $null -ne $r.$_ }).Count -gt 0 }).Count -eq 0) -and @($dflt.manifest.withheld_columns.tblEmployee).Count -eq 11)
     $heldCols = @('SSNum', 'BankAccountNumber', 'BankRoutingNumber')
-    Check "held columns: null in all $($plain.rows.Count) rows even when the contact columns are exported, and recorded in the manifest" ((@($plain.rows.Values | Where-Object { $r = $_; @($heldCols | Where-Object { $null -ne $r.$_ }).Count -gt 0 }).Count -eq 0) -and ((@($plain.manifest.withheld_columns.tblEmployee) | Sort-Object) -join ',') -eq 'BankAccountNumber,BankRoutingNumber,SSNum' -and $plain.manifest.held_columns_exported -eq $false)
-    Check 'the held columns are part of every export file (the website accepts the file; switching them on needs no new column)' (@($heldCols | Where-Object { $_ -notin $cols }).Count -eq 0)
+    Check 'the core export of tblEmployee does not carry the held columns at all (they are not among its approved columns)' (@($heldCols | Where-Object { $_ -in $cols }).Count -eq 0 -and -not $plain.manifest.withheld_columns.tblEmployee -and -not $plain.manifest.lane)
     Start-Sleep -Milliseconds 1100
-    $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'Export-FromLocalSql.ps1') -OutDir $tmp -Tables RelativeTableSizes 2>&1 | ForEach-Object { "$_" }
+    $xo = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'Export-FromLocalSql.ps1') -OutDir $tmp -SpecFile (Join-Path $root 'extra-columns.json') -Lane extra -Tables tblWebsiteAccess 2>&1 | ForEach-Object { "$_" }
+    $xl = $xo | Where-Object { $_ -like 'EXPORT COMPLETE:*' } | Select-Object -Last 1
+    $xm = $null; $xFilled = -1; $xRows = 0
+    if ($xl) { $xf = $xl.Substring('EXPORT COMPLETE:'.Length).Trim(); $xm = Get-Content (Join-Path $xf 'manifest.json') -Raw | ConvertFrom-Json; $xFilled = 0
+        $gz = New-Object IO.Compression.GZipStream([IO.File]::OpenRead((Join-Path $xf 'tables\tblWebsiteAccess.jsonl.gz')), [IO.Compression.CompressionMode]::Decompress); $sr = New-Object IO.StreamReader($gz)
+        while ($null -ne ($l = $sr.ReadLine())) { if ($l) { $xRows++; if ($null -ne ($l | ConvertFrom-Json).WebsiteAccessPassword) { $xFilled++ } } }; $sr.Close() }
+    Check "extra lane: a table subset is a normal export (lane 'extra', not partial, its id ends in -x) and its held column is null in all $xRows rows" ($xm -and [string]$xm.lane -eq 'extra' -and -not $xm.partial -and ([string]$xm.export_id).EndsWith('-x') -and $xFilled -eq 0 -and @($xm.withheld_columns.tblWebsiteAccess) -contains 'WebsiteAccessPassword' -and -not (Test-Path (Join-Path $tmp 'latest.txt')))
+    $threw = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'Export-FromLocalSql.ps1') -OutDir $tmp -Lane extra -Tables tblWebsiteAccess 2>&1 | ForEach-Object { "$_" }
+    Check 'a list of the wrong lane is refused before anything is read' (@($threw | Where-Object { $_ -like 'STOPPED:*lane*' }).Count -eq 1)
+    Start-Sleep -Milliseconds 1100
+    $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'Export-FromLocalSql.ps1') -OutDir $tmp -SpecFile (Join-Path $root 'extra-columns.json') -Lane extra -Tables RelativeTableSizes 2>&1 | ForEach-Object { "$_" }
     $line = $out | Where-Object { $_ -like 'EXPORT COMPLETE:*' } | Select-Object -Last 1
     $keys = @(); if ($line) { $f = $line.Substring('EXPORT COMPLETE:'.Length).Trim()
         $gz = New-Object IO.Compression.GZipStream([IO.File]::OpenRead((Join-Path $f 'tables\RelativeTableSizes.jsonl.gz')), [IO.Compression.CompressionMode]::Decompress); $sr = New-Object IO.StreamReader($gz)

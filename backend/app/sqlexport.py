@@ -48,7 +48,7 @@ def export(out_dir: str | Path, source_url: str | None = None, server_name: str 
         base_name = (server_name or reported).split("\\")[0]
         tables: dict[str, dict] = {}
         total = total_dup = 0
-        for table, cols in syncspec.approved_tables().items():
+        for table, cols in syncspec.lane_tables(syncspec.CORE).items():      # the core lane: what a complete export carries
             pk = syncspec.primary_key(table)
             path = work / "tables" / f"{table}.jsonl.gz"
             seen: set[int] = set()
