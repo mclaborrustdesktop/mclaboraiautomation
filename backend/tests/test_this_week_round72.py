@@ -52,18 +52,14 @@ FIVE = ("OTPayRate", "EmGrossPayroll", "WccCode_WccTracking", "CoExpTravelPerHrX
 def test_round72_scope_additions_are_approved_and_nothing_else_of_the_qb_table():
     t = syncspec.approved_tables()
     assert {"EmCity", "EmMobilePhone"} <= set(t["tblTracking"])
-    s = syncspec.screen_tables()                                                                                # what the screens read (round 72) is unchanged
-    assert s["tblQBOpenInvoices"] == ["Aging", "CustomerID", "OpenBalance", "QBOpenInvoicesID", "TotalDesc"]      # five columns, no notes, no names
+    assert t["tblQBOpenInvoices"] == ["Aging", "CustomerID", "OpenBalance", "QBOpenInvoicesID", "TotalDesc"]      # five columns, no notes, no names
     assert syncspec.primary_key("tblQBOpenInvoices") == "QBOpenInvoicesID"
-    assert len(s) == 86 and sum(len(c) for c in s.values()) == 977
-    emp = set(s["tblEmployee"])
+    assert len(t) == 86 and sum(len(c) for c in t.values()) == 977
+    # still never approved
+    emp = set(t["tblEmployee"])
     assert not ({"SSNum", "BankName", "BankRoutingNumber", "BankAccountNumber", "EmDOB"} & emp)
-    assert "OfficeStaffPassword" not in s["tblOfficeStaff"]
-    # full mirror (2026-12-29): the sync copies every column; SSN, bank account / routing number and passwords are held (empty until switched on)
-    assert len(t) == 298 and set(s["tblQBOpenInvoices"]) < set(t["tblQBOpenInvoices"])
-    held = syncspec.held_columns()
-    assert {"SSNum", "BankRoutingNumber", "BankAccountNumber"} == set(held["tblEmployee"]) and held["tblOfficeStaff"] == ["OfficeStaffPassword"]
-    assert {"tblAlerts", "tblQBOpenInvoices"} <= syncagent.REBUILD_TABLES
+    assert "OfficeStaffPassword" not in t["tblOfficeStaff"]
+    assert syncagent.REBUILD_TABLES == frozenset({"tblAlerts", "tblQBOpenInvoices"})
 
 
 def test_the_five_money_columns_are_sent_and_are_on_the_financial_list(client, admin_headers, engine):

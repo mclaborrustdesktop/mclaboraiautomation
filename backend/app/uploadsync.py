@@ -41,7 +41,7 @@ EXPORT_ID = re.compile(r"^\d{8}-\d{6}-[A-Za-z0-9][A-Za-z0-9_-]{0,40}$")
 TABLE_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,60}$")
 LOCK_FAILURES = 10          # wrong keys from one address ...
 LOCK_WINDOW_MIN = 15        # ... within this many minutes lock that address for the same time
-PROCESSING_STALE_MIN = 480  # a processing lock older than this is considered dead (8 h: the first load of the full mirror rewrites every row and may run for hours)
+PROCESSING_STALE_MIN = 120  # a processing lock older than this is considered dead
 
 
 class UploadLog(AuthBase):

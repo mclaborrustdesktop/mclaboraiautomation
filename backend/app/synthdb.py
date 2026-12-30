@@ -59,7 +59,7 @@ def _sa_type(column: str, sql_type: str):
     return String(255)
 
 
-def build_metadata(full: bool = False) -> MetaData:
+def build_metadata() -> MetaData:
     """The 33 tables with approved + restricted columns, typed from the schema export, keyed like the ORM models."""
     from . import models  # noqa: F401 - registers the ORM tables (for primary keys and foreign keys)
     from .database import Base
@@ -73,30 +73,18 @@ def build_metadata(full: bool = False) -> MetaData:
     orm = {t.name: t for t in Base.metadata.sorted_tables}
     md = MetaData()
     wanted = {t: set(cols) | set(required.get("sensitive_columns", {}).get(t, [])) for t, cols in required["tables"].items()}
-    screens = {t: set(c) for t, c in wanted.items()}       # the tables and columns the screens read: keys and foreign keys are declared among these only
-    mirror = {}
-    if full:
-        # Full mirror (2026-12-29): a NEW synthetic database has the shape of the WHOLE office database - every other table and column exists too, empty.
-        from . import syncspec
-
-        mirror = syncspec.mirror_spec()["tables"]
-        for t, info in mirror.items():
-            wanted.setdefault(t, set()).update(info["columns"])
     for name, cols in wanted.items():
         pk = {c.name for c in orm[name].primary_key.columns} if name in orm else set()
-        if not pk or not pk <= cols:
-            pk = {mirror[name]["key"]} if name in mirror else pk
-        mirror_types = mirror.get(name, {}).get("columns", {})
         fks = {}
         if name in orm:
             for c in orm[name].columns:
                 for fk in c.foreign_keys:
-                    if name in screens and fk.column.table.name in screens and fk.column.name in screens[fk.column.table.name]:
+                    if fk.column.table.name in wanted and fk.column.name in wanted[fk.column.table.name]:
                         fks[c.name] = f"{fk.column.table.name}.{fk.column.name}"
         csv_types = structure.get(name.lower(), {})
         columns = []
         for col in sorted(cols, key=lambda c: (c not in pk, c)):
-            kind = _sa_type(col, mirror_types.get(col) or csv_types.get(col.lower(), "nvarchar"))
+            kind = _sa_type(col, csv_types.get(col.lower(), "nvarchar"))
             if col in pk:
                 columns.append(Column(col, Integer(), Identity(always=False), primary_key=True))
             elif col in fks:
@@ -303,7 +291,7 @@ def build(url: str, scale: float = 0.05, quiet: bool = False, fill_existing: boo
     if url.startswith("postgresql://"):
         url = url.replace("postgresql://", "postgresql+psycopg://", 1)
     t0 = time.perf_counter()
-    md = build_metadata(full=not fill_existing)      # a new database gets every table of the office database; an existing one (app.pgschema) is filled as before
+    md = build_metadata()
     engine = create_engine(url, future=True)
     existing = set(inspect(engine).get_table_names())
     clash = [t.name for t in md.sorted_tables if t.name in existing]

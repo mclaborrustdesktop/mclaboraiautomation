@@ -26,9 +26,7 @@ def main() -> int:
         f.write('(the Railway auto-builder does not reliably include loose data files). Regenerate after a schema change."""\n')
         f.write("# fmt: off\n")
         f.write("REQUIRED_SCHEMA = " + repr(req) + "\n\n")
-        f.write("STRUCTURE = " + repr(structure) + "\n\n")
-        mirror = json.loads((ROOT / "tools" / "prod-check" / "mirror_schema.json").read_text(encoding="utf-8"))
-        f.write("MIRROR_SCHEMA = " + repr(mirror) + "\n")
+        f.write("STRUCTURE = " + repr(structure) + "\n")
     print(f"{OUT}: {len(req['tables'])} approved tables, {len(structure)} tables in STRUCTURE, {OUT.stat().st_size} bytes")
     return 0
 

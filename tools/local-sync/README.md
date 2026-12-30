@@ -6,9 +6,7 @@ Keeps the website's mirror equal to the McLabor SQL database named in `settings.
 - **Statement log:** every statement's type and table is logged in `logs\statements-yyyyMMdd.log`. Values and results are never logged.
 - **Login:** the local instance uses the Windows login. SERVER-1 uses a SQL login kept only in Windows Credential Manager (`MCLaborSync:SERVER-1`). It is never printed or written to a file.
 - **Employee contact data follows one switch.** With `"withholdEmployeeContact": true` in `settings.json` the 17 columns in `withheld-columns.json` (address, city, state, zip, phones, text addresses, email) are selected as `NULL`, so the values never leave the server. The owner approved exporting them on 2026-12-28, so this PC runs with `false`; a fresh install starts with `true`.
-- **Uploads:** every table and column of the McLabor database (298 tables, 3,396 columns; owner's decision of 2026-12-29: the website mirrors 100 % of it, view only), with a manifest and SHA-256 checksums. The list is `approved-columns.json`, generated from `tools/prod-check/mirror_schema.json`.
-- **Held until the owner says so:** the 6 columns in `held-columns.json` (SSN, bank account number, bank routing number and three password columns) are selected as `NULL`, so their values never leave the server. One switch turns them on: `"withholdSecrets": false` in `settings.json`. The website already has the (empty) columns, so nothing else is needed; the load that first carries them records a note.
-- **Tables without a number key** (`RelativeTableSizes`, `WebCustomerSavedView`, `WebEmployeeSavedView`): the export numbers their rows in a fixed order (`MirrorRowID`) and the website uses that number as the key.
+- **Uploads:** the 86 approved tables, approved columns only, with a manifest and SHA-256 checksums.
 - **Website safeguards:** the website validates the files, refuses data older than what it holds, loads in one transaction and caps deletions at 10%.
 
 ## Switches
@@ -20,16 +18,14 @@ Keeps the website's mirror equal to the McLabor SQL database named in `settings.
 | Back to the local SQL Server on this PC | `Set-SyncSource.ps1 -Local` |
 | Export the employee contact columns (approved 2026-12-28) | `"withholdEmployeeContact": false` in `settings.json` |
 | Withhold them again | `"withholdEmployeeContact": true` in `settings.json`; the next upload blanks them on the website |
-| Export SSN, bank account / routing number and passwords (only when the owner says so) | `"withholdSecrets": false` in `settings.json` |
-| Hold them again | `"withholdSecrets": true` in `settings.json`; the next upload blanks them on the website |
 
 `Set-SyncSource.ps1` tests the login with one `SELECT` before it saves anything.
 
 ## One run
 1. If the `PAUSED` file exists, the run stops.
 2. Only one run can happen at a time.
-3. It takes a fingerprint of all tables (row count and checksum per table, about 15 s). If it matches the last successful upload, it logs **NOTHING NEW** and exits.
-4. If something changed, it exports the tables (about 100 s, 340 MB) and takes the fingerprint again:
+3. It takes a fingerprint of the approved tables (row count and checksum per table, about 5 s). If it matches the last successful upload, it logs **NOTHING NEW** and exits.
+4. If something changed, it exports the tables (about 40 s) and takes the fingerprint again:
    - **No business table changed during the export:** the export is kept. Changes in the presence and activity tables (`volatileTables` in `settings.json`) are accepted.
    - **A business table changed:** only the tables that changed are read again (a few seconds), up to `rereadTries` (3) times, and their files replace the first ones in the export. The log says **SETTLED** when every business table ended up exactly as the server holds it.
    - **A table is still changing after that:** the log says **STILL MOVING**, the export is uploaded as last read, and the next run picks up the rest. A busy office no longer defers a run.

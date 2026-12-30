@@ -50,9 +50,7 @@ def _others(counts):
 
 def test_only_tblconcurrentofficestaff_is_a_presence_table():
     assert syncagent.PRESENCE_TABLES == frozenset({P})
-    assert syncagent.REBUILD_TABLES == frozenset({"tblAlerts", "tblQBOpenInvoices", "ListIndexes", "ListRelationships", "TableFields", "TableRecordCounts", "RelativeTableSizes",
-                                                 "tblWeeklyProfitAndLossReport", "tblClusterCommissions", "tblClusterCommissionOnOthers", "tblClusterCommissionsCluster",
-                                                 "tblLicensedEmployeeSearch", "tblLicensedEmployeeSearchImportFields", "tblContractWithPermissions"})   # full mirror 2026-12-29: + the rebuilt lists among the new tables
+    assert syncagent.REBUILD_TABLES == frozenset({"tblAlerts", "tblQBOpenInvoices"})   # round 72: + the QuickBooks list
     assert syncagent.MAX_SHRINK == 0.10 and syncagent.MAX_SHRINK_ROWS == 100
 
 

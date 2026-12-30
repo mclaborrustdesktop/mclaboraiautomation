@@ -117,18 +117,8 @@ function Get-McLaborWithheld([string]$File, [bool]$Enabled = $true) {
     return $map
 }
 
-# Two withheld lists as one (employee contact columns, and the held secrets: SSN, bank account / routing number, passwords).
-function Join-McLaborWithheld($A, $B) {
-    $map = @{}
-    foreach ($m in @($A, $B)) { if ($m) { foreach ($k in $m.Keys) { $map[$k] = @(@($map[$k]) + @($m[$k]) | Where-Object { $_ } | Select-Object -Unique) } } }
-    return $map
-}
-
 # The select list of one table: a withheld column is read as NULL (its values never leave the server); the key column can never be withheld.
-# A table without an integer key ($RowKey = the columns that order it): its key column is the row number in that order.
-function Get-McLaborSelectList([string[]]$Columns, [string[]]$Withheld, [string]$Key, [string[]]$RowKey = @()) {
+function Get-McLaborSelectList([string[]]$Columns, [string[]]$Withheld, [string]$Key) {
     if ($Withheld -and $Key -in $Withheld) { throw "The key column [$Key] cannot be withheld." }
-    return (($Columns | ForEach-Object {
-        if ($RowKey -and $_ -eq $Key) { "CAST(ROW_NUMBER() OVER (ORDER BY " + (($RowKey | ForEach-Object { "[$_]" }) -join ', ') + ") AS int) AS [$_]" }
-        elseif ($Withheld -and $_ -in $Withheld) { "NULL AS [$_]" } else { "[$_]" } }) -join ', ')
+    return (($Columns | ForEach-Object { if ($Withheld -and $_ -in $Withheld) { "NULL AS [$_]" } else { "[$_]" } }) -join ', ')
 }

@@ -155,17 +155,17 @@ def test_refusals(client, upload_env, source_url):
     eid, r = _upload(client, folder, skip_table="tblTracking")
     assert r.status_code == 422 and "tblTracking" in r.text
     assert uploadsync.read_status(eid)["state"] == "failed"
-    # a column outside the mirror's schema inside an otherwise complete export
+    # a sensitive column inside an otherwise complete export
     def tweak(table, rows, columns):
         if table == "tblEmployee":
-            columns = columns + ["SSNumCopy"]
+            columns = columns + ["SSNum"]
             for row in rows:
-                row["SSNumCopy"] = "000-00-0000"
+                row["SSNum"] = "000-00-0000"
         return rows, columns
 
     folder = write_export(upload_env / "exp3", source_url, tweak=tweak)
     eid, r = _upload(client, folder)
-    assert r.status_code == 422 and "SSNumCopy" in r.text
+    assert r.status_code == 422 and "SSNum" in r.text
     # a tampered file: checksum differs from the manifest
     folder = write_export(upload_env / "exp4", source_url)
     path = folder / "tables" / "tblFeature.jsonl.gz"

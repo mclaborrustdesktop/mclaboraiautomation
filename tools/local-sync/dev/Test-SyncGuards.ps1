@@ -15,8 +15,7 @@ $allowed = @(
     "SELECT COUNT_BIG(*), CHECKSUM_AGG(BINARY_CHECKSUM([a],[Update Date])) FROM [dbo].[tblTracking] WITH (NOLOCK)",
     "SELECT TOP 5 [a], NULL AS [EmCity], [Delete Flag] FROM [dbo].[t] ORDER BY [a]",
     "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='dbo' AND TABLE_NAME=@t",
-    "SELECT CAST(SERVERPROPERTY('MachineName') AS nvarchar(128)), DB_NAME()",
-    ("SELECT " + (Get-McLaborSelectList @('MirrorRowID', 'TableName', 'TableSize') @() 'MirrorRowID' @('TableName', 'TableSize')) + " FROM [dbo].[RelativeTableSizes] ORDER BY [TableName], [TableSize]"))
+    "SELECT CAST(SERVERPROPERTY('MachineName') AS nvarchar(128)), DB_NAME()")
 $refused = @("INSERT INTO t VALUES (1)", "UPDATE t SET a=1", "DELETE FROM t", "EXEC sp_who", "ALTER TABLE t ADD c int", "CREATE TABLE x(a int)", "DROP TABLE t", "TRUNCATE TABLE t",
     "SELECT * INTO x FROM t", "SELECT 1; DELETE FROM t", "SELECT 1 -- x", "select 1 /* */", "SET NOCOUNT ON; SELECT 1", "select a from t where b = (select 1) exec xp_cmdshell 'x'",
     "MERGE t USING s ON 1=1 WHEN MATCHED THEN DELETE", "WITH x AS (SELECT 1 a) DELETE FROM t", "GRANT SELECT ON t TO x", "BACKUP DATABASE McLabor TO DISK='x'", "")
@@ -51,17 +50,6 @@ Check 'the key column cannot be withheld' $threw
 $threw = $false; try { [void](Get-McLaborWithheld (Join-Path $env:TEMP 'no-such-withheld-file.json') $true) } catch { $threw = $true }
 Check 'a missing withheld-columns.json stops the export (never exports everything silently)' $threw
 
-# ---- 4. held columns (SSN, bank account / routing number, passwords) and row-number keys - full mirror, 2026-12-29
-$heldDef = Get-McLaborWithheld (Join-Path $root 'held-columns.json') $true
-Check 'the held list names the SSN, the bank account and routing number and the three password columns' (($heldDef.Keys.Count -eq 4) -and ((@($heldDef['tblEmployee']) | Sort-Object) -join ',') -eq 'BankAccountNumber,BankRoutingNumber,SSNum' -and @($heldDef['tblOfficeStaff']) -contains 'OfficeStaffPassword' -and @($heldDef['SettingsBE']) -contains 'DatapayPassword' -and @($heldDef['tblWebsiteAccess']) -contains 'WebsiteAccessPassword')
-Check 'the switch off (-IncludeHeld / withholdSecrets=false) holds nothing' ((Get-McLaborWithheld (Join-Path $root 'held-columns.json') $false).Count -eq 0)
-$both = Join-McLaborWithheld $def $heldDef
-Check 'contact columns and held columns are withheld together (tblEmployee: 11 + 3)' (@($both['tblEmployee']).Count -eq 14 -and @($both['tblEmployeeB']).Count -eq 6 -and @($both['tblOfficeStaff']).Count -eq 1)
-Check 'with the contact switch off the held columns are still withheld' (@((Join-McLaborWithheld @{} $heldDef)['tblEmployee']).Count -eq 3)
-Check 'a table without an integer key is keyed by a row number in a fixed order' ((Get-McLaborSelectList @('MirrorRowID', 'UserKey', 'Slot') @() 'MirrorRowID' @('UserKey', 'Slot')) -eq 'CAST(ROW_NUMBER() OVER (ORDER BY [UserKey], [Slot]) AS int) AS [MirrorRowID], [UserKey], [Slot]')
-$spec = Get-Content (Join-Path $root 'approved-columns.json') -Raw | ConvertFrom-Json
-Check 'the column list is the whole office database: 298 tables, 3 of them with a row-number key' (@($spec.tables).Count -eq 298 -and @($spec.tables | Where-Object { $_.rowKey }).Count -eq 3)
-
 # integration: partial exports of tblEmployee from the LOCAL SQL Server. A column that is filled locally is withheld through a test list; every exported row must carry null for it.
 $tmp = Join-Path $env:TEMP ("mclabor-withhold-test-{0}" -f [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Force $tmp | Out-Null
 function Export-Sample([string[]]$extra) {
@@ -91,17 +79,7 @@ try {
     Check 'the manifest records what was withheld' (@($held.manifest.withheld_columns.tblEmployee) -contains $probe)
     Start-Sleep -Milliseconds 1100
     $dflt = Export-Sample @()
-    Check "default export: the 11 contact columns are null in all $($dflt.rows.Count) rows and recorded in the manifest" ((@($dflt.rows.Values | Where-Object { $r = $_; @($want | Where-Object { $null -ne $r.$_ }).Count -gt 0 }).Count -eq 0) -and @($dflt.manifest.withheld_columns.tblEmployee).Count -eq 14)
-    $heldCols = @('SSNum', 'BankAccountNumber', 'BankRoutingNumber')
-    Check "held columns: null in all $($plain.rows.Count) rows even when the contact columns are exported, and recorded in the manifest" ((@($plain.rows.Values | Where-Object { $r = $_; @($heldCols | Where-Object { $null -ne $r.$_ }).Count -gt 0 }).Count -eq 0) -and ((@($plain.manifest.withheld_columns.tblEmployee) | Sort-Object) -join ',') -eq 'BankAccountNumber,BankRoutingNumber,SSNum' -and $plain.manifest.held_columns_exported -eq $false)
-    Check 'the held columns are part of every export file (the website accepts the file; switching them on needs no new column)' (@($heldCols | Where-Object { $_ -notin $cols }).Count -eq 0)
-    Start-Sleep -Milliseconds 1100
-    $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'Export-FromLocalSql.ps1') -OutDir $tmp -Tables RelativeTableSizes 2>&1 | ForEach-Object { "$_" }
-    $line = $out | Where-Object { $_ -like 'EXPORT COMPLETE:*' } | Select-Object -Last 1
-    $keys = @(); if ($line) { $f = $line.Substring('EXPORT COMPLETE:'.Length).Trim()
-        $gz = New-Object IO.Compression.GZipStream([IO.File]::OpenRead((Join-Path $f 'tables\RelativeTableSizes.jsonl.gz')), [IO.Compression.CompressionMode]::Decompress); $sr = New-Object IO.StreamReader($gz)
-        while ($null -ne ($l = $sr.ReadLine())) { if ($l) { $keys += [int]($l | ConvertFrom-Json).MirrorRowID } }; $sr.Close() }
-    Check "row-number key: the $($keys.Count) rows of a table without a key are numbered 1..$($keys.Count)" ($keys.Count -gt 0 -and (($keys -join ',') -eq ((1..$keys.Count) -join ',')))
+    Check "default export: the 11 contact columns are null in all $($dflt.rows.Count) rows and recorded in the manifest" ((@($dflt.rows.Values | Where-Object { $r = $_; @($want | Where-Object { $null -ne $r.$_ }).Count -gt 0 }).Count -eq 0) -and @($dflt.manifest.withheld_columns.tblEmployee).Count -eq 11)
 } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
 
 "$($script:pass) passed, $($script:fail) failed"

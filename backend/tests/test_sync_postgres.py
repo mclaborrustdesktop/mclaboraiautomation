@@ -43,9 +43,9 @@ with TestClient(app) as c:
     # a run announcing another source than the mirror's is refused (synthetic and real records can never mix)
     out["foreign_source_refused"] = c.post("/api/sync/runs", headers={"X-Sync-Key": key}, json={"mode": "incremental", "source": "another system", "agent": "t"}).status_code
     run_id = target.begin_run("incremental", "sqlite (given)")
-    r = c.post(f"/api/sync/runs/{run_id}/upsert", headers={"X-Sync-Key": key}, json={"table": "tblEmployee", "rows": [{"EmployeeID": 1, "SSNumCopy": "x"}]})
+    r = c.post(f"/api/sync/runs/{run_id}/upsert", headers={"X-Sync-Key": key}, json={"table": "tblEmployee", "rows": [{"EmployeeID": 1, "SSNum": "x"}]})
     out["ssn_refused"] = (r.status_code, r.json()["detail"][:60])
-    r = c.post(f"/api/sync/runs/{run_id}/upsert", headers={"X-Sync-Key": key}, json={"table": "tblNoSuchTable", "rows": [{"NoSuchTableID": 1}]})
+    r = c.post(f"/api/sync/runs/{run_id}/upsert", headers={"X-Sync-Key": key}, json={"table": "tblEmployeeAdvances", "rows": [{"EmployeeAdvanceID": 1}]})
     out["table_refused"] = r.status_code
     target.finish_run(run_id, "failed", error="test")
     out["finished_twice"] = c.post(f"/api/sync/runs/{run_id}/finish", headers={"X-Sync-Key": key}, json={"status": "success"}).status_code
@@ -56,8 +56,7 @@ with TestClient(app) as c:
     with SessionLocal() as s:
         staff = s.execute(text('SELECT "OfficeStaffID" FROM "tblOfficeStaff" WHERE "Initials" = \'ARI\'')).scalar_one()
         cols = {c_["name"] for c_ in inspect(s.get_bind()).get_columns("tblEmployee")}
-        out["mirror_has_no_sensitive_columns"] = ({"SSNum", "EmDOB", "BankAccountNumber", "USCitizen"} <= cols and      # full mirror: the columns exist; the held ones are empty
-                                                  s.execute(text('SELECT count(*) FROM "tblEmployee" WHERE "SSNum" IS NOT NULL OR "BankAccountNumber" IS NOT NULL OR "BankRoutingNumber" IS NOT NULL')).scalar_one() == 0)
+        out["mirror_has_no_sensitive_columns"] = not ({"SSNum", "EmDOB", "BankAccountNumber", "USCitizen"} & cols)
         n_visible = s.execute(text('SELECT count(*) FROM "tblEmployee" WHERE "EmployeeDuplicate" IS NOT TRUE')).scalar_one()  # the list hides workers the office flagged as duplicates
     webauth.set_password(staff, "Synthetic-Staging-Pass-1")
     r = c.post("/api/auth/login", json={"username": "ARI", "password": "Synthetic-Staging-Pass-1"})
@@ -141,8 +140,8 @@ def test_agent_feeds_the_search_only_website_through_the_api(pg, tmp_path):  # n
     out = json.loads(p.stdout.strip().splitlines()[-1])
     print("SCENARIO", json.dumps(out, default=str))
     assert out["search_only"] is True and out["sync_enabled"] is True and out["writes_allowed"] is False
-    assert out["bootstrap_no_key"] == 401 and out["bootstrap_wrong_key"] == 401 and out["tables"] == 298
-    assert out["run1"]["mode"] == "full" and out["run1"]["tables"] == 298 and out["run1"]["deleted"] == 0 and out["run1"]["upserted"] >= 5000
+    assert out["bootstrap_no_key"] == 401 and out["bootstrap_wrong_key"] == 401 and out["tables"] == 86
+    assert out["run1"]["mode"] == "full" and out["run1"]["tables"] == 86 and out["run1"]["deleted"] == 0 and out["run1"]["upserted"] >= 5000
     assert out["ssn_refused"][0] == 422 and "not approved" in out["ssn_refused"][1] and out["table_refused"] == 422 and out["finished_twice"] == 409
     assert out["foreign_source_refused"] == 409
     assert out["agent_counts"] is True and out["agent_counts_anonymous"] in (401, 403)

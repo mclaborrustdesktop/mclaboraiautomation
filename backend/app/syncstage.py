@@ -40,12 +40,12 @@ class Problem(str):
         return o
 
 
-def _scan(path: Path, pk: str, held: tuple[str, ...] = ()) -> dict[str, Any]:
+def _scan(path: Path, pk: str) -> dict[str, Any]:
     """One pass over a table file: rows, unreadable rows, rows without a valid integer primary key, and REAL duplicate keys (not just what the manifest says)."""
     import json
 
     seen: set[int] = set()
-    n = bad_json = bad_key = dup = held_filled = 0
+    n = bad_json = bad_key = dup = 0
     examples: list[int] = []
     with gzip.open(path, "rt", encoding="utf-8") as f:
         for line in f:
@@ -57,8 +57,6 @@ def _scan(path: Path, pk: str, held: tuple[str, ...] = ()) -> dict[str, Any]:
             except ValueError:
                 bad_json += 1
                 continue
-            if held and isinstance(row, dict):
-                held_filled += sum(1 for c in held if row.get(c) is not None)
             try:
                 key = row[pk] if isinstance(row, dict) else None
                 if key is None or isinstance(key, bool):
@@ -73,7 +71,7 @@ def _scan(path: Path, pk: str, held: tuple[str, ...] = ()) -> dict[str, Any]:
                     examples.append(key)
             else:
                 seen.add(key)
-    return {"rows": n, "bad_json": bad_json, "bad_key": bad_key, "duplicates": dup, "examples": examples, "held_filled": held_filled}
+    return {"rows": n, "bad_json": bad_json, "bad_key": bad_key, "duplicates": dup, "examples": examples}
 
 
 def _parse_time(v: Any) -> datetime | None:
@@ -103,16 +101,12 @@ def preflight(src, mirror_counts: dict[str, int], last_loaded_activity: str | No
     total = 0
     allowed = allowed_duplicate_tables()
     actual_dups: dict[str, int] = {}
-    held = syncspec.held_columns()
-    held_sent: dict[str, int] = {}
     for table, info in m["tables"].items():
         path = folder / info["file"]
         if not path.exists():
             problems.append(Problem(f"{table}: the table file is missing from the export (incomplete export)"))
             continue
-        sc = _scan(path, info.get("key") or syncspec.primary_key(table), tuple(held.get(table, ())))
-        if sc["held_filled"]:
-            held_sent[table] = sc["held_filled"]
+        sc = _scan(path, info.get("key") or syncspec.primary_key(table))
         n = sc["rows"]
         total += n
         actual_dups[table] = sc["duplicates"]
@@ -132,12 +126,6 @@ def preflight(src, mirror_counts: dict[str, int], last_loaded_activity: str | No
                 problems.append(Problem(f"{table}: {sc['duplicates']:,} duplicate primary key(s), e.g. {sc['examples']}: the FIRST row of each key is loaded, the others are skipped (known quirk of this table)", NOTE))
     if m.get("row_total") is not None and int(m["row_total"]) != total:
         problems.append(Problem(f"the manifest announces {int(m['row_total']):,} rows in total but the files hold {total:,}"))
-
-    # --- held columns (SSN, bank account / routing number, passwords): they travel as NULL until the owner switches them on in the office.
-    # An export that carries values in them is loaded (that switch is the owner's one step), but never silently: the load's warnings say so.
-    if held_sent:
-        problems.append(Problem("the office switched the held columns ON: this export carries values in the held columns of "
-                                + ", ".join(f"{t} ({n:,} cells)" for t, n in sorted(held_sent.items())), NOTE))
 
     # --- authority of the source: the announced server / label, and a current (not outdated) database
     if settings.sync_expected_server:

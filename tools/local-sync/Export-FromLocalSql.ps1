@@ -15,8 +15,6 @@ param(
     [string]$ExpectMachine = '',                              # what the server must call itself; default for the local instance: this PC
     [string]$WithholdFile = '',                               # default: withheld-columns.json next to this script (employee contact columns are read as NULL)
     [switch]$IncludeWithheld,                                 # export those columns too (only after the owner approved it; settings.json withholdEmployeeContact = false)
-    [string]$HeldFile = '',                                   # default: held-columns.json next to this script (SSN, bank account / routing number, passwords are read as NULL)
-    [switch]$IncludeHeld,                                     # export those too (only after the owner switched them on; settings.json withholdSecrets = false)
     [string]$StatementLog = '',                               # file that receives one line per statement: its type and object, never data
     [string]$ExpectInstance = 'SQLEXPRESS',
     [string]$ExpectDatabase = 'McLabor',
@@ -101,9 +99,7 @@ public static class McLaborSqlRowWriter {
 
 $spec = Get-Content $specFile -Raw | ConvertFrom-Json
 if (-not $WithholdFile) { $WithholdFile = Join-Path $here 'withheld-columns.json' }
-if (-not $HeldFile) { $HeldFile = Join-Path $here 'held-columns.json' }
-$held = Get-McLaborWithheld $HeldFile (-not $IncludeHeld)
-$withheld = Join-McLaborWithheld (Get-McLaborWithheld $WithholdFile (-not $IncludeWithheld)) $held
+$withheld = Get-McLaborWithheld $WithholdFile (-not $IncludeWithheld)
 $withheldUsed = [ordered]@{}
 $wanted = @($spec.tables)
 if ($Tables) { $set = $Tables.Split(',') | ForEach-Object { $_.Trim() }; $wanted = @($wanted | Where-Object { $_.name -in $set }); if (-not $wanted) { throw "No approved table matches -Tables $Tables" } }
@@ -129,16 +125,14 @@ try {
         $have = New-Object System.Collections.Generic.List[string]
         $r2 = $c2.ExecuteReader(); while ($r2.Read()) { $have.Add($r2.GetString(0)) }; $r2.Close()
         if ($have.Count -eq 0) { throw "Table '$name' is not in the database." }
-        $rowKey = @($t.rowKey | Where-Object { $_ })            # a table without an integer key: its key column is the row number in this order (not a column of the table)
-        $missing = @($cols | Where-Object { $_ -notin $have -and -not ($rowKey -and $_ -eq [string]$t.key) })
-        $missing += @($rowKey | Where-Object { $_ -notin $have })
+        $missing = @($cols | Where-Object { $_ -notin $have })
         if ($missing) { throw "'$name': approved column(s) not present in the table: $($missing -join ', '). Nothing exported." }
         $keyIndex = [array]::IndexOf($cols, [string]$t.key)
         if ($keyIndex -lt 0) { throw "'$name': key column $($t.key) is not among the approved columns." }
         $wh = @($withheld[$name] | Where-Object { $_ -in $cols })
         if ($wh) { $withheldUsed[$name] = $wh }
-        $sql = 'SELECT ' + $(if ($Limit -gt 0) { "TOP $Limit " } else { '' }) + (Get-McLaborSelectList ([string[]]$cols) ([string[]]$wh) ([string]$t.key) ([string[]]$rowKey)) + " FROM [dbo].[$name]"
-        if ($Limit -le 0) { $sql += " ORDER BY " + $(if ($rowKey) { ($rowKey | ForEach-Object { "[$_]" }) -join ', ' } else { "[$($t.key)]" }) }       # a stable order: the same data always gives the same file
+        $sql = 'SELECT ' + $(if ($Limit -gt 0) { "TOP $Limit " } else { '' }) + (Get-McLaborSelectList ([string[]]$cols) ([string[]]$wh) ([string]$t.key)) + " FROM [dbo].[$name]"
+        if ($Limit -le 0) { $sql += " ORDER BY [$($t.key)]" }       # a stable order: the same data always gives the same file
         $file = Join-Path $work ("tables\$name.jsonl.gz")
         $fs = [IO.File]::Create($file)
         $gz = New-Object IO.Compression.GZipStream($fs, [IO.Compression.CompressionLevel]::Fastest)
@@ -155,7 +149,7 @@ try {
         $sha = (Get-FileHash -Algorithm SHA256 -Path $file).Hash.ToLower()
         $manifestTables[$name] = [ordered]@{ file = "tables/$name.jsonl.gz"; rows = $rows; duplicate_keys = $dup; key = $t.key; columns = $cols; sha256 = $sha; bytes = (Get-Item $file).Length }
         $totalRows += $rows; $totalDup += $dup
-        Say ("{0,-36} {1,9:n0} rows  {2,6:n1} s{3}{4}" -f $name, $rows, ($sw.Elapsed - $t0).TotalSeconds, $(if ($dup) { "  ($dup duplicate key(s))" } else { '' }), $(if ($wh) { "  ($($wh.Count) column(s) withheld: not read)" } else { '' }))
+        Say ("{0,-36} {1,9:n0} rows  {2,6:n1} s{3}{4}" -f $name, $rows, ($sw.Elapsed - $t0).TotalSeconds, $(if ($dup) { "  ($dup duplicate key(s))" } else { '' }), $(if ($wh) { "  ($($wh.Count) contact column(s) withheld: not read)" } else { '' }))
     }
     $latest = $null
     try {
@@ -170,7 +164,7 @@ $manifest = [ordered]@{
     pc = $pc; access_file = ''; server = $(if ($isLocal) { '10.1.10.27' } else { $hostPart }); server_name = $machine; server_reported = $srvName; database = $dbname; driver = 'System.Data.SqlClient (direct, read-only)'
     source_label = $SourceLabel; latest_activity = $latest; spec_hash = $spec.spec_hash; partial = [bool]($Tables -or $Limit -gt 0); row_total = $totalRows; duplicate_keys_total = $totalDup
     export_method = $(if ($isLocal) { 'direct read of the local SQL Server (Export-FromLocalSql.ps1), Windows login, read-only' } else { "direct read of $machine (Export-FromLocalSql.ps1), stored SQL login, SELECT only" })
-    withheld_columns = $withheldUsed; held_columns_exported = [bool]$IncludeHeld; seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1); tables = $manifestTables
+    withheld_columns = $withheldUsed; seconds = [math]::Round($sw.Elapsed.TotalSeconds, 1); tables = $manifestTables
 }
 ($manifest | ConvertTo-Json -Depth 6) | Out-File -FilePath (Join-Path $work 'manifest.json') -Encoding utf8
 Say "Done: $($wanted.Count) table(s), $('{0:n0}' -f $totalRows) rows in $([math]::Round($sw.Elapsed.TotalSeconds,1)) s -> $SourceLabel"

@@ -104,12 +104,9 @@ def test_the_approved_columns_file_matches_the_agents_spec():
     for table, cols in syncspec.approved_tables().items():
         assert by_name[table]["columns"] == cols
         assert by_name[table]["key"] == syncspec.primary_key(table)
-    assert len(spec["tables"]) == 298 and sum(len(t["columns"]) for t in spec["tables"]) == 3399  # full mirror 2026-12-29 (3,396 columns of the server + 3 row-number keys); before: 977  # round 72: +tblTracking.EmCity, EmMobilePhone and the 5 tblQBOpenInvoices columns; round 71: +1 tblCustomerContacts.CustomerContactSort approved; round 67: +11 tblTracking columns approved (saved names, job, flags); round 21: the pending round-16 items are out of the schema again; round 18: the items needing separate authorization left out (-1 table, -22 columns); round 17: +3 city validation columns PENDING; round 16: +9 tables, +35 columns PENDING; round 15: +tblEmployeeImportCarriersFields (11); round 14: +tblCustomerImportUpdateFields, tblPullDownSalesmanSeeOtherSalesmen, tblPullDownHealthInsurancePolicies, tblEmailTemplates, tblEmailTemplateReports + SettingsBE.BCCEmail, PullDownSalesmanSeeCustomersID, CustomerIsSetUp, DoNotShowInTracking - PENDING approval; round 13: +tblWccRatesAudit, tblPullDownResearch, SettingsBE (2 Wcc Rates texts only), 23 tblWccRates columns, tblHelpTopics, tblReferralAgencyWeeks, 3 kickback tables, tblCustomerInvoicePayments, tblPayrollCoOnSitePermissions, tblPullDownEmployeeProfileTypes, tblOfficeStaffNotes + 26 columns on existing tables - PENDING approval; round 12: +tblPullDownTrackingReports (7), tblConcurrentOfficeStaff (6), tblShortcuts (7), CustomerProfileTypeID, CustomerShowInTracking, EmployeeContactTitleID - approved by Ray 2026-12-09; round 11: +tblPullDownCellCarriers (7), EmCellCarrierID, PullDownReferralAgencyEmail / TextMsgAddress - approved by Ray 2026-12-09; the This Week parity set (round 10: tblCustomer.MailAddress + tblCustomerForeman.CustomerForemanEmail for the TrackingExport, approved by Ray 2026-12-09; HLink*HDE header links + health columns withheld 2026-12-08; acceptance audit: tblPullDownCustPaymentStatus, tblCustomerCustPaymentStatusNotes, CustPaymentStatusID, SegmentNumber; pass 5: tblPayrollAdjustments, tblPullDownTimeTexts, tblPullDownEmailUsers, SendLiveCheckColor, CustPhone, UseTextA, contract report, sent-form, per diem, employee search and notes columns) approved 2026-12
-    assert spec["held_until_switched_on"] == syncspec.held_columns()
-    local = Path(__file__).resolve().parents[2] / "tools" / "local-sync"
-    assert json.loads((local / "approved-columns.json").read_text(encoding="utf-8")) == spec                      # the office job reads the same list
-    assert json.loads((local / "held-columns.json").read_text(encoding="utf-8"))["tables"] == syncspec.held_columns()
-    assert {t["name"]: t["rowKey"] for t in spec["tables"] if t.get("rowKey")} == {t: syncspec.row_key(t) for t in by_name if syncspec.row_key(t)}
+    assert sum(len(t["columns"]) for t in spec["tables"]) == 977  # round 72: +tblTracking.EmCity, EmMobilePhone and the 5 tblQBOpenInvoices columns; round 71: +1 tblCustomerContacts.CustomerContactSort approved; round 67: +11 tblTracking columns approved (saved names, job, flags); round 21: the pending round-16 items are out of the schema again; round 18: the items needing separate authorization left out (-1 table, -22 columns); round 17: +3 city validation columns PENDING; round 16: +9 tables, +35 columns PENDING; round 15: +tblEmployeeImportCarriersFields (11); round 14: +tblCustomerImportUpdateFields, tblPullDownSalesmanSeeOtherSalesmen, tblPullDownHealthInsurancePolicies, tblEmailTemplates, tblEmailTemplateReports + SettingsBE.BCCEmail, PullDownSalesmanSeeCustomersID, CustomerIsSetUp, DoNotShowInTracking - PENDING approval; round 13: +tblWccRatesAudit, tblPullDownResearch, SettingsBE (2 Wcc Rates texts only), 23 tblWccRates columns, tblHelpTopics, tblReferralAgencyWeeks, 3 kickback tables, tblCustomerInvoicePayments, tblPayrollCoOnSitePermissions, tblPullDownEmployeeProfileTypes, tblOfficeStaffNotes + 26 columns on existing tables - PENDING approval; round 12: +tblPullDownTrackingReports (7), tblConcurrentOfficeStaff (6), tblShortcuts (7), CustomerProfileTypeID, CustomerShowInTracking, EmployeeContactTitleID - approved by Ray 2026-12-09; round 11: +tblPullDownCellCarriers (7), EmCellCarrierID, PullDownReferralAgencyEmail / TextMsgAddress - approved by Ray 2026-12-09; the This Week parity set (round 10: tblCustomer.MailAddress + tblCustomerForeman.CustomerForemanEmail for the TrackingExport, approved by Ray 2026-12-09; HLink*HDE header links + health columns withheld 2026-12-08; acceptance audit: tblPullDownCustPaymentStatus, tblCustomerCustPaymentStatusNotes, CustPaymentStatusID, SegmentNumber; pass 5: tblPayrollAdjustments, tblPullDownTimeTexts, tblPullDownEmailUsers, SendLiveCheckColor, CustPhone, UseTextA, contract report, sent-form, per diem, employee search and notes columns) approved 2026-12
+    for table, cols in syncspec.sensitive_columns().items():
+        assert not set(cols) & set(by_name[table]["columns"])
 
 
 def test_a_full_export_lands_completely_and_the_label_names_the_server(tmp_path, source_url):
@@ -172,10 +169,10 @@ def test_an_export_outside_the_approved_columns_is_refused(tmp_path, source_url,
             return rows, columns
         if case == "extra":
             columns = columns + ["EmployeeNickname"]
-        elif case == "sensitive":      # a column that is not in the office database's schema at all (every real column is part of the mirror now)
-            columns = columns + ["SSNumCopy"]
+        elif case == "sensitive":
+            columns = columns + ["SSNum"]
             for r in rows:
-                r["SSNumCopy"] = "000-00-0000"
+                r["SSNum"] = "000-00-0000"
         elif case == "missing_column":
             columns = [c for c in columns if c != "EmLastName"]
         return rows, columns
